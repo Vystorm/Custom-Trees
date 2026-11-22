@@ -126,6 +126,21 @@ final class HerbariumFeature {
         record(player, plant, plant.fungus() ? Herbarium.Stage.fungus(width) : width == 10 ? Herbarium.Stage.WORLD : null);
     }
 
+    /**
+     * A giant (3x3) or colossal (5x5) tree from saplings, or a 10x10 world tree, grew for {@code player}: counted for the
+     * ranking trees:giants (1.48.0), whatever the herbarium switch says; saved with herbarium.yml.
+     */
+    void giantGrown(Player player) {
+        if (player == null) return;
+        data.giantGrown(player.getUniqueId(), player.getName());
+    }
+
+    /** Whether a growth of this class or world formation counts as a giant tree (trees only, no fungi). */
+    static boolean countsAsGiant(Herbarium.Plant plant, Herbarium.Stage stage) {
+        return plant != null && !plant.fungus()
+                && (stage == Herbarium.Stage.GIANT || stage == Herbarium.Stage.COLOSSAL || stage == Herbarium.Stage.WORLD);
+    }
+
     private void record(Player player, Herbarium.Plant plant, Herbarium.Stage stage) {
         Herbarium.Options current = options;
         if (!current.enabled() || stage == null || !player.hasPermission("customtrees.herbarium")) return;

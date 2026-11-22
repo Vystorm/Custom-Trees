@@ -346,6 +346,13 @@ preview:
 guide:
   enabled: true
 
+# Rankings for Vystorm Boards and placeholders: trees:herbarium (forms in the herbarium, offline players included) and
+# trees:giants (giant, colossal and world trees a player grew, counted since 1.48.0 and saved in herbarium.yml). Only
+# names and numbers are shown, never positions. Needs Vystorm Core 0.67.0 or newer; with an older Core nothing is
+# offered and the rest of the plugin works as before. Off: no rankings; herbarium.enabled off removes trees:herbarium.
+rankings:
+  enabled: true
+
 # Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
 tutorial:
   enabled: true

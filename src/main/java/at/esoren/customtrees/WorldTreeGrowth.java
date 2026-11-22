@@ -444,7 +444,11 @@ final class WorldTreeGrowth implements AutoCloseable {
         if(report && j.player.isOnline())plugin.message(j.player,complete && j.skipped==0?"world-tree.complete":j.written>0?"world-tree.partial":"world-tree.no-room");
         // Herbarium: a finished growth counts even if obstacles were left out.
         if(complete && j.written>0 && j.player.isOnline() && plugin.herbarium()!=null) {
-            try { plugin.herbarium().worldGrown(j.player,j.formation.plant(),j.formation.width()); }
+            try {
+                if(j.formation.width()==10 && HerbariumFeature.countsAsGiant(Herbarium.Plant.of(j.formation.plant()),Herbarium.Stage.WORLD))
+                    plugin.herbarium().giantGrown(j.player);
+                plugin.herbarium().worldGrown(j.player,j.formation.plant(),j.formation.width());
+            }
             catch (RuntimeException failure) { Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] Herbarium update failed: " + failure); }
         }
         if(job==j)job=null;

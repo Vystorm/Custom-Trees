@@ -957,6 +957,7 @@ switch-names:
   garden: "Árvores de jardim"
   preview: "Prévia de crescimento"
   guide: "Guia de árvores"
+  rankings: "Rankings"
   tutorial: "Tutorial"
 switches:
   trees: "O plugin inteiro: crescimento, corte, sacudir, frutas e herbário"
@@ -992,6 +993,7 @@ switches:
   garden: "Árvores de jardim: podar folhas que voltam a crescer"
   preview: "Prévia do crescimento com partículas"
   guide: "Guia das árvores como comando e página web"
+  rankings: "Rankings trees:herbarium e trees:giants para painéis e placeholders (requer Vystorm Core 0.67.0)"
   tutorial: "Tutorial no menu principal (precisa reiniciar)"
 placeholder:
   herbarium_found: "Formas que o jogador achou no herbário"
@@ -1008,3 +1010,10 @@ placeholder:
   shrubs_grown: "Arbustos crescidos desde o início"
   hedges_grown: "Cercas vivas crescidas desde o início"
 config-error: "o config.yml tem um erro de YAML em {problem}; o arquivo não foi alterado"
+rankings:
+  herbarium:
+    label: "Colecionadores do herbário"
+    description: "Formas de árvores e fungos que um jogador tem no herbário"
+  giants:
+    label: "Árvores gigantes cultivadas"
+    description: "Árvores gigantes (3x3), colossais (5x5) e árvores do mundo (10x10) que um jogador fez crescer"

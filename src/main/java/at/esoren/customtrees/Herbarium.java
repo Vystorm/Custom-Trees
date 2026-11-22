@@ -188,6 +188,8 @@ final class Herbarium {
     private static final class Collector {
         String name;
         final Set<String> ids = new LinkedHashSet<>();
+        /** Giant, colossal and world trees the player grew (1.48.0; stored as {@code players.<uuid>.giants}). */
+        long giants;
         Collector(String name) { this.name = name; }
     }
 
@@ -209,6 +211,36 @@ final class Herbarium {
         int after = before + 1;
         Rank old = Rank.of(before), now = Rank.of(after);
         return new Recorded(true, now != old ? now : null, after);
+    }
+
+    /**
+     * Counts one giant, colossal or world tree grown by a player (ranking trees:giants, 1.48.0). Only marks the data
+     * dirty: it is written with the herbarium, at most once a minute and on shutdown.
+     */
+    void giantGrown(UUID player, String name) {
+        if (player == null) return;
+        Collector collector = collectors.computeIfAbsent(player, id -> new Collector(name));
+        if (name != null && !name.equals(collector.name)) collector.name = name;
+        collector.giants++;
+        dirty = true;
+    }
+
+    /** Giant, colossal and world trees a player grew since 1.48.0. */
+    long giants(UUID player) {
+        Collector collector = collectors.get(player);
+        return collector == null ? 0 : collector.giants;
+    }
+
+    /** Most giant trees grown first, then by name; players without one are left out. */
+    List<Standing> topGiants(int limit) {
+        List<Standing> standings = new ArrayList<>();
+        collectors.forEach((id, collector) -> {
+            if (collector.giants > 0) standings.add(new Standing(id, collector.name == null ? id.toString() : collector.name,
+                    (int) Math.min(Integer.MAX_VALUE, collector.giants)));
+        });
+        standings.sort(Comparator.comparingInt(Standing::found).reversed()
+                .thenComparing(Standing::name, String.CASE_INSENSITIVE_ORDER));
+        return standings.size() <= limit ? standings : List.copyOf(standings.subList(0, limit));
     }
 
     boolean has(UUID player, Plant plant, Stage stage) {
@@ -272,13 +304,17 @@ final class Herbarium {
     boolean dirty() { return dirty; }
     void saved() { dirty = false; }
 
-    /** The file content: {@code format}, then {@code players.<uuid>.name} and {@code .found} (list of form ids). */
+    /**
+     * The file content: {@code format}, then {@code players.<uuid>.name}, {@code .found} (list of form ids) and, since
+     * 1.48.0, {@code .giants} (a number; older versions do not read it and keep working).
+     */
     YamlConfiguration toYaml() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("format", FORMAT);
         collectors.forEach((id, collector) -> {
             if (collector.name != null) yaml.set("players." + id + ".name", collector.name);
             yaml.set("players." + id + ".found", new ArrayList<>(collector.ids));
+            if (collector.giants > 0) yaml.set("players." + id + ".giants", collector.giants);
         });
         return yaml;
     }
@@ -298,6 +334,7 @@ final class Herbarium {
                 if (collector.ids.size() >= MAX_IDS_PER_PLAYER) break;
                 if (entry.length() <= 64) collector.ids.add(entry.toLowerCase(Locale.ROOT));
             }
+            collector.giants = Math.max(0L, section.getLong("giants", 0L));
             herbarium.collectors.put(id, collector);
         }
         return herbarium;

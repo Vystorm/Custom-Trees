@@ -920,6 +920,7 @@ switch-names:
   garden: "园林树"
   preview: "生长预览"
   guide: "树木指南"
+  rankings: "排名"
   tutorial: "教程"
 switches:
   trees: "整个插件：自定义生长、伐木、摇树、果实和标本集"
@@ -955,6 +956,7 @@ switches:
   garden: "园林树：修剪会重新长出的树叶"
   preview: "用粒子预览生长"
   guide: "树木指南命令和网页"
+  rankings: "用于展板和占位符的排名 trees:herbarium 和 trees:giants（需要 Vystorm Core 0.67.0）"
   tutorial: "主菜单中的教程（需要重启）"
 placeholder:
   herbarium_found: "玩家在标本集中找到的形态数"
@@ -971,3 +973,10 @@ placeholder:
   shrubs_grown: "启动以来长成的灌木"
   hedges_grown: "启动以来长成的树篱"
 config-error: "config.yml 存在 YAML 错误，位置 {problem}；文件未被修改"
+rankings:
+  herbarium:
+    label: "图鉴收集者"
+    description: "玩家植物图鉴中的树木和菌类形态数"
+  giants:
+    label: "种出的巨树"
+    description: "玩家种出的巨树（3x3）、参天巨树（5x5）和世界树（10x10）"

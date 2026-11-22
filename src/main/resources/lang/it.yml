@@ -965,6 +965,7 @@ switch-names:
   garden: "Alberi da giardino"
   preview: "Anteprima della crescita"
   guide: "Guida agli alberi"
+  rankings: "Classifiche"
   tutorial: "Tutorial"
 switches:
   trees: "Tutto il plugin: crescita, abbattimento, scuotimento, frutta ed erbario"
@@ -1000,6 +1001,7 @@ switches:
   garden: "Alberi da giardino: potare foglie che ricrescono"
   preview: "Anteprima della crescita con particelle"
   guide: "Guida agli alberi come comando e pagina web"
+  rankings: "Classifiche trees:herbarium e trees:giants per bacheche e placeholder (richiede Vystorm Core 0.67.0)"
   tutorial: "Tutorial nel menu principale (serve un riavvio)"
 placeholder:
   herbarium_found: "Forme trovate dal giocatore nell'erbario"
@@ -1016,3 +1018,10 @@ placeholder:
   shrubs_grown: "Cespugli cresciuti dall'avvio"
   hedges_grown: "Siepi cresciute dall'avvio"
 config-error: "config.yml contiene un errore YAML in {problem}; il file non è stato modificato"
+rankings:
+  herbarium:
+    label: "Collezionisti dell'erbario"
+    description: "Forme di alberi e funghi che un giocatore ha nell'erbario"
+  giants:
+    label: "Alberi giganti cresciuti"
+    description: "Alberi giganti (3x3), colossali (5x5) e alberi del mondo (10x10) fatti crescere da un giocatore"

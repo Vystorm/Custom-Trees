@@ -898,8 +898,10 @@ final class GiantSaplingListener implements Listener {
         speciesTreesGrown.get(growth.species()).increment();
         if (player != null && plugin.herbarium() != null) {
             try {
-                plugin.herbarium().grown(player, Herbarium.Plant.of(growth.species().sapling),
-                        Herbarium.Stage.of(growth.growthClass()), method == GrowthMethod.GLOWSTONE);
+                Herbarium.Plant plant = Herbarium.Plant.of(growth.species().sapling);
+                Herbarium.Stage stage = Herbarium.Stage.of(growth.growthClass());
+                if (HerbariumFeature.countsAsGiant(plant, stage)) plugin.herbarium().giantGrown(player);
+                plugin.herbarium().grown(player, plant, stage, method == GrowthMethod.GLOWSTONE);
             } catch (RuntimeException | LinkageError failure) {
                 DebugMessages.mid("[CustomTrees] Herbarium update failed: " + failure);
             }

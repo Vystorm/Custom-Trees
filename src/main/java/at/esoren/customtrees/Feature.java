@@ -47,6 +47,8 @@ enum Feature {
     GARDEN("garden.enabled", true, null),
     PREVIEW("preview.enabled", true, null),
     GUIDE("guide.enabled", true, null),
+    /** The rankings trees:herbarium and trees:giants in Core's placeholders (1.48.0; needs Core 0.67.0, otherwise nothing is offered). */
+    RANKINGS("rankings.enabled", true, null),
     /** Read once when the plugin starts. */
     TUTORIAL("tutorial.enabled", true, null);
 

@@ -920,6 +920,7 @@ switch-names:
   garden: "Gartenbäume"
   preview: "Wachstumsvorschau"
   guide: "Baumführer"
+  rankings: "Ranglisten"
   tutorial: "Tutorial"
 switches:
   trees: "Das ganze Plugin: eigenes Wachstum, Fällen, Schütteln, Obst und Herbarium"
@@ -955,6 +956,7 @@ switches:
   garden: "Gartenbäume: Blätter schneiden, die nachwachsen"
   preview: "Wachstumsvorschau mit Partikeln"
   guide: "Baumführer als Befehl und Webseite"
+  rankings: "Ranglisten trees:herbarium und trees:giants für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)"
   tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
 placeholder:
   herbarium_found: "Formen, die der Spieler im Herbarium gefunden hat"
@@ -971,3 +973,10 @@ placeholder:
   shrubs_grown: "Seit dem Start gewachsene Büsche"
   hedges_grown: "Seit dem Start gewachsene Hecken"
 config-error: "config.yml hat einen YAML-Fehler bei {problem}; die Datei bleibt unverändert"
+rankings:
+  herbarium:
+    label: "Herbarium-Sammler"
+    description: "Baum- und Pilzformen, die ein Spieler im Herbarium hat"
+  giants:
+    label: "Gewachsene Riesenbäume"
+    description: "Riesenbäume (3x3), Kolossbäume (5x5) und Weltenbäume (10x10), die ein Spieler wachsen ließ"

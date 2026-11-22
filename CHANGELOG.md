@@ -1,3 +1,10 @@
+## 1.48.0-26.2 — 2026-11-22
+
+- Two new rankings in the namespace `trees`: `trees:herbarium`, the players with the most forms in their herbarium, and `trees:giants`, the players who grew the most giant (3x3), colossal (5x5) and world trees (10x10). Vystorm Boards shows them on a board with `{type: top, source: "trees:giants", rows: 10}`, and the same values are placeholders, for example `%vystorm_trees_top_herbarium_1_name%` and `%vystorm_trees_rank_giants%`. Only names and numbers are shown, never positions.
+- `trees:herbarium` is read from `herbarium.yml`, so offline players are listed from the first start. `trees:giants` is a new count per player: counting starts with this update, so the list is empty until players grow giant trees. It is saved in `herbarium.yml` as `giants` next to each player, together with the herbarium (at most once a minute and on shutdown). Older versions ignore it and keep the herbarium as before; the format number is unchanged.
+- Showing the rankings on a board needs Vystorm Core 0.67.0 or newer and Vystorm Boards 1.21.0 or newer. The plugin itself still runs with Vystorm Core 0.65.0 or newer; with an older Core it offers no rankings and everything else works as before.
+- New switch `rankings.enabled`, on by default and listed in `/vadmin features` as "Rankings" in seven languages. Off, or with `trees.enabled` off, no ranking is offered; with `herbarium.enabled` off only `trees:herbarium` is removed. Changes apply at once without a restart. Giant trees are counted while the switch is off too, so the ranking is complete when you turn it on.
+
 ## 1.47.2-26.2 — 2026-11-20
 
 - New setting `settings.garden-max-trees` (default 128, as before; 16 to 1,024): how many garden trees the whole server keeps for `/customtrees prune`. `/customtrees status` shows how many are used ("gardens: trees=97/128"), and when all are taken the console says so once instead of silently not registering new trees.

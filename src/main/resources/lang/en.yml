@@ -921,6 +921,7 @@ switch-names:
   garden: "Garden trees"
   preview: "Growth preview"
   guide: "Tree guide"
+  rankings: "Rankings"
   tutorial: "Tutorial"
 switches:
   trees: "The whole plugin: custom growth, timber, shaking, fruit and herbarium"
@@ -956,6 +957,7 @@ switches:
   garden: "Garden trees: prune leaves that grow back"
   preview: "Growth preview with particles"
   guide: "Tree guide command and web page"
+  rankings: "Rankings trees:herbarium and trees:giants for boards and placeholders (needs Vystorm Core 0.67.0)"
   tutorial: "Tutorial in the main menu (needs a restart)"
 placeholder:
   herbarium_found: "Forms the player found in the herbarium"
@@ -972,3 +974,10 @@ placeholder:
   shrubs_grown: "Shrubs grown since the start"
   hedges_grown: "Hedges grown since the start"
 config-error: "config.yml has a YAML error at {problem}; the file was left unchanged"
+rankings:
+  herbarium:
+    label: "Herbarium collectors"
+    description: "Tree and fungus forms a player has in the herbarium"
+  giants:
+    label: "Giant trees grown"
+    description: "Giant (3x3), colossal (5x5) and world trees (10x10) a player grew"

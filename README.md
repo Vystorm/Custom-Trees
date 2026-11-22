@@ -136,6 +136,7 @@ regrowth stay saved.
 - New: `crown-choice.enabled` (`/customtrees sapling`), `garden.enabled` (`/customtrees prune` and regrowing leaves),
   `preview.enabled` (sneak + right-click preview), `guide.enabled` (`/customtrees guide` and the web guide),
   `tutorial.enabled` (restart).
+- Rankings: `rankings.enabled` (the rankings below, 1.48.0).
 
 Protection and logging (grow events, refunds, CoreProtect, SmoothTimber) and the admin commands have no switch: they
 keep claims and logs correct and are needed to turn things back on.
@@ -146,6 +147,30 @@ Namespace `trees`, listed by `/vadmin placeholders trees`: `%vystorm_trees_herba
 `herbarium_rank`, `herbarium_rank_id`, `herbarium_next_needed`, `herbarium_top_<n>_name` / `herbarium_top_<n>_found`,
 `herbarium_keepers`, `breed_cooldown`, and the counters since the start `trees_grown`, `giant_grown`, `colossal_grown`,
 `shrubs_grown`, `hedges_grown`. Short form in Vystorm texts: `{trees:herbarium_found}`.
+
+## Rankings (1.48.0)
+
+With Vystorm Core 0.67.0 or newer the plugin offers two rankings in its namespace `trees` (offline players included,
+only names and numbers, never positions):
+
+| Source id | Counts |
+| --- | --- |
+| `trees:herbarium` | Tree and fungus forms a player has in the herbarium (from `herbarium.yml`, complete from the first start; needs `herbarium.enabled`) |
+| `trees:giants` | Giant (3x3), colossal (5x5) and world trees (10x10) a player grew; counted since 1.48.0 and saved in `herbarium.yml` |
+
+Vystorm Boards 1.21.0 or newer shows them on a board; put a text element above as heading:
+
+```yaml
+elements:
+  - {type: text, text: "<green>Master foresters", x: 16, y: 12, size: 22}
+  - {type: top, source: "trees:giants", x: 16, y: 48, width: 480, rows: 10, highlight: true}
+```
+
+Placeholders, with `<key>` = `herbarium` or `giants` and `<n>` = 1 to 100: `%vystorm_trees_top_<key>_<n>_name%`,
+`%vystorm_trees_top_<key>_<n>_value%` (formatted in the viewer's language; `_raw` for the plain number, `_uuid` for the
+UUID), `%vystorm_trees_rank_<key>%` and `%vystorm_trees_value_<key>%` for the viewer (`-` if none). Short form in
+Vystorm texts: `{trees:top_giants:1:name}`, `{trees:rank_herbarium}`. `/vadmin placeholders rankings` lists them.
+Switch: `rankings.enabled`. With an older Core the plugin offers no rankings and works as before.
 
 ## For developers
 
