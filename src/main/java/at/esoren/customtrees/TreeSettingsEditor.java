@@ -144,12 +144,14 @@ final class TreeSettingsEditor {
                 .integer(path("giant-min-height"), label("giant-min-height"), description("giant-min-height"), 16, 96, 1)
                 .integer(path("giant-max-height"), label("giant-max-height"), description("giant-max-height"), 16, 96, 1)
                 .integer(path("giant-canopy-radius"), label("giant-canopy-radius"), description("giant-canopy-radius"), 5, 20, 1)
+                .integer(path("giant-world-form-percent"), label("giant-world-form-percent"), description("giant-world-form-percent"), 0, 100, 10)
                 .toggle(path("colossal-5x5-saplings"), label("colossal-5x5-saplings"), description("colossal-5x5-saplings"))
                 .toggle(path("natural-5x5-growth"), label("natural-5x5-growth"), description("natural-5x5-growth"))
                 .toggle(path("bonemeal-5x5-growth"), label("bonemeal-5x5-growth"), description("bonemeal-5x5-growth"))
                 .integer(path("colossal-min-height"), label("colossal-min-height"), description("colossal-min-height"), 32, 120, 1)
                 .integer(path("colossal-max-height"), label("colossal-max-height"), description("colossal-max-height"), 32, 120, 1)
                 .integer(path("colossal-canopy-radius"), label("colossal-canopy-radius"), description("colossal-canopy-radius"), 10, 28, 1)
+                .integer(path("colossal-world-form-percent"), label("colossal-world-form-percent"), description("colossal-world-form-percent"), 0, 100, 10)
                 .toggle(path("glowstone-growth"), label("glowstone-growth"), description("glowstone-growth"))
                 .integer(path("glowstone-xp-cost"), label("glowstone-xp-cost"), description("glowstone-xp-cost"),
                         0, TreeSettings.MAX_GLOWSTONE_XP_COST, 10)
@@ -174,7 +176,12 @@ final class TreeSettingsEditor {
                 .toggle(path("spruce-ground"), label("spruce-ground"), description("spruce-ground"))
                 .toggle(path("spruce-snow"), label("spruce-snow"), description("spruce-snow"))
                 .toggle(path("spruce-snow-cold-only"), label("spruce-snow-cold-only"), description("spruce-snow-cold-only"))
-                .toggle(path("fire-protect-crowns"), label("fire-protect-crowns"), description("fire-protect-crowns"))
+                .toggle(path("pale-oak-hearts"), label("pale-oak-hearts"), description("pale-oak-hearts"))
+                .toggle(path("pale-oak-hearts-in-planted-trees"), label("pale-oak-hearts-in-planted-trees"), description("pale-oak-hearts-in-planted-trees"))
+                .decimal(path("pale-oak-heart-planted-percent"), label("pale-oak-heart-planted-percent"), description("pale-oak-heart-planted-percent"), 0.0, 100.0, 0.5)
+                .decimal(path("pale-oak-heart-generated-percent"), label("pale-oak-heart-generated-percent"), description("pale-oak-heart-generated-percent"), 0.0, 100.0, 0.5)
+                .toggle(path("jungle-cocoa"), label("jungle-cocoa"), description("jungle-cocoa"))
+                .decimal(path("jungle-cocoa-percent"), label("jungle-cocoa-percent"), description("jungle-cocoa-percent"), 0.0, 100.0, 5.0)                .toggle(path("fire-protect-crowns"), label("fire-protect-crowns"), description("fire-protect-crowns"))
                 .integer(path("garden-regrowth-seconds"), label("garden-regrowth-seconds"), description("garden-regrowth-seconds"),
                         10, 86_400, 1)
                 .section(SECTION_ID, "CustomTrees", lang.ref("settings.section-description"), PERMISSION, this::afterSave);
@@ -183,12 +190,14 @@ final class TreeSettingsEditor {
     /** Names of all settings in the Core menu (their label/description keys live under settings.&lt;name&gt; in lang/*.yml). */
     static final List<String> SETTING_NAMES = List.of(
             "spruce-ground", "spruce-snow", "spruce-snow-cold-only",
+            "pale-oak-hearts", "pale-oak-hearts-in-planted-trees", "pale-oak-heart-planted-percent",
+            "pale-oak-heart-generated-percent", "jungle-cocoa", "jungle-cocoa-percent",
             "custom-player-grown-trees", "connected-shrubs-and-hedges", "replace-generated-trees",
             "replacement-chance", "generated-tree-scan-depth", "new-chunk-post-processing",
             "new-chunk-post-process-delay-ticks", "giant-3x3-saplings", "natural-3x3-growth", "bonemeal-3x3-growth",
-            "giant-min-height", "giant-max-height", "giant-canopy-radius", "colossal-5x5-saplings",
+            "giant-min-height", "giant-max-height", "giant-canopy-radius", "giant-world-form-percent", "colossal-5x5-saplings",
             "natural-5x5-growth", "bonemeal-5x5-growth", "colossal-min-height", "colossal-max-height",
-            "colossal-canopy-radius", "glowstone-growth", "glowstone-xp-cost", "glowstone-leaves-per-block",
+            "colossal-canopy-radius", "colossal-world-form-percent", "glowstone-growth", "glowstone-xp-cost", "glowstone-leaves-per-block",
             "glowstone-max-blocks", "glowstone-dark-light-level", "glowstone-growth-cooldown-seconds",
             "glowstone-growth-daily-limit", "coal-growth", "coal-growth-cooldown-seconds",
             "coal-growth-daily-limit", "coal-costs.normal", "coal-costs.medium", "coal-costs.giant",

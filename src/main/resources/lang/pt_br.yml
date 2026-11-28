@@ -88,6 +88,7 @@ validation:
   giant-canopy-radius: Raio gigante deve estar entre {min} e {max}.
   colossal-heights: Alturas colossais devem satisfazer {min} <= min <= máx <= {max}.
   colossal-canopy-radius: O raio colossal deve estar entre {min} e {max}.
+  world-form-percent: "{setting} deve estar entre {min} e {max}."
   glowstone-xp-cost: O custo da pedra brilhante deve estar entre {min} e {max}.
   generated-tree-scan-depth: A profundidade gerada deve estar entre {min} e {max}.
   glowstone-leaves-per-block: As folhas por bloco devem estar entre {min} e {max}.
@@ -122,6 +123,27 @@ settings:
   spruce-snow-cold-only:
     label: Neve de abeto só em locais frios
     description: Desativar para permitir neve decorativa em torno de abetos em biomas quentes também.
+  pale-oak-hearts:
+    label: "Carvalho-pálido: corações de rangente"
+    description: "Troncos de carvalho-pálido podem ter corações de rangente. Um coração faz um rangente aparecer perto da árvore à noite."
+  pale-oak-hearts-in-planted-trees:
+    label: "Carvalho-pálido: corações em árvores plantadas"
+    description: "Desligado: só carvalhos-pálidos de chunks recém-gerados recebem corações."
+  pale-oak-heart-planted-percent:
+    label: "Carvalho-pálido: chance de coração plantadas (%)"
+    description: "Chance por coração possível em árvores de mudas (no máximo um por bloco de largura do tronco)."
+  pale-oak-heart-generated-percent:
+    label: "Carvalho-pálido: chance de coração geradas (%)"
+    description: "Chance por coração possível em árvores de chunks recém-gerados."
+  jungle-cocoa:
+    label: "Selva: cacau"
+    description: "Árvores da selva de todos os tamanhos podem ter cacau na parte baixa do tronco."
+  jungle-cocoa-percent:
+    label: "Selva: chance de cacau (%)"
+    description: "Chance de uma árvore da selva ter cacau (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Selva: cacau por largura do tronco"
+    description: "Máximo de cacaus por bloco de largura do tronco (1 a 16)."
   applied: <green>CustomTrees configurações aplicadas.
   rejected: '<red>Combinação inválida: {error} - os valores anteriores foram restaurados.'
   section-description: Crescimento de árvores, geração mundial, custos com catalisadores, marcadores de fogo e crescimento
@@ -166,6 +188,9 @@ settings:
   giant-canopy-radius:
     label: 'Gigante: raio da coroa'
     description: Raio da coroa em blocos
+  giant-world-form-percent:
+    label: "Gigante: parcela da forma árvore do mundo"
+    description: "Porcentagem dos gigantes 3x3 que crescem como uma pequena árvore do mundo (0 a 100)"
   colossal-5x5-saplings:
     label: Colossi de 5×5
     description: 5×5 mudas criam árvores colossais
@@ -184,6 +209,9 @@ settings:
   colossal-canopy-radius:
     label: 'Colosso: raio da coroa'
     description: Raio da coroa em blocos
+  colossal-world-form-percent:
+    label: "Colosso: parcela da forma árvore do mundo"
+    description: "Porcentagem dos colossos 5x5 que crescem como uma pequena árvore do mundo (0 a 100)"
   glowstone-growth:
     label: Árvores luminosas (pó de pedra brilhante)
     description: Botão direito do mouse com pó de pedra brilhante cresce uma árvore luminosa protegida
@@ -939,6 +967,8 @@ switch-names:
   coal: "Árvores de carvão"
   spruce-ground: "Chão de floresta de pinheiros"
   spruce-snow: "Neve sob pinheiros"
+  pale-oak-hearts: "Corações de rangente nos carvalhos-pálidos"
+  jungle-cocoa: "Cacau nas árvores da selva"
   fire-trunks: "Troncos à prova de fogo"
   fire-crowns: "Copas à prova de fogo"
   biome-profiles: "Perfis de bioma"
@@ -975,6 +1005,8 @@ switches:
   coal: "Árvores instantâneas com carvão"
   spruce-ground: "Podzol e terra grossa em volta de grandes pinheiros"
   spruce-snow: "Camada de neve em volta de grandes pinheiros"
+  pale-oak-hearts: "Troncos de carvalho-pálido podem ter um coração de rangente"
+  jungle-cocoa: "Cacau nos troncos das árvores da selva"
   fire-trunks: "Troncos novos ignoram o fogo"
   fire-crowns: "Copas novas ignoram o fogo"
   biome-profiles: "Perfis de bioma da seção biome-profiles"

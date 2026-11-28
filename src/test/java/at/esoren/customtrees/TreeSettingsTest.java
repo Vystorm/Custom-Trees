@@ -59,6 +59,28 @@ class TreeSettingsTest {
         assertEquals(0, settings.coalGrowthCooldownSeconds());
         assertEquals(0, settings.coalGrowthDailyLimit());
         assertTrue(settings.enables("world", World.Environment.NORMAL));
+        assertEquals(50, settings.giantWorldFormPercent());
+        assertEquals(50, settings.colossalWorldFormPercent());
+        assertEquals(50, yaml.getInt("settings.giant-world-form-percent"), "documented in config.yml");
+        assertEquals(50, yaml.getInt("settings.colossal-world-form-percent"), "documented in config.yml");
+    }
+
+    @Test
+    void worldFormSharesDefaultToHalfAndStayWithinZeroToHundred() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        TreeSettings defaults = TreeSettings.load(yaml);
+        assertEquals(50, defaults.giantWorldFormPercent(), "an old config without the key gets half");
+        assertEquals(50, defaults.colossalWorldFormPercent());
+        yaml.set("settings.giant-world-form-percent", 0);
+        yaml.set("settings.colossal-world-form-percent", 100);
+        TreeSettings set = TreeSettings.load(yaml);
+        assertEquals(0, set.giantWorldFormPercent());
+        assertEquals(100, set.colossalWorldFormPercent());
+        yaml.set("settings.giant-world-form-percent", 101);
+        org.junit.jupiter.api.Assertions.assertThrows(TreeSettingsException.class, () -> TreeSettings.load(yaml));
+        yaml.set("settings.giant-world-form-percent", 0);
+        yaml.set("settings.colossal-world-form-percent", -1);
+        org.junit.jupiter.api.Assertions.assertThrows(TreeSettingsException.class, () -> TreeSettings.load(yaml));
     }
 
     @Test

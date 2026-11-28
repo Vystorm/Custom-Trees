@@ -44,11 +44,41 @@ class PaperCompatTest {
     }
 
     @Test void portableClassesInitializeOnBothApis() throws Exception {
-        for (String name : new String[]{"WorldTreeGrowth", "TreeFireGuard", "GeneratedTreeScanner"})
+        for (String name : new String[]{"WorldTreeGrowth", "TreeFireGuard", "GeneratedTreeScanner", "TreeExtras", "GeneratedTreeListener"})
             Class.forName("at.esoren.customtrees." + name);
         assertTrue(GeneratedTreeScanner.SOILS.contains(Material.GRASS_BLOCK));
         assertEquals(WorldTreeGrowth.Fit.SKIP,
                 WorldTreeGrowth.fit(Material.CHEST, false, false, Material.OAK_SAPLING, false, false));
+    }
+
+    @Test void creakingHeartsOnlyWhereTheServerHasTheBlock() {
+        boolean present = Material.matchMaterial("CREAKING_HEART") != null;
+        assertEquals(present, PaperCompat.CREAKING_HEART != null);
+        assertEquals(ServerCompat.hasClass("org.bukkit.block.data.type.CreakingHeart$State"),
+                PaperCompat.hearts().getClass().getSimpleName().equals("ModernHearts"));
+        // A trunk view with logs everywhere: without the block (Paper 1.20.6) no heart is planned and nothing fails.
+        TreeExtras.View view = new TreeExtras.View() {
+            @Override public Material type(int x, int y, int z) { return Material.OAK_LOG; }
+            @Override public boolean own(int x, int y, int z) { return true; }
+            @Override public boolean upright(int x, int y, int z) { return true; }
+        };
+        var blocks = java.util.List.of(new Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos(0, 70, 0));
+        assertTrue(TreeExtras.hearts(view, blocks, new TreeExtras.Trunk(0, 0, 1, 64), 100, 1, new java.util.Random(1), null).isEmpty());
+        if (!present) {
+            assertTrue(TreeExtras.hearts(view, blocks, new TreeExtras.Trunk(0, 0, 1, 64), 100, 1, new java.util.Random(1),
+                    PaperCompat.CREAKING_HEART).isEmpty());
+            assertFalse(TreeExtras.paleWood(Material.matchMaterial("PALE_OAK_LOG")));
+        }
+        assertSame(TreeExtras.Placed.NONE, TreeExtras.decorate(view, blocks, new TreeExtras.Trunk(0, 0, 1, 64), Material.OAK_LOG,
+                true, TreeExtras.Options.DEFAULTS, new java.util.Random(1), 1, null));
+    }
+
+    @Test void legacyHeartsAreUprightPlainBlocks() {
+        Material material = mock(Material.class);
+        org.bukkit.block.data.Orientable data = mock(org.bukkit.block.data.Orientable.class);
+        when(material.createBlockData()).thenReturn(data);
+        assertSame(data, PaperCompat.selectHearts(false).heart(material));
+        verify(data).setAxis(org.bukkit.Axis.Y);
     }
 
     @Test void unavailableCollectionEntriesSurviveSaving() {

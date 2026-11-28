@@ -44,7 +44,10 @@ record TreeSettings(
         boolean fireProtectCrowns,
         boolean spruceGround,
         boolean spruceSnow,
-        boolean spruceSnowColdOnly
+        boolean spruceSnowColdOnly,
+        int giantWorldFormPercent,
+        int colossalWorldFormPercent,
+        TreeExtras.Options extras
 ) {
     static final int MIN_SCAN_DEPTH = 24;
     static final int MAX_SCAN_DEPTH = 160;
@@ -55,6 +58,7 @@ record TreeSettings(
     TreeSettings {
         enabledWorlds = Set.copyOf(enabledWorlds);
         Objects.requireNonNull(coalGrowthCosts, "coalGrowthCosts");
+        Objects.requireNonNull(extras, "extras");
     }
 
     static TreeSettings load(FileConfiguration config) {
@@ -157,7 +161,23 @@ record TreeSettings(
                 config.getBoolean("settings.fire-protect-crowns", false),
                 config.getBoolean("settings.spruce-ground", true),
                 config.getBoolean("settings.spruce-snow", true),
-                config.getBoolean("settings.spruce-snow-cold-only", true));
+                config.getBoolean("settings.spruce-snow-cold-only", true),
+                worldFormPercent(config, "giant"),
+                worldFormPercent(config, "colossal"),
+                TreeExtras.Options.read(config));
+    }
+
+    /** Default share of the world form among 3x3 giants and 5x5 colossi, in percent. */
+    static final int DEFAULT_WORLD_FORM_PERCENT = 50;
+
+    /** {@code settings.<size>-world-form-percent}: 0 = only the existing forms, 100 = only the world form. */
+    private static int worldFormPercent(FileConfiguration config, String size) {
+        int percent = config.getInt("settings." + size + "-world-form-percent", DEFAULT_WORLD_FORM_PERCENT);
+        if (percent < 0 || percent > 100) {
+            throw new TreeSettingsException("validation.world-form-percent", "setting", size + "-world-form-percent",
+                    "min", 0, "max", 100);
+        }
+        return percent;
     }
 
     private static void validateCatalystLimit(String catalyst, int cooldown, int dailyLimit) {

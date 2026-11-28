@@ -88,6 +88,7 @@ validation:
   giant-canopy-radius: gigante-canopia-radio deve essere tra {min} e {max}.
   colossal-heights: Le altezze di colossa devono soddisfare {min} <= min <= max <= {max}.
   colossal-canopy-radius: colossal-canopy-radius deve essere tra {min} e {max}.
+  world-form-percent: "{setting} deve essere tra {min} e {max}."
   glowstone-xp-cost: glowstone-xp-cost deve essere tra {min} e {max}.
   generated-tree-scan-depth: La profondità generata deve essere compresa tra {min} e {max}.
   glowstone-leaves-per-block: glowstone-leaves-per-block deve essere tra {min} e {max}.
@@ -122,6 +123,27 @@ settings:
   spruce-snow-cold-only:
     label: Spruce neve solo in località fredde
     description: Disabilitare per permettere la neve decorativa intorno a abeti in biomi caldi troppo.
+  pale-oak-hearts:
+    label: "Quercia pallida: cuori di scricchio"
+    description: "I tronchi di quercia pallida possono portare cuori di scricchio. Un cuore fa comparire uno scricchio vicino all'albero di notte."
+  pale-oak-hearts-in-planted-trees:
+    label: "Quercia pallida: cuori negli alberi piantati"
+    description: "Disattivato: solo le querce pallide dei chunk appena generati ricevono cuori."
+  pale-oak-heart-planted-percent:
+    label: "Quercia pallida: probabilità cuore piantati (%)"
+    description: "Probabilità per ogni cuore possibile negli alberi cresciuti da arboscelli (al massimo uno per blocco di larghezza del tronco)."
+  pale-oak-heart-generated-percent:
+    label: "Quercia pallida: probabilità cuore generati (%)"
+    description: "Probabilità per ogni cuore possibile negli alberi dei chunk appena generati."
+  jungle-cocoa:
+    label: "Giungla: baccelli di cacao"
+    description: "Gli alberi della giungla di ogni dimensione possono portare baccelli sulla parte bassa del tronco."
+  jungle-cocoa-percent:
+    label: "Giungla: probabilità cacao (%)"
+    description: "Probabilità che un albero della giungla porti cacao (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Giungla: cacao per larghezza del tronco"
+    description: "Numero massimo di baccelli per blocco di larghezza del tronco (da 1 a 16)."
   applied: <green>CustomTrees impostazioni applicate.
   rejected: '<red>Combinazione non valida: {error} – i valori precedenti sono stati ripristinati.'
   section-description: Crescita dell'albero, generazione mondiale, costi catalizzanti, marcatori di fuoco e ricrescita del
@@ -166,6 +188,9 @@ settings:
   giant-canopy-radius:
     label: 'Gigante: raggio corona'
     description: Radio della corona in blocchi
+  giant-world-form-percent:
+    label: "Gigante: quota forma albero del mondo"
+    description: "Percentuale dei giganti 3x3 che crescono come piccolo albero del mondo (da 0 a 100)"
   colossal-5x5-saplings:
     label: Colossi da 5×5
     description: 5×5 zaffiri creano alberi colossali
@@ -184,6 +209,9 @@ settings:
   colossal-canopy-radius:
     label: 'Colosso: raggio corona'
     description: Radio della corona in blocchi
+  colossal-world-form-percent:
+    label: "Colosso: quota forma albero del mondo"
+    description: "Percentuale dei colossi 5x5 che crescono come piccolo albero del mondo (da 0 a 100)"
   glowstone-growth:
     label: Alberi luminosi (polvere di pietra)
     description: Fare clic con la polvere di lapide cresce un albero luminoso protetto
@@ -947,6 +975,8 @@ switch-names:
   coal: "Alberi di carbone"
   spruce-ground: "Suolo della foresta di abeti"
   spruce-snow: "Neve sotto gli abeti"
+  pale-oak-hearts: "Cuori di scricchio nelle querce pallide"
+  jungle-cocoa: "Cacao sugli alberi della giungla"
   fire-trunks: "Tronchi ignifughi"
   fire-crowns: "Chiome ignifughe"
   biome-profiles: "Profili di bioma"
@@ -983,6 +1013,8 @@ switches:
   coal: "Alberi istantanei con il carbone"
   spruce-ground: "Podzol e terra grossolana intorno ai grandi abeti"
   spruce-snow: "Strato di neve intorno ai grandi abeti"
+  pale-oak-hearts: "I tronchi di quercia pallida possono portare un cuore di scricchio"
+  jungle-cocoa: "Baccelli di cacao sui tronchi degli alberi della giungla"
   fire-trunks: "I nuovi tronchi ignorano il fuoco"
   fire-crowns: "Le nuove chiome ignorano il fuoco"
   biome-profiles: "Profili di bioma dalla sezione biome-profiles"

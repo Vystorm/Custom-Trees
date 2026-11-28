@@ -23,6 +23,23 @@ settings:
   spruce-snow: true
   # Set false for decorative snow around spruces in warm biomes too.
   spruce-snow-cold-only: true
+  # Creaking hearts in pale oak trunks. A heart lets a creaking appear near that tree at night, also next to player
+  # builds. Every possible heart is rolled on its own: at most 1 per block of trunk width (1x1 one, 2x2 two, 3x3
+  # three, 5x5 five, 10x10 world trees ten). The heart sits in the trunk with pale oak logs above and below it, as in
+  # vanilla. Set false for no hearts from CustomTrees (hearts vanilla generated stay).
+  pale-oak-hearts: true
+  # Also in pale oaks that players grow from saplings (false = only in trees of newly generated chunks).
+  pale-oak-hearts-in-planted-trees: true
+  # Chance per possible heart in percent (0 to 100, decimals allowed): trees grown from saplings, trees in new chunks.
+  pale-oak-heart-planted-percent: 1.0
+  pale-oak-heart-generated-percent: 1.0
+  # Cocoa pods on the lower trunk of jungle trees of every size. Chance per tree in percent (vanilla jungle trees:
+  # 20); a tree that gets cocoa carries a pod on about every fourth open side of its lowest logs, at most
+  # jungle-cocoa-max-per-width pods per block of trunk width (1 to 16). Set false to keep the cocoa of earlier versions
+  # (only on some single and 2x2 jungle trees); jungle-cocoa-percent 0 grows jungle trees without cocoa.
+  jungle-cocoa: true
+  jungle-cocoa-percent: 20.0
+  jungle-cocoa-max-per-width: 4
   # Exact markers are recorded only for newly generated custom trees.
   fire-protect-trunks: false
   # Crowns of newly grown trees ignore fire aimed at them (the line above does the same for trunks).
@@ -90,6 +107,14 @@ settings:
   natural-5x5-growth: true
   # Bone meal on a 5x5 square grows the colossus at once.
   bonemeal-5x5-growth: true
+
+  # World form: 3x3 giants and 5x5 colossi may grow as a smaller copy of their species' 10x10 world tree (spruce with
+  # drooping tiers, oak with a broad dome, and so on) instead of the usual shapes. Share in percent per size:
+  # 0 = only the usual shapes, 100 = only the world form. Which squares get it depends on their place in the world,
+  # so the same square at the same spot always grows the same tree and neighbouring squares differ. A biome profile
+  # or a tagged sapling with a fixed crown form keeps the usual shapes. Height and crown follow the settings above.
+  giant-world-form-percent: 50
+  colossal-world-form-percent: 50
 
   # Right-clicking a sapling with glowstone dust grows a protected luminous
   # variant. One dust and this many spendable XP points are consumed. Glowstone

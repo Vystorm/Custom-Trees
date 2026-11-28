@@ -18,9 +18,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -110,6 +112,8 @@ final class ForestRegrowth {
         int side = maxX - minX + 1;
         boolean square = side == maxZ - minZ + 1 && bottom.size() == side * side;
         if (square && (side == 1 || side == 2 || side == 3 || side == 5)) return List.copyOf(bottom);
+        List<Long> core = trunkCore(logs, minY);
+        if (!core.isEmpty()) return core;
         if (side > 5 || maxZ - minZ + 1 > 5) return List.of();
         double cx = (minX + maxX) / 2.0, cz = (minZ + maxZ) / 2.0;
         long best = bottom.getFirst();
@@ -119,6 +123,70 @@ final class ForestRegrowth {
             if (d < bestDist) { bestDist = d; best = pos; }
         }
         return List.of(best);
+    }
+
+    /** Lowest log layers that must hold the whole square for {@link #trunkCore}. */
+    static final int CORE_LAYERS = 6;
+    /** How far up {@link #trunkCore} measures the columns of a square. */
+    private static final int CORE_SEARCH = 12;
+
+    /**
+     * Roots or a flare spread on the lowest layer (world-form giants and colossi, giants with a root flare): the trunk
+     * is a square that is wood in each of the lowest {@link #CORE_LAYERS} layers. A full 5x5 wins, then a round 5x5
+     * (corners may be missing, as on a colossus' round trunk), then a 3x3; among several squares of one size the one
+     * whose columns reach highest wins, then the one nearest the middle of the lowest layer. Empty when there is none.
+     */
+    private static List<Long> trunkCore(Collection<Long> logs, int minY) {
+        List<Set<Long>> layers = new ArrayList<>(CORE_SEARCH);
+        for (int i = 0; i < CORE_SEARCH; i++) layers.add(new HashSet<>());
+        for (long pos : logs) {
+            int dy = TimberScanner.y(pos) - minY;
+            if (dy >= 0 && dy < CORE_SEARCH) layers.get(dy).add(TimberScanner.pack(TimberScanner.x(pos), 0, TimberScanner.z(pos)));
+        }
+        Set<Long> bottom = layers.getFirst();
+        double cx = 0, cz = 0;
+        for (long column : bottom) { cx += TimberScanner.x(column) + .5; cz += TimberScanner.z(column) + .5; }
+        cx /= bottom.size(); cz /= bottom.size();
+        for (int shape = 0; shape < 3; shape++) {
+            int k = shape < 2 ? 5 : 3;
+            boolean round = shape == 1;
+            long best = Long.MIN_VALUE;
+            int bestHeight = -1;
+            double bestDist = Double.MAX_VALUE;
+            for (long corner : bottom) {
+                int x0 = TimberScanner.x(corner) - (round ? 1 : 0), z0 = TimberScanner.z(corner);
+                int height = 0;
+                boolean trunk = true;
+                for (int dx = 0; dx < k && trunk; dx++) for (int dz = 0; dz < k; dz++) {
+                    if (round && (dx == 0 || dx == k - 1) && (dz == 0 || dz == k - 1)) continue;
+                    int run = run(layers, x0 + dx, z0 + dz, 1);
+                    if (run < CORE_LAYERS) { trunk = false; break; }
+                    height += run;
+                }
+                if (!trunk) continue;
+                double d = Math.pow(x0 + k / 2.0 - cx, 2) + Math.pow(z0 + k / 2.0 - cz, 2);
+                if (height > bestHeight || height == bestHeight && d < bestDist) { bestHeight = height; bestDist = d; best = pack(x0, z0); }
+            }
+            if (best == Long.MIN_VALUE) continue;
+            List<Long> spots = new ArrayList<>(k * k);
+            for (int dx = 0; dx < k; dx++) for (int dz = 0; dz < k; dz++)
+                spots.add(TimberScanner.pack(TimberScanner.x(best) + dx, minY, TimberScanner.z(best) + dz));
+            return List.copyOf(spots);
+        }
+        return List.of();
+    }
+
+    private static long pack(int x, int z) { return TimberScanner.pack(x, 0, z); }
+
+    /** Number of layers from the bottom in which the k x k square at (x0, z0) is all wood. */
+    private static int run(List<Set<Long>> layers, int x0, int z0, int k) {
+        int run = 0;
+        for (Set<Long> layer : layers) {
+            for (int dx = 0; dx < k; dx++) for (int dz = 0; dz < k; dz++)
+                if (!layer.contains(TimberScanner.pack(x0 + dx, 0, z0 + dz))) return run;
+            run++;
+        }
+        return run;
     }
 
     private void tick() {

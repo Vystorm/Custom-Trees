@@ -29,6 +29,8 @@ enum Feature {
     COAL("settings.coal-growth", true, null),
     SPRUCE_GROUND("settings.spruce-ground", true, null),
     SPRUCE_SNOW("settings.spruce-snow", true, null),
+    PALE_OAK_HEARTS("settings.pale-oak-hearts", true, null),
+    JUNGLE_COCOA("settings.jungle-cocoa", true, null),
     FIRE_TRUNKS("settings.fire-protect-trunks", false, null),
     FIRE_CROWNS("settings.fire-protect-crowns", false, null),
     BIOME_PROFILES("settings.biome-profiles", true, null),

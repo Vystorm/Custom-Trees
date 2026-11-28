@@ -34,6 +34,22 @@ class ForestRegrowthTest {
     }
 
     @Test
+    void givenSquareTrunkWithRootsOnTheLowestLayers_whenSpots_thenTheTrunkSquareIsPlanted() {
+        List<Long> logs = new ArrayList<>(trunk(3, 64, 20));
+        for (int step = 2; step <= 6; step++) { // two roots running out on the ground, rising towards the trunk
+            for (int dy = 0; dy < 7 - step; dy++) logs.add(TimberScanner.pack(11 + step, 64 + dy, 21));
+            logs.add(TimberScanner.pack(11 - step, 64, 20 + step % 2));
+        }
+        List<Long> spots = ForestRegrowth.spots(logs);
+        assertEquals(9, spots.size());
+        assertTrue(spots.stream().allMatch(p -> TimberScanner.y(p) == 64
+                && TimberScanner.x(p) >= 10 && TimberScanner.x(p) <= 12 && TimberScanner.z(p) >= 20 && TimberScanner.z(p) <= 22));
+        List<Long> colossus = new ArrayList<>(trunk(5, 64, 30));
+        for (int step = 1; step <= 8; step++) colossus.add(TimberScanner.pack(14 + step, 64, 22));
+        assertEquals(25, ForestRegrowth.spots(colossus).size());
+    }
+
+    @Test
     void givenUnevenBottom_whenSpots_thenOneSaplingNearTheCentre() {
         List<Long> logs = new ArrayList<>(trunk(1, 64, 5));
         logs.add(TimberScanner.pack(11, 64, 20)); // a root sticking out on the lowest layer

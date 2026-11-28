@@ -592,12 +592,86 @@ class CoreIntegrationTest {
     @Test
     void largestFormationWinsOnClick() {
         try (Fixture f = new Fixture()) {
+            // The usual shapes only, so the builder call shows which formation won (the world form at this spot is
+            // covered by the world-form tests).
+            f.config.set("settings.colossal-world-form-percent", 0);
+            f.settings.set(TreeSettings.load(f.config));
             saplings(f, -4, -4, 5);
             f.stages.fire(f.click(Material.BONE_MEAL));
             f.runTasks();
             verify(f.builder).buildColossal(eq(at(-4, 64, -4)), anyInt(), anyInt(), anyInt());
             verify(f.builder, never()).buildGiant(any(), anyInt(), anyInt(), anyInt());
             verify(f.builder, never()).buildNormal(any());
+        }
+    }
+
+    @Test
+    void aZeroShareKeepsTheExistingGiantsAndColossi() {
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.giant-world-form-percent", 0);
+            f.config.set("settings.colossal-world-form-percent", 0);
+            f.settings.set(TreeSettings.load(f.config));
+            saplings(f, -4, -4, 5);
+            when(f.world.getSeed()).thenReturn(8_765_432_109L);
+            when(f.world.getGameTime()).thenReturn(48_000L);
+            f.stages.fire(f.click(Material.BONE_MEAL));
+            f.runTasks();
+            verify(f.builder).buildColossal(eq(at(-4, 64, -4)), eq(52), eq(68), eq(17));
+            // Core's generator gets the same random stream as in 1.47.2 (seed from place and game time), so the
+            // usual shapes come out block for block as before.
+            long seed = 8_765_432_109L ^ (-2 * 341873128712L) ^ (-2 * 132897987541L) ^ 0L ^ (48_000L * 5L);
+            assertEquals(1, f.randoms.size());
+            assertEquals(new java.util.Random(seed).nextLong(), f.randoms.getFirst().nextLong());
+        }
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.giant-world-form-percent", 0);
+            f.settings.set(TreeSettings.load(f.config));
+            saplings(f, -2, -2, 3);
+            f.stages.fire(f.click(Material.BONE_MEAL));
+            f.runTasks();
+            verify(f.builder).buildGiant(eq(at(-2, 64, -2)), eq(36), eq(48), eq(11));
+        }
+    }
+
+    @Test
+    void aFullShareGrowsTheWorldFormThroughTheProtectionEvent() {
+        for (int width : new int[]{3, 5}) {
+            try (Fixture f = new Fixture()) {
+                f.config.set("settings.giant-world-form-percent", 100);
+                f.config.set("settings.colossal-world-form-percent", 100);
+                f.smallTrees();
+                f.leafData();
+                int origin = -(width / 2);
+                saplings(f, origin, origin, width);
+                f.stages.fire(f.click(Material.BONE_MEAL));
+                f.runTasks();
+                verify(f.builder, never()).buildGiant(any(), anyInt(), anyInt(), anyInt());
+                verify(f.builder, never()).buildColossal(any(), anyInt(), anyInt(), anyInt());
+                assertEquals(1, f.growEvents.size(), "claim plugins see the world form like any tree");
+                int top = 64 + (width == 3 ? 22 : 36);
+                for (int x = origin; x < origin + width; x++) for (int z = origin; z < origin + width; z++)
+                    assertEquals(Material.OAK_LOG, f.updated.get(at(x, 64, z)), "the trunk stands on the square");
+                assertTrue(f.updated.keySet().stream().allMatch(pos -> pos.y() >= 64 && pos.y() < top), "within the height limit");
+                assertTrue(f.updated.values().stream().filter(m -> m == Material.OAK_LEAVES).count() > 100, "with a crown");
+                verify(f.leaves, org.mockito.Mockito.atLeastOnce()).setPersistent(false);
+            }
+        }
+    }
+
+    @Test
+    void theWorldFormIsChosenByPlaceAndAlwaysTheSameThere() {
+        Map<StructurePos, Material> first = null;
+        for (int round = 0; round < 2; round++) {
+            try (Fixture f = new Fixture()) {
+                f.config.set("settings.giant-world-form-percent", 100);
+                f.smallTrees();
+                when(f.world.getGameTime()).thenReturn(round * 123_457L); // existing giants vary with the game time
+                saplings(f, -1, -1, 3);
+                f.stages.fire(f.click(Material.BONE_MEAL));
+                f.runTasks();
+                if (first == null) first = new LinkedHashMap<>(f.updated);
+                else assertEquals(first, f.updated, "same square, same place, same tree");
+            }
         }
     }
 
@@ -638,6 +712,119 @@ class CoreIntegrationTest {
         }
     }
 
+    // ------------------------------------------------------------------ creaking hearts and cocoa (1.49.0)
+
+    private static final Material PALE_SAPLING = Material.valueOf("PALE_OAK_SAPLING");
+    private static final Material PALE_LOG = Material.valueOf("PALE_OAK_LOG");
+    private static final Material HEART = Material.valueOf("CREAKING_HEART");
+
+    /** Block data stand-ins for the blocks the world form and the hearts create. */
+    private static void paleData(Fixture f) {
+        org.bukkit.block.data.type.CreakingHeart heart = mock(org.bukkit.block.data.type.CreakingHeart.class);
+        when(heart.getMaterial()).thenReturn(HEART);
+        f.bukkit.when(() -> Bukkit.createBlockData(HEART)).thenReturn(heart);
+        Material moss = Material.valueOf("PALE_HANGING_MOSS");
+        org.bukkit.block.data.type.HangingMoss hanging = mock(org.bukkit.block.data.type.HangingMoss.class);
+        when(hanging.getMaterial()).thenReturn(moss);
+        f.bukkit.when(() -> Bukkit.createBlockData(moss)).thenReturn(hanging);
+    }
+
+    @Test
+    void plantedPaleOaksGetTheirHeartsThroughTheGrowEvent() {
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.pale-oak-heart-planted-percent", 100.0);
+            f.settings.set(TreeSettings.load(f.config));
+            paleData(f);
+            f.types.put(at(0, 64, 0), PALE_SAPLING);
+            Map<StructurePos, Material> tree = new LinkedHashMap<>();
+            for (int y = 64; y < 72; y++) tree.put(at(0, y, 0), PALE_LOG);
+            tree.put(at(0, 72, 0), Material.valueOf("PALE_OAK_LEAVES"));
+            f.builds(tree);
+            f.stages.fire(f.click(Material.BONE_MEAL));
+            f.runTasks();
+            assertEquals(1, f.growEvents.size());
+            List<BlockState> offered = f.growEvents.getFirst().getBlocks();
+            List<StructurePos> hearts = f.updated.entrySet().stream().filter(e -> e.getValue() == HEART).map(Map.Entry::getKey).toList();
+            assertEquals(1, hearts.size(), "a single trunk: one heart at 100 %");
+            StructurePos heart = hearts.getFirst();
+            assertTrue(heart.y() >= 66 && heart.y() <= 70, "between logs, above the foot rows: " + heart);
+            assertTrue(offered.stream().anyMatch(s -> s.getY() == heart.y() && s.getType() == HEART), "claim plugins see the heart");
+        }
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.pale-oak-heart-planted-percent", 100.0);
+            f.config.set("settings.pale-oak-hearts-in-planted-trees", false);
+            f.settings.set(TreeSettings.load(f.config));
+            paleData(f);
+            f.types.put(at(0, 64, 0), PALE_SAPLING);
+            Map<StructurePos, Material> tree = new LinkedHashMap<>();
+            for (int y = 64; y < 72; y++) tree.put(at(0, y, 0), PALE_LOG);
+            f.builds(tree);
+            f.stages.fire(f.click(Material.BONE_MEAL));
+            f.runTasks();
+            assertFalse(f.updated.containsValue(HEART), "planted trees switched off");
+            assertTrue(f.updated.containsValue(PALE_LOG));
+        }
+    }
+
+    @Test
+    void paleOakWorldFormsCarryOneHeartPerBlockOfWidthAtTheSamePlacesEveryTime() {
+        for (int width : new int[]{3, 5}) {
+            List<StructurePos> first = null;
+            for (int round = 0; round < 2; round++) {
+                try (Fixture f = new Fixture()) {
+                    f.config.set("settings.giant-world-form-percent", 100);
+                    f.config.set("settings.colossal-world-form-percent", 100);
+                    f.config.set("settings.pale-oak-heart-planted-percent", 100.0);
+                    f.smallTrees();
+                    paleData(f);
+                    when(f.world.getGameTime()).thenReturn(round * 98_765L);
+                    int origin = -(width / 2);
+                    for (int dx = 0; dx < width; dx++) for (int dz = 0; dz < width; dz++)
+                        f.types.put(at(origin + dx, 64, origin + dz), PALE_SAPLING);
+                    f.stages.fire(f.click(Material.BONE_MEAL));
+                    f.runTasks();
+                    List<StructurePos> hearts = f.updated.entrySet().stream().filter(e -> e.getValue() == HEART)
+                            .map(Map.Entry::getKey).sorted(Comparator.comparingInt(StructurePos::y)).toList();
+                    assertEquals(width, hearts.size(), width + "x" + width);
+                    for (StructurePos h : hearts) {
+                        assertTrue(TreeExtras.paleWood(f.updated.get(at(h.x(), h.y() + 1, h.z()))), "log above " + h);
+                        assertTrue(TreeExtras.paleWood(f.updated.get(at(h.x(), h.y() - 1, h.z()))), "log below " + h);
+                    }
+                    if (first == null) first = hearts;
+                    else assertEquals(first, hearts, "same square, same place, same hearts");
+                }
+            }
+        }
+    }
+
+    @Test
+    void aPaleOakLeftToVanillaGetsItsHeartInTheVanillaGrowEvent() {
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.custom-player-grown-trees", false);
+            f.config.set("settings.pale-oak-heart-planted-percent", 100.0);
+            f.settings.set(TreeSettings.load(f.config));
+            paleData(f);
+            for (int dx = 0; dx < 2; dx++) for (int dz = 0; dz < 2; dz++) f.types.put(at(dx, 64, dz), PALE_SAPLING);
+            List<BlockState> states = new ArrayList<>();
+            for (int dx = 0; dx < 2; dx++) for (int dz = 0; dz < 2; dz++) for (int y = 64; y < 74; y++) {
+                BlockState state = f.state(at(dx, y, dz));
+                org.bukkit.block.data.Orientable log = mock(org.bukkit.block.data.Orientable.class);
+                when(log.getAxis()).thenReturn(org.bukkit.Axis.Y);
+                when(state.getBlockData()).thenReturn(log);
+                state.setType(PALE_LOG);
+                states.add(state);
+            }
+            when(f.world.getBlockAt(any(org.bukkit.Location.class))).thenAnswer(call -> f.block(0, 64, 0));
+            StructureGrowEvent event = new StructureGrowEvent(new org.bukkit.Location(f.world, 0, 64, 0),
+                    org.bukkit.TreeType.DARK_OAK, false, f.player, states);
+            f.listener.onVanillaTreeAttempt(event);
+            assertFalse(event.isCancelled(), "vanilla grows the tree");
+            long hearts = event.getBlocks().stream().filter(s -> s.getType() == HEART).count();
+            assertEquals(2, hearts, "a 2x2 pale oak: two hearts at 100 %");
+            assertEquals(states.size(), event.getBlocks().size(), "hearts replace planned logs, nothing is added");
+        }
+    }
+
     private static final class Fixture implements AutoCloseable {
         final CustomTreesPlugin plugin = TestCore.plugin();
         final API api = TestCore.api();
@@ -647,6 +834,8 @@ class CoreIntegrationTest {
         final StructureGeneratorInterface structures = mock(StructureGeneratorInterface.class);
         final TreeGenerator builder = mock(TreeGenerator.class);
         final AtomicReference<StructureAccess> access = new AtomicReference<>();
+        /** The random generators handed to the tree generator, in order. */
+        final List<java.util.Random> randoms = new ArrayList<>();
         final Player player = mock(Player.class);
         final UUID playerId = UUID.randomUUID();
         final ItemStack catalyst = mock(ItemStack.class);
@@ -685,6 +874,7 @@ class CoreIntegrationTest {
             when(api.structureGenerator()).thenReturn(structures);
             when(structures.tree(any(), any(), any())).thenAnswer(call -> {
                 access.set(call.getArgument(0));
+                randoms.add(call.getArgument(1));
                 return builder;
             });
             when(player.getGameMode()).thenReturn(GameMode.SURVIVAL);
@@ -775,12 +965,34 @@ class CoreIntegrationTest {
             when(state.getY()).thenReturn(pos.y());
             when(state.getZ()).thenReturn(pos.z());
             doAnswer(call -> { planned.set(call.getArgument(0)); return null; }).when(state).setType(any());
+            doAnswer(call -> { planned.set(((org.bukkit.block.data.BlockData) call.getArgument(0)).getMaterial()); return null; })
+                    .when(state).setBlockData(any());
             when(state.update(true, false)).thenAnswer(call -> {
                 updated.put(pos, planned.get());
                 types.put(pos, planned.get());
                 return true;
             });
             return state;
+        }
+
+        final org.bukkit.block.data.type.Leaves leaves = mock(org.bukkit.block.data.type.Leaves.class);
+
+        /** The lowest giants and colossi the settings allow (every planned block is a mocked block here). */
+        void smallTrees() {
+            config.set("settings.giant-min-height", 20);
+            config.set("settings.giant-max-height", 22);
+            config.set("settings.giant-canopy-radius", 5);
+            config.set("settings.colossal-min-height", 34);
+            config.set("settings.colossal-max-height", 36);
+            config.set("settings.colossal-canopy-radius", 10);
+            settings.set(TreeSettings.load(config));
+        }
+
+        /** Real block data for oak leaves (the world form sets their decay distance). */
+        void leafData() {
+            when(leaves.getMaterial()).thenReturn(Material.OAK_LEAVES);
+            when(leaves.clone()).thenReturn(leaves);
+            bukkit.when(() -> Bukkit.createBlockData(Material.OAK_LEAVES)).thenReturn(leaves);
         }
 
         void runTasks() {

@@ -152,7 +152,7 @@ final class TimberScanner {
             long p = slice.get(i);
             int y = cutY - 1;
             Cell below = view.at(x(p), y, z(p));
-            for (int steps = 0; below != null && family.equals(TimberBlocks.family(below.type())) && steps < 64; steps++) {
+            for (int steps = 0; below != null && TimberBlocks.trunk(family, below.type()) && steps < 64; steps++) {
                 below = view.at(x(p), --y, z(p));
             }
             if (below != null && TimberBlocks.ground(below.type())) grounded = true;
@@ -182,7 +182,7 @@ final class TimberScanner {
                     if (ny >= cutY && withinBounds(nx, ny, nz, ox, oz, cutY, limits)) return Result.rejected(Verdict.OUTSIDE_VIEW);
                     continue;
                 }
-                if (!family.equals(TimberBlocks.family(cell.type()))) continue;
+                if (!TimberBlocks.trunk(family, cell.type())) continue;
                 if (ny < cutY && (ny < cutY - ROOT_DEPTH || sliceColumns.contains(column(nx, nz)) || !exposed(view, nx, ny, nz))) continue;
                 if (!withinBounds(nx, ny, nz, ox, oz, cutY, limits)) {
                     boolean heightOk = ny - cutY <= limits.maxHeight() && ny >= cutY - ROOT_DEPTH;
@@ -289,7 +289,7 @@ final class TimberScanner {
         for (int steps = 0; steps < limits.maxHeight(); steps++) {
             Cell below = view.at(ox, y - 1, oz);
             if (below == null) return Long.MIN_VALUE;
-            if (!family.equals(TimberBlocks.family(below.type()))) break;
+            if (!TimberBlocks.trunk(family, below.type())) break;
             y--;
         }
         Cell under = view.at(ox, y - 1, oz);
@@ -313,7 +313,7 @@ final class TimberScanner {
                 long n = pack(nx, ny, nz);
                 if (seen.contains(n)) continue;
                 Cell cell = view.at(nx, ny, nz);
-                if (cell != null && family.equals(TimberBlocks.family(cell.type()))) { seen.add(n); queue.add(n); }
+                if (cell != null && TimberBlocks.trunk(family, cell.type())) { seen.add(n); queue.add(n); }
             }
         }
         return best != Long.MIN_VALUE ? best : lowest;

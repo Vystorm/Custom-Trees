@@ -89,6 +89,7 @@ validation:
   giant-canopy-radius: Le rayonnement de la canopie géante doit être compris entre {min} et {max}.
   colossal-heights: Les hauteurs colossales doivent satisfaire à {min} <= min <= max <= {max}.
   colossal-canopy-radius: Le rayonnement colossal doit être compris entre {min} et {max}.
+  world-form-percent: "{setting} doit être compris entre {min} et {max}."
   glowstone-xp-cost: Le coût de la pierre-xp doit être compris entre {min} et {max}.
   generated-tree-scan-depth: la profondeur des arbres doit être comprise entre {min} et {max}.
   glowstone-leaves-per-block: Les feuilles de pierre brillante par bloc doivent être comprises entre {min} et {max}.
@@ -123,6 +124,27 @@ settings:
   spruce-snow-cold-only:
     label: Neige d'épinette seulement dans les endroits froids
     description: Désactiver aussi la neige décorative autour des épicéas dans des biomes chauds.
+  pale-oak-hearts:
+    label: "Chêne pâle : cœurs de grinceur"
+    description: "Les troncs de chêne pâle peuvent porter des cœurs de grinceur. Un cœur fait apparaître un grinceur près de l'arbre la nuit."
+  pale-oak-hearts-in-planted-trees:
+    label: "Chêne pâle : cœurs dans les arbres plantés"
+    description: "Désactivé : seuls les chênes pâles des chunks nouvellement générés reçoivent des cœurs."
+  pale-oak-heart-planted-percent:
+    label: "Chêne pâle : chance de cœur plantés (%)"
+    description: "Chance par cœur possible dans les arbres issus de pousses (au plus un par bloc de largeur du tronc)."
+  pale-oak-heart-generated-percent:
+    label: "Chêne pâle : chance de cœur générés (%)"
+    description: "Chance par cœur possible dans les arbres des chunks nouvellement générés."
+  jungle-cocoa:
+    label: "Jungle : cabosses de cacao"
+    description: "Les arbres de la jungle de toutes tailles peuvent porter des cabosses sur le bas du tronc."
+  jungle-cocoa-percent:
+    label: "Jungle : chance de cacao (%)"
+    description: "Chance qu'un arbre de la jungle porte du cacao (vanilla : 20)."
+  jungle-cocoa-max-per-width:
+    label: "Jungle : cacao par largeur de tronc"
+    description: "Nombre maximal de cabosses par bloc de largeur du tronc (1 à 16)."
   applied: <green>CustomTrees réglages appliqués.
   rejected: '<red>Combinaison non valide : {error} – les valeurs précédentes ont été restaurées.'
   section-description: Croissance des arbres, génération mondiale, coûts des catalyseurs, marqueurs de feu et repousse des
@@ -167,6 +189,9 @@ settings:
   giant-canopy-radius:
     label: 'Géant: rayon de la couronne'
     description: Rayon de la couronne en blocs
+  giant-world-form-percent:
+    label: "Géant : part de la forme arbre du monde"
+    description: "Pourcentage des géants 3x3 qui poussent en petit arbre du monde (0 à 100)"
   colossal-5x5-saplings:
     label: Colossi à partir de 5×5
     description: 5×5 jeunes arbres créent des arbres colossaux
@@ -185,6 +210,9 @@ settings:
   colossal-canopy-radius:
     label: 'Colossus: rayon de la couronne'
     description: Rayon de la couronne en blocs
+  colossal-world-form-percent:
+    label: "Colosse : part de la forme arbre du monde"
+    description: "Pourcentage des colosses 5x5 qui poussent en petit arbre du monde (0 à 100)"
   glowstone-growth:
     label: Arbres lumineux (poussières de pierre)
     description: Le clic droit avec la poussière de pierre brillante pousse un arbre lumineux protégé
@@ -960,6 +988,8 @@ switch-names:
   coal: "Arbres au charbon"
   spruce-ground: "Sol de forêt d'épicéas"
   spruce-snow: "Neige sous les épicéas"
+  pale-oak-hearts: "Cœurs de grinceur dans les chênes pâles"
+  jungle-cocoa: "Cacao sur les arbres de la jungle"
   fire-trunks: "Troncs ignifugés"
   fire-crowns: "Cimes ignifugées"
   biome-profiles: "Profils de biome"
@@ -996,6 +1026,8 @@ switches:
   coal: "Arbres instantanés avec du charbon"
   spruce-ground: "Podzol et terre stérile autour des grands sapins"
   spruce-snow: "Couche de neige autour des grands sapins"
+  pale-oak-hearts: "Les troncs de chêne pâle peuvent porter un cœur de grinceur"
+  jungle-cocoa: "Cabosses de cacao sur les troncs des arbres de la jungle"
   fire-trunks: "Les nouveaux troncs ignorent le feu"
   fire-crowns: "Les nouvelles couronnes ignorent le feu"
   biome-profiles: "Profils de biome de la section biome-profiles"

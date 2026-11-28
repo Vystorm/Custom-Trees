@@ -144,10 +144,21 @@ final class GeneratedTreeScanner {
         return new TreeRemoval(base, top, radius);
     }
 
+    /** Cleared blocks of one removal; {@code hearts} = creaking hearts among them (vanilla pale oaks carry some). */
+    record Removed(int blocks, int hearts) {}
+
     /** Clears logs, leaves, vines and cocoa of the measured tree; returns the number of cleared blocks. */
     static int remove(StructureAccess access, TreeRemoval removal, PositionFilter keep) {
+        return removeCounting(access, removal, keep).blocks();
+    }
+
+    /**
+     * Like {@link #remove}, and also clears creaking hearts: they sit inside vanilla pale oak trunks and stayed behind in
+     * the air when the trunk around them was replaced. The count lets the replacement keep them.
+     */
+    static Removed removeCounting(StructureAccess access, TreeRemoval removal, PositionFilter keep) {
         StructurePos base = removal.base().position();
-        int removed = 0;
+        int removed = 0, hearts = 0;
         for (int x = base.x() - removal.radius(); x <= base.x() + removal.radius(); x++) {
             for (int z = base.z() - removal.radius(); z <= base.z() + removal.radius(); z++) {
                 for (int y = base.y(); y <= removal.topY() + CROWN_CLEARANCE; y++) {
@@ -155,16 +166,18 @@ final class GeneratedTreeScanner {
                         continue;
                     }
                     Material material = access.getType(x, y, z);
+                    boolean heart = material != null && material == PaperCompat.CREAKING_HEART;
                     if ((TreeSpecies.isLog(material) || TreeSpecies.isLeaves(material)
-                            || material == Material.VINE || material == Material.COCOA
+                            || material == Material.VINE || material == Material.COCOA || heart
                             || material == PaperCompat.PALE_HANGING_MOSS || material == Material.MANGROVE_PROPAGULE)
                             && !keep.test(x, y, z)) {
                         access.setType(x, y, z, Material.AIR);
                         removed++;
+                        if (heart) hearts++;
                     }
                 }
             }
         }
-        return removed;
+        return new Removed(removed, hearts);
     }
 }

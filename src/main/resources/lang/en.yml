@@ -90,6 +90,7 @@ validation:
   giant-canopy-radius: "giant-canopy-radius must be between {min} and {max}."
   colossal-heights: "Colossal heights must satisfy {min} <= min <= max <= {max}."
   colossal-canopy-radius: "colossal-canopy-radius must be between {min} and {max}."
+  world-form-percent: "{setting} must be between {min} and {max}."
   glowstone-xp-cost: "glowstone-xp-cost must be between {min} and {max}."
   generated-tree-scan-depth: "generated-tree-scan-depth must be between {min} and {max}."
   glowstone-leaves-per-block: "glowstone-leaves-per-block must be between {min} and {max}."
@@ -125,6 +126,27 @@ settings:
   spruce-snow-cold-only:
     label: "Spruce snow only in cold locations"
     description: "Disable to allow decorative snow around spruces in warm biomes too."
+  pale-oak-hearts:
+    label: "Pale oak: creaking hearts"
+    description: "Pale oak trunks may carry creaking hearts. A heart lets a creaking appear near the tree at night."
+  pale-oak-hearts-in-planted-trees:
+    label: "Pale oak: hearts in planted trees"
+    description: "Off: only pale oaks in newly generated chunks get hearts."
+  pale-oak-heart-planted-percent:
+    label: "Pale oak: heart chance planted (%)"
+    description: "Chance per possible heart in trees grown from saplings (at most one per block of trunk width)."
+  pale-oak-heart-generated-percent:
+    label: "Pale oak: heart chance generated (%)"
+    description: "Chance per possible heart in trees of newly generated chunks."
+  jungle-cocoa:
+    label: "Jungle: cocoa pods"
+    description: "Jungle trees of every size may carry cocoa pods on the lower trunk."
+  jungle-cocoa-percent:
+    label: "Jungle: cocoa chance (%)"
+    description: "Chance that a jungle tree carries cocoa (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Jungle: cocoa per trunk width"
+    description: "Most pods on one tree per block of trunk width (1 to 16)."
   applied: "<green>CustomTrees settings applied."
   rejected: "<red>Invalid combination: {error} – the previous values were restored."
   section-description: "Tree growth, world generation, catalyst costs, fire markers and garden regrowth. World selection (enabled-worlds) only in config.yml."
@@ -167,6 +189,9 @@ settings:
   giant-canopy-radius:
     label: "Giant: crown radius"
     description: "Radius of the crown in blocks"
+  giant-world-form-percent:
+    label: "Giant: world form share"
+    description: "Percent of 3x3 giants that grow as a small world tree (0 to 100)"
   colossal-5x5-saplings:
     label: "Colossi from 5×5"
     description: "5×5 saplings create colossal trees"
@@ -185,6 +210,9 @@ settings:
   colossal-canopy-radius:
     label: "Colossus: crown radius"
     description: "Radius of the crown in blocks"
+  colossal-world-form-percent:
+    label: "Colossus: world form share"
+    description: "Percent of 5x5 colossi that grow as a small world tree (0 to 100)"
   glowstone-growth:
     label: "Luminous trees (glowstone dust)"
     description: "Right-clicking with glowstone dust grows a protected luminous tree"
@@ -903,6 +931,8 @@ switch-names:
   coal: "Coal trees"
   spruce-ground: "Spruce forest floor"
   spruce-snow: "Snow under spruces"
+  pale-oak-hearts: "Creaking hearts in pale oaks"
+  jungle-cocoa: "Cocoa on jungle trees"
   fire-trunks: "Fireproof trunks"
   fire-crowns: "Fireproof crowns"
   biome-profiles: "Biome profiles"
@@ -939,6 +969,8 @@ switches:
   coal: "Instant trees grown with coal"
   spruce-ground: "Podzol and coarse dirt around large spruces"
   spruce-snow: "Snow layer around large spruces"
+  pale-oak-hearts: "Pale oak trunks may carry a creaking heart"
+  jungle-cocoa: "Cocoa pods on the trunks of jungle trees"
   fire-trunks: "New trunks ignore fire"
   fire-crowns: "New crowns ignore fire"
   biome-profiles: "Biome profiles from the biome-profiles section"

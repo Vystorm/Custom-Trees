@@ -14,7 +14,9 @@ CustomTrees replaces vanilla tree growth with bigger, more varied trees. Plant o
 ## Features
 
 - **Bigger formations.** One sapling grows a custom tree, a 2x2 square a medium tree, a 3x3 square a giant (36 to 48 blocks, crown radius 11) and a 5x5 square a colossus with a round trunk (52 to 68 blocks, crown radius 17).
+- **World forms for giants and colossi.** About half of the 3x3 giants and 5x5 colossi grow as a smaller copy of their species' 10x10 world tree: a spruce with drooping tiers and a narrow spire, an oak with a low broad dome, a birch as a cluster of white stems, a dark oak with prop roots. The place decides which shape a square gets, so a planted grove mixes both and the same square at the same spot always grows the same tree. The share is set per size (`settings.giant-world-form-percent`, `settings.colossal-world-form-percent`, 0 to 100).
 - **Nine species, four styles each.** Oak, birch, spruce, jungle, acacia, dark oak, mangrove, cherry and pale oak. Every species comes free-standing, forest, wind-bent or as an old tree. Single saplings stay close to the vanilla look; jungle trees get vines and cocoa, cherries hanging blossoms, acacias the odd side fork.
+- **Creaking hearts and cocoa.** Pale oaks can carry creaking hearts in their trunk, at most one per block of trunk width (1x1 one, 2x2 two, up to ten in a world tree), each with 1 % by default. A heart lets a creaking appear near the tree at night, also next to player builds; `settings.pale-oak-hearts: false` turns it off. Jungle trees of every size get cocoa pods on the lower trunk, by default one tree in five as in vanilla.
 - **Shrubs and hedges.** Two or three connected saplings of the same kind become a shrub. Four or more become one continuous hedge, straight, diagonal, around corners or branching, up to 128 saplings.
 - **Luminous trees.** Right-click a sapling formation with glowstone dust and it grows at once, with glowstone hidden in the dark inner foliage. Default cost: one dust and 100 XP points. The glowstone is decoration, so it drops nothing and pistons can't move it.
 - **Coal trees.** Right-click with coal for an instant tree that tree-felling plugins may cut down. Prices per formation size are set by the admin; above one coal you click twice to confirm.
@@ -98,6 +100,9 @@ The settings most servers touch:
 - `settings.enabled-worlds`: empty means every normal overworld.
 - `settings.replace-generated-trees`, `replacement-chance`: world generation. Only affects new chunks.
 - `settings.giant-*`, `settings.colossal-*`: heights, crown radius, and whether natural growth and bone meal can trigger 3x3 and 5x5 trees.
+- `settings.giant-world-form-percent`, `settings.colossal-world-form-percent` (default 50): share of 3x3 and 5x5 trees that grow in the world form. `0` keeps only the usual shapes, `100` grows only world forms. A world form keeps the height settings above; its crown keeps the world tree's proportions, so it can reach a bit farther than the crown radius setting.
+- `settings.pale-oak-hearts`, `pale-oak-hearts-in-planted-trees`, `pale-oak-heart-planted-percent`, `pale-oak-heart-generated-percent` (default on, on, 1, 1): creaking hearts in pale oak trunks. A heart lets a creaking appear near the tree at night.
+- `settings.jungle-cocoa`, `jungle-cocoa-percent`, `jungle-cocoa-max-per-width` (default on, 20, 4): cocoa pods on jungle trunks of every size. `false` keeps the cocoa of 1.48 (some single and 2x2 jungle trees), `0` percent means no cocoa.
 - `settings.glowstone-*`, `settings.coal-growth`, `settings.coal-costs.*`: catalyst growth and prices (1 to 64 coal per size).
 - `settings.*-cooldown-seconds`, `*-daily-limit`: optional per-player limits for glowstone and coal growth. `0` turns them off.
 - `settings.fire-protect-trunks`, `fire-protect-crowns`: fire markers, off by default.

@@ -266,15 +266,15 @@ final class GiantSaplingListener implements Listener {
             int height = settings.colossalMaxHeight()
                     + plugin.core().structureGenerator().heightBonus(species, 5);
             Growth growth = colossalGrowth(colossal);
-            return new PreviewPlan(growth, "colossal", height, settings.colossalCanopyRadius(),
-                    previewClearance(growth, height));
+            int radius = Math.max(settings.colossalCanopyRadius(), worldFormReach(growth, settings, 5, world.getSeed()));
+            return new PreviewPlan(growth, "colossal", height, radius, previewClearance(growth, height));
         }
         GiantGrid giant = previewFindGrid(clicked, species);
         if (settings.giantSaplings() && giant != null) {
             int height = settings.giantMaxHeight() + plugin.core().structureGenerator().heightBonus(species, 3);
             Growth growth = giantGrowth(giant);
-            return new PreviewPlan(growth, "giant", height, settings.giantCanopyRadius(),
-                    previewClearance(growth, height));
+            int radius = Math.max(settings.giantCanopyRadius(), worldFormReach(growth, settings, 3, world.getSeed()));
+            return new PreviewPlan(growth, "giant", height, radius, previewClearance(growth, height));
         }
         if (settings.customPlayerGrownTrees()) {
             SaplingPlan square = previewFindSquare(clicked, species, 2);
@@ -502,6 +502,13 @@ final class GiantSaplingListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVanillaTreeAttempt(StructureGrowEvent event) {
+        if (firingOwnGrowEvent || plugin.worldTrees() != null && plugin.worldTrees().ownsEvent()) return;
+        takeOverVanillaTree(event);
+        // Still vanilla's tree after the checks above: it gets the hearts here (after the protection plugins' turn).
+        if (!event.isCancelled()) decorateVanillaTree(event, currentSettings());
+    }
+
+    private void takeOverVanillaTree(StructureGrowEvent event) {
         if (plugin.worldTrees() != null) {
             if (plugin.worldTrees().ownsEvent()) return;
             if (plugin.worldTrees().interceptNatural(event.getLocation().getBlock())) {event.setCancelled(true);return;}
@@ -808,10 +815,15 @@ final class GiantSaplingListener implements Listener {
                 PaperCompat.key(world.getBiome(anchor.x(), anchor.y(), anchor.z()))) : null;
         if (selected != null) profile = new BiomeGrowthProfiles.Profile(1.0, 1.0,
                 BiomeGrowthProfiles.CrownForm.valueOf(selected.spec().crownForm().name()), null);
-        TreeGenerator builder = profile == null
-                ? plugin.core().structureGenerator().tree(plan, random, growth.species())
-                : CoreTreeProfiles.tree(plugin.core(), plan, random, growth.species(), profile);
-        growth.build().build(plan, builder, current);
+        int worldFormWidth = worldFormWidth(growth, current, world.getSeed(), profile);
+        if (worldFormWidth > 0) {
+            growWorldForm(plan, growth, worldFormWidth, current, world.getSeed());
+        } else {
+            TreeGenerator builder = profile == null
+                    ? plugin.core().structureGenerator().tree(plan, random, growth.species())
+                    : CoreTreeProfiles.tree(plugin.core(), plan, random, growth.species(), profile);
+            growth.build().build(plan, builder, current);
+        }
 
         if (growth.species() == TreeSpecies.SPRUCE
                 && growth.growthClass() != CoalGrowthCosts.GrowthClass.NORMAL
@@ -824,6 +836,8 @@ final class GiantSaplingListener implements Listener {
             };
             SpruceGround.decorate(plan, anchor, radius, seed, current, world::getTemperature);
         }
+        decorateTrunk(plan, growth, current, worldFormWidth > 0
+                ? WorldForm.seed(world.getSeed(), growth.key().x(), growth.key().y(), growth.key().z()) : seed);
 
         List<BlockState> states = new ArrayList<>();
         for (Map.Entry<StructurePos, BufferedTreeAccess.Planned> entry : plan.changes().entrySet()) {
@@ -912,6 +926,139 @@ final class GiantSaplingListener implements Listener {
             DebugMessages.mid("[CustomTrees] Growth effect failed after placement: " + failure);
         }
         return true;
+    }
+
+    /**
+     * Width of the world form this growth takes (3 or 5), or 0 for the existing forms: only giants and colossi, only at
+     * the configured share, decided by the square's place, and never when a biome profile or a tagged sapling fixes
+     * the crown form.
+     */
+    static int worldFormWidth(Growth growth, TreeSettings settings, long worldSeed, BiomeGrowthProfiles.Profile profile) {
+        int percent = switch (growth.growthClass()) {
+            case GIANT -> settings.giantWorldFormPercent();
+            case COLOSSAL -> settings.colossalWorldFormPercent();
+            default -> 0;
+        };
+        if (percent <= 0 || profile != null && profile.crownForm() != BiomeGrowthProfiles.CrownForm.RANDOM) return 0;
+        TreeKey key = growth.key();
+        if (!WorldForm.chosen(worldSeed, key.x(), key.y(), key.z(), percent)) return 0;
+        return growth.growthClass() == CoalGrowthCosts.GrowthClass.GIANT ? 3 : 5;
+    }
+
+    /** Horizontal reach of the world form this square would grow (from the square's edge), or 0 for the usual shapes. */
+    private int worldFormReach(Growth growth, TreeSettings settings, int width, long worldSeed) {
+        if (worldFormWidth(growth, settings, worldSeed, null) != width) return 0;
+        TreeKey key = growth.key();
+        boolean giant = width == 3;
+        int reach = 0;
+        for (StructurePos pos : WorldForm.plan(growth.species(), width, WorldForm.seed(worldSeed, key.x(), key.y(), key.z()),
+                giant ? settings.giantMinHeight() : settings.colossalMinHeight(),
+                giant ? settings.giantMaxHeight() : settings.colossalMaxHeight(),
+                giant ? settings.giantCanopyRadius() : settings.colossalCanopyRadius(),
+                plugin.core().structureGenerator().heightBonus(growth.species(), width)).keySet()) {
+            reach = Math.max(reach, Math.max(Math.max(-pos.x(), pos.x() - width + 1), Math.max(-pos.z(), pos.z() - width + 1)));
+        }
+        return reach;
+    }
+
+    /** Trunk width of a growth for its hearts and cocoa: the sapling square, 0 for shrubs and hedges (no trunk). */
+    static int trunkWidth(CoalGrowthCosts.GrowthClass growthClass, int saplings) {
+        return switch (growthClass) {
+            case NORMAL -> saplings == 1 ? 1 : 0;
+            case MEDIUM -> 2;
+            case GIANT -> 3;
+            case COLOSSAL -> 5;
+            default -> 0;
+        };
+    }
+
+    /**
+     * Creaking hearts (pale oak) and cocoa (jungle) planned into the tree before the grow event, so claim plugins see
+     * and filter them with the tree. {@code shapeSeed} is fixed by place for world forms (the same square grows the same
+     * hearts), otherwise it changes with the game time like the shape.
+     */
+    private void decorateTrunk(BufferedTreeAccess plan, Growth growth, TreeSettings current, long shapeSeed) {
+        int width = trunkWidth(growth.growthClass(), growth.saplings().size());
+        if (width == 0) return;
+        try {
+            TreeKey key = growth.key();
+            TreeExtras.decorate(plan.extrasView(), List.copyOf(plan.changes().keySet()),
+                    new TreeExtras.Trunk(key.x(), key.z(), width, growth.y()), growth.species().log, true,
+                    current.extras(), new Random(TreeExtras.seed(shapeSeed)), 0, plan.extrasWriter());
+        } catch (RuntimeException | LinkageError failure) {
+            DebugMessages.mid("[CustomTrees] Trunk decoration skipped: " + failure);
+        }
+    }
+
+    /**
+     * A tree CustomTrees leaves to vanilla (custom growth off, no room for the custom shape, no permission): hearts go
+     * into its pale oak trunk through the same grow event, replacing logs vanilla already planned. Vanilla's own cocoa
+     * on small jungle trees stays as it is.
+     */
+    private void decorateVanillaTree(StructureGrowEvent event, TreeSettings settings) {
+        if (settings == null || PaperCompat.CREAKING_HEART == null) return;
+        Location location = event.getLocation();
+        World world = location.getWorld();
+        if (world == null || !settings.enables(world.getName(), world.getEnvironment())) return;
+        try {
+            Map<StructurePos, BlockState> states = new HashMap<>();
+            for (BlockState state : event.getBlocks()) {
+                if (world.equals(state.getWorld())) states.put(new StructurePos(state.getX(), state.getY(), state.getZ()), state);
+            }
+            int footY = location.getBlockY();
+            int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+            Material wood = null;
+            for (Map.Entry<StructurePos, BlockState> entry : states.entrySet()) {
+                StructurePos pos = entry.getKey();
+                if (pos.y() != footY || !TreeExtras.paleWood(entry.getValue().getType())) continue;
+                if (Math.abs(pos.x() - location.getBlockX()) > 1 || Math.abs(pos.z() - location.getBlockZ()) > 1) continue;
+                wood = entry.getValue().getType();
+                minX = Math.min(minX, pos.x()); maxX = Math.max(maxX, pos.x());
+                minZ = Math.min(minZ, pos.z()); maxZ = Math.max(maxZ, pos.z());
+            }
+            if (wood == null) return;
+            int width = Math.max(maxX - minX, maxZ - minZ) + 1;
+            TreeExtras.View view = new TreeExtras.View() {
+                @Override public Material type(int x, int y, int z) {
+                    BlockState state = states.get(new StructurePos(x, y, z));
+                    if (state != null) return state.getType();
+                    return world.isChunkLoaded(x >> 4, z >> 4) ? world.getBlockAt(x, y, z).getType() : Material.BARRIER;
+                }
+
+                @Override public boolean own(int x, int y, int z) { return states.containsKey(new StructurePos(x, y, z)); }
+
+                @Override public boolean upright(int x, int y, int z) {
+                    BlockState state = states.get(new StructurePos(x, y, z));
+                    return state != null && (!(state.getBlockData() instanceof org.bukkit.block.data.Orientable orientable)
+                            || orientable.getAxis() == org.bukkit.Axis.Y);
+                }
+            };
+            long seed = world.getSeed() ^ (minX * 341873128712L) ^ (minZ * 132897987541L) ^ world.getGameTime();
+            TreeExtras.decorate(view, List.copyOf(states.keySet()), new TreeExtras.Trunk(minX, minZ, width, footY), wood,
+                    true, settings.extras(), new Random(TreeExtras.seed(seed)), 0, new TreeExtras.Writer() {
+                        @Override public void put(StructurePos pos, BlockData data) {
+                            BlockState state = states.get(pos);
+                            if (state != null) state.setBlockData(data);
+                        }
+
+                        @Override public void clear(StructurePos pos) { }
+                    });
+        } catch (RuntimeException | LinkageError failure) {
+            DebugMessages.mid("[CustomTrees] Hearts for a vanilla tree skipped: " + failure);
+        }
+    }
+
+    /** Plans the world form into the buffer: same size settings, height bonus and free-block rules as the giants. */
+    private void growWorldForm(BufferedTreeAccess plan, Growth growth, int width, TreeSettings current, long worldSeed) {
+        TreeKey key = growth.key();
+        boolean giant = width == 3;
+        int bonus = plugin.core().structureGenerator().heightBonus(growth.species(), width);
+        Map<StructurePos, Material> blocks = WorldForm.plan(growth.species(), width,
+                WorldForm.seed(worldSeed, key.x(), key.y(), key.z()),
+                giant ? current.giantMinHeight() : current.colossalMinHeight(),
+                giant ? current.giantMaxHeight() : current.colossalMaxHeight(),
+                giant ? current.giantCanopyRadius() : current.colossalCanopyRadius(), bonus);
+        WorldForm.place(plan, blocks, new StructurePos(key.x(), key.y(), key.z()));
     }
 
     GlowstoneGuard glowstoneGuard() {

@@ -2,6 +2,7 @@ package at.esoren.customtrees;
 
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.*;
 import java.util.*;
+import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import org.bukkit.*;
@@ -141,6 +142,7 @@ final class WorldTreeGrowth implements AutoCloseable {
                 members(formation).forEach(p -> plan.putIfAbsent(p,Material.AIR));
                 if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> {
                     if (job != started) return;
+                    decorateTrunk(started, plan, seed);
                     started.plan = plan;
                     started.iterator = plan.entrySet().iterator();
                     started.task = Bukkit.getScheduler().runTaskTimer(plugin, () -> step(started),1,1);
@@ -150,6 +152,42 @@ final class WorldTreeGrowth implements AutoCloseable {
                 if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> { if(job == started) finish(started,false); });
             }
         });
+    }
+
+    /**
+     * Creaking hearts (pale oak, at most ten) and cocoa (jungle) for a 10x10 world tree, planned into the plan before
+     * validation, so they pass the same fit rules and grow event as the tree. Fungi get none.
+     */
+    private void decorateTrunk(Job job, Map<StructurePos,Material> plan, long seed) {
+        TreeSpecies species = TreeSpecies.fromSapling(job.formation.plant());
+        if (species == null || job.formation.width() != 10) return;
+        try {
+            decorate(job, plan, species, plugin.treeSettings().extras(), new Random(TreeExtras.seed(seed)));
+        } catch (RuntimeException | LinkageError failure) {
+            Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] World-tree trunk decoration skipped: " + failure);
+        }
+    }
+
+    static TreeExtras.Placed decorate(Job job, Map<StructurePos,Material> plan, TreeSpecies species, TreeExtras.Options options, Random random) {
+        World world = job.formation.world();
+        StructurePos origin = job.formation.origin();
+        TreeExtras.View view = new TreeExtras.View() {
+            @Override public Material type(int x, int y, int z) {
+                Material planned = plan.get(new StructurePos(x, y, z));
+                if (planned != null) return planned;
+                return world != null && world.isChunkLoaded(x >> 4, z >> 4) ? world.getBlockAt(x, y, z).getType() : Material.AIR;
+            }
+            @Override public boolean own(int x, int y, int z) {
+                Material planned = plan.get(new StructurePos(x, y, z));
+                return planned != null && planned != Material.AIR;
+            }
+            @Override public boolean upright(int x, int y, int z) { return true; }
+        };
+        return TreeExtras.decorate(view, List.copyOf(plan.keySet()), new TreeExtras.Trunk(origin.x(), origin.z(), job.formation.width(), origin.y()),
+                species.log, true, options, random, 0, new TreeExtras.Writer() {
+                    @Override public void put(StructurePos pos, BlockData data) { plan.put(pos, data.getMaterial()); job.special.put(pos, data); }
+                    @Override public void clear(StructurePos pos) { plan.remove(pos); job.special.remove(pos); }
+                });
     }
 
     static Formation find(Block member) {
@@ -301,6 +339,8 @@ final class WorldTreeGrowth implements AutoCloseable {
         return faces;
     }
     private static BlockData data(Job j, StructurePos pos, Material material) {
+        BlockData decoration = j.special.get(pos);
+        if (decoration != null && decoration.getMaterial() == material) return decoration;
         if (material == Material.VINE) {
             Set<BlockFace> faces = vineFaces(j.plan, pos);
             if (faces.isEmpty()) return null;
@@ -461,6 +501,8 @@ final class WorldTreeGrowth implements AutoCloseable {
         Map<StructurePos,Material> plan;Iterator<Map.Entry<StructurePos,Material>> iterator;
         final Map<StructurePos,BlockData> originals=new HashMap<>();final List<BlockState> states=new ArrayList<>();
         final Map<Material,BlockData> data=new EnumMap<>(Material.class);
+        /** Hearts and cocoa with their own block data (axis, state, facing, age). */
+        final Map<StructurePos,BlockData> special=new HashMap<>();
         List<BlockState> accepted;BukkitTask task;ItemStack refund;boolean committing;int index,written,skipped,skippedPlan;
         Job(Formation f,Player p,WorldTreeSettings s,Size size){formation=f;player=p;settings=s;this.size=size;members=members(f);}
         Job(Formation f,Player p,WorldTreeSettings s){this(f,p,s,new Size(s.height(f.plant(),World.Environment.NORMAL,f.width()),s.radius(f.plant(),f.width()),false));}

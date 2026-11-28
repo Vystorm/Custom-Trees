@@ -89,6 +89,7 @@ validation:
   giant-canopy-radius: "giant-canopy-radius 必须在 {min} 到 {max} 之间。"
   colossal-heights: "巨像高度必须满足 {min} <= min <= max <= {max}。"
   colossal-canopy-radius: "colossal-canopy-radius 必须在 {min} 到 {max} 之间。"
+  world-form-percent: "{setting} 必须在 {min} 到 {max} 之间。"
   glowstone-xp-cost: "glowstone-xp-cost 必须在 {min} 到 {max} 之间。"
   generated-tree-scan-depth: "generated-tree-scan-depth 必须在 {min} 到 {max} 之间。"
   glowstone-leaves-per-block: "glowstone-leaves-per-block 必须在 {min} 到 {max} 之间。"
@@ -124,6 +125,27 @@ settings:
   spruce-snow-cold-only:
     label: "云杉积雪仅限寒冷地区"
     description: "关闭后，温暖生物群系中的云杉周围也可出现装饰性积雪。"
+  pale-oak-hearts:
+    label: "苍白橡树：嘎枝之心"
+    description: "苍白橡树树干可能带有嘎枝之心。夜晚，心会让嘎枝在树附近出现。"
+  pale-oak-hearts-in-planted-trees:
+    label: "苍白橡树：种植的树也有心"
+    description: "关闭：只有新生成区块中的苍白橡树会有心。"
+  pale-oak-heart-planted-percent:
+    label: "苍白橡树：种植树的心几率（%）"
+    description: "树苗长成的树中每颗可能的心的几率（每格树干宽度最多一颗）。"
+  pale-oak-heart-generated-percent:
+    label: "苍白橡树：生成树的心几率（%）"
+    description: "新生成区块中树木每颗可能的心的几率。"
+  jungle-cocoa:
+    label: "丛林树：可可果"
+    description: "各种大小的丛林树都可能在树干下部结可可果。"
+  jungle-cocoa-percent:
+    label: "丛林树：可可几率（%）"
+    description: "一棵丛林树结可可果的几率（原版：20）。"
+  jungle-cocoa-max-per-width:
+    label: "丛林树：每格树干宽度的可可数"
+    description: "每格树干宽度最多的可可果数量（1 到 16）。"
   applied: "<green>CustomTrees 设置已应用。"
   rejected: "<red>无效的组合：{error} – 已恢复之前的值。"
   section-description: "树木生长、世界生成、催化剂消耗、防火标记和花园再生。世界选择（enabled-worlds）只能在 config.yml 中设置。"
@@ -166,6 +188,9 @@ settings:
   giant-canopy-radius:
     label: "巨树：树冠半径"
     description: "树冠半径（格）"
+  giant-world-form-percent:
+    label: "巨树：世界树形态比例"
+    description: "以小型世界树形态生长的 3x3 巨树百分比（0 到 100）"
   colossal-5x5-saplings:
     label: "5×5 长成巨像"
     description: "5×5 树苗会长成巨像树"
@@ -184,6 +209,9 @@ settings:
   colossal-canopy-radius:
     label: "巨像：树冠半径"
     description: "树冠半径（格）"
+  colossal-world-form-percent:
+    label: "巨像：世界树形态比例"
+    description: "以小型世界树形态生长的 5x5 巨像百分比（0 到 100）"
   glowstone-growth:
     label: "发光树（荧石粉）"
     description: "手持荧石粉右键可长出一棵受保护的发光树"
@@ -902,6 +930,8 @@ switch-names:
   coal: "煤炭树"
   spruce-ground: "云杉林地面"
   spruce-snow: "云杉下的积雪"
+  pale-oak-hearts: "苍白橡树中的嘎枝之心"
+  jungle-cocoa: "丛林树上的可可果"
   fire-trunks: "防火树干"
   fire-crowns: "防火树冠"
   biome-profiles: "生物群系配置"
@@ -938,6 +968,8 @@ switches:
   coal: "用煤炭立即长成树木"
   spruce-ground: "大云杉周围的灰化土和砂土"
   spruce-snow: "大云杉周围的积雪"
+  pale-oak-hearts: "苍白橡树树干可能带有嘎枝之心"
+  jungle-cocoa: "丛林树树干上的可可果"
   fire-trunks: "新树干不受火焰影响"
   fire-crowns: "新树冠不受火焰影响"
   biome-profiles: "biome-profiles 段中的生物群系配置"

@@ -149,6 +149,35 @@ final class BufferedTreeAccess implements StructureAccess {
         }
     }
 
+    /** Takes a planned block back out; the position keeps what the world has. */
+    void unplan(int x, int y, int z) {
+        planned.remove(new StructurePos(x, y, z));
+    }
+
+    /** The planned tree for {@link TreeExtras}: own = planned here, upright = no axis or axis y. */
+    TreeExtras.View extrasView() {
+        return new TreeExtras.View() {
+            @Override public Material type(int x, int y, int z) { return getType(x, y, z); }
+
+            @Override public boolean own(int x, int y, int z) { return planned.containsKey(new StructurePos(x, y, z)); }
+
+            @Override public boolean upright(int x, int y, int z) {
+                Planned change = planned.get(new StructurePos(x, y, z));
+                return change != null && (!(change.data() instanceof org.bukkit.block.data.Orientable orientable)
+                        || orientable.getAxis() == org.bukkit.Axis.Y);
+            }
+        };
+    }
+
+    /** Writes {@link TreeExtras} decorations into this buffer (still only on free blocks). */
+    TreeExtras.Writer extrasWriter() {
+        return new TreeExtras.Writer() {
+            @Override public void put(StructurePos pos, BlockData data) { setBlockData(pos.x(), pos.y(), pos.z(), data); }
+
+            @Override public void clear(StructurePos pos) { unplan(pos.x(), pos.y(), pos.z()); }
+        };
+    }
+
     Material original(StructurePos position) {
         return original(position.x(), position.y(), position.z());
     }

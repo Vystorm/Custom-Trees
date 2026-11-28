@@ -89,6 +89,7 @@ validation:
   giant-canopy-radius: "giant-canopy-radius muss zwischen {min} und {max} liegen."
   colossal-heights: "Die Höhe des Kolosses muss {min} <= min <= max <= {max} erfüllen."
   colossal-canopy-radius: "colossal-canopy-radius muss zwischen {min} und {max} liegen."
+  world-form-percent: "{setting} muss zwischen {min} und {max} liegen."
   glowstone-xp-cost: "glowstone-xp-cost muss zwischen {min} und {max} liegen."
   generated-tree-scan-depth: "generated-tree-scan-depth muss zwischen {min} und {max} liegen."
   glowstone-leaves-per-block: "glowstone-leaves-per-block muss zwischen {min} und {max} liegen."
@@ -124,6 +125,27 @@ settings:
   spruce-snow-cold-only:
     label: "Fichtenschnee nur an kalten Stellen"
     description: "Ausschalten, um dekorativen Schnee auch in warmen Biomen zu erlauben."
+  pale-oak-hearts:
+    label: "Blasseiche: Knarzherzen"
+    description: "Blasseichenstämme können Knarzherzen tragen. Ein Herz lässt nachts in der Nähe des Baums einen Knarz erscheinen."
+  pale-oak-hearts-in-planted-trees:
+    label: "Blasseiche: Herzen in gepflanzten Bäumen"
+    description: "Aus: nur Blasseichen in neu erzeugten Chunks bekommen Herzen."
+  pale-oak-heart-planted-percent:
+    label: "Blasseiche: Herzchance gepflanzt (%)"
+    description: "Chance je möglichem Herz in Bäumen aus Setzlingen (höchstens eins je Block Stammbreite)."
+  pale-oak-heart-generated-percent:
+    label: "Blasseiche: Herzchance erzeugt (%)"
+    description: "Chance je möglichem Herz in Bäumen neu erzeugter Chunks."
+  jungle-cocoa:
+    label: "Tropenbaum: Kakaobohnen"
+    description: "Tropenbäume jeder Größe können Kakaobohnen am unteren Stamm tragen."
+  jungle-cocoa-percent:
+    label: "Tropenbaum: Kakaochance (%)"
+    description: "Chance, dass ein Tropenbaum Kakao trägt (Vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Tropenbaum: Kakao je Stammbreite"
+    description: "Höchstens so viele Kakaobohnen je Block Stammbreite an einem Baum (1 bis 16)."
   applied: "<green>CustomTrees-Einstellungen übernommen."
   rejected: "<red>Ungültige Kombination: {error} – die vorherigen Werte wurden wiederhergestellt."
   section-description: "Baumwachstum, Weltgeneration, Katalysatorkosten, Feuermarker und Garten-Regrowth. Welt-Freigaben (enabled-worlds) nur in config.yml."
@@ -166,6 +188,9 @@ settings:
   giant-canopy-radius:
     label: "Riese: Kronenradius"
     description: "Radius der Krone in Blöcken"
+  giant-world-form-percent:
+    label: "Riese: Anteil Weltbaumform"
+    description: "Prozent der 3x3-Riesen, die als kleiner Weltbaum wachsen (0 bis 100)"
   colossal-5x5-saplings:
     label: "Kolosse aus 5×5"
     description: "5×5-Setzlinge erzeugen kolossale Bäume"
@@ -184,6 +209,9 @@ settings:
   colossal-canopy-radius:
     label: "Koloss: Kronenradius"
     description: "Radius der Krone in Blöcken"
+  colossal-world-form-percent:
+    label: "Koloss: Anteil Weltbaumform"
+    description: "Prozent der 5x5-Kolosse, die als kleiner Weltbaum wachsen (0 bis 100)"
   glowstone-growth:
     label: "Leuchtbäume (Glühsteinstaub)"
     description: "Rechtsklick mit Glühsteinstaub lässt einen geschützten Leuchtbaum wachsen"
@@ -902,6 +930,8 @@ switch-names:
   coal: "Kohlebäume"
   spruce-ground: "Fichtenwaldboden"
   spruce-snow: "Schnee unter Fichten"
+  pale-oak-hearts: "Knarzherzen in Blasseichen"
+  jungle-cocoa: "Kakao an Tropenbäumen"
   fire-trunks: "Feuerfeste Stämme"
   fire-crowns: "Feuerfeste Kronen"
   biome-profiles: "Biomprofile"
@@ -938,6 +968,8 @@ switches:
   coal: "Sofortbäume mit Kohle"
   spruce-ground: "Podsol und grobe Erde um große Fichten"
   spruce-snow: "Schneeschicht um große Fichten"
+  pale-oak-hearts: "Blasseichenstämme können ein Knarzherz tragen"
+  jungle-cocoa: "Kakaobohnen an den Stämmen von Tropenbäumen"
   fire-trunks: "Neue Stämme sind vor Feuer sicher"
   fire-crowns: "Neue Kronen sind vor Feuer sicher"
   biome-profiles: "Biomprofile aus dem Abschnitt biome-profiles"

@@ -518,7 +518,7 @@ final class TimberFeature implements Listener {
 
         boolean matches(int part, Material type) {
             return switch (part) {
-                case 0 -> plan.family().equals(TimberBlocks.family(type));
+                case 0 -> TimberBlocks.trunk(plan.family(), type);
                 case 1 -> TimberBlocks.leaves(type) || TimberBlocks.cap(type);
                 default -> TimberBlocks.attachment(type) || type == Material.GLOWSTONE;
             };

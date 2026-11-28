@@ -61,6 +61,16 @@ final class TimberBlocks {
         return null;
     }
 
+    /**
+     * Part of a trunk of this family: its logs, and for pale oak also a creaking heart in the trunk. A heart between two
+     * logs must not cut the trunk in two (the part above would stay in the air), so timber fells it with the logs.
+     */
+    static boolean trunk(String family, Material material) {
+        if (family == null || material == null) return false;
+        if (family.equals(family(material))) return true;
+        return family.equals("PALE_OAK") && material.name().equals("CREAKING_HEART");
+    }
+
     /** Logs and stems (not wood or hyphae) have a direction; a lying trunk is a build, not a tree. */
     static boolean directional(Material material) {
         String name = material.name();

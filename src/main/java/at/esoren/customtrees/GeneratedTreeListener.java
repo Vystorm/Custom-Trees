@@ -274,7 +274,8 @@ final class GeneratedTreeListener implements Listener {
             return;
         }
         TreeRemoval removal = GeneratedTreeScanner.measure(access, job.base(), access::isPassBlock);
-        GeneratedTreeScanner.remove(access, removal, access::isPassBlock);
+        int vanillaHearts = GeneratedTreeScanner.removeCounting(access, removal, access::isPassBlock).hearts();
+        access.placed.clear();
         if (profile == null) {
             plugin.core().structureGenerator().tree(access, new Random(job.seed()), job.base().species())
                     .buildNormal(base);
@@ -285,8 +286,27 @@ final class GeneratedTreeListener implements Listener {
         if (job.base().species() == TreeSpecies.SPRUCE && !access.changedTreeBlocks.isEmpty()) {
             SpruceGround.decorate(access, base, 4, job.seed(), settings, world::getTemperature);
         }
+        decorateTrunk(access, base, job, settings, vanillaHearts);
         if (plugin.fireGuard() != null) plugin.fireGuard().markAll(access.changedTreeBlocks);
         replacedTrees.increment();
+    }
+
+    /**
+     * Hearts (pale oak) and cocoa (jungle) for the replacement tree. A vanilla pale oak that had hearts keeps them in
+     * its replacement (they used to stay behind in the air), up to the cap of a single trunk.
+     */
+    private void decorateTrunk(PassAccess access, StructurePos base, TreeJob job, TreeSettings settings, int vanillaHearts) {
+        try {
+            TreeExtras.decorate(access.extrasView(), List.copyOf(access.placed.keySet()),
+                    new TreeExtras.Trunk(base.x(), base.z(), 1, base.y()), job.base().species().log, false,
+                    settings.extras(), new Random(TreeExtras.seed(job.seed())), vanillaHearts, new TreeExtras.Writer() {
+                        @Override public void put(StructurePos pos, BlockData data) { access.setBlockData(pos.x(), pos.y(), pos.z(), data); }
+
+                        @Override public void clear(StructurePos pos) { access.setType(pos.x(), pos.y(), pos.z(), Material.AIR); }
+                    });
+        } catch (RuntimeException | LinkageError failure) {
+            DebugMessages.mid("[CustomTrees/GeneratedTreeListener] Trunk decoration skipped at " + base + ": " + failure);
+        }
     }
 
     private record TreeJob(ChunkKey chunk, TreeBase base, long seed, boolean deferredChance) {
@@ -337,7 +357,8 @@ final class GeneratedTreeListener implements Listener {
         public void setBlockData(int x, int y, int z, BlockData data) {
             if (contains(x, y, z)) {
                 world.getBlockAt(x, y, z).setBlockData(data, false);
-                record(x, y, z, data.getMaterial());
+                record(x, y, z, data.getMaterial(), !(data instanceof org.bukkit.block.data.Orientable orientable)
+                        || orientable.getAxis() == org.bukkit.Axis.Y);
             }
         }
 
@@ -352,7 +373,29 @@ final class GeneratedTreeListener implements Listener {
             return fresh.isPassBlock(ChunkKey.ofBlock(worldId, x, z), x, y, z);
         }
 
+        /** Blocks this pass placed for the new tree, with false for sideways logs. */
+        private final Map<StructurePos, Boolean> placed = new java.util.LinkedHashMap<>();
+
+        TreeExtras.View extrasView() {
+            return new TreeExtras.View() {
+                @Override public Material type(int x, int y, int z) { return getType(x, y, z); }
+
+                @Override public boolean own(int x, int y, int z) { return placed.containsKey(new StructurePos(x, y, z)); }
+
+                @Override public boolean upright(int x, int y, int z) {
+                    return Boolean.TRUE.equals(placed.get(new StructurePos(x, y, z)));
+                }
+            };
+        }
+
         private void record(int x, int y, int z, Material material) {
+            record(x, y, z, material, true);
+        }
+
+        private void record(int x, int y, int z, Material material, boolean upright) {
+            StructurePos pos = new StructurePos(x, y, z);
+            if (material.isAir()) placed.remove(pos);
+            else placed.put(pos, upright);
             if (TreeSpecies.isLog(material) || TreeSpecies.isLeaves(material)) changedTreeBlocks.add(world.getBlockAt(x, y, z));
             if (!material.isAir()) {
                 fresh.recordPassBlock(ChunkKey.ofBlock(worldId, x, z), x, y, z);
