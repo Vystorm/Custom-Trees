@@ -69,6 +69,11 @@ final class WorldTreeGrowth implements AutoCloseable {
         if (formation == null) return false;
         // Smaller fungus squares only take over a valid bone-meal growth; otherwise vanilla behaviour is unchanged.
         if (formation.width() < 10 && !preview && (item != Material.BONE_MEAL || !validSoil(formation))) return false;
+        // a single mushroom or fungus grows a wild variant of forms.yml through vanilla's bone meal (second 1.52.0 run)
+        if (formation.width() == 1 && !preview && plugin.wildGrowth() != null && plugin.wildGrowth().takesSingle(formation.plant(), formation.world())) return false;
+        if (preview) {
+            if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, event.getPlayer(), block.getLocation())) return true;
+        } else if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, block.getLocation())) return true;
         event.setCancelled(true); event.setUseItemInHand(Event.Result.DENY); event.setUseInteractedBlock(Event.Result.DENY);
         Player player = event.getPlayer();
         var settings = plugin.worldTreeSettings();
@@ -440,6 +445,7 @@ final class WorldTreeGrowth implements AutoCloseable {
             if(!block.getBlockData().equals(j.originals.get(p))) {j.skipped++;continue;}
             if(state.update(true,false)) {
                 j.written++; marked.add(block);
+                j.chunks.add(MasterPlan.chunkKey(p.x(), p.z())); j.minY = Math.min(j.minY, p.y()); j.maxY = Math.max(j.maxY, p.y());
                 Material material=state.getType();
                 if(woodLike(material)) logs.add(p);
             } else j.skipped++;
@@ -466,6 +472,7 @@ final class WorldTreeGrowth implements AutoCloseable {
             case "MANGROVE_PROPAGULE" -> TreeType.TALL_MANGROVE;
             case "CHERRY_SAPLING" -> TreeType.CHERRY;
             case "PALE_OAK_SAPLING" -> PaperCompat.treeType("PALE_OAK", TreeType.DARK_OAK);
+            case "POPLAR_SAPLING" -> PaperCompat.treeType("POPLAR", TreeType.BIG_TREE);
             default -> TreeType.BIG_TREE;
         };
     }
@@ -491,6 +498,15 @@ final class WorldTreeGrowth implements AutoCloseable {
             }
             catch (RuntimeException failure) { Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] Herbarium update failed: " + failure); }
         }
+        // 1.53.0: a 10x10 world tree (not mushrooms and fungi) keeps fire out for as long as it stands
+        if (complete && j.written > 0 && j.formation.width() == 10 && plugin.fireRegions() != null
+                && TreeFireRegions.wanted("world", j.formation.plant().name().toLowerCase(Locale.ROOT))) {
+            try {
+                List<Long> base = new ArrayList<>();
+                for (StructurePos s : j.members) base.add(MasterRegistry.pos(s.x(), s.y(), s.z()));
+                plugin.fireRegions().grown("world", j.formation.world(), j.formation.plant().name().toLowerCase(Locale.ROOT).replace("_sapling", "").replace("_propagule", ""), j.chunks, j.minY, j.maxY, base);
+            } catch (RuntimeException | LinkageError failure) { Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] Fire region failed: " + failure); }
+        }
         if(job==j)job=null;
     }
     @Override public void close(){if(job!=null)finish(job,false);}
@@ -504,6 +520,8 @@ final class WorldTreeGrowth implements AutoCloseable {
         /** Hearts and cocoa with their own block data (axis, state, facing, age). */
         final Map<StructurePos,BlockData> special=new HashMap<>();
         List<BlockState> accepted;BukkitTask task;ItemStack refund;boolean committing;int index,written,skipped,skippedPlan;
+        /** Footprint chunks and y range of the written blocks (fire region, 1.53.0). */
+        final Set<Long> chunks=new HashSet<>();int minY=Integer.MAX_VALUE,maxY=Integer.MIN_VALUE;
         Job(Formation f,Player p,WorldTreeSettings s,Size size){formation=f;player=p;settings=s;this.size=size;members=members(f);}
         Job(Formation f,Player p,WorldTreeSettings s){this(f,p,s,new Size(s.height(f.plant(),World.Environment.NORMAL,f.width()),s.radius(f.plant(),f.width()),false));}
     }

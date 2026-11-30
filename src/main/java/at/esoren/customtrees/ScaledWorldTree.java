@@ -101,7 +101,9 @@ final class ScaledWorldTree {
         palette[LOG] = species.log;
         palette[BARK] = Material.valueOf(species.log.name().replace("_LOG", "_WOOD"));
         palette[ROOT] = species == TreeSpecies.MANGROVE ? Material.MANGROVE_ROOTS : species.log;
-        palette[LEAF] = species.leaves;
+        // poplar: one of its three leaf colours per tree (Core 0.74.0 keeps orange as the default leaves)
+        Material poplarLeaves = Poplar.is(species) ? Poplar.pickLeaves(seed) : null;
+        palette[LEAF] = poplarLeaves != null ? poplarLeaves : species.leaves;
         palette[VINE] = Material.VINE;
         palette[HANG] = species == TreeSpecies.PALE_OAK ? Vystorm.vystorm_core.compat.ServerCompat.material("PALE_HANGING_MOSS", Material.VINE) : species.leaves;
         palette[CARPET] = species == TreeSpecies.PALE_OAK ? Vystorm.vystorm_core.compat.ServerCompat.material("PALE_MOSS_CARPET", Material.MOSS_CARPET) : Material.MOSS_CARPET;
@@ -245,6 +247,7 @@ final class ScaledWorldTree {
                 barkPass();
                 drapes(LEAF, .22, 3, 12, .3, false);
             }
+            default -> { if (Poplar.is(species)) poplar(rr); }
             case PALE_OAK -> {
                 // Pale oak: tortured, heavily twisted bole full of burls; crooked sparse limbs; hanging moss.
                 int split = (int) (H * .40);
@@ -260,6 +263,27 @@ final class ScaledWorldTree {
         }
         if (width == 10) underground();
         return this;
+    }
+
+    /**
+     * Poplar (second 1.52.0 run): a Lombardy-like column. A straight, slim stem carried to near the top, short limbs that
+     * leave it steeply and turn upwards, and a narrow flame-shaped crown from low on the stem to the top.
+     */
+    private void poplar(double rr) {
+        int H = height;
+        stem(0, 0, 0, (int) (H * .90), lean(.6), lean(.6), 6.2 * tr, 2.2 * tr, 3.0 * tr, 8 * hs + 3, .85, 5, .10, .05, .5 * hs, .6, true, true, 11);
+        roots(9, rr * .7, 5 * hs + 3, 10 * hs + 3, 3.0 * tr, SURFACE);
+        double leaf = 3.2 * Math.sqrt(rs);
+        double yb = H * .14, yt = H - 2 - leaf * .4, rad = Math.max(MIN_RADIUS, radius * .45);
+        Envelope env = (x, y, z) -> {
+            double u = (y - yb) / (yt - yb);
+            if (u < 0 || u > 1) return false;
+            // widest at about a third of the crown, tapering to a point: a flame
+            double w = rad * Math.sin(Math.PI * Math.pow(u, .62)) * (1 - .2 * u);
+            return Math.sqrt(x * x + z * z) <= w * (1 + .3 * (noise(x * .09, y * .09, z * .09, 81) - .5));
+        };
+        crown(9, 2.2 * tr, .16, .78, .25, .40, .86, .96, .95, -.1, env, yb, yt, rad, 1300, .35, .12, leaf, .75, .06);
+        barkPass();
     }
 
     private double lean(double amount) { return (random.nextDouble() * 2 - 1) * amount * hs; }

@@ -16,7 +16,8 @@ final class TimberBlocks {
             "RED_MUSHROOM_BLOCK", "BROWN_MUSHROOM_BLOCK");
     /** Blocks hanging on or lying on a tree that go down with it. */
     private static final Set<Material> ATTACHMENTS = of("VINE", "COCOA", "PALE_HANGING_MOSS", "WEEPING_VINES",
-            "WEEPING_VINES_PLANT", "TWISTING_VINES", "TWISTING_VINES_PLANT", "GLOW_LICHEN", "SNOW", "RESIN_CLUMP");
+            "WEEPING_VINES_PLANT", "TWISTING_VINES", "TWISTING_VINES_PLANT", "GLOW_LICHEN", "SNOW", "RESIN_CLUMP",
+            "SHELF_MUSHROOM"); // 26.3: shelf mushrooms grow on poplar trunks
     private static final Set<Material> GROUND = of("GRASS_BLOCK", "DIRT", "COARSE_DIRT", "ROOTED_DIRT", "PODZOL",
             "MYCELIUM", "MUD", "MUDDY_MANGROVE_ROOTS", "MANGROVE_ROOTS", "MOSS_BLOCK", "PALE_MOSS_BLOCK", "SAND",
             "RED_SAND", "GRAVEL", "CLAY", "SNOW_BLOCK", "POWDER_SNOW", "DIRT_PATH", "CRIMSON_NYLIUM", "WARPED_NYLIUM",
@@ -101,6 +102,22 @@ final class TimberBlocks {
     }
 
     static boolean attachment(Material material) { return material != null && ATTACHMENTS.contains(material); }
+
+    /** Families whose trees stand on own root blocks (mangrove: arching mangrove roots). */
+    static boolean hasRoots(String family) { return "MANGROVE".equals(family); }
+
+    /**
+     * A root block of this family's trees. Muddy mangrove roots are roots grown into the mud: they are ground and stay
+     * (taking them would leave holes in the swamp floor).
+     */
+    static boolean rootOf(Material material, String family) {
+        return material == Material.MANGROVE_ROOTS && "MANGROVE".equals(family);
+    }
+
+    /** Moss carpets (vanilla lays them on mangrove roots); taken only when they lie on a block the tree loses. */
+    static boolean carpet(Material material) {
+        return material != null && (material == Material.MOSS_CARPET || material.name().equals("PALE_MOSS_CARPET"));
+    }
 
     /** Ground a trunk may stand on. */
     static boolean ground(Material material) {

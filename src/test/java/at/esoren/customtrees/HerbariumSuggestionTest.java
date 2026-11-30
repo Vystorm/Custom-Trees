@@ -28,15 +28,15 @@ class HerbariumSuggestionTest {
         assertEquals(Herbarium.Stage.SINGLE, data.next(UUID.randomUUID(), Herbarium.Plant.OAK).stage());
     }
 
-    @Test void walksAll83FormsAndRecognizesCompletedSelections() {
+    @Test void walksAll84FormsAndRecognizesCompletedSelections() {
         Herbarium data = new Herbarium();
         int count = 0;
         Herbarium.Suggestion next;
         while ((next = data.next(player, null)) != null) {
             assertTrue(data.record(player, "Alex", next.plant(), next.stage()).added());
-            assertTrue(++count <= 83);
+            assertTrue(++count <= 84);
         }
-        assertEquals(83, count);
+        assertEquals(84, count);
         for (Herbarium.Plant plant : Herbarium.Plant.values()) assertNull(data.next(player, plant));
         assertNull(Herbarium.fromYaml(data.toYaml()).next(player, null));
     }

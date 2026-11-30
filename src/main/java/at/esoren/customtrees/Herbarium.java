@@ -25,6 +25,8 @@ final class Herbarium {
     /** Forms of the nine tree species: formation sizes, hedge, luminous tree and the 10x10 world tree. */
     static final List<Stage> TREE_STAGES = List.of(Stage.SINGLE, Stage.MEDIUM, Stage.GIANT, Stage.COLOSSAL,
             Stage.HEDGE, Stage.LUMINOUS, Stage.WORLD);
+    /** The azalea tree has its single form only (an azalea bush is no sapling of the formation code). */
+    static final List<Stage> AZALEA_STAGES = List.of(Stage.SINGLE);
     /** Sizes of the four mushrooms and Nether fungi. */
     static final List<Stage> FUNGUS_STAGES = List.of(Stage.FUNGUS_1, Stage.FUNGUS_2, Stage.FUNGUS_3, Stage.FUNGUS_5,
             Stage.FUNGUS_10);
@@ -36,19 +38,26 @@ final class Herbarium {
         OAK(Material.OAK_SAPLING), BIRCH(Material.BIRCH_SAPLING), SPRUCE(Material.SPRUCE_SAPLING),
         JUNGLE(Material.JUNGLE_SAPLING), ACACIA(Material.ACACIA_SAPLING), DARK_OAK(Material.DARK_OAK_SAPLING),
         MANGROVE(Material.MANGROVE_PROPAGULE), CHERRY(Material.CHERRY_SAPLING), PALE_OAK(PaperCompat.material("PALE_OAK_SAPLING")),
+        // second 1.52.0 run: an azalea bush grows a wild azalea tree (single tree only, no formations)
+        AZALEA(Material.AZALEA),
+        // poplar (Minecraft 26.3 with Vystorm Core 0.74.0): the tenth full tree species
+        POPLAR(PaperCompat.material("POPLAR_SAPLING")),
         RED_MUSHROOM(Material.RED_MUSHROOM), BROWN_MUSHROOM(Material.BROWN_MUSHROOM),
         CRIMSON_FUNGUS(Material.CRIMSON_FUNGUS), WARPED_FUNGUS(Material.WARPED_FUNGUS);
 
         final Material icon;
         Plant(Material icon) { this.icon = icon; }
 
-        static Plant[] available() { return java.util.Arrays.stream(values()).filter(p -> p.icon != null).toArray(Plant[]::new); }
+        static Plant[] available() {
+            return java.util.Arrays.stream(values()).filter(p -> p.icon != null && (p != POPLAR || Poplar.available())).toArray(Plant[]::new);
+        }
         String id() { return name().toLowerCase(Locale.ROOT); }
         boolean fungus() { return ordinal() >= RED_MUSHROOM.ordinal(); }
-        List<Stage> stages() { return fungus() ? FUNGUS_STAGES : TREE_STAGES; }
+        List<Stage> stages() { return this == AZALEA ? AZALEA_STAGES : fungus() ? FUNGUS_STAGES : TREE_STAGES; }
 
         /** The plant whose sapling, propagule, mushroom or fungus item/block is {@code material}, else null. */
         static Plant of(Material material) {
+            if (material == Material.FLOWERING_AZALEA) return AZALEA;
             for (Plant plant : values()) if (plant.icon != null && plant.icon == material) return plant;
             return null;
         }
@@ -167,6 +176,7 @@ final class Herbarium {
         String recipe() {
             if (stage == Stage.HEDGE) return "hedge";
             if (stage == Stage.LUMINOUS) return "luminous";
+            if (plant == Plant.AZALEA) return "azalea";
             return plant.fungus() || stage == Stage.WORLD ? "explicit" : "sapling";
         }
     }
@@ -197,6 +207,25 @@ final class Herbarium {
     private boolean dirty;
 
     static String entry(Plant plant, Stage stage) { return plant.id() + ":" + stage.id; }
+
+    /**
+     * A master tree (1.53.0) grown by an admin: kept as {@code <species>:master}; not one of the collectable forms, so it never
+     * changes counts or ranks, and only admins see it. Returns whether it was new.
+     */
+    boolean recordMaster(UUID player, String name, String species) {
+        if (player == null || species == null) return false;
+        Collector collector = collectors.computeIfAbsent(player, id -> new Collector(name));
+        if (collector.ids.size() >= MAX_IDS_PER_PLAYER || !collector.ids.add(species + ":master")) return false;
+        dirty = true;
+        return true;
+    }
+
+    /** Master trees (species keys) a player has grown. */
+    List<String> masters(UUID player) {
+        Collector collector = collectors.get(player);
+        if (collector == null) return List.of();
+        return collector.ids.stream().filter(id -> id.endsWith(":master")).map(id -> id.substring(0, id.length() - 7)).toList();
+    }
 
     /** Adds a form for a player; a form already found changes nothing (except a new player name). */
     Recorded record(UUID player, String name, Plant plant, Stage stage) {

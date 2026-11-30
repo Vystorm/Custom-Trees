@@ -53,6 +53,79 @@ class PlantingPanelTest {
         verify(action, times(2)).refresh();
     }
 
+    private final PlantingHelper.SaplingChoice choice = new PlantingHelper.SaplingChoice(GrowthSapling.CrownForm.WINDSWEPT, GrowthSapling.GrowthClass.GIANT);
+
+    @Test void givenSaplingAndBreedingAllowed_whenRendered_thenSaplingTabHasBothChoicesMakeAndBreed() {
+        for (boolean list : new boolean[]{false, true}) {
+            var doc = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
+                    new PlantingPanel.Overview(List.of(square), null, false, choice, true, list), actions));
+            assertTrue(PanelTesting.ids(doc).containsAll(List.of("sapling-form", "sapling-size", "sapling-make", "breed")));
+            assertEquals("windswept", PanelTesting.find(doc, "sapling-form").get("value").getAsString());
+            assertEquals("giant", PanelTesting.find(doc, "sapling-size").get("value").getAsString());
+            assertTrue(doc.toString().contains("Make sapling"));
+            assertTrue(doc.toString().contains("Open-grown"));
+            assertTrue(doc.toString().contains("Colossal"));
+            assertEquals(list, doc.toString().contains("\"layout\":\"list\""));
+        }
+    }
+
+    @Test void givenNoSaplingPermissionOrSwitch_whenRendered_thenOnlyAllowedPartsOfTheSaplingTabAreShown() {
+        var none = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
+                new PlantingPanel.Overview(List.of(square), null, false, null, false, true), actions));
+        assertNull(PanelTesting.find(none, "sapling-form"));
+        assertNull(PanelTesting.find(none, "breed"));
+        assertFalse(none.toString().contains("Sapling profile"));
+        var breedOnly = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
+                new PlantingPanel.Overview(List.of(square), null, false, null, true, true), actions));
+        assertNull(PanelTesting.find(breedOnly, "sapling-make"));
+        assertNotNull(PanelTesting.find(breedOnly, "breed"));
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test void givenSaplingControls_whenUsed_thenChoicesAreStoredAndTheCommandActionsRun() throws Exception {
+        Player player = mock(Player.class);
+        PanelAction action = mock(PanelAction.class);
+        when(action.player()).thenReturn(player);
+        var panel = PlantingPanel.panel(PanelTestSupport.context(player), new PlantingPanel.Overview(List.of(square), null, false, choice, true, true), actions);
+        when(actions.chooseForm(player, GrowthSapling.CrownForm.OPEN_GROWN)).thenReturn(Result.ok());
+        when(actions.chooseSize(player, GrowthSapling.GrowthClass.COLOSSAL)).thenReturn(Result.error("no"));
+        assertTrue(((Ui.Change<String>) PanelTestSupport.handler(panel, "sapling-form")).handle(action, "open_grown").success());
+        verify(action).refresh();
+        assertFalse(((Ui.Change<String>) PanelTestSupport.handler(panel, "sapling-size")).handle(action, "colossal").success());
+        verify(action, times(1)).refresh();
+        when(actions.makeSapling(player)).thenReturn(Result.ok());
+        when(actions.breed(player)).thenReturn(Result.ok());
+        assertTrue(((Ui.Click) PanelTestSupport.handler(panel, "sapling-make")).handle(action).success());
+        assertTrue(((Ui.Click) PanelTestSupport.handler(panel, "breed")).handle(action).success());
+        verify(actions).makeSapling(player);
+        verify(actions).breed(player);
+    }
+
+    @Test void givenSaplingChoice_whenCycled_thenItWrapsBothWaysAndGivesTheCommandWords() {
+        var start = PlantingHelper.SaplingChoice.DEFAULT;
+        assertEquals("random", start.formWord());
+        assertEquals("normal", start.sizeWord());
+        assertEquals(GrowthSapling.CrownForm.ANCIENT, start.nextForm(-1).form());
+        assertEquals(GrowthSapling.CrownForm.OPEN_GROWN, start.nextForm(1).form());
+        assertEquals(GrowthSapling.GrowthClass.COLOSSAL, start.nextSize(-1).size());
+        assertEquals(GrowthSapling.GrowthClass.NORMAL, start.nextSize(4).size());
+        assertEquals("open_grown", start.nextForm(1).formWord());
+        assertEquals(GrowthSapling.CrownForm.OPEN_GROWN, GrowthSapling.CrownForm.parseCommand(start.nextForm(1).formWord()));
+    }
+
+    @Test void givenSevenLanguages_whenSaplingTabRendered_thenLabelsAreTranslatedAndFitScreenTiles() {
+        for (String language : PanelTestSupport.LANGUAGES) {
+            var ctx = PanelTestSupport.context(null, language);
+            var doc = PanelTesting.render(PlantingPanel.panel(ctx, new PlantingPanel.Overview(List.of(square, hedge), null, true, choice, true, true), actions));
+            assertFalse(doc.toString().contains("planting."), language);
+            assertFalse(doc.toString().contains("growth-sapling."), language);
+            for (String key : List.of("planting.sapling-tab", "planting.sapling-form", "planting.sapling-size", "planting.sapling-make", "planting.breed")) {
+                String label = ctx.text(key);
+                assertTrue(label.codePointCount(0, label.length()) <= 14, language + " " + key + ": " + label);
+            }
+        }
+    }
+
     @Test void givenSevenLanguages_whenRendered_thenAllDocumentsValidateWithTranslatedLabels() {
         for (String language : PanelTestSupport.LANGUAGES) {
             var ctx = PanelTestSupport.context(null, language);

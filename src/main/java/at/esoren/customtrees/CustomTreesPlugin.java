@@ -42,21 +42,40 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     private TreesPanels panels;
     private TimberFeature timber;
     TimberFeature timber() { return timber; }
+    private final TreesRepair repair = new TreesRepair(this);
     private ForestRegrowth regrowth;
     private FruitTrees fruitTrees;
     ForestRegrowth regrowth() { return regrowth; }
     GlowstoneGuard glowstoneGuard() { return saplingListener == null ? null : saplingListener.glowstoneGuard(); }
     HerbariumFeature herbarium() { return herbarium; }
     PlantingHelper planting() { return planting; }
+    private MasterTrees masters;
+    /** Master trees (1.53.0); null before start. */
+    MasterTrees masters() { return masters; }
+    private TreeFireRegions fireRegions;
+    /** Fire protection of big trees (1.53.0); null before start. */
+    TreeFireRegions fireRegions() { return fireRegions; }
     TreeShaking.Options shakingOptions() { return shakingOptions; }
     WorldTreeGrowth worldTrees() { return worldTrees; }
     WorldTreeSettings worldTreeSettings() { return worldTreeSettings; }
     TreeSettings treeSettings() { return currentSettings(); }
     private API core;
+    TreeFlags treeFlags;
+
+    static TreeFlags flags(CustomTreesPlugin plugin) {
+        return plugin == null || plugin.treeFlags == null ? TreeFlags.NONE : plugin.treeFlags;
+    }
+
     private Lang lang;
     private volatile ActiveTreeSettings activeSettings;
+    /** Forest mix / ground cover entries reported at the last load (each problem is logged once). */
+    private List<String> lastForestProblems = List.of(), lastFormProblems = List.of();
     private GeneratedTreeListener generatedTreeListener;
     private GiantSaplingListener saplingListener;
+    private WildGrowth wildGrowth;
+
+    /** Bone-meal growth of single mushrooms, fungi and azalea bushes into wild forms (second 1.52.0 run); null before start. */
+    WildGrowth wildGrowth() { return wildGrowth; }
     private TreeSettingsEditor settingsEditor;
     private TreeFireGuard fireGuard;
     private GrowthPlanting plantings;
@@ -131,14 +150,25 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         core.admin().updates().spigot(this, 139850);
         DebugMessages.mid("[CustomTreesPlugin 40] Vystorm Core structure generator and inventory-use API connected");
         saveDefaultConfig();
-        YamlCheck.readConfig(this, false);   // a broken config.yml: reported with line and column, jar defaults, never saved over
+        String configProblem = YamlCheck.readConfig(this, false);   // a broken config.yml: reported with line and column, jar defaults, never saved over
+        // 1.51.0: an older config.yml gets the forest-mix and ground-cover sections appended (old file kept aside once)
+        if (configProblem == null && ConfigUpdate.apply(getDataFolder().toPath(), getResource("config.yml"), getLogger())) YamlCheck.readConfig(this, false);
         lang = core.lang().register(this);
+        treeFlags = TreeFlags.create(this, CoreApi.has(CoreApi.Capability.AREA_FLAGS));
         applyLanguage();
         if (PaperCompat.material("PALE_OAK_SAPLING") == null)
             getLogger().info(lang.text(Bukkit.getConsoleSender(), "compat.missing-pale-oak"));
+        // poplar (Minecraft 26.3) needs Core 0.74.0 (capability tree-poplar); without it poplar is simply not offered
+        if (PaperCompat.material("POPLAR_SAPLING") != null && !Poplar.available())
+            getLogger().info(lang.text(Bukkit.getConsoleSender(), "compat.missing-poplar"));
         // Before the first settings load, which hands them their options.
         herbarium = new HerbariumFeature(this, lang);
         planting = new PlantingHelper(this, lang);
+        masters = new MasterTrees(this, lang);
+        fireRegions = new TreeFireRegions(getDataFolder(), getLogger()::warning, this);
+        try { fireRegions.regions(core.area().regions()); }
+        catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees] Core regions unavailable; big trees keep fire out without them: " + failure); }
+        fireRegions.load();
         timber = new TimberFeature(this, lang);
         regrowth = new ForestRegrowth(this);
         fruitTrees = new FruitTrees(this);
@@ -180,10 +210,16 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         Bukkit.getPluginManager().registerEvents(generatedTreeListener, this);
         generatedTreeListener.handleBlockEvents(this, stages);
         Bukkit.getPluginManager().registerEvents(saplingListener, this);
+        // second 1.52.0 run: bone-meal growth of huge mushrooms, fungi and azalea bushes uses the wild forms
+        wildGrowth = new WildGrowth(this, () -> activeSettings);
+        Bukkit.getPluginManager().registerEvents(wildGrowth, this);
         saplingListener.glowstoneGuard().handleBlockEvents(this, stages);
         saplingListener.glowstoneGuard().handleWorldEvents(this, stages);
         timber.start();
         timber.handleBlockEvents(this, stages);
+        masters.handleEvents(this, stages);
+        fireRegions.handleEvents(this, stages);
+        masters.start();
         regrowth.start();
         fruitTrees.start();
         Bukkit.getPluginManager().registerEvents(fruitTrees, this);
@@ -261,6 +297,25 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         return false;
     }
 
+    /** The master tree page on its own (bone meal on a square); false when panels are unavailable. */
+    boolean openMasterPanel(Player player) {
+        if (panels != null) {
+            try { return panels.openMaster(player); }
+            catch (RuntimeException failure) { DebugMessages.high("[CustomTrees] Master panel could not open: " + failure); }
+        }
+        return false;
+    }
+
+    private List<String> lastMasterProblems = List.of();
+
+    /** masters.yml (1.53.0): read on start and reload; poplar only with Core's poplar, pale oak only where it exists. */
+    private void loadMasterRecipes() {
+        List<String> problems = new ArrayList<>();
+        MasterRecipes read = MasterRecipes.load(getDataFolder(), problems::add, key -> !key.equals("poplar") || Poplar.available());
+        if (!problems.equals(lastMasterProblems)) { lastMasterProblems = problems; for (String problem : problems) getLogger().warning(problem); }
+        masters.recipes(read);
+    }
+
     boolean openPlantingPanel(Player player) {
         if (panels != null) {
             try { return panels.openPlanting(player); }
@@ -283,10 +338,26 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         shakingOptions = TreeShaking.Options.read(config);
         if (herbarium != null) herbarium.apply(Herbarium.Options.read(config));
         if (planting != null) planting.apply(PlantingStencil.Options.read(config));
+        if (masters != null) { masters.apply(MasterSettings.load(config)); loadMasterRecipes(); }
+        if (fireRegions != null) fireRegions.enabled(current.on(Feature.BIG_TREE_FIRE));
         if (timber != null) timber.apply(TimberOptions.read(config));
         if (regrowth != null) regrowth.apply(config);
         if (fruitTrees != null) fruitTrees.apply(config);
-        activeSettings = new ActiveTreeSettings(settings, current.on(Feature.BIOME_PROFILES) ? profiles : BiomeGrowthProfiles.EMPTY);
+        ForestMix mix = ForestMix.load(config, BiomeGrowthProfiles::registeredBiome, current.on(Feature.FOREST_MIX));
+        GroundCover cover = GroundCover.load(config, BiomeGrowthProfiles::registeredBiome, current.on(Feature.GROUND_COVER), current.on(Feature.GROUND_HEDGES));
+        List<String> problems = new ArrayList<>(mix.problems());
+        problems.addAll(cover.problems());
+        if (!problems.equals(lastForestProblems)) {
+            lastForestProblems = problems;
+            for (String problem : problems) getLogger().warning("config.yml: " + problem + " (entry skipped or clamped)");
+        }
+        List<String> formProblems = new ArrayList<>();
+        TreeForms forms = TreeForms.load(getDataFolder(), formProblems::add);
+        if (!formProblems.equals(lastFormProblems)) {
+            lastFormProblems = formProblems;
+            for (String problem : formProblems) getLogger().warning(problem);
+        }
+        activeSettings = new ActiveTreeSettings(settings, current.on(Feature.BIOME_PROFILES) ? profiles : BiomeGrowthProfiles.EMPTY, mix, cover, forms);
         applySwitches();
         TreesWeb page = web;
         if (page != null) page.publishGuide();
@@ -423,9 +494,11 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
             catch (RuntimeException failure) { DebugMessages.high("[CustomTrees] Panel cleanup failed: " + failure); }
             panels = null;
         }
+        repair.stop();
         if (timber != null) timber.stop();
         if (regrowth != null) regrowth.stop();
         if (fruitTrees != null) fruitTrees.stop();
+        if (masters != null) masters.stop();
         if (worldTrees != null) worldTrees.close();
         if (herbarium != null) herbarium.stop();
         if (saplingListener != null) saplingListener.clearPendingReservations();
@@ -441,6 +514,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         if (saplingListener != null) saplingListener.onPlayerQuit(event.getPlayer());
         if (shaking != null) shaking.forget(event.getPlayer().getUniqueId());
         if (planting != null) planting.forget(event.getPlayer().getUniqueId());
+        if (masters != null) masters.forget(event.getPlayer().getUniqueId());
     }
 
     private void warnUnknownWorlds() {
@@ -603,8 +677,30 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
                         .arg(Arg.word("plant").optional().suggests((ctx, prefix) ->
                                 java.util.Arrays.stream(Herbarium.Plant.available()).map(Herbarium.Plant::id).toList()))
                         .executes(ctx -> { if (!p.off(ctx.player(), Feature.HERBARIUM)) p.commandNext(ctx.player(), ctx.get("plant")); }))
+                .sub("timber", s -> gate(s, p, Feature.TIMBER).permission(TimberFeature.PERMISSION).playerOnly()
+                        .arg(Arg.word("choice").optional().suggests((ctx, prefix) -> TimberFeature.PERSONAL_WORDS))
+                        .executes(ctx -> { if (!p.off(ctx.player(), Feature.TIMBER) && p.timber() != null) p.timber().personalCommand(ctx.player(), ctx.get("choice")); }))
+                .sub("master", s -> s.permission(MasterTrees.PERMISSION).visibleWhen(() -> p == null || p.masters() == null || p.masters().settings().enabled())
+                        .arg(Arg.word("action").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("remove"), ctx.valueName("list"))))
+                        .arg(Arg.word("confirm").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("confirm"))))
+                        .executes(ctx -> {
+                            String action = ctx.get("action"), confirm = ctx.get("confirm");
+                            String word = action == null ? null : ctx.keyword(action, "remove", "list");
+                            p.commandMaster(ctx.sender(), action == null ? "" : word == null ? "?" : word, confirm != null && ctx.keyword(confirm, "confirm") != null);
+                        }))
                 .sub("status", s -> s.permission(TreeSettingsEditor.PERMISSION).executes(ctx -> p.commandStatus(ctx.sender())))
                 .sub("reload", s -> s.permission(TreeSettingsEditor.PERMISSION).executes(ctx -> p.commandReload(ctx.sender())))
+                .sub("repair", s -> s.permission(TreeSettingsEditor.PERMISSION)
+                        .arg(Arg.word("scope").optional().suggests((ctx, prefix) -> List.of("64", "128", ctx.valueName("loaded"))))
+                        .arg(Arg.word("apply").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("apply"))))
+                        .executes(ctx -> {
+                            String scope = ctx.get("scope"), apply = ctx.get("apply");
+                            if (scope != null && ctx.keyword(scope, "apply") != null) { apply = scope; scope = null; }
+                            if (scope != null && ctx.keyword(scope, "loaded") != null) scope = "loaded";
+                            boolean applying = apply != null && ctx.keyword(apply, "apply") != null;
+                            if (apply != null && !applying) { p.lang().send(ctx.sender(), "repair.usage"); return; }
+                            p.repair.command(ctx.sender(), scope, applying);
+                        }))
                 .build();
     }
 
@@ -630,6 +726,17 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
             player.getInventory().setItemInMainHand(tagged);
             message(player, "garden.sapling-ready");
         } catch (IllegalArgumentException bad) { message(player, "garden.sapling-usage"); }
+    }
+
+    /** {@code /customtrees master [remove [confirm]|list]}: the menu, taking a master tree down, or the list. */
+    void commandMaster(CommandSender sender, String action, boolean confirm) {
+        if (masters == null || !masters.usable(sender)) { lang.send(sender, "command.no-permission"); return; }
+        switch (action) {
+            case "list" -> masters.list(sender);
+            case "remove" -> { if (sender instanceof Player player) masters.remove(player, confirm); else lang.send(sender, "command.players-only"); }
+            case "" -> { if (sender instanceof Player player) masters.openMenu(player); else lang.send(sender, "command.players-only"); }
+            default -> lang.send(sender, "master.usage");
+        }
     }
 
     void commandPrune(Player player) { gardens.prune(player); }
@@ -672,6 +779,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         if (herbarium != null) core.compat().platform().sendMessage(sender, herbarium.status());
         if (planting != null) core.compat().platform().sendMessage(sender, planting.status());
         if (timber != null) core.compat().platform().sendMessage(sender, timber.status());
+        if (generatedTreeListener != null) core.compat().platform().sendMessage(sender, generatedTreeListener.status());
         if (regrowth != null) core.compat().platform().sendMessage(sender, "CustomTrees " + regrowth.status());
         if (fruitTrees != null) core.compat().platform().sendMessage(sender, "CustomTrees " + fruitTrees.status());
         if (gardens != null) core.compat().platform().sendMessage(sender, "CustomTrees " + gardens.status());

@@ -19,6 +19,12 @@ enum Feature {
     SHRUBS_HEDGES("settings.connected-shrubs-and-hedges", true, null),
     MIXED_HEDGES("settings.mixed-hedges", false, SHRUBS_HEDGES),
     GENERATED("settings.replace-generated-trees", true, null),
+    /** Forest mix (1.51.0): part of the generator's trees stay vanilla, replaced ones are spread out. */
+    FOREST_MIX("forest-mix.enabled", true, GENERATED),
+    /** Ground cover (1.51.0): bushes on the floor of new chunks. */
+    GROUND_COVER("ground-cover.enabled", true, null),
+    /** Hedges of the ground cover (1.51.0): short irregular runs of leaves. */
+    GROUND_HEDGES("ground-cover.hedges", true, GROUND_COVER),
     GIANT("settings.giant-3x3-saplings", true, null),
     GIANT_NATURAL("settings.natural-3x3-growth", true, GIANT),
     GIANT_BONEMEAL("settings.bonemeal-3x3-growth", true, GIANT),
@@ -33,8 +39,12 @@ enum Feature {
     JUNGLE_COCOA("settings.jungle-cocoa", true, null),
     FIRE_TRUNKS("settings.fire-protect-trunks", false, null),
     FIRE_CROWNS("settings.fire-protect-crowns", false, null),
+    /** Fire does not spread into 5x5, 10x10 and master trees (1.53.0); a Core region per tree with fire denied. */
+    BIG_TREE_FIRE("settings.fire-protect-big-trees", true, null),
     BIOME_PROFILES("settings.biome-profiles", true, null),
     WORLD_TREES("world-trees.enabled", true, null),
+    /** Master trees (1.53.0): 25x25 squares grow to the build height; admins only (customtrees.master). */
+    MASTER_TREES("master-trees.enabled", true, null),
     SHAKING("shaking.enabled", true, null),
     GOLDEN_APPLES("shaking.golden-apples", true, SHAKING),
     HERBARIUM("herbarium.enabled", true, null),

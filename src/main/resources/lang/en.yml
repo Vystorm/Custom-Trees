@@ -2,8 +2,27 @@
 # MiniMessage formatting (<red>, <gold>, …); legacy &c codes work too. {name} are placeholders.
 # Copy this file to <code>.yml (e.g. fr.yml) in the same folder to add a language, then /customtrees reload.
 
+area-flag:
+  timber: "Whole-tree felling"
+  timber-desc: "When denied, chopping a log breaks only that log."
+  tree-growth: "Custom tree growth"
+  tree-growth-desc: "When denied, trees grow according to vanilla rules."
+  giant-trees: "Giant trees"
+  giant-trees-desc: "When denied, 3x3 and 5x5 sapling squares cannot grow into giants."
+  tree-generation: "Tree generation"
+  tree-generation-desc: "When denied, new chunks keep their generator trees and receive no CustomTrees ground cover."
+  tree-regrowth: "Forest regrowth"
+  tree-regrowth-desc: "When denied, felled trees do not regrow automatically."
+  tree-shaking: "Tree shaking"
+  tree-shaking-desc: "When denied, players cannot shake items from trees."
+  fruit-trees: "Fruit trees"
+  fruit-trees-desc: "When denied, players cannot mark fruit saplings or harvest fruit from leaves."
+  tree-garden: "Tree gardening"
+  tree-garden-desc: "When denied, players cannot prune trees, use the planting helper or preview saplings."
+
 compat:
   missing-pale-oak: "Pale oak and its decoration are unavailable on this server; the herbarium uses only available species."
+  missing-poplar: "This server has poplar (Minecraft 26.3), but Vystorm Core is older than 0.74.0: poplar is not offered until Core is updated."
 
 growth:
   not-allowed: "<red>CustomTrees: This tree may not grow here."
@@ -56,6 +75,7 @@ growth-sapling:
     mangrove: "Mangrove"
     cherry: "Cherry"
     pale_oak: "Pale oak"
+    poplar: "Poplar"
   crown:
     random: "Random"
     open_grown: "Open-grown"
@@ -161,7 +181,7 @@ settings:
     description: "Replaces trees from world generation (new chunks only)"
   replacement-chance:
     label: "Replacement chance"
-    description: "Share of generated trees that are replaced (0 = none, 1 = all)"
+    description: "Share of the trees the forest mix does not keep vanilla that are replaced (1 = all of them)"
   generated-tree-scan-depth:
     label: "Scan depth"
     description: "How many blocks below the surface generated trees are searched for"
@@ -375,6 +395,7 @@ web:
       mangrove: "Mangrove"
       cherry: "Cherry"
       pale_oak: "Pale oak"
+      poplar: "Poplar"
     variants: "Variants"
     variant:
       open-grown: "free-standing"
@@ -579,6 +600,7 @@ herbarium:
     explicit: "<gray>Plant {count} plants in a {width}x{width} square at the same height, then right-click one with bone meal in your main hand."
     hedge: "<gray>Plant four matching saplings in a straight line (not a square), then use bone meal on one."
     luminous: "<gray>Plant one sapling and right-click it with glowstone dust. The server may charge XP."
+    azalea: "<gray>Place an azalea or flowering azalea bush and use bone meal on it (a flowering bush grows more flowers)."
   menu-title: "Herbarium"
   menu-description: "Every tree and fungus form you have grown, with your forester rank"
   title: "Herbarium of {player}"
@@ -621,6 +643,8 @@ herbarium:
     mangrove: "Mangrove"
     cherry: "Cherry"
     pale_oak: "Pale oak"
+    azalea: "Azalea tree"
+    poplar: "Poplar"
     red_mushroom: "Red mushroom"
     brown_mushroom: "Brown mushroom"
     crimson_fungus: "Crimson fungus"
@@ -679,6 +703,15 @@ planting:
   done: "<green>Planting helper: {size}×{size} square planted ({count} placed). Use bone meal on any of them."
   disabled: "<red>The planting helper is switched off on this server."
   usage: "<gray>Usage: /customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  sapling-tab: "Sapling"
+  sapling-title: "Sapling profile"
+  sapling-how: "Hold one plain sapling in your main hand, choose crown form and growth size, then press Make sapling. Plant it in the matching square."
+  sapling-form: "Crown form"
+  sapling-size: "Growth size"
+  sapling-make: "Make sapling"
+  breed: "Breed saplings"
+  breed-how: "Hold one profile sapling of the same species in each hand. Both are used up for one new sapling."
+  choice-hint: "<gray>Click: next, right-click: back"
 planting-helper:
   max-hedge-length:
     label: "Maximum hedge length"
@@ -697,7 +730,9 @@ planting-helper:
     description: "An unused helper switches itself off after this time."
 timber:
   progress: "<gray>Trunk <white>{chopped}/{required}</white> chopped"
-  busy: "<gray>Too many trees are falling right now; this log broke on its own."
+  busy: "<gray>Many trees are falling right now, so this one comes straight down."
+  busy-player: "<gray>Several of your trees are still falling, so this one comes straight down."
+  too-big-to-fall: "<gray>This tree is very big, so it comes straight down."
   too-large: "<gray>This tree is too big or reaches into unloaded land; only the log broke."
   protected: "<red>Part of this tree is protected; it stays standing."
   tool-spared: "<gold>Your axe would break; only this log was chopped."
@@ -705,6 +740,10 @@ timber:
     title: "Timber"
     description: "Fell whole trees with an axe"
     locked: "The server decides this for everyone."
+    locked-chat: "<gray>The server decides the timber for everyone."
+    now: "<gray>Timber for you: <white>{state}</white>. Change it with /customtrees timber on|off|fall|drop|server or in /vsettings."
+    state-off: "off (only the chopped log breaks)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
     mode-server: "Server default"
     mode-drop: "Straight down"
     mode-fall: "Tree fall"
@@ -807,10 +846,19 @@ timber:
   fall:
     max-displays:
       label: "Max. displays per tree"
-      description: "Display entities of a falling tree; bigger trees are shown with merged cubes."
+      description: "Display entities of a falling tree. Hidden inner blocks get none; over this number full 2x2x2 cubes become one bigger block, then vines and some leaves are left out of the animation."
     fall-ticks:
       label: "Fall duration (ticks)"
       description: "Duration of a full fall in ticks (20 = 1 second)."
+    duration-ticks:
+      label: "Fall duration (ticks)"
+      description: "Duration of a full fall of a tree 12 blocks tall, in ticks (20 = 1 second). Taller trees fall slower, smaller ones a little faster (0.8x to 1.4x)."
+    max-tree-blocks:
+      label: "Max. blocks for a fall"
+      description: "Trees with more blocks than this come down straight instead of falling; 0 = no limit."
+    view-distance:
+      label: "Fall view distance"
+      description: "Only players within this many blocks of the stump are sent the falling tree; 0 = server tracking range."
   performance:
     blocks-per-tick:
       label: "Blocks per tick"
@@ -818,12 +866,24 @@ timber:
     checks-per-tick:
       label: "Checks per tick"
       description: "Protection checks (break events) per tick, shared by all falling trees."
+    displays-per-tick:
+      label: "Displays per tick"
+      description: "Display entities spawned per tick, shared by all falling trees; a big tree appears over a few ticks."
+    max-ms-per-tick:
+      label: "Max. ms per tick"
+      description: "Server-thread time the timber may use per tick; the rest waits for the next tick."
     falls-per-world:
       label: "Falls per world"
       description: "Trees falling at the same time in one world."
     falls-per-player:
       label: "Falls per player"
       description: "Trees one player can have falling at the same time."
+    max-falling-trees-per-player:
+      label: "Animated falls per player"
+      description: "Animated falls one player can have at the same time, in tree units (an ordinary tree 1, a big tree 1 per 100 displays). His next tree is not refused: it comes down straight without animation."
+    max-falling-trees-total:
+      label: "Animated falls in total"
+      description: "Safety net for the whole server against lag, in tree units: animated falls of all players together. Normally the per-player limit decides; more trees come down straight."
   other-timber-plugins:
     label: "Other timber plugins"
     description: "pause = switch the built-in timber off while SmoothTimber or another timber plugin is installed; run-both = keep both."
@@ -882,6 +942,12 @@ commands:
         description: "Suggest a missing herbarium form with planting instructions"
         args:
           plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Your own timber: on, off, tree fall, straight down or the server default"
+        args:
+          choice: "on|off|fall|drop|server"
       status:
         name: status
         aliases: []
@@ -890,12 +956,31 @@ commands:
         name: reload
         aliases: []
         description: "Reload the configuration and language files"
+      repair:
+        name: repair
+        aliases: []
+        description: "Find and remove floating snow, snow inside trunks and leftover fall displays (loaded chunks)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Master trees: the menu, remove the tree you stand at, or list all"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
     values:
+      remove: remove
+      list: list
+      confirm: confirm
       status: status
       guide: guide
       species: species
       admin: admin
       top: top
+      loaded: loaded
+      apply: apply
 
 # Free feature release: breeding
 breeding:
@@ -916,6 +1001,9 @@ fruit:
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
 switch-names:
+  forest-mix: "Forest mix (vanilla trees kept)"
+  ground-cover: "Ground cover (bushes)"
+  ground-hedges: "Ground cover: hedges"
   trees: "CustomTrees"
   custom-growth: "Custom trees from saplings"
   shrubs-hedges: "Shrubs and hedges"
@@ -935,8 +1023,10 @@ switch-names:
   jungle-cocoa: "Cocoa on jungle trees"
   fire-trunks: "Fireproof trunks"
   fire-crowns: "Fireproof crowns"
+  big-tree-fire: "Fire-safe big trees"
   biome-profiles: "Biome profiles"
   world-trees: "World trees and big fungi"
+  master-trees: "Master trees"
   shaking: "Tree shaking"
   golden-apples: "Golden apples from shaking"
   herbarium: "Herbarium"
@@ -954,6 +1044,9 @@ switch-names:
   rankings: "Rankings"
   tutorial: "Tutorial"
 switches:
+  forest-mix: "New chunks keep part of the world generator's own trees per biome; replaced trees are spread out"
+  ground-cover: "Bushes, leaf clumps, hedges, berries and dead bushes on the floor of new chunks, per biome"
+  ground-hedges: "Short irregular leaf hedges in the ground cover"
   trees: "The whole plugin: custom growth, timber, shaking, fruit and herbarium"
   custom-growth: "Custom trees from single and 2x2 saplings"
   shrubs-hedges: "Shrubs and hedges from connected saplings"
@@ -973,8 +1066,10 @@ switches:
   jungle-cocoa: "Cocoa pods on the trunks of jungle trees"
   fire-trunks: "New trunks ignore fire"
   fire-crowns: "New crowns ignore fire"
+  big-tree-fire: "Fire does not spread into 5x5, 10x10 and master trees"
   biome-profiles: "Biome profiles from the biome-profiles section"
   world-trees: "World trees and big fungi from 10x10 squares"
+  master-trees: "Master trees from 25x25 squares (admins only)"
   shaking: "Shake trees for sticks, saplings and fruit"
   golden-apples: "Shaken oaks may drop a golden apple"
   herbarium: "Herbarium with ranks and planting tasks"
@@ -1013,3 +1108,257 @@ rankings:
   giants:
     label: "Giant trees grown"
     description: "Giant (3x3), colossal (5x5) and world trees (10x10) a player grew"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Usage: /customtrees repair [radius|loaded] [apply] – without apply it only counts. Radius 1 to 1024 around you (default 64); loaded = every loaded chunk (console)."
+  console: "<gray>From the console use: /customtrees repair loaded [apply]"
+  busy: "<red>A repair is already running; wait for its result."
+  started: "<gray>Checking {chunks} loaded chunks..."
+  result: "<gold>Found: {floating} snow layers floating in the air, {gaps} snow layers inside tree trunks, {displays} leftover fall displays ({chunks} chunks checked)."
+  dry: "<gray>Nothing was changed. Run the same command with apply at the end to repair this."
+  done: "<green>Repaired: {floating} floating snow layers removed, {gaps} trunk gaps filled with wood, {displays} fall displays removed. Lost leaves cannot be grown back."
+
+forest-mix:
+  enabled:
+    label: "Forest mix"
+    description: "Keep part of the world generator's own trees in new chunks, per biome group."
+  natural-forms:
+    label: "Wild forms from forms.yml"
+    description: "Replaced trees of all nine species are built from the wild forms in forms.yml (2 to 3 variants per species). Off: the sapling forms."
+  vanilla-percent:
+    label: "Other biomes: vanilla trees kept (%)"
+    description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+  min-spacing:
+    label: "Other biomes: spacing of replaced trees"
+    description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Jungle: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Jungle: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Bamboo jungle: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Bamboo jungle: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Taiga: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Old growth taiga: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Old growth taiga: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    forest:
+      vanilla-percent:
+        label: "Forest: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Forest: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Birch forest: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Birch forest: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Dark forest: vanilla trees kept (%)"
+        description: "Share of the world generator's trees that stay vanilla here. 0 = all replaced, 100 = none replaced."
+      min-spacing:
+        label: "Dark forest: spacing of replaced trees"
+        description: "No two replaced trees closer than this many blocks (0 = off); a tree in between stays vanilla."
+ground-cover:
+  enabled:
+    label: "Ground cover"
+    description: "Bushes, clumps, hedges, berries and dead bushes on the floor of new chunks."
+  hedges:
+    label: "Ground cover: hedges"
+    description: "Short irregular runs of leaves, thicker at forest edges and clearings."
+  density-percent:
+    label: "Ground cover: density (%)"
+    description: "All ground cover densities in percent: 0 = none, 100 = as listed per biome group, up to 400."
+
+# Master trees (1.53.0)
+master:
+  invalid-setting: "<red>master-trees.{setting} must be a whole number from {min} to {max}."
+  square-found: "<green>Master tree square found: {species} at {x} {y} {z}. Choose the runes in the menu, then grow it."
+  preview: "{species} - runes: {runes} - rings: {rings} - veins: {veins} - first rune faces {face} - about {blocks} blocks, about {seconds} s"
+  no-square-short: "no square yet"
+  state-on: "on"
+  state-off: "off"
+  ring-style:
+    rough: "rough burnt band"
+    plain: "plain band"
+    zigzag: "zigzag band"
+  face:
+    east: "east"
+    south: "south"
+    west: "west"
+    north: "north"
+  no-square: "<red>No complete 25x25 square of one master plant here. Plant one (planting helper 25x25) and stand on it or right-click it with bone meal."
+  busy: "<red>A master tree is already growing or being removed. Try again when it is done."
+  refused-soil: "<red>Every plant of the square needs fitting ground below it (dirt, grass, moss, mud, mycelium; nylium for fungi)."
+  planning: "<gray>Planning the {species}..."
+  refused-low: "<red>Not enough room: {height} blocks up to the build height, a master tree needs at least {needed}."
+  refused-wide: "<red>The crown would reach {radius} blocks, more than master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>The crown ({crown} blocks) cannot reach a third beyond the roots ({roots} blocks) here; the tree does not grow."
+  refused-blocks: "<red>The tree would have {blocks} blocks, more than master-trees.max-blocks ({max})."
+  refused-error: "<red>The master tree could not be planned: {error}"
+  refused-border: "<red>The tree would reach beyond the world border."
+  refused-region: "<red>The tree would grow into the protected region {region}. Nothing was placed."
+  refused-event: "<red>Another plugin does not allow a tree on this square."
+  growing: "<green>The {species} grows: {blocks} blocks, about {seconds} s. Runes and decoration are fixed now."
+  remove-none: "<red>No master tree here. Stand at or under the tree you want to remove."
+  remove-confirm: "<yellow>Remove the {species} at {x} {z} ({blocks} blocks) and put back what it replaced? This cannot be undone."
+  remove-button: "[Remove]"
+  remove-button-hint: "Click to remove the master tree"
+  world-missing: "<red>The world {world} is not loaded."
+  removing: "<gray>Removing the {species}..."
+  removed: "<green>The {species} is gone: {blocks} blocks removed; {kept} blocks changed since it grew were left as they are."
+  grown: "<green>The {species} has grown: {blocks} blocks in {seconds} s ({skipped} left out because something was in the way)."
+  list-empty: "<gray>There are no master trees on this server."
+  list-line: "<gray>{id}: {species} in {world} at {x} {y} {z}, {status}, {blocks} blocks"
+  status:
+    growing: "growing"
+    grown: "grown"
+    removing: "being removed"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Master tree"
+  menu-description: "A 25x25 square grows a tree to the build height, with runes you choose now"
+  tab: "Master tree"
+  menu-no-square: "No square chosen. Plant a 25x25 square of one plant, then right-click it with bone meal or press \"Find square\" while standing on it."
+  menu-square: "Square: {species} at {where}"
+  menu-find: "Find square"
+  menu-find-hint: "Looks for a complete 25x25 square under you or where you look"
+  menu-arm: "Plant 25x25"
+  menu-arm-hint: "The next plant you place fills a 25x25 square (625 plants)"
+  menu-runes: "Runes"
+  menu-runes-chosen: "Chosen (one per trunk face, the first one faces you): {runes}"
+  menu-default-rune: "Back to the species rune ({rune})"
+  menu-look: "Look"
+  menu-rings: "Rings"
+  menu-rings-hint: "Burnt bands above and below the runes (on by itself for two or more runes)"
+  menu-ring-style: "Ring style"
+  menu-veins: "Veins"
+  menu-veins-hint: "Glowing seams from the roots up into the rune"
+  menu-facing: "First rune faces"
+  facing:
+    player: "towards me"
+    north: "north"
+    east: "east"
+    south: "south"
+    west: "west"
+  menu-grow: "Grow"
+  menu-busy: "A master tree is busy"
+  grow-confirm-title: "Grow the master tree?"
+  grow-confirm: "Runes and decoration are fixed once the tree has grown."
+  chest-rune-chosen: "Chosen, place {n}. Click to remove."
+  chest-rune-pick: "Click to add (up to four)."
+  chest-grow-twice: "Click twice to grow."
+  chest-grow-again: "Click again to grow now."
+  herbarium-entry: "<green>Master tree in your herbarium: {species}"
+  herbarium-line: "Master trees grown: {species}"
+  species:
+    oak: "King Oak (oak)"
+    spruce: "Candelabra Sequoia (spruce)"
+    birch: "White Grove (birch)"
+    jungle: "Strangler Tower (jungle)"
+    acacia: "Sky Table (acacia)"
+    dark_oak: "Fortress (dark oak)"
+    mangrove: "Walking Giant (mangrove)"
+    cherry: "Weeping Veil (cherry)"
+    pale_oak: "Hollow Watcher (pale oak)"
+    poplar: "Torch Cluster (poplar)"
+    azalea: "Lush Giant (azalea)"
+    red_mushroom: "Spotted Pagoda (red mushroom)"
+    brown_mushroom: "Shelf Stand (brown mushroom)"
+    crimson_fungus: "Burning Giant (crimson fungus)"
+    warped_fungus: "Spiral Stair (warped fungus)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "cattle, wealth"
+    uruz:
+      name: "Uruz"
+      meaning: "aurochs, strength"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "giant, thorn"
+    ansuz:
+      name: "Ansuz"
+      meaning: "the god, the word"
+    raidho:
+      name: "Raidho"
+      meaning: "ride, journey"
+    kaunan:
+      name: "Kaunan"
+      meaning: "torch"
+    gebo:
+      name: "Gebo"
+      meaning: "gift"
+    wunjo:
+      name: "Wunjo"
+      meaning: "joy"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "hail"
+    naudiz:
+      name: "Naudiz"
+      meaning: "need"
+    isaz:
+      name: "Isaz"
+      meaning: "ice"
+    jera:
+      name: "Jera"
+      meaning: "year, harvest"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "yew"
+    perthro:
+      name: "Perthro"
+      meaning: "lot cup, fate"
+    algiz:
+      name: "Algiz"
+      meaning: "elk, protection"
+    sowilo:
+      name: "Sowilo"
+      meaning: "sun"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "the god Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "birch"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "horse"
+    mannaz:
+      name: "Mannaz"
+      meaning: "mankind"
+    laguz:
+      name: "Laguz"
+      meaning: "lake, water"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, seed"
+    dagaz:
+      name: "Dagaz"
+      meaning: "day"
+    othala:
+      name: "Othala"
+      meaning: "heritage, home"

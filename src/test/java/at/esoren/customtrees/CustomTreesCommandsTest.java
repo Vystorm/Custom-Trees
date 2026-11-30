@@ -86,9 +86,9 @@ class CustomTreesCommandsTest {
     void givenLanguages_whenCompleting_thenSubcommandsInPlayersLanguage() {
         CommandRegistration r = registration();
         String[] none = {""};
-        assertEquals(List.of("guide", "sapling", "prune", "plant", "herbarium", "next", "status", "reload", "help"),
+        assertEquals(List.of("guide", "sapling", "prune", "plant", "herbarium", "next", "status", "reload", "repair", "help"),
                 r.suggest(player(Locale.US, ALL), "customtrees", none));
-        assertEquals(List.of("ratgeber", "setzling", "zurueckschneiden", "pflanzen", "herbarium", "weiter", "status", "neuladen", "hilfe"),
+        assertEquals(List.of("ratgeber", "setzling", "zurueckschneiden", "pflanzen", "herbarium", "weiter", "status", "neuladen", "reparieren", "hilfe"),
                 r.suggest(player(Locale.GERMANY, ALL), "baumgarten", none));
         assertEquals(List.of("指南", "树苗", "修剪", "种植", "植物图鉴", "下一步", "帮助"),
                 r.suggest(player(Locale.SIMPLIFIED_CHINESE, "customtrees.grow", "customtrees.garden", "customtrees.plant", "customtrees.herbarium"), "自定义树木", none));

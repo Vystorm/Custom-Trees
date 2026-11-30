@@ -112,7 +112,7 @@ record BiomeGrowthProfiles(Map<String, Profile> byBiome) {
         return number.doubleValue();
     }
 
-    private static boolean registeredBiome(String key) {
+    static boolean registeredBiome(String key) {
         NamespacedKey parsed = NamespacedKey.fromString(key);
         return parsed != null && Registry.BIOME.get(parsed) != null;
     }

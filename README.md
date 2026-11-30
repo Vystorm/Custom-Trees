@@ -11,6 +11,21 @@ Plant the offspring in the formation indicated by its profile. The existing chun
 
 CustomTrees replaces vanilla tree growth with bigger, more varied trees. Plant one sapling and you get a tree close to vanilla. Plant a 3x3 or 5x5 square and you get a giant up to 68 blocks tall. Lines of saplings turn into shrubs and hedges, and new chunks get the same trees during world generation. It runs on the server only, so players need no mod.
 
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in an area's menu. Each flag can turn off a feature locally. Global settings and existing region rules still apply.
+
+| Flag | Feature controlled |
+|---|---|
+| `timber` | Felling a whole tree with one chop |
+| `tree-growth` | CustomTrees taking over vanilla growth |
+| `giant-trees` | Giant trees from 3x3 and 5x5 sapling squares |
+| `tree-generation` | Generator tree replacement, forest mix and ground cover in new chunks |
+| `tree-regrowth` | Automatic replanting after felling |
+| `tree-shaking` | Shaking items from trunks |
+| `fruit-trees` | Marking fruit saplings and harvesting fruit |
+| `tree-garden` | Pruning, the planting helper and sapling previews |
+
 ## Features
 
 - **Bigger formations.** One sapling grows a custom tree, a 2x2 square a medium tree, a 3x3 square a giant (36 to 48 blocks, crown radius 11) and a 5x5 square a colossus with a round trunk (52 to 68 blocks, crown radius 17).
@@ -20,14 +35,14 @@ CustomTrees replaces vanilla tree growth with bigger, more varied trees. Plant o
 - **Shrubs and hedges.** Two or three connected saplings of the same kind become a shrub. Four or more become one continuous hedge, straight, diagonal, around corners or branching, up to 128 saplings.
 - **Luminous trees.** Right-click a sapling formation with glowstone dust and it grows at once, with glowstone hidden in the dark inner foliage. Default cost: one dust and 100 XP points. The glowstone is decoration, so it drops nothing and pistons can't move it.
 - **Coal trees.** Right-click with coal for an instant tree that tree-felling plugins may cut down. Prices per formation size are set by the admin; above one coal you click twice to confirm.
-- **Pick the crown yourself.** `/customtrees sapling <form> <size>` tags the sapling in your hand with a crown form (open-grown, forest, windswept, ancient or random) and a formation size.
+- **Pick the crown yourself.** `/customtrees sapling <form> <size>` tags the sapling in your hand with a crown form (open-grown, forest, windswept, ancient or random) and a formation size. The same works without typing in the planting helper menu, tab **Sapling**, which also has a button for breeding two tagged saplings.
 - **Garden trees.** Trees grown from tagged saplings remember their crown. The owner can trim up to 16 leaves at a time with `/customtrees prune`, and they grow back after a while (default 5 minutes).
 - **Preview before growing.** Sneak and right-click a sapling with empty hands to see the formation and the space it needs as particles only you can see. Nothing grows and nothing is spent.
 - **World generation.** Trees in freshly generated chunks are swapped for the same custom shapes, on vanilla and Iris worlds. Chunks players have already touched, and protected Vystorm Core regions, are left alone.
 - **Plays nice with protection.** Growth only replaces air, grass, ferns, vines, natural leaves and its own saplings, never loads chunks and fires a normal `StructureGrowEvent`, so protection plugins can block it. Blocked growth refunds the catalyst and XP.
 - **CoreProtect and SmoothTimber.** CoreProtect logs every growth, so rollbacks work. Trunks of 3x3, 5x5 and luminous trees are protected from SmoothTimber; 1x1, 2x2, coal and hedge trees can be felled normally.
 - **Shake a tree.** Right-click a trunk with an empty hand: sticks, saplings and the species' own fruit fall from the crown (apples, cocoa beans, cherry petals, sweet berries, propagules, pale moss), rarely a golden apple. Each tree rests 5 minutes afterwards.
-- **Herbarium.** Every tree and fungus form you grow yourself is collected: 83 forms, seven ranks from Sprout to Keeper of Yggdrasil, a menu with your progress and the top foresters, and a look at other players' herbaria from Core's player menu.
+- **Herbarium.** Every tree and fungus form you grow yourself is collected: 84 forms, seven ranks from Sprout to Keeper of Yggdrasil, a menu with your progress and the top foresters, and a look at other players' herbaria from Core's player menu.
 - **Planting helper.** Pick 2x2, 3x3, 5x5 or 10x10 in a menu, place one sapling and the whole square is planted from your inventory. Blocked spots are shown, claims are respected.
 - **Timber.** Chop one log with an axe and the whole tree falls: as a real tree fall that topples away from you and breaks into items, or straight down. Choose between the first log and a share of the trunk (default 80 %). Player builds are left alone, claims are respected and CoreProtect logs every block. It pauses itself while SmoothTimber is installed. See [Timber](#timber-1330).
 - **Optional fire markers.** If enabled, trunks and crowns of newly grown trees ignore fire events aimed directly at them. This is not wildfire containment.
@@ -75,8 +90,10 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 | `/customtrees plant [2x2\|3x3\|5x5\|10x10\|hedge<N>\|off]` | `customtrees.plant` | Planting helper: without a size it opens the menu; the next plant you place fills the selected square or hedge row |
 | `/customtrees plant status` | `customtrees.plant` | Shows your selected pattern, plant count, remaining selection time and whether it stays active after use; does not renew or consume the selection |
 | `/customtrees herbarium [player\|top]` | `customtrees.herbarium` | Opens your herbarium (or another player's), `top` lists the best foresters |
+| `/customtrees timber [on\|off\|fall\|drop\|server]` | `customtrees.timber` | Your own timber: `off` = only the chopped log breaks, `on` = fell whole trees again, `fall`/`drop` = with or without the fall animation, `server` = the server's mode; without a word it shows your choice. Same setting as `/vsettings` → Timber; locked while `timber.player-choice` is false |
 | `/customtrees status` | `customtrees.admin` | Active worlds, switches, growth counters since restart, world trees and tree shaking (trees shaken, items and golden apples dropped, trees resting) |
 | `/customtrees reload` | `customtrees.admin` | Reloads config and language files; a broken config keeps the old settings |
+| `/customtrees master [remove [confirm]\|list]` | `customtrees.master` | Master trees: opens the master tree menu, takes down the master tree you stand at (with confirmation), or lists all |
 
 | Permission | Default | For |
 |---|---|---|
@@ -87,6 +104,7 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 | `customtrees.herbarium` | everyone | Collecting forms in the herbarium, viewing herbaria |
 | `customtrees.timber` | everyone | Felling whole trees with the built-in timber |
 | `customtrees.admin` | OP | `status`, `reload`, server settings, admin tab of the web guide |
+| `customtrees.master` | OP | Master trees (25x25 squares, runes, `/customtrees master`). Not part of `customtrees.*`; once set, it decides for operators too |
 | `customtrees.*` | OP | All of the above |
 
 Tab completion only suggests what you are allowed to use.
@@ -117,6 +135,43 @@ The settings most servers touch:
 `language: auto` follows each player's Minecraft language. Seven languages ship in `plugins/CustomTrees/lang/`: English, German, French, Italian, Brazilian Portuguese, Russian and Simplified Chinese (`zh_cn`). To add a language, copy `en.yml` to e.g. `nl.yml`, translate it and run `/customtrees reload`; missing keys fall back to English.
 
 CustomTrees needs no database. Its data lives in the world (chunk and player data) plus a small `garden-trees.properties` and `herbarium.yml`, so back up world and player data together.
+
+## Forest mix and ground cover (1.51.0)
+
+New chunks no longer swap every generated tree. Per biome group a share of the world generator's own trees stays
+exactly as Minecraft made it (`forest-mix.groups.<group>.vanilla-percent`), so a forest reads as Minecraft first, with
+CustomTrees trees among the vanilla ones. Shipped shares of vanilla trees: jungle 80 %, bamboo jungle 85 %, taiga and
+snowy taiga 60 %, old growth taigas 60 %, forest, flower forest, birch forests and dark forest 50 %, every other biome
+40 % (`forest-mix.vanilla-percent`). `settings.replacement-chance` (or a biome profile's `replacement-chance`) applies to
+the trees the mix does not keep. `min-spacing` keeps replaced trees apart (jungle 10 blocks, bamboo jungle 12, taiga 6,
+old growth taiga 8, forests 5, dark forest 6): a tree too close to another replaced one stays vanilla, so the replaced
+trees never form clumps. Bushes and stumps (fewer than 3 logs) are never replaced.
+
+Replaced trees get wild forms (`forest-mix.natural-forms`, default on). Since 1.52.0 they come from one tree generator
+driven by `forms.yml` in the plugin folder: every species has 2 to 3 variants (for example a broad old oak, a tall forest
+oak and a low bushy oak), chosen by weight and, where it fits, by biome. A form describes trunk, branches, crown pieces,
+roots, extras, blocks and limits; every size is rolled per tree from the world seed and its position. Copy a variant
+block under a new name to add your own, then `/customtrees reload`. A broken setting is named in the console and that
+variant falls back to its built-in default. A vanilla 2x2 trunk stays a 2x2 trunk. Trees grown from saplings keep
+their shapes. The same file has wild variants for azalea trees (lush caves: the rooted dirt and hanging roots below
+stay), huge red and brown mushrooms and crimson and warped fungi (in Nether worlds of the enabled worlds, only fungi are
+touched). Bone meal on a single mushroom, fungus or azalea bush grows one of these variants (a flowering azalea bush gives
+more flowers); a felled azalea tree is replanted with an azalea bush.
+
+Ground cover (`ground-cover`, default on) lays a few bushes and hedges on the floor of new chunks, made only from vanilla
+blocks: `<wood>-bush` (one log with a leaf blob, like a vanilla jungle bush), `<wood>-clump` (a low leaf heap over a log
+hidden in the ground), `<wood>-hedge` (a short irregular run of leaves, 2 to 6 blocks long and 1 to 2 high, following the
+terrain, thicker at edges and clearings than under a closed crown), `sweet-berries` and `dead-bush`. Density per biome
+group in spots per chunk, plus a master `density-percent`. Jungles get no bushes (vanilla already fills them), taigas get
+no sweet berries (vanilla already scatters them there). Bush leaves keep while their log stays and decay like vanilla
+leaves when it is gone; timber treats a bush as an ordinary block (fewer than 3 logs on the ground). Ground cover never
+goes into protected Core regions or chunks a player touched, never next to paths, planks, cobblestone, farmland or other
+built blocks and never over tall plants; snowy biomes get snow on top where the generator laid snow.
+
+Switches in `/vadmin features`: `forest-mix.enabled` (Forest mix), `ground-cover.enabled` (Ground cover),
+`ground-cover.hedges` (hedges). `/customtrees status` shows a `CustomTrees forest:` line with replaced and kept trees,
+the ground cover placed per kind and the server-thread time per chunk. An older `config.yml` gets both sections appended
+once at the first start of 1.51.0; nothing you set is changed and the old file is kept as `config.yml.before-1.51.0`.
 
 ## Switches
 
@@ -207,6 +262,39 @@ are offered in the same cancellable StructureGrowEvent as the tree. Generation
 uses the existing fresh-chunk and protected-region checks, without forced loads.
 Snow is ordinary Minecraft snow and may melt naturally. No biome data is changed.
 
+## Master trees (1.53.0)
+
+A 25x25 square of one plant grows a master tree from the planted ground to the build height. Only players with `customtrees.master` (operators by default) can plant one; for everyone else the feature does not exist.
+
+1. Plant the square: `/customtrees plant 25x25` (or the 25x25 button in the master tab of the planting menu), then place one plant. Saplings, the mangrove propagule, red and brown mushrooms, crimson and warped fungi, or azalea bushes; fitting ground below every plant (nylium for fungi).
+2. Right-click the square with bone meal: the master tree menu opens (also a tab of the planting menu in `/vmenu`).
+3. Choose the runes (the kind's own rune is preselected; up to four, one per side of the trunk), rings and their style, veins, and the direction the first rune faces. The preview line shows what will grow and about how long it takes.
+4. Press "Grow". Runes and decoration are fixed from then on.
+
+| Kind | Name | Default rune | Blocks (ground at y 64, 384-high world) |
+|---|---|---|---|
+| Oak | King Oak | Othala | about 730,000 |
+| Spruce | Candelabra Sequoia | Algiz | about 150,000 to 170,000 |
+| Birch | White Grove | Berkano | about 62,000 |
+| Jungle | Strangler Tower | Jera | about 420,000 |
+| Acacia | Sky Table | Sowilo | about 190,000 |
+| Dark oak | Fortress | Eihwaz | about 560,000 |
+| Mangrove | Walking Giant | Laguz | about 550,000 |
+| Cherry | Weeping Veil | Wunjo | about 460,000 |
+| Pale oak | Hollow Watcher | Perthro | about 115,000 |
+| Poplar (26.3) | Torch Cluster | Kaunan | about 90,000 |
+| Azalea | Lush Giant | Ingwaz | about 180,000 |
+| Red mushroom | Spotted Pagoda | Fehu | about 160,000 |
+| Brown mushroom | Shelf Stand | Uruz | about 190,000 |
+| Crimson fungus | Burning Giant | Thurisaz | about 120,000 |
+| Warped fungus | Spiral Stair | Raidho | about 160,000 |
+
+Before anything is placed, the plugin checks the crown rule (crown at least a third further than the roots), `max-blocks`, `max-crown-radius`, the world border and every protected Core region in the whole footprint. Placement runs chunk by chunk with a block, leaf and time budget per tick; a server stop in the middle resumes on the next start. `/customtrees master remove` takes a tree down again and restores the ground. Timber leaves master trees alone; their leaves never decay; rune, ring and vein blocks drop nothing.
+
+The shapes are in `masters.yml` (pieces with numbers, explained at the top of the file); the switches, speed and limits in the `master-trees` section of `config.yml`.
+
+**Fire-safe big trees:** fire does not spread into 5x5 colossal trees, 10x10 world trees and master trees (`settings.fire-protect-big-trees`, on by default); trees grown with coal are built without this protection. Each protected tree publishes a Vystorm Core region (kind `tree`, flag `fire` denied, lowest priority, so an area that explicitly allows fire decides). Lighting a fire by hand still works.
+
 ## 10x10 world trees (1.27.0, giant redesign 1.29.0)
 
 Requires Vystorm Core **0.37.0** (`world-tree-plans`). Plant a complete square of **100 identical, untagged plants** at one Y level. All nine saplings are supported, plus red mushrooms, brown mushrooms, crimson fungi and warped fungi. Right-click any member with **one bone meal** (`customtrees.grow`). Creative consumes nothing; no XP is charged. Coal, glowstone and profile-sapling items do not apply to this new size. Sneak-right-click with an empty main hand to inspect configured dimensions.
@@ -276,10 +364,11 @@ Validation for 1.29.1: all 130 CustomTrees tests pass against Core 0.39.1 (938 C
 
 Collect every tree your server can grow. Each form a player grows **themselves** is recorded in their herbarium:
 
-- the nine species (oak, birch, spruce, jungle, acacia, dark oak, mangrove, cherry, pale oak) as single tree or shrub, 2x2 tree, 3x3 giant, 5x5 colossus, hedge, luminous tree and 10x10 world tree;
+- the nine species (oak, birch, spruce, jungle, acacia, dark oak, mangrove, cherry, pale oak), and poplar on Minecraft 26.3 with Vystorm Core 0.74.0, as single tree or shrub, 2x2 tree, 3x3 giant, 5x5 colossus, hedge, luminous tree and 10x10 world tree;
+- the azalea tree, grown from an azalea or flowering azalea bush with bone meal (single tree);
 - red and brown mushrooms, crimson and warped fungi at 1x1, 2x2, 3x3, 5x5 and 10x10.
 
-That is 83 forms. A new form shows a chat line with a clickable **[Herbarium]** button. The number of forms decides the rank: Sprout (0), Gardener (5), Forester (15), Arborist (30), Tree warden (50), Forest elder (70) and Keeper of Yggdrasil (all 83). A new rank plays a sound and, with `announce-ranks: true`, is announced to everyone online.
+That is 84 forms (91 with poplar). A new form shows a chat line with a clickable **[Herbarium]** button. The number of forms decides the rank: Sprout (0), Gardener (5), Forester (15), Arborist (30), Tree warden (50), Forest elder (70) and Keeper of Yggdrasil (all 84). A new rank plays a sound and, with `announce-ranks: true`, is announced to everyone online.
 
 Open it with `/customtrees herbarium`, from `/vmenu` (Character) or, on Vystorm Core 0.43.0+, by sneak-right-clicking another player ("Herbarium of <player>" in Core's player menu). The menu shows the rank, progress to the next rank, every plant with its found and missing forms (complete plants glow) and the top foresters; `/customtrees herbarium top` prints the top 10, `/customtrees herbarium <player>` opens someone else's herbarium.
 
@@ -301,6 +390,8 @@ Planting a 10x10 world tree means placing 100 saplings by hand. The planting hel
 
 Every spot must be air or a replaceable plant with ground the plant can stand on. If one spot is blocked, nothing else is planted and the blocked spots are marked with red particles. Each plant fires a normal block-place event, so claim and protection plugins can refuse it (the whole square is then undone) and CoreProtect logs it as your placement. Survival players need enough plain plants of that kind; creative needs none. Tagged profile saplings (`/customtrees sapling`) are never copied. The helper switches off after one square, after 5 minutes unused, or with `/customtrees plant off`.
 
+The menu's **Sapling** tab (1.50.0) picks a crown form and growth size and tags the plain sapling in your main hand, exactly like `/customtrees sapling <form> <size>` (same permission `customtrees.grow`, same switch `crown-choice.enabled`). Its **Breed saplings** button runs `/customtrees breed` on the tagged saplings in both hands (`customtrees.breed`, `breeding.enabled`). In the chest menu these are the bottom row: click the crown form or size for the next one, right-click to go back.
+
 ```yaml
 planting-helper:
   enabled: true
@@ -317,7 +408,7 @@ Chop one log with an axe and the whole tree comes down. It works for natural tre
 
 **Two ways down** (`timber.mode`):
 
-- `fall` (default): a real tree fall. The tree tips over as one piece around its stump, away from you, and accelerates as it falls. It is shown with block display entities, so no real falling blocks are created and nothing is placed. Terrain, buildings and other trunks in its path shorten the arc. Where it lands it breaks apart into items, with particles and a crash sound. A tree is shown with at most `fall.max-displays` displays (default 400); larger trees such as world trees are shown as merged cubes.
+- `fall` (default): a real tree fall. The tree tips over as one piece around its stump, away from you, and accelerates as it falls. It is shown with block display entities, so no real falling blocks are created and nothing is placed. Terrain, buildings and other trunks in its path shorten the arc. Where it lands it breaks apart into items, with particles and a crash sound. A tree is shown with at most `fall.max-displays` displays (default 400): blocks hidden inside the tree get none, and over that number full 2x2x2 cubes of one block become one bigger block, then vines and some leaves are left out of the animation (they still drop). The server sends a few keyframes per fall and the game moves the tree smoothly between them. Only players within `fall.view-distance` (default 80 blocks, 0 = the server's entity range) are sent the fall. Trees with more than `fall.max-tree-blocks` blocks (default 8000, 0 = no limit) come down straight.
 - `drop`: straight down. The tree breaks layer by layer from the bottom up, and the items land under the spot each part came from.
 
 **When it falls** (`timber.trigger`):
@@ -325,7 +416,11 @@ Chop one log with an axe and the whole tree comes down. It works for natural tre
 - `first-log` (default): breaking any log of the tree fells the whole tree, down to its base.
 - `percent`: the tree falls once `trunk-percent` (default 80 %) of the trunk cross-section at the chopped height is cut. For example, a 2x2 trunk needs 4 cuts and a 3x3 trunk needs 8. The action bar shows "Trunk 3/8". The stump below the cut stays standing. A single trunk falls at the first cut.
 
-By default the timber needs an axe and works while you are not sneaking, so you can sneak to chop single logs (`sneaking: standing | sneaking | any`, `require-axe`). `worlds` limits it to certain worlds. With `player-choice: true`, every player can switch the timber off for themselves or pick "tree fall" or "straight down" in `/vsettings` (Settings → Timber). `tree-types.small|giant|colossal|world` sets a fixed mode per tree size or `disabled`. A disabled type always wins, then a fixed type mode, then the player's choice, then `mode`.
+By default the timber needs an axe and works while you are not sneaking, so you can sneak to chop single logs (`sneaking: standing | sneaking | any`, `require-axe`). `worlds` limits it to certain worlds. With `player-choice: true`, every player can switch the timber off for themselves or pick "tree fall" or "straight down" in `/vsettings` (Settings → Timber) or with `/customtrees timber on|off|fall|drop|server`. The choice is stored with the player. `tree-types.small|giant|colossal|world` sets a fixed mode per tree size or `disabled`. The server stays above the player: timber off, no permission or a disabled type always win, then a fixed type mode, then the player's choice, then `mode`. When several players stand at one tree, the choice of the player who breaks the log counts.
+
+**The fall.** A falling tree starts slowly and comes down ever faster, like a heavy trunk tipping over. `fall.duration-ticks` (default 70 = 3.5 seconds, 10 to 200) is the time of a full fall of a tree 12 blocks tall; taller trees take longer and smaller ones a little less (0.8x to 1.4x): about 2.8 s for a 5-block tree, 3.2 s for 10 blocks, 4.5 s for 20 and 4.9 s for 30 blocks and more. A tree stopped early by a wall or a hill lands sooner. Before 1.50.0 every full fall took 2 seconds (`fall-ticks: 40`); an old `fall-ticks` other than 40 is still used while `duration-ticks` stays at 70.
+
+**Several trees at once.** Every chop starts its own fall, so a quick player can fell several trees one after the other while the first is still falling. Each tree has its own blocks, drops, tool wear and protection checks. When two crowns touch, every leaf belongs to the tree that started first, so nothing drops twice. A log of a tree that is already coming down just breaks. The limit counts per player: one player can have at most `performance.max-falling-trees-per-player` (default 6, 1 to 64) tree units falling with animation at the same time (an ordinary tree is 1 unit, a big tree 1 per 100 displays; his first tree always falls with animation). His next tree is not refused but comes down straight (like `mode: drop`) and he sees a short note; other players keep their own 6. `performance.max-falling-trees-total` (default 128, 1 to 512) is only a safety net for the whole server against lag, set high enough that it does not bite on a full server. A `max-falling-trees` key from test builds of 1.50.0 is ignored when it is 32 and otherwise used as the total while `max-falling-trees-total` stays at 128. Old values of `falls-per-world`/`falls-per-player` other than 4/1 stay as extra caps per world and per player with the same straight-down fallback.
 
 **Never player builds.** A tree is only felled when all of these hold:
 
@@ -344,7 +439,7 @@ By default the timber needs an axe and works while you are not sneaking, so you 
 
 **Other timber plugins.** If SmoothTimber (or UltimateTimber, TreeAssist, TreeCapitator, ...) is installed, the built-in timber pauses itself by default and the console says so (`other-timber-plugins: pause`). Set `run-both` to use both anyway, which is not recommended because both react to the same chop.
 
-**Performance.** Chunk snapshots are taken on the server thread and the tree is detected off-thread, together with the CoreProtect lookup. Protection checks and block changes run in budgeted batches (`performance.checks-per-tick` 1000, `blocks-per-tick` 1500). Each tree is limited by `detection.max-blocks`, `max-radius` and `max-height`, and the search never loads chunks. At most `falls-per-world` (4) trees fall at once per world and `falls-per-player` (1) per player. Display entities are tagged and never saved with the chunk. They are removed when the fall ends, when the chunk unloads, when the plugin stops, and when entities load after a crash.
+**Performance.** Chunk snapshots are taken on the server thread and the tree is detected off-thread, together with the CoreProtect lookup. Protection checks and block changes run in budgeted batches (`performance.checks-per-tick` 1000, `blocks-per-tick` 500, `displays-per-tick` 150; a config with the old 1500 blocks is read as 500), all within `performance.max-ms-per-tick` (4 ms of server-thread time per tick); the fall plan is made on a worker thread. Each tree is limited by `detection.max-blocks`, `max-radius` and `max-height`, and the search never loads chunks. Each player has at most `max-falling-trees-per-player` (6) trees falling with display entities at once, the whole server at most `max-falling-trees-total` (128); more come down straight. `/customtrees status` shows what the last fell cost (chop, animation, landing, display updates). Display entities are tagged and never saved with the chunk. They are removed when the fall ends, when the chunk unloads, when the plugin stops, and when entities load after a crash.
 
 Permission `customtrees.timber` (default: everyone). `/customtrees status` shows a timber line, and every setting has English and German labels in `/vadmin config CustomTrees`.
 
@@ -363,8 +458,8 @@ timber:
   drops: {leaves: vanilla, into-inventory: false}
   replant: true
   detection: {max-blocks: 150000, max-radius: 64, max-height: 200, min-leaves: 4, natural-ground: true, coreprotect-check: true, only-generated-trees: false}
-  fall: {max-displays: 400, fall-ticks: 40}
-  performance: {blocks-per-tick: 1500, checks-per-tick: 1000, falls-per-world: 4, falls-per-player: 1}
+  fall: {max-displays: 400, max-tree-blocks: 8000, view-distance: 80, duration-ticks: 70}
+  performance: {blocks-per-tick: 500, checks-per-tick: 1000, displays-per-tick: 150, max-ms-per-tick: 4, max-falling-trees-per-player: 6, max-falling-trees-total: 128}
   other-timber-plugins: pause   # pause | run-both
   percent-memory-seconds: 600
   protected-region-kinds: [spawn, safe, arena, arena-zone, market, dungeon, structure]

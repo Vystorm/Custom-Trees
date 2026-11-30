@@ -44,6 +44,9 @@ settings:
   fire-protect-trunks: false
   # Crowns of newly grown trees ignore fire aimed at them (the line above does the same for trunks).
   fire-protect-crowns: false
+  # 1.53.0: fire does not spread into colossal (5x5), world (10x10) and master trees and burns none of their blocks;
+  # lighting a fire there by hand still works. Each such tree publishes a Core region (kind tree) with fire denied.
+  fire-protect-big-trees: true
   # Registered profile saplings: crown pruning regrows after 10..86400 seconds.
   garden-regrowth-seconds: 300
   # Garden trees (pruning) for the whole server, 16..1024. Every tree grown from a tagged sapling takes one place; when
@@ -66,6 +69,7 @@ settings:
   # Trees in newly generated chunks are replaced by custom shapes (also on Iris worlds). Off: new chunks keep their
   # vanilla trees; chunks already processed stay as they are.
   replace-generated-trees: true
+  # Share of the trees the forest mix (forest-mix below) does not keep vanilla that are replaced (1.0 = all of them).
   replacement-chance: 1.0
   generated-tree-scan-depth: 80
   # One-time pass over newly generated chunks (vanilla and Iris) that replaces
@@ -158,6 +162,102 @@ settings:
 #     crown-form: OPEN_GROWN # RANDOM, OPEN_GROWN, FOREST, WINDSWEPT, ANCIENT
 #     replacement-chance: 0.8 # optional override for natural trees in new chunks
 
+# --- forest mix and ground cover (1.51.0) ---
+# Forest mix: new chunks keep part of the world generator's own (vanilla) trees, so a forest still reads as Minecraft
+# with CustomTrees trees among them. vanilla-percent = share of the generator's trees that stay exactly as the
+# generator made them (0 = every tree is replaced, 100 = this biome keeps only vanilla trees). settings.replacement-chance
+# (or a biome profile's replacement-chance) applies to the rest: with the default 1.0, 100 - vanilla-percent of the
+# trees are replaced. min-spacing = no two replaced trees closer than this many blocks (0 = off); a tree too close to
+# another replaced tree also stays vanilla, so the real vanilla share can be a little higher. Bushes and stumps (fewer
+# than 3 logs) are never replaced. Only new chunks; chunks already generated stay as they are.
+forest-mix:
+  enabled: true
+  # Replaced trees are built from the wild forms in forms.yml (2 to 3 variants per species, since 1.52.0; 1.51.0 had
+  # forest forms for spruce, jungle and acacia only). false = the sapling forms.
+  natural-forms: true
+  # Biomes that are in no group below.
+  vanilla-percent: 40
+  min-spacing: 0
+  groups:
+    jungle:
+      biomes: [minecraft:jungle, minecraft:sparse_jungle]
+      vanilla-percent: 80
+      min-spacing: 10
+    bamboo-jungle:
+      biomes: [minecraft:bamboo_jungle]
+      vanilla-percent: 85
+      min-spacing: 12
+    taiga:
+      biomes: [minecraft:taiga, minecraft:snowy_taiga]
+      vanilla-percent: 60
+      min-spacing: 6
+    old-growth-taiga:
+      biomes: [minecraft:old_growth_pine_taiga, minecraft:old_growth_spruce_taiga]
+      vanilla-percent: 60
+      min-spacing: 8
+    forest:
+      biomes: [minecraft:forest, minecraft:flower_forest]
+      vanilla-percent: 50
+      min-spacing: 5
+    birch-forest:
+      biomes: [minecraft:birch_forest, minecraft:old_growth_birch_forest]
+      vanilla-percent: 50
+      min-spacing: 5
+    dark-forest:
+      biomes: [minecraft:dark_forest]
+      vanilla-percent: 50
+      min-spacing: 6
+    # Minecraft 26.3 (poplar needs Vystorm Core 0.74.0; an unknown biome name does nothing on older servers)
+    dappled-forest:
+      biomes: [minecraft:dappled_forest]
+      vanilla-percent: 50
+      min-spacing: 4
+
+# Ground cover: a few bushes and hedges on the floor of new chunks, only from vanilla blocks. Kinds per group, as
+# expected spots per chunk (0 to 8): <wood>-bush = one log with a leaf blob (like a vanilla jungle bush), <wood>-clump =
+# a low leaf heap over a log hidden in the ground, <wood>-hedge = a short irregular run of leaves (2 to 6 blocks, 1 to 2
+# high, following the terrain, thicker at edges and clearings than under a closed crown), sweet-berries, dead-bush.
+# Woods: oak, birch, spruce, dark-oak, acacia, jungle, azalea (azalea and flowering azalea leaves on oak). The leaves
+# behave like vanilla bush leaves: they stay while their log stays. Never in protected regions, never in chunks a player
+# touched, never next to paths, planks, cobblestone, farmland or other built blocks, never where a tall plant stands.
+# Snowy biomes get snow on top where the generator laid snow. Jungles get nothing: vanilla fills them with bushes;
+# biomes where vanilla already scatters sweet berries (taiga, snowy taiga) or dead bushes (badlands) get none of those.
+ground-cover:
+  enabled: true
+  # Hedges on/off (they also follow enabled above).
+  hedges: true
+  # All densities below in percent (0 = none, 100 = as listed, up to 400).
+  density-percent: 100
+  groups:
+    forest:
+      biomes: [minecraft:forest]
+      per-chunk: {oak-bush: 0.8, oak-clump: 0.4, oak-hedge: 0.6}
+    flower-forest:
+      biomes: [minecraft:flower_forest]
+      per-chunk: {azalea-bush: 0.6, azalea-hedge: 0.6, oak-clump: 0.3}
+    birch-forest:
+      biomes: [minecraft:birch_forest, minecraft:old_growth_birch_forest]
+      per-chunk: {birch-bush: 0.7, birch-clump: 0.3, birch-hedge: 0.5}
+    dark-forest:
+      biomes: [minecraft:dark_forest]
+      per-chunk: {dark-oak-bush: 0.5, dark-oak-clump: 0.4, dark-oak-hedge: 0.4}
+    taiga:
+      biomes: [minecraft:taiga, minecraft:snowy_taiga]
+      per-chunk: {spruce-bush: 0.7, spruce-clump: 0.4, spruce-hedge: 0.5}
+    old-growth-taiga:
+      biomes: [minecraft:old_growth_pine_taiga, minecraft:old_growth_spruce_taiga]
+      per-chunk: {spruce-bush: 0.6, spruce-hedge: 0.4, sweet-berries: 0.5}
+    savanna:
+      biomes: [minecraft:savanna, minecraft:savanna_plateau]
+      per-chunk: {dead-bush: 0.6, acacia-bush: 0.3, acacia-hedge: 0.3}
+    sparse-jungle:
+      biomes: [minecraft:sparse_jungle]
+      per-chunk: {jungle-hedge: 0.5}
+    plains:
+      biomes: [minecraft:plains]
+      per-chunk: {oak-hedge: 0.3}
+# --- end of 1.51.0 sections ---
+
 # Complete 10x10 formations of 100 identical plants; trigger explicitly with one bone meal.
 # Includes all nine sapling types, red/brown mushrooms and crimson/warped fungi.
 # Height includes crown; radius is measured from the centre. Obstacles never stop the growth: air, plants,
@@ -204,6 +304,32 @@ world-trees:
 # species' own fruit fall out of the crown (cocoa beans, cherry petals, sweet berries, propagules, pale moss),
 # rarely a golden apple from oaks. One roll per 40 leaves, at most max-rolls. Each tree rests cooldown-seconds.
 # Permission customtrees.shake (default: everyone); protection plugins that cancel the click block it.
+
+# Master trees (1.53.0): a 25x25 square of one plant grows a tree from the planted ground to the build height,
+# with runes burned into its trunk if the admin chooses. Only players with customtrees.master (operators by default)
+# can plant one; for everyone else this feature does not exist. The shapes are in masters.yml.
+master-trees:
+  enabled: true
+  # Placement per server tick: at most this many blocks, of them at most leaves-per-tick leaves (each leaf changes
+  # the light below it), and never longer than max-ms-per-tick. A tree of 500,000 blocks takes about 25 to 60 seconds.
+  blocks-per-tick: 1024
+  leaves-per-tick: 768
+  max-ms-per-tick: 8
+  # The tree is built chunk by chunk from the trunk outward; only the chunk being built and this many next ones are
+  # kept loaded, each released as soon as it is done.
+  chunks-ahead: 4
+  # Hard limits per tree: a plan with more blocks or a wider crown is refused before anything is placed.
+  max-blocks: 750000
+  max-crown-radius: 160
+  # Refuse to grow with less room than this between the planted ground and the build height (or the Nether roof).
+  min-height: 80
+  # CoreProtect: wood placements logged per tree (trunk and roots first); leaves are not logged. 0 = none.
+  coreprotect-max-entries: 25000
+  # Rune, ring and vein blocks (froglight, terracotta, basalt, blackstone) drop nothing when broken.
+  decoration-drops: false
+  # Growth progress is saved this often; a server stop in the middle resumes the tree on the next start.
+  save-seconds: 5
+
 shaking:
   enabled: true
   cooldown-seconds: 300
@@ -297,17 +423,42 @@ timber:
     # Only fell trees CustomTrees grew or generated (or, with CoreProtect, trees no player placed).
     only-generated-trees: false
   fall:
-    # Display entities per falling tree; bigger trees are shown with merged cubes.
+    # Display entities per falling tree (16 to 2000). Blocks hidden inside the tree get none; over this number full
+    # 2x2x2 cubes of the same block are shown as one bigger block, then vines and some leaves are left out of the
+    # animation (they still drop).
     max-displays: 400
-    # Duration of a full fall in ticks (20 = 1 second).
-    fall-ticks: 40
+    # Trees with more blocks than this (logs, leaves, vines) come down straight instead of falling; 0 = no limit.
+    max-tree-blocks: 8000
+    # Only players within this many blocks of the stump are sent the falling tree (0 = everyone the server tracks
+    # entities for, usually 128 blocks). Players farther away see the tree vanish and the items land.
+    view-distance: 80
+    # Duration of a full fall of a tree 12 blocks tall, in ticks (20 = 1 second; 10 to 200). The tree starts slowly and
+    # comes down ever faster. Taller trees fall slower, smaller ones a little faster (0.8x to 1.4x of this value).
+    # Replaces fall-ticks: an old fall-ticks other than 40 is still used while this key stays at 70.
+    duration-ticks: 70
   performance:
-    # Blocks removed and protection checks run per tick, shared by all running fells.
-    blocks-per-tick: 1500
+    # Blocks removed and protection checks run per tick, shared by all running fells. Removing a block with its drops
+    # costs about 0.01 ms, so 500 blocks are about 5 ms of a 50 ms tick. (The old default 1500 is read as 500.)
+    blocks-per-tick: 500
     checks-per-tick: 1000
-    # Trees falling at the same time per world and per player.
-    falls-per-world: 4
-    falls-per-player: 1
+    # Display entities spawned per tick, shared by all fells (16 to 5000); each costs about 0.02 ms. A big tree appears
+    # over a few ticks; its real blocks go in the same tick as their displays.
+    displays-per-tick: 150
+    # Server-thread time the timber may use per tick, in milliseconds (1 to 50), for chunk snapshots, protection
+    # checks, block removal and displays together. When it is used up, the rest waits for the next tick, so a big
+    # tree starts to fall a few ticks later instead of the server lagging.
+    max-ms-per-tick: 4
+    # Animated falls ONE player can have at the same time (1 to 64), counted in tree units: an ordinary tree is 1 unit,
+    # a big one 1 unit per 100 displays (a giant with 400 displays = 4). The first tree always falls with animation;
+    # over his number his next tree is not refused but comes down straight, without animation, and he sees a short
+    # note. Other players are not affected: everyone has his own number.
+    max-falling-trees-per-player: 6
+    # Safety net for the whole server against a lag spike (1 to 512), in the same tree units: animated falls of all
+    # players together. It is set high on purpose so it does not bite on a full server; normally only the per-player
+    # number counts. Over it trees come down straight.
+    # Old keys: falls-per-world/falls-per-player other than 4/1 stay as extra caps per world/per player;
+    # max-falling-trees (test builds of 1.50.0) other than 32 is used here while this key stays at 128.
+    max-falling-trees-total: 128
   # pause = switch the built-in timber off while SmoothTimber or another timber plugin is installed;
   # run-both = keep it running anyway (both may react to the same chop).
   other-timber-plugins: pause

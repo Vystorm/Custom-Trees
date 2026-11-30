@@ -37,7 +37,7 @@ class PaperCompatTest {
     @Test void collectionAndLootOnlyContainAvailableSpecies() {
         boolean pale = Material.matchMaterial("PALE_OAK_SAPLING") != null;
         assertEquals(pale, Arrays.asList(Herbarium.Plant.available()).contains(Herbarium.Plant.PALE_OAK));
-        assertEquals(pale ? 83 : 76, Herbarium.TOTAL);
+        assertEquals(pale ? 84 : 77, Herbarium.TOTAL);
         assertEquals(pale, Herbarium.ENTRIES.contains("pale_oak:single"));
         assertEquals(pale, TreeShaking.lootTables().containsKey("customtrees:shaking/pale_oak"));
         assertNull(Herbarium.Plant.of(null));

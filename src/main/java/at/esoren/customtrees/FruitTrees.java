@@ -101,6 +101,7 @@ final class FruitTrees implements Listener {
         if (hand == null || !options.fruits().contains(hand.getType())) return;
         Player player = event.getPlayer();
         if (!player.hasPermission("customtrees.fruit")) return;
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.FRUIT_TREES, player, block.getLocation())) return;
         event.setCancelled(true);
         Map<Long, Material> marks = marks(block.getWorld().getUID());
         long k = key(block.getX(), block.getY(), block.getZ());
@@ -214,6 +215,7 @@ final class FruitTrees implements Listener {
         if (hand != null && !hand.getType().isAir()) return;
         Tree t = treeAt(block.getWorld().getUID(), key(block.getX(), block.getY(), block.getZ()));
         if (t == null) return;
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.FRUIT_TREES, player, block.getLocation())) return;
         event.setCancelled(true);
         if (t.ripe <= 0) { plugin.actionBar(player, "fruit.unripe"); return; }
         int amount = t.ripe;

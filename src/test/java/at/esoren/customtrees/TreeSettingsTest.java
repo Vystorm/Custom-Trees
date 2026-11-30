@@ -86,6 +86,8 @@ class TreeSettingsTest {
     @Test
     void allConfiguredSpeciesMapBothWays() {
         for (TreeSpecies species : TreeSpecies.values()) {
+            // Core 0.74.0 lists poplar on every server; without its blocks it carries oak and is never found
+            if (!Poplar.available(species)) continue;
             assertEquals(species, TreeSpecies.fromSapling(species.sapling));
             assertEquals(species, TreeSpecies.fromLog(species.log));
         }

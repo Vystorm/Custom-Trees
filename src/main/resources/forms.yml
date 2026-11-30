@@ -1,0 +1,464 @@
+# CustomTrees wild tree forms (since 1.52.0)
+#
+# These forms are used when trees, huge mushrooms, Nether fungi and azalea trees in newly generated chunks are replaced
+# (forest-mix.natural-forms in config.yml), and when a player grows a huge mushroom, a fungus or an azalea bush with bone
+# meal. Every tree is built by one generator from the settings below; nothing here is a fixed block list.
+#
+# How it works
+#   species.<species>.palette          the blocks of that species (log, leaves, ...). A variant may have its own palette.
+#   species.<species>.variants.<id>    one wild variant. A tree picks a variant by weight, so weight 2 is twice as
+#                                      often as weight 1. biomes: {biome: weight} replaces the weight in those biomes
+#                                      (0 = never there).
+#   Ranges are written as a number (5) or as [min, max] ([5, 8]); every tree rolls its own value from the world seed
+#   and its position, so the same world always grows the same trees.
+#
+# Palette: log, wood (bark block), leaves (or a cap block: red_mushroom_block, nether_wart_block, ...), flowering and
+#   flowering-share (part of the leaves that flower), root (arch roots), hanging (under the crown: propagules, pale moss,
+#   weeping vines), light (shroomlight in a fungus hat), rising (twisting vines on top of a hat).
+#
+# Settings of a variant
+#   trunk:     height, height-wide (when the replaced tree had a 2x2 trunk), width (0 = like the replaced tree, 1, 2),
+#              lean (blocks the top leans out), lean-from (share of the height where the lean starts),
+#              forks (top forks), fork-length, fork-rise (blocks up per block out)
+#   branches:  count, start (share of the trunk height), length, rise (blocks up per block out), sub (sub-branches)
+#   crown:     a list of pieces. shape: blob, disc, tiers, cone, umbrella, weeping, pads, dome (mushroom cap with walls),
+#              hat (fungus hat, widening downwards), diamond (rhombus seen from above, pointed at top and bottom).
+#              anchor: top (trunk top), branches (every branch end), forks (every fork end), trunk (tiers; other shapes
+#              sit on the trunk at "from" of its height).
+#              radius, radius-wide (on a 2x2 trunk), height, offset (blocks up from the anchor), ragged (0..0.9, chance to
+#              leave out an outer leaf), sparse (0..0.6, chance to leave out any leaf: airy crowns), taper (how much
+#              each layer of a disc, umbrella or hat changes), width (1 or 2: the piece only on such a trunk),
+#              tiers: from/to (share of the trunk height), spacing; weeping: hang (strand length)
+#   roots:     style none, buttress (short wood at the foot: count, reach) or arch (mangrove: lift = blocks the trunk
+#              stands above the ground, count, reach). Arch roots use palette.root.
+#   extras:    trunk-vines, crown-vines (chance per crown edge), hanging (palette.hanging under the crown) with
+#              hanging-length, lights (shroomlights under a hat), rising (palette.rising on top) with rising-length,
+#              bee-nest
+#   limits:    max-logs (wood and roots), max-radius (blocks from the trunk), max-height. Never exceeded.
+#
+# Leaves farther than 6 blocks from wood are left out (they would decay); cap blocks must touch the stem through other
+# cap blocks. Names of blocks a server does not know (newer versions) make that form unavailable on that server without
+# an error.
+#
+# Your own variant: copy a variant block, give it a new id and change it. /customtrees reload reads this file again.
+# A broken variant is reported with the setting at fault; the built-in default of that variant is used instead.
+# Delete this file to get the defaults back.
+
+format: 1
+
+species:
+  oak:
+    palette: {log: oak_log, wood: oak_wood, leaves: oak_leaves}
+    variants:
+      broad-old-oak:
+        weight: 2
+        biomes: {plains: 4, meadow: 3, sunflower_plains: 4, forest: 1}
+        trunk: {height: [4, 6]}
+        branches: {count: [4, 6], start: [0.45, 0.9], length: [3, 5], rise: [0.25, 0.6], sub: [0, 1]}
+        crown:
+          - {shape: blob, anchor: branches, radius: [2.4, 3], height: 4, offset: 1, ragged: 0.25}
+          - {shape: blob, anchor: top, radius: [2.8, 3.5], height: 5, offset: 1, ragged: 0.2}
+        roots: {style: buttress, count: [2, 4], reach: [1, 2]}
+        extras: {bee-nest: 0.03}
+        limits: {max-logs: 90, max-radius: 9, max-height: 16}
+      tall-forest-oak:
+        weight: 3
+        biomes: {forest: 4, flower_forest: 3, plains: 1}
+        trunk: {height: [7, 10]}
+        branches: {count: [2, 3], start: [0.6, 0.85], length: [1, 2], rise: [0.5, 1]}
+        crown:
+          - {shape: blob, anchor: top, radius: [2.6, 3.1], height: [5, 6], offset: -1, ragged: 0.2}
+          - {shape: blob, anchor: branches, radius: [1.6, 2.1], height: 3, offset: 1, ragged: 0.25}
+        extras: {bee-nest: 0.02}
+        limits: {max-logs: 40, max-radius: 6, max-height: 18}
+      low-bushy-oak:
+        weight: 1
+        trunk: {height: [3, 4]}
+        branches: {count: [3, 5], start: [0.3, 1], length: [1, 3], rise: [0, 0.4]}
+        crown:
+          - {shape: blob, anchor: branches, radius: [2, 2.6], height: 4, offset: 1, ragged: 0.3}
+          - {shape: blob, anchor: top, radius: [2.6, 3.2], height: 4, offset: 1, ragged: 0.2}
+        limits: {max-logs: 30, max-radius: 6, max-height: 9}
+
+  birch:
+    palette: {log: birch_log, wood: birch_wood, leaves: birch_leaves}
+    variants:
+      # tall and narrow: a long, airy crown over the upper half of the trunk, short twigs drooping out of it
+      slim-birch:
+        weight: 3
+        trunk: {height: [10, 13]}
+        branches: {count: [3, 5], start: [0.5, 0.9], length: [1, 2], rise: [0.6, 1.2]}
+        crown:
+          - {shape: weeping, anchor: top, radius: [2.2, 2.6], height: [8, 9], offset: -3, ragged: 0.4, sparse: 0.2, hang: [2, 3]}
+          - {shape: blob, anchor: branches, radius: [1.2, 1.6], height: 3, offset: 0, ragged: 0.35}
+        limits: {max-logs: 28, max-radius: 5, max-height: 17}
+      # a trunk that splits low into two stems, each with its own narrow crown
+      twin-birch:
+        weight: 1
+        trunk: {height: [4, 6], forks: 2, fork-length: [3, 4], fork-rise: [2, 3]}
+        crown:
+          - {shape: weeping, anchor: forks, radius: [1.8, 2.2], height: [6, 7], offset: -1, ragged: 0.3, sparse: 0.1, hang: [1, 2]}
+        limits: {max-logs: 30, max-radius: 6, max-height: 17}
+      # leaning out, with a wide, hanging crown (long strands of leaves)
+      weeping-birch:
+        weight: 1
+        trunk: {height: [9, 12], lean: [2, 3], lean-from: [0.3, 0.45]}
+        branches: {count: [2, 4], start: [0.6, 0.95], length: [2, 3], rise: [0.3, 0.6]}
+        crown:
+          - {shape: weeping, anchor: top, radius: [2.3, 2.7], height: [6, 7], offset: -1, ragged: 0.3, sparse: 0.15, hang: [3, 5]}
+          - {shape: weeping, anchor: branches, radius: [1.4, 1.8], height: 3, offset: 0, ragged: 0.3, hang: [1, 3]}
+        limits: {max-logs: 30, max-radius: 7, max-height: 16}
+
+  spruce:
+    palette: {log: spruce_log, wood: spruce_wood, leaves: spruce_leaves}
+    variants:
+      full-spruce:
+        weight: 3
+        trunk: {height: [8, 11], height-wide: [17, 26]}
+        crown:
+          - {shape: tiers, radius: [2.8, 3.4], radius-wide: [4.4, 5], from: [0.08, 0.2], to: 1, spacing: 2, ragged: 0.12}
+        limits: {max-logs: 120, max-radius: 6, max-height: 30}
+      slender-spruce:
+        weight: 2
+        trunk: {height: [10, 14], height-wide: [20, 28]}
+        crown:
+          - {shape: tiers, radius: [2, 2.5], radius-wide: [3.2, 3.7], from: [0.25, 0.35], to: 1, spacing: 2, ragged: 0.1}
+        limits: {max-logs: 120, max-radius: 5, max-height: 32}
+      wide-tiered-spruce:
+        weight: 1
+        trunk: {height: [7, 9], height-wide: [15, 20]}
+        crown:
+          - {shape: tiers, radius: [3.4, 4], radius-wide: [5, 5.6], from: [0.05, 0.12], to: 1, spacing: 3, ragged: 0.2}
+        limits: {max-logs: 100, max-radius: 7, max-height: 26}
+
+  jungle:
+    palette: {log: jungle_log, wood: jungle_wood, leaves: jungle_leaves}
+    variants:
+      # single trunk: a round, oak-like crown (vanilla's small jungle tree); 2x2: a broad umbrella high up
+      broad-jungle:
+        weight: 3
+        trunk: {height: [6, 9], height-wide: [18, 26]}
+        branches: {count: [1, 2], start: [0.5, 0.75], length: [1, 2], rise: 0.5}
+        crown:
+          - {shape: blob, width: 1, anchor: top, radius: [2.6, 3.1], height: 5, offset: 0, ragged: 0.25}
+          - {shape: blob, width: 1, anchor: branches, radius: [1.6, 2], height: 3, offset: 1, ragged: 0.3}
+          - {shape: umbrella, width: 2, anchor: top, radius: [4.2, 4.8], height: 3, offset: -1, ragged: 0.2, taper: 1.2}
+          - {shape: umbrella, width: 2, anchor: branches, radius: [2.2, 2.6], height: 2, offset: 0, ragged: 0.2}
+        extras: {trunk-vines: 0.33, crown-vines: 0.12}
+        limits: {max-logs: 140, max-radius: 7, max-height: 32}
+      emergent-jungle:
+        weight: 1
+        trunk: {height: [14, 18], height-wide: [24, 30]}
+        branches: {count: [2, 3], start: [0.7, 0.9], length: [2, 3], rise: [0.3, 0.6]}
+        crown:
+          - {shape: blob, anchor: top, radius: [2.8, 3.2], radius-wide: [3.6, 4.2], height: 4, offset: 0, ragged: 0.25}
+          - {shape: blob, anchor: branches, radius: [1.8, 2.2], height: 2, offset: 0, ragged: 0.25}
+        extras: {trunk-vines: 0.25, crown-vines: 0.1}
+        limits: {max-logs: 160, max-radius: 7, max-height: 36}
+      vine-draped-jungle:
+        weight: 1
+        trunk: {height: [7, 10], height-wide: [14, 20]}
+        branches: {count: [2, 3], start: [0.45, 0.7], length: [2, 3], rise: [0.2, 0.4]}
+        crown:
+          - {shape: weeping, anchor: top, radius: [2.8, 3.3], radius-wide: [3.8, 4.3], height: 3, offset: 0, ragged: 0.2, hang: [1, 3]}
+          - {shape: blob, anchor: branches, radius: [1.6, 2], height: 2, offset: 1, ragged: 0.25}
+        extras: {trunk-vines: 0.5, crown-vines: 0.3}
+        limits: {max-logs: 120, max-radius: 7, max-height: 28}
+
+  acacia:
+    palette: {log: acacia_log, wood: acacia_wood, leaves: acacia_leaves}
+    variants:
+      # thick, flat pads: a wide lower layer, a narrower one on top
+      leaning-acacia:
+        weight: 3
+        trunk: {height: [6, 8], lean: [2, 3], lean-from: [0.4, 0.55]}
+        branches: {count: [1, 2], start: [0.55, 0.75], length: [2, 3], rise: [0.6, 1]}
+        crown:
+          - {shape: umbrella, anchor: top, radius: [3.4, 4], height: 2, offset: 1, ragged: 0.25, taper: 1}
+          - {shape: umbrella, anchor: branches, radius: [2, 2.4], height: 2, offset: 1, ragged: 0.25, taper: 1}
+        limits: {max-logs: 26, max-radius: 7, max-height: 12}
+      forked-acacia:
+        weight: 2
+        trunk: {height: [4, 5], forks: 2, fork-length: [2, 3], fork-rise: [0.6, 1]}
+        crown:
+          - {shape: umbrella, anchor: forks, radius: [2.8, 3.3], height: 2, offset: 1, ragged: 0.25, taper: 1}
+        limits: {max-logs: 22, max-radius: 7, max-height: 12}
+      flat-top-acacia:
+        weight: 1
+        trunk: {height: [7, 9], lean: [1, 1], lean-from: [0.6, 0.7]}
+        branches: {count: [2, 3], start: [0.85, 1], length: [2, 3], rise: 0}
+        crown:
+          - {shape: disc, anchor: top, radius: [3.6, 4.2], height: 2, offset: 1, ragged: 0.2, taper: 1.2}
+          - {shape: disc, anchor: branches, radius: [2, 2.4], height: 2, offset: 1, ragged: 0.25, taper: 1.2}
+        limits: {max-logs: 26, max-radius: 7, max-height: 13}
+
+  dark_oak:
+    palette: {log: dark_oak_log, wood: dark_oak_wood, leaves: dark_oak_leaves}
+    variants:
+      broad-dark-oak:
+        weight: 3
+        trunk: {height: [6, 8], width: 2, forks: [2, 3], fork-length: [2, 3], fork-rise: [0.4, 0.8]}
+        branches: {count: [1, 2], start: [0.5, 0.8], length: [2, 3], rise: 0.4}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2.6, 3.2], height: 3, offset: 1, ragged: 0.2}
+          - {shape: blob, anchor: top, radius: [3.2, 3.8], height: 3, offset: 1, ragged: 0.2}
+        roots: {style: buttress, count: [1, 3], reach: [1, 1]}
+        limits: {max-logs: 110, max-radius: 8, max-height: 15}
+      tall-dark-oak:
+        weight: 1
+        trunk: {height: [9, 12], width: 2, forks: [1, 2], fork-length: [1, 2], fork-rise: 1}
+        crown:
+          - {shape: blob, anchor: top, radius: [3, 3.6], height: 4, offset: 0, ragged: 0.2}
+          - {shape: blob, anchor: forks, radius: [2.2, 2.6], height: 3, offset: 1, ragged: 0.2}
+        limits: {max-logs: 110, max-radius: 7, max-height: 18}
+      # low and very wide: thick, dense domes on short limbs (no thin pads)
+      low-spread-dark-oak:
+        weight: 1
+        trunk: {height: [3, 4], width: 2, forks: [3, 4], fork-length: [2, 3], fork-rise: [0.6, 0.9]}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2.7, 3.1], height: 4, offset: 1, ragged: 0.15}
+          - {shape: blob, anchor: top, radius: [3.6, 4.2], height: 4, offset: 2, ragged: 0.15}
+        roots: {style: buttress, count: [2, 3], reach: [1, 1]}
+        limits: {max-logs: 110, max-radius: 8, max-height: 12}
+
+  mangrove:
+    palette: {log: mangrove_log, wood: mangrove_wood, leaves: mangrove_leaves, root: mangrove_roots, hanging: mangrove_propagule}
+    variants:
+      swamp-mangrove:
+        weight: 3
+        trunk: {height: [5, 8]}
+        branches: {count: [2, 4], start: [0.5, 0.9], length: [2, 3], rise: [0.6, 1]}
+        crown:
+          - {shape: blob, anchor: branches, radius: [2.6, 3.2], height: 4, offset: 1, ragged: 0.3}
+          - {shape: blob, anchor: top, radius: [3, 3.6], height: 5, offset: 0, ragged: 0.25}
+        roots: {style: arch, lift: [2, 3], count: [4, 6], reach: [2, 3]}
+        extras: {hanging: 0.05, crown-vines: 0.08}
+        limits: {max-logs: 90, max-radius: 8, max-height: 20}
+      stilted-mangrove:
+        weight: 1
+        trunk: {height: [4, 6]}
+        branches: {count: [1, 3], start: [0.6, 0.9], length: [1, 2], rise: 1}
+        crown:
+          - {shape: blob, anchor: top, radius: [2.6, 3.2], height: 4, offset: 1, ragged: 0.2}
+          - {shape: blob, anchor: branches, radius: [1.8, 2.2], height: 2, offset: 1, ragged: 0.25}
+        roots: {style: arch, lift: [4, 5], count: [5, 7], reach: [3, 4]}
+        extras: {hanging: 0.06, crown-vines: 0.05}
+        limits: {max-logs: 110, max-radius: 8, max-height: 20}
+      wide-mangrove:
+        weight: 1
+        trunk: {height: [6, 9], forks: [2, 3], fork-length: [2, 4], fork-rise: [0.4, 0.8]}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2.6, 3.2], height: 4, offset: 1, ragged: 0.25}
+          - {shape: blob, anchor: top, radius: [2.8, 3.2], height: 4, offset: 1, ragged: 0.2}
+        roots: {style: arch, lift: [2, 3], count: [3, 5], reach: [2, 3]}
+        extras: {hanging: 0.04, crown-vines: 0.1}
+        limits: {max-logs: 100, max-radius: 9, max-height: 20}
+
+  cherry:
+    palette: {log: cherry_log, wood: cherry_wood, leaves: cherry_leaves}
+    variants:
+      # limbs rising out of a short trunk, each with a round, deep crown that hangs a little at its rim
+      spreading-cherry:
+        weight: 3
+        trunk: {height: [4, 6], forks: [2, 3], fork-length: [3, 4], fork-rise: [0.8, 1.2]}
+        crown:
+          - {shape: weeping, anchor: forks, radius: [2.7, 3.2], height: [4, 5], offset: 1, ragged: 0.2, hang: [1, 2]}
+          - {shape: blob, anchor: top, radius: [2.2, 2.6], height: 3, offset: 2, ragged: 0.25}
+        limits: {max-logs: 44, max-radius: 8, max-height: 15}
+      weeping-cherry:
+        weight: 1
+        trunk: {height: [5, 7], forks: [2, 3], fork-length: [2, 3], fork-rise: [0.8, 1.2]}
+        crown:
+          - {shape: weeping, anchor: forks, radius: [2.5, 3], height: 4, offset: 1, ragged: 0.2, hang: [2, 4]}
+        limits: {max-logs: 40, max-radius: 8, max-height: 15}
+      tall-cherry:
+        weight: 1
+        trunk: {height: [7, 9], forks: [1, 2], fork-length: [2, 3], fork-rise: 1}
+        crown:
+          - {shape: blob, anchor: top, radius: [3, 3.4], height: 5, offset: 1, ragged: 0.2}
+          - {shape: weeping, anchor: forks, radius: [2.1, 2.5], height: 4, offset: 1, ragged: 0.25, hang: [1, 2]}
+        limits: {max-logs: 40, max-radius: 7, max-height: 17}
+
+  pale_oak:
+    palette: {log: pale_oak_log, wood: pale_oak_wood, leaves: pale_oak_leaves, hanging: pale_hanging_moss}
+    variants:
+      crooked-pale-oak:
+        weight: 3
+        trunk: {height: [6, 8], width: 2, lean: [0, 1], lean-from: 0.5, forks: [2, 3], fork-length: [2, 3], fork-rise: [0.3, 0.8]}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2.6, 3.2], height: 3, offset: 1, ragged: 0.3}
+          - {shape: blob, anchor: top, radius: [3, 3.4], height: 3, offset: 1, ragged: 0.25}
+        extras: {hanging: 0.1}
+        limits: {max-logs: 110, max-radius: 8, max-height: 16}
+      # high trunk, limbs near the top and a big, deep crown
+      tall-pale-oak:
+        weight: 1
+        trunk: {height: [9, 12], width: 2, forks: [2, 3], fork-length: [2, 3], fork-rise: [0.7, 1.1]}
+        branches: {count: [2, 3], start: [0.55, 0.8], length: [2, 3], rise: [0.3, 0.6]}
+        crown:
+          - {shape: blob, anchor: top, radius: [3.8, 4.4], height: 5, offset: 1, ragged: 0.25}
+          - {shape: blob, anchor: forks, radius: [2.6, 3], height: 4, offset: 1, ragged: 0.25}
+          - {shape: blob, anchor: branches, radius: [1.8, 2.2], height: 3, offset: 1, ragged: 0.3}
+        extras: {hanging: 0.14}
+        limits: {max-logs: 120, max-radius: 8, max-height: 20}
+      sprawling-pale-oak:
+        weight: 1
+        trunk: {height: [4, 5], width: 2, forks: [3, 4], fork-length: [3, 4], fork-rise: [0.1, 0.4]}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2.2, 2.7], height: 3, offset: 1, ragged: 0.3}
+        extras: {hanging: 0.12}
+        limits: {max-logs: 110, max-radius: 9, max-height: 12}
+
+  # Azalea trees (oak wood, azalea leaves) mark lush caves: the rooted dirt and the hanging roots below stay as they
+  # are. A player's azalea or flowering azalea bush grows one of these with bone meal (flowering: more flowers).
+  azalea:
+    palette: {log: oak_log, wood: oak_wood, leaves: azalea_leaves, flowering: flowering_azalea_leaves, flowering-share: 0.25}
+    variants:
+      bent-azalea:
+        weight: 3
+        trunk: {height: [4, 6], lean: [1, 2], lean-from: [0.2, 0.4]}
+        crown:
+          - {shape: blob, anchor: top, radius: [2.8, 3.3], height: 3, offset: 1, ragged: 0.3}
+        limits: {max-logs: 12, max-radius: 5, max-height: 10}
+      round-azalea:
+        weight: 2
+        trunk: {height: [3, 5]}
+        branches: {count: [2, 3], start: [0.6, 1], length: [1, 2], rise: [0.3, 0.6]}
+        crown:
+          - {shape: blob, anchor: top, radius: [2.8, 3.3], height: 4, offset: 1, ragged: 0.25}
+          - {shape: blob, anchor: branches, radius: [1.6, 2], height: 2, offset: 1, ragged: 0.3}
+        limits: {max-logs: 16, max-radius: 5, max-height: 10}
+      forked-azalea:
+        weight: 1
+        palette: {flowering-share: 0.45}
+        trunk: {height: [3, 4], forks: 2, fork-length: [2, 3], fork-rise: [0.8, 1.2]}
+        crown:
+          - {shape: blob, anchor: forks, radius: [2, 2.4], height: 3, offset: 1, ragged: 0.3}
+        limits: {max-logs: 14, max-radius: 6, max-height: 10}
+
+  # Huge mushrooms (mushroom fields, dark forests) and Nether fungi (crimson and warped forests)
+  red_mushroom:
+    palette: {log: mushroom_stem, leaves: red_mushroom_block}
+    variants:
+      round-red-cap:
+        weight: 3
+        trunk: {height: [5, 7]}
+        crown:
+          - {shape: dome, anchor: top, radius: [2.2, 2.6], height: 3, offset: 0, ragged: 0}
+        limits: {max-logs: 12, max-radius: 4, max-height: 12}
+      tall-red-cap:
+        weight: 1
+        trunk: {height: [9, 12]}
+        crown:
+          - {shape: dome, anchor: top, radius: [2.9, 3.4], height: [3, 4], offset: 0, ragged: 0}
+        limits: {max-logs: 16, max-radius: 5, max-height: 17}
+      bent-red-cap:
+        weight: 1
+        trunk: {height: [6, 8], lean: [1, 2], lean-from: [0.3, 0.5]}
+        crown:
+          - {shape: dome, anchor: top, radius: [2, 2.4], height: 2, offset: 0, ragged: 0}
+        limits: {max-logs: 12, max-radius: 5, max-height: 12}
+
+  brown_mushroom:
+    palette: {log: mushroom_stem, leaves: brown_mushroom_block}
+    variants:
+      flat-brown-cap:
+        weight: 3
+        trunk: {height: [5, 7]}
+        crown:
+          - {shape: disc, anchor: top, radius: [3.1, 3.5], height: 1, offset: 1, ragged: 0}
+        limits: {max-logs: 10, max-radius: 5, max-height: 11}
+      wide-brown-cap:
+        weight: 1
+        trunk: {height: [7, 9]}
+        crown:
+          - {shape: disc, anchor: top, radius: [4.2, 4.8], height: 2, offset: 1, ragged: 0.1, taper: 2.4}
+        limits: {max-logs: 12, max-radius: 6, max-height: 13}
+      tiered-brown-cap:
+        weight: 1
+        trunk: {height: [9, 11]}
+        crown:
+          - {shape: disc, anchor: top, radius: [2.4, 2.8], height: 1, offset: 1, ragged: 0}
+          - {shape: disc, anchor: trunk, from: [0.6, 0.7], radius: [3.4, 3.8], height: 1, offset: 0, ragged: 0.1}
+        limits: {max-logs: 14, max-radius: 5, max-height: 15}
+
+  crimson_fungus:
+    palette: {log: crimson_stem, wood: crimson_hyphae, leaves: nether_wart_block, light: shroomlight, hanging: weeping_vines}
+    variants:
+      crimson-hat:
+        weight: 3
+        trunk: {height: [6, 9]}
+        crown:
+          - {shape: hat, anchor: top, radius: [2.6, 3.2], height: [4, 5], offset: 1, ragged: 0.35, taper: 0.7}
+        extras: {lights: 0.12, hanging: 0.1, hanging-length: [1, 3]}
+        limits: {max-logs: 16, max-radius: 5, max-height: 18}
+      tall-crimson:
+        weight: 1
+        trunk: {height: [11, 15]}
+        crown:
+          - {shape: hat, anchor: top, radius: [2.2, 2.7], height: [5, 7], offset: 1, ragged: 0.3, taper: 0.45}
+        extras: {lights: 0.1, hanging: 0.15, hanging-length: [2, 5]}
+        limits: {max-logs: 20, max-radius: 4, max-height: 24}
+      forked-crimson:
+        weight: 1
+        trunk: {height: [5, 7], forks: [2, 3], fork-length: [1, 2], fork-rise: [1, 2]}
+        crown:
+          - {shape: hat, anchor: forks, radius: [1.8, 2.3], height: [3, 4], offset: 1, ragged: 0.3, taper: 0.7}
+          - {shape: hat, anchor: top, radius: [2.4, 2.8], height: 3, offset: 2, ragged: 0.3, taper: 0.8}
+        extras: {lights: 0.12, hanging: 0.1, hanging-length: [1, 3]}
+        limits: {max-logs: 22, max-radius: 6, max-height: 16}
+
+  warped_fungus:
+    palette: {log: warped_stem, wood: warped_hyphae, leaves: warped_wart_block, light: shroomlight, rising: twisting_vines}
+    variants:
+      warped-hat:
+        weight: 3
+        trunk: {height: [6, 9]}
+        crown:
+          - {shape: hat, anchor: top, radius: [2.6, 3.2], height: [4, 5], offset: 1, ragged: 0.35, taper: 0.7}
+        extras: {lights: 0.12, rising: 0.05, rising-length: [1, 3]}
+        limits: {max-logs: 16, max-radius: 5, max-height: 20}
+      tall-warped:
+        weight: 1
+        trunk: {height: [11, 15]}
+        crown:
+          - {shape: hat, anchor: top, radius: [2.2, 2.7], height: [5, 7], offset: 1, ragged: 0.3, taper: 0.45}
+        extras: {lights: 0.1, rising: 0.04, rising-length: [1, 2]}
+        limits: {max-logs: 20, max-radius: 4, max-height: 26}
+      flat-warped:
+        weight: 1
+        trunk: {height: [5, 7], lean: [1, 2], lean-from: [0.4, 0.6]}
+        crown:
+          - {shape: hat, anchor: top, radius: [3.2, 3.8], height: 3, offset: 1, ragged: 0.3, taper: 1.2}
+        extras: {lights: 0.14, rising: 0.06, rising-length: [1, 3]}
+        limits: {max-logs: 14, max-radius: 6, max-height: 16}
+
+  # Poplar (Minecraft 26.3 and newer; on older servers these blocks are unknown and the species is skipped)
+  poplar:
+    palette: {log: poplar_log, wood: poplar_wood, leaves: yellow_poplar_leaves}
+    variants:
+      # broad crowns that are a rhombus seen from above and pointed at top and bottom, as the poplars of the dappled forest
+      column-poplar:
+        weight: 3
+        trunk: {height: [8, 11]}
+        branches: {count: [2, 4], start: [0.55, 0.85], length: [1, 2], rise: [0.6, 1]}
+        crown:
+          - {shape: diamond, anchor: top, radius: [4, 4.6], height: [9, 11], offset: -2, ragged: 0.2}
+        limits: {max-logs: 30, max-radius: 6, max-height: 20}
+      red-poplar:
+        weight: 2
+        palette: {log: poplar_log, wood: poplar_wood, leaves: red_poplar_leaves}
+        trunk: {height: [7, 10]}
+        branches: {count: [2, 3], start: [0.5, 0.8], length: [2, 3], rise: [0.5, 0.9]}
+        crown:
+          - {shape: diamond, anchor: top, radius: [3.6, 4.2], height: [8, 9], offset: -2, ragged: 0.2}
+          - {shape: diamond, anchor: branches, radius: [1.8, 2.2], height: 4, offset: 0, ragged: 0.25}
+        limits: {max-logs: 30, max-radius: 6, max-height: 18}
+      orange-spire-poplar:
+        weight: 2
+        palette: {log: poplar_log, wood: poplar_wood, leaves: orange_poplar_leaves}
+        trunk: {height: [11, 14]}
+        branches: {count: [1, 3], start: [0.5, 0.8], length: [1, 2], rise: 1}
+        crown:
+          - {shape: diamond, anchor: top, radius: [4.2, 4.8], height: [11, 13], offset: -3, ragged: 0.2}
+        limits: {max-logs: 30, max-radius: 6, max-height: 22}

@@ -48,7 +48,10 @@ final class TreeFireGuard implements Listener {
             PaperCompat.material("PALE_OAK_LOG"), PaperCompat.material("PALE_OAK_LEAVES"),
             Material.SPRUCE_LOG, Material.SPRUCE_LEAVES,
             Material.MUSHROOM_STEM, Material.RED_MUSHROOM_BLOCK, Material.BROWN_MUSHROOM_BLOCK,
-            Material.CRIMSON_STEM, Material.NETHER_WART_BLOCK, Material.WARPED_STEM, Material.WARPED_WART_BLOCK);
+            Material.CRIMSON_STEM, Material.NETHER_WART_BLOCK, Material.WARPED_STEM, Material.WARPED_WART_BLOCK,
+            // 1.52.0: poplar (Minecraft 26.3), null on older servers
+            PaperCompat.material("POPLAR_LOG"), PaperCompat.material("ORANGE_POPLAR_LEAVES"), PaperCompat.material("RED_POPLAR_LEAVES"),
+            PaperCompat.material("YELLOW_POPLAR_LEAVES"));
     private static final Map<Material, Integer> MATERIAL_TO_CODE = codes();
 
     private final BooleanSupplier protectTrunks;

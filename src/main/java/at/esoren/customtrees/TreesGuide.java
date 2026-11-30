@@ -69,6 +69,8 @@ final class TreesGuide {
         json.add("variants", variants);
         JsonArray species = new JsonArray();
         for (TreeSpecies value : TreeSpecies.values()) {
+            // Core 0.74.0 lists poplar (and pale oak) on every server; only what this server can grow is shown
+            if (!Poplar.available(value) || (Poplar.is(value) && !Poplar.available())) continue;
             JsonObject entry = new JsonObject();
             entry.addProperty("id", value.name().toLowerCase(Locale.ROOT));
             entry.addProperty("sapling", key(value.sapling.name()));

@@ -1,0 +1,577 @@
+# CustomTrees master trees (since 1.53.0)
+#
+# A master tree grows from a 25x25 square of one plant (saplings, a mangrove propagule square, mushrooms, Nether fungi or
+# azalea bushes) and reaches from the planted ground to the world's build height. Only players with the permission
+# customtrees.master (operators by default) can plant one. The switches, speed and limits are in config.yml under
+# master-trees; this file describes the shapes.
+#
+# Every master tree is built by one generator from the pieces listed below; nothing here is a fixed block list.
+#
+# Numbers
+#   A number may be an expression of the tree height H, the crown radius R and the leaf scale S (square root of R / 44):
+#   0.17H + 14 is 14 blocks above 17 % of the height. H is the room from the planted ground to the build height; R is
+#   "radius" below, made smaller when the tree has less room than 255 blocks. A list [min, max] is rolled for every
+#   tree from its seed: the same place always gives the same tree, two trees of one species differ.
+#   Angles are in degrees (0 = east, 90 = south). They turn with the tree (see orient).
+#
+# A master
+#   plant          the plant of the 25x25 square (or a list of plants, e.g. both azalea bushes)
+#   palette        log, wood (bark block), leaves; optional: root, leaves-low, leaves-high, vine, hanging, carpet, light,
+#                  spot, petals, glow-berries, hanging-roots, propagule, snow, nest, heart, up-vine, moss-block, rooted-dirt
+#   radius         crown radius at a height of 255 blocks (20..200). The measured crown may be wider (limbs, plates).
+#   orient         random (default) or facing: the tree turns with the rune facing chosen at planting, offset by
+#                  orient-offset degrees, plus up to orient-jitter degrees from the seed
+#   rune           default: the rune preselected in the planting menu; froglight (ochre, verdant, pearlescent) and
+#                  terracotta colour of the burn; bottom: height of the rune's lowest row above the ground
+#   pieces         the shape, built in this order. The first piece is the trunk (stem, lattice or torch-stems).
+#
+# Pieces (settings in brackets; every setting has a default)
+#   stem           a fluted trunk or stem (from, top, base [x, z], to [x, z] or lean, r0, r1, flare, flare-length, taper,
+#                  lobes, lobe-amp, twist, gnarl, fissure, hollow, spine)
+#   burls          knobs on the trunk (count)
+#   roots          roots at uneven angles (count, reach, start, r0, style surface|fin|arch, gap = degrees kept free of roots
+#                  around gap-angle, e.g. a passage). The root reach is measured when the first piece that is not trunk or
+#                  roots begins.
+#   limbs          major limbs, each optionally with its own crown dome (list of {angle, start, reach, tip, dome-rx,
+#                  dome-ry, lead} or count with ranges; sweep, droop, jitter, reach-jitter, dome-along, dome-lift)
+#   sag-limbs      massive limbs that rise and then sag to the ground (list of {angle, reach, tip}, fork, rise, r0, r1,
+#                  tip-dome-rx/ry/lift, mid-dome-rx/ry/lift)
+#   scaffold       heavy limbs drawn as solid wood that fork again, each branch end carrying a cluster of overlapping
+#                  domes (list of {angle, start or origin [x, y, z], reach, tip, r0, r1, forks, dome-rx, dome-ry}, rise,
+#                  fork-at, fork-spread, fork-reach, fork-rise, dome-rx, dome-ry, sub-domes, sub-spread, sub-size, jitter,
+#                  fork-leaves = size of a leaf clump in every fork)
+#   dome           one more crown dome (x, z or angle + distance, y, rx, ry)
+#   crown          grows twigs and leaves into all domes listed before it (points, tropism, wobble, from, to, reach,
+#                  lump, shell = hollow share of each dome, limb-r, leaf, flat, holes, draw-seeds)
+#   clear-zone     no foliage near the trunk below a height (below, radius)
+#   gaps           sky windows in the crown (count, from, to, spread, size)
+#   dead-limbs     bare dead spars or antlers (anchor trunk|lead, count, from, step, angle, angle-step, up, length, r0, forks)
+#   opening        a door, window, eye or fire scar into the trunk (angle, relative facing|tree, from, to, width,
+#                  shape rect|arch|taper, lining none|charred)
+#   fallen-limb    a dead limb lying on the ground (angle, distance, length, r)
+#   nests, snow, whorls, stubs, leaders, snag-top                       conifer and old-tree details
+#   torch-stems, torch-crown, leaf-bands                                 the poplar's torch cluster
+#   stem-cluster   several stems from one foot, each with its crown dome (count, tops, reach, jitter, base, from, turn,
+#                  r0, r0-step, r1, flare, twist, gnarl, seed-from, dome-rx, dome-ry, dome-along, dome-at, dome-lift)
+#   lattice        the jungle's strangler strands around a hollow core (strands, top, helix, turn, r, fused, fused-r,
+#                  lean in blocks, bend = half waves of the sway (2 is an S), taper = helix width at the top, lean-angle)
+#   strands        thick strands or roots leaving the trunk and curving down (list of {angle, from, reach, to, r0, r1,
+#                  feet, sag}, block wood|root)
+#   root-drops     roots dropping from the crown limbs at an angle, thickening downwards, some splitting into feet, some
+#                  ending in mid-air (count, height, distance, mid-air, drift, spacing, bow, block wood|root)
+#   loops          woody lianas sagging between limbs (count, height, span, sag, r)
+#   foot-bark      old, dark, fissured bark at the foot of the trunk in the palette's spot block (to, share)
+#   plates         acacia tables on zig-zag stems (list of {angle, offset, height, radius}, fork, lean-angle, shift,
+#                  knee, stem-r0, stem-r1, spokes, thickness, holes, top-scale)
+#   legs           trunks that fuse above an open gate, each with its own roots (count, out, to, top, r0, r1, gate-radius,
+#                  gate-height, roots, root-reach)
+#   caps           mushroom or fungus caps (list of {angle, height, offset, radius, thickness, dome, droop, curl, tilt},
+#                  arm bezier|stem|none, arm-from, arm-r0, arm-r1, base-offset, sink, vines-down, vines-up, lights, holes, edge)
+#   spiral-shelves shelf caps stepping up the stem (count, step, from, to, size, size-swell, offset, tilt, curl, dome,
+#                  thickness, vines-up, lights, holes, top-radius, top-height, top-tilt, top-dome, top-thickness)
+#   tiers, skirt, spots, brackets, up-vines                              mushroom and fungus details
+#   aerial-roots, moss, trunk-vines, drapes, ground-cover, mound, leaf-mix, cocoa, hearts, bark   surface details
+#     drapes: block leaves|vine|hanging|glow-berries|hanging-roots|propagule, chance, length, from, beside, clump (0 even,
+#     higher = separate clumps with gaps), clear (radius kept free around the trunk)
+#
+# Checks before a single block is placed: the crown must reach at least 1.33 times as far as the roots (the roots are
+# shortened first, then the crown widened, else the growth is refused), the block count must stay under
+# master-trees.max-blocks and the crown under master-trees.max-crown-radius (config.yml). A crown over the block limit
+# (a very tall world stretches it) is thinned with sky holes until it fits; its outline and height stay.
+#
+# /customtrees reload reads this file again. A broken master is reported with the setting at fault and its built-in
+# default is used instead. Delete this file to get the defaults back.
+
+format: 1
+
+masters:
+  # the King Oak (reworked for 1.53.0): a thick, short, fluted bole with the door under the rune; heavy limbs fork
+  # early and again, in overlapping storeys up a strong leader to the build height; one broad, lumpy, connected crown
+  oak:
+    plant: oak_sapling
+    palette: {log: oak_log, wood: oak_wood, leaves: oak_leaves}
+    radius: 90
+    orient: facing
+    orient-offset: 0
+    orient-jitter: 30
+    rune: {default: othala, froglight: verdant, terracotta: black, bottom: 28}
+    pieces:
+      - {piece: stem, top: H - 8, lean: 1.0, r0: 17, r1: 2.0, flare: 14, flare-length: 14, taper: 2.2, lobes: 9, lobe-amp: 0.28, twist: 0.4, gnarl: 3.0, fissure: 2.2, hollow: true}
+      - {piece: burls, count: 22}
+      - {piece: roots, count: 10, reach: [16, 34], start: [6, 18], r0: 6.5, style: fin}
+      - {piece: roots, count: 8, reach: [12, 24], start: [4, 10], r0: 4.5, style: surface}
+      - piece: scaffold
+        rise: 0.5
+        fork-at: 0.5
+        fork-spread: 34
+        fork-reach: 0.5
+        sub-domes: 6
+        sub-spread: 0.85
+        sub-size: 0.55
+        list:
+          # first storey, widest, with two limbs dipping low on one side
+          - {angle: 20, start: 0.22H, reach: 0.64R, tip: 0.32H, r0: 7.5, r1: 2.0, forks: 3, dome-rx: 0.27R, dome-ry: 0.075H}
+          - {angle: 110, start: 0.24H, reach: 0.60R, tip: 0.34H, r0: 7.5, r1: 2.0, forks: 2, dome-rx: 0.26R, dome-ry: 0.075H}
+          - {angle: 300, start: 0.23H, reach: 0.58R, tip: 0.35H, r0: 7.0, r1: 2.0, forks: 2, dome-rx: 0.26R, dome-ry: 0.075H}
+          - {angle: 205, start: 0.21H, reach: 0.80R, tip: 0.14H, r0: 6.5, r1: 1.8, forks: 2, dome-rx: 0.22R, dome-ry: 0.06H}
+          - {angle: 240, start: 0.20H, reach: 0.70R, tip: 0.18H, r0: 6.0, r1: 1.8, forks: 2, dome-rx: 0.21R, dome-ry: 0.06H}
+          # second storey
+          - {angle: 70, start: 0.38H, reach: 0.50R, tip: 0.48H, r0: 5.5, r1: 1.6, forks: 2, dome-rx: 0.23R, dome-ry: 0.07H}
+          - {angle: 170, start: 0.40H, reach: 0.48R, tip: 0.50H, r0: 5.5, r1: 1.6, forks: 2, dome-rx: 0.22R, dome-ry: 0.07H}
+          - {angle: 330, start: 0.42H, reach: 0.46R, tip: 0.52H, r0: 5.2, r1: 1.6, forks: 2, dome-rx: 0.22R, dome-ry: 0.07H}
+          # third storey
+          - {angle: 120, start: 0.56H, reach: 0.38R, tip: 0.65H, r0: 4.4, r1: 1.4, forks: 2, dome-rx: 0.19R, dome-ry: 0.065H}
+          - {angle: 250, start: 0.58H, reach: 0.36R, tip: 0.67H, r0: 4.2, r1: 1.4, forks: 2, dome-rx: 0.19R, dome-ry: 0.065H}
+          - {angle: 10, start: 0.60H, reach: 0.34R, tip: 0.69H, r0: 4.0, r1: 1.4, forks: 2, dome-rx: 0.18R, dome-ry: 0.065H}
+          # fourth storey and the top
+          - {angle: 190, start: 0.72H, reach: 0.26R, tip: 0.80H, r0: 3.4, r1: 1.2, forks: 2, dome-rx: 0.16R, dome-ry: 0.06H}
+          - {angle: 50, start: 0.75H, reach: 0.24R, tip: 0.83H, r0: 3.2, r1: 1.2, forks: 2, dome-rx: 0.15R, dome-ry: 0.06H}
+          - {angle: 300, start: 0.86H, reach: 0.12R, tip: H - 14, r0: 2.6, r1: 1.0, forks: 1, dome-rx: 0.12R, dome-ry: 0.05H}
+      - {piece: crown, from: 0.12H, to: H - 4, reach: 1.15R, points: 2400, tropism: 0.04, wobble: 0.42, lump: 0.6, shell: 0.55, limb-r: 3.6, leaf: 4.6S, flat: 0.62, holes: 0.24}
+      - {piece: clear-zone, below: 0.20H, radius: 32}
+      - {piece: gaps, count: 10, from: 0.28H, to: 0.85H, spread: 0.65R, size: [7, 12]}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.64, to: 0.55H}
+      - {piece: drapes, block: leaves, chance: 0.06, length: [2, 6], from: 0.45, clear: 32}
+      - {piece: nests, count: 3, from: 0.25H, to: 0.55H}
+      - {piece: opening, angle: 0, relative: facing, from: 0, to: 22, width: 5.5, shape: arch, lining: charred}
+      - {piece: fallen-limb, angle: 281, distance: 36, length: 45, r: 3}
+
+  spruce:
+    plant: spruce_sapling
+    palette: {log: spruce_log, wood: spruce_wood, leaves: spruce_leaves, snow: snow}
+    radius: 62
+    rune: {default: algiz, froglight: pearlescent, terracotta: blue, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.86H, r0: 12.5, r1: 2.4, flare: 7, flare-length: 16, taper: 0.78, lobes: 9, lobe-amp: 0.08, twist: 0.06, gnarl: 0.8, fissure: 1.6, hollow: true}
+      - {piece: roots, count: 10, reach: [14, 30], start: [8, 20], r0: 4, style: fin}
+      - {piece: whorls, from: 0.36H, top-gap: 12, spacing: 7, branches: [5, 8], skip: 0.22, missing: 0.18, reach: R - 4, stagger: 5}
+      - {piece: stubs, from: 24, to: 0.36H, step: 5, length: [3, 9]}
+      - {piece: leaders, count: 3, start: [0.60H, 0.63H], top: [0.92H, 0.97H], lower-last: 0.07H, out: [12, 19], radius: 0.30R}
+      - {piece: snag-top, length: 16, radius: 7}
+      - {piece: bark}
+      - {piece: opening, angle: 150, relative: facing, from: 0, to: 22, width: 6, shape: taper, lining: charred}
+      - {piece: snow, from: 0.30H, chance: 0.85}
+
+  poplar:
+    plant: poplar_sapling
+    palette: {log: poplar_log, wood: poplar_wood, leaves: orange_poplar_leaves, leaves-low: red_poplar_leaves, leaves-high: yellow_poplar_leaves}
+    radius: 40
+    rune: {default: kaunan, froglight: ochre, terracotta: black, bottom: 1}
+    pieces:
+      # three torches with clear gaps between the flames (round 4 had five that merged into one lump)
+      - {piece: torch-stems, tops: [0.95H, 0.78H, 0.62H], angles: [0, 130, 245], spread: [25, 30], r-centre: 6.4, r: 5.4, foot-radius: 12.5, foot-height: 14}
+      - {piece: roots, count: 7, reach: [4, 8], start: [2, 6], r0: 3, style: surface}
+      - {piece: torch-crown, limbs: 7, radius-centre: 12.5, radius: 10.5, from: 0.14H, points: 2200, tropism: 0.6, wobble: 0.12, limb-r: 2.6, leaf: 3.8, flat: 0.9, holes: 0.07, tip: 22}
+      - {piece: bark}
+      - {piece: leaf-bands, from: 0.13H, low: 0.36, high: 0.70}
+
+  # the Walking Giant (reworked for 1.53.0): a short leaning bole on a big, uneven root cathedral with a passage on the
+  # rune side; four heavy leaders twist out of it and fork into one broad, low-domed, lumpy canopy, one side far out and
+  # lower; drop roots leave the limbs at an angle, bow, thicken downwards and split into feet, some end in mid-air
+  mangrove:
+    plant: mangrove_propagule
+    palette: {log: mangrove_log, wood: mangrove_wood, root: mangrove_roots, leaves: mangrove_leaves, propagule: mangrove_propagule}
+    radius: 96
+    orient: facing
+    orient-offset: 0
+    orient-jitter: 20
+    rune: {default: laguz, froglight: pearlescent, terracotta: black, bottom: 0.17H + 8}
+    pieces:
+      - {piece: stem, from: 0.17H, top: 0.36H, lean: 7, r0: 12, r1: 9.5, flare: 3, flare-length: 8, taper: 1.2, lobes: 7, lobe-amp: 0.32, twist: 0.7, gnarl: 3, fissure: 1.6, hollow: true}
+      # the cathedral: high arches and low ones, uneven, open on the rune side
+      - {piece: roots, count: 14, reach: [34, 58], start: [0.17H + 6, 0.17H + 34], r0: 3.8, style: arch, gap: 50}
+      - {piece: roots, count: 12, reach: [16, 34], start: [0.17H - 6, 0.17H + 8], r0: 2.8, style: arch, gap: 50}
+      - piece: scaffold
+        rise: 0.75
+        fork-at: 0.55
+        fork-spread: 40
+        fork-reach: 0.65
+        fork-rise: 0.08
+        sub-domes: 7
+        sub-spread: 0.95
+        sub-size: 0.55
+        jitter: 16
+        list:
+          # four heavy twisting leaders out of the bole; the one to the south-west reaches far out and lower
+          - {angle: 20, start: 0.33H, reach: 0.48R, tip: 0.66H, r0: 7.5, r1: 2.0, forks: 3, dome-rx: 0.26R, dome-ry: 0.07H}
+          - {angle: 115, start: 0.31H, reach: 0.52R, tip: 0.62H, r0: 7.0, r1: 2.0, forks: 3, dome-rx: 0.26R, dome-ry: 0.07H}
+          - {angle: 215, start: 0.30H, reach: 0.78R, tip: 0.50H, r0: 7.0, r1: 1.8, forks: 3, dome-rx: 0.25R, dome-ry: 0.065H}
+          - {angle: 300, start: 0.34H, reach: 0.42R, tip: 0.70H, r0: 6.5, r1: 1.8, forks: 2, dome-rx: 0.24R, dome-ry: 0.07H}
+          # the middle: the biggest mass, up to near the build height
+          - {angle: 160, start: 0.35H, reach: 0.12R, tip: 0.84H, r0: 6.0, r1: 1.6, forks: 3, dome-rx: 0.24R, dome-ry: 0.08H}
+      - {piece: crown, from: 0.40H, to: H - 3, reach: 1.15R, points: 2300, tropism: 0.01, wobble: 0.4, lump: 0.62, shell: 0.5, limb-r: 3.8, leaf: 4.4S, flat: 0.6, holes: 0.18}
+      - {piece: gaps, count: 8, from: 0.55H, to: 0.92H, spread: 0.7R, size: [6, 11]}
+      - {piece: root-drops, count: 12, height: [0.42H, 0.72H], distance: [0.22R, 0.95R], mid-air: 0.3, drift: 30, spacing: 14, block: wood}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.62, to: 0.75H}
+      - {piece: drapes, block: leaves, chance: 0.10, length: [1, 5], from: 0.45, clump: 0.4}
+      - {piece: drapes, block: propagule, chance: 0.10, length: [1, 1], from: 0.4, clump: 0.65}
+
+  crimson_fungus:
+    plant: crimson_fungus
+    palette: {log: crimson_stem, wood: crimson_hyphae, leaves: nether_wart_block, vine: weeping_vines_plant, light: shroomlight}
+    radius: 80
+    rune: {default: thurisaz, froglight: verdant, terracotta: black, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.44H + 6, lean: 9, r0: 12.5, r1: 8, flare: 5, flare-length: 12, taper: 1.15, lobes: 7, lobe-amp: 0.30, twist: 0.9, gnarl: 4.5, fissure: 1.4, hollow: true}
+      - {piece: roots, count: 9, reach: [12, 28], start: [6, 14], r0: 4, style: surface}
+      - piece: caps
+        arm: bezier
+        arm-from: 0.44H
+        arm-r0: 7
+        arm-r1: 3.2
+        sink: 0.25
+        vines-down: 0.07
+        lights: 0.08
+        holes: 0.05
+        edge: 0.36
+        list:
+          - {angle: 0, height: 0.58H, offset: 0.40R, radius: 0.46R, thickness: 7, dome: 0.30, droop: 0.25}
+          - {angle: 143, height: 0.76H, offset: 0.32R, radius: 0.35R, thickness: 6, dome: 0.30, droop: 0.25}
+          - {angle: 252, height: 0.95H, offset: 0.12R, radius: 0.25R, thickness: 5, dome: 0.30, droop: 0.25}
+      - {piece: brackets, count: 6, from: [38, 0.38H], size: [4, 8], thickness: 2}
+      - {piece: bark}
+
+  warped_fungus:
+    plant: warped_fungus
+    palette: {log: warped_stem, wood: warped_hyphae, leaves: warped_wart_block, up-vine: twisting_vines_plant, light: shroomlight}
+    radius: 70
+    rune: {default: raidho, froglight: ochre, terracotta: black, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.86H, lean: 6, r0: 12.5, r1: 4, flare: 4, flare-length: 10, taper: 0.9, lobes: 5, lobe-amp: 0.35, twist: 2.4, gnarl: 6, fissure: 1.2, hollow: true}
+      - {piece: roots, count: 9, reach: [10, 26], start: [6, 14], r0: 3.6, style: surface}
+      - {piece: spiral-shelves, count: 11, step: 60, from: 0.18H, to: 0.84H, size: 12, size-swell: 26, offset: 0.62, tilt: 0.10, curl: 0.08, dome: 0.06, thickness: 3, vines-up: 0.05, lights: 0.03, holes: 0.05, top-radius: 0.48R, top-height: 0.90H, top-tilt: 0.22, top-dome: 4, top-thickness: 5}
+      - {piece: up-vines, count: 70, distance: [15, 55], length: [3, 25]}
+      - {piece: bark}
+
+  pale_oak:
+    plant: pale_oak_sapling
+    palette: {log: pale_oak_log, wood: pale_oak_wood, leaves: pale_oak_leaves, hanging: pale_hanging_moss, carpet: pale_moss_carpet, heart: creaking_heart}
+    radius: 70
+    rune: {default: perthro, froglight: verdant, terracotta: black, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.52H, lean: 14, r0: 12.5, r1: 7, flare: 5, flare-length: 12, taper: 1.3, lobes: 5, lobe-amp: 0.32, twist: 1.6, gnarl: 7, fissure: 1.6, hollow: true}
+      - {piece: burls, count: 26}
+      - {piece: roots, count: 12, reach: [12, 34], start: [9, 20], r0: 4.2, style: surface}
+      - piece: limbs
+        sweep: 0.15
+        droop: 0.10
+        jitter: 23
+        dome-along: 0.9
+        list:
+          - {angle: 0, start: 0.36H, reach: 0.70R, tip: 0.50H, dome-rx: 0.30R, dome-ry: 0.10H}
+          - {angle: 149, start: 0.42H, reach: 0.52R, tip: 0.64H, dome-rx: 0.26R, dome-ry: 0.10H}
+          - {angle: 246, start: 0.46H, reach: 0.30R, tip: 0.74H, dome-rx: 0.24R, dome-ry: 0.10H}
+      - {piece: crown, from: 0.34H, reach: 1.1R, points: 1400, tropism: 0, wobble: 0.62, lump: 0.7, shell: 0.25, limb-r: 4.4, leaf: 3.9S, flat: 0.62, holes: 0.18}
+      - {piece: dead-limbs, anchor: trunk, count: 4, from: 0.46H, step: 0.05H, angle: 63, angle-step: 97, up: [52, 63], length: [0.20H, 0.26H], r0: 2.6, forks: 2}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.62, to: 0.6H}
+      - {piece: drapes, block: hanging, chance: 0.32, length: [3, 14], from: 0}
+      - {piece: hearts, count: 3, from: 20, step: 18, angle: 115}
+      - {piece: opening, angle: 200, relative: facing, from: 26, to: 33, width: 2.2, shape: rect}
+
+  # the White Grove (reworked for 1.53.0), a silver birch: one white trunk from the ground with a dark, fissured foot,
+  # a few dead stubs; at half height it forks into three steep leaders that fan out a little; a tall, airy crown
+  # whose branch ends hang down in curtains of different lengths
+  birch:
+    plant: birch_sapling
+    palette: {log: birch_log, wood: birch_wood, leaves: birch_leaves, spot: basalt}
+    radius: 74
+    rune: {default: berkano, froglight: pearlescent, terracotta: black, bottom: 30}
+    pieces:
+      - {piece: stem, top: 0.50H, lean: 6, r0: 9, r1: 6.2, flare: 3.5, flare-length: 9, taper: 1.0, lobes: 3, lobe-amp: 0.06, twist: 0.1, gnarl: 2.6, fissure: 0.5}
+      - {piece: roots, count: 8, reach: [5, 12], start: [2, 6], r0: 2.8, style: surface}
+      - {piece: stubs, from: 0.16H, to: 0.44H, step: 11, length: [3, 7]}
+      - {piece: stem-cluster, count: 3, tops: [0.90H, 0.97H], reach: [0.30R, 0.46R], jitter: 25, base: [2, 3], from: 0.47H, r0: 5.4, r1: 1.2, flare: 0, twist: 0.25, gnarl: 2.2, seed-from: 0.58, dome-rx: 0.32R, dome-ry: 0.18H, dome-along: 0.75, dome-at: 0.78}
+      - {piece: stem-cluster, count: 3, tops: [0.62H, 0.76H], reach: [0.45R, 0.66R], jitter: 40, turn: 50, base: [2, 3], from: 0.52H, r0: 2.8, r1: 0.9, flare: 0, twist: 0.2, gnarl: 2.0, seed-from: 0.7, dome-rx: 0.22R, dome-ry: 0.10H, dome-along: 0.85, dome-at: 0.9}
+      - {piece: crown, from: 0.46H, to: H - 3, reach: 1R, points: 1500, tropism: -0.14, wobble: 0.3, lump: 0.5, shell: 0.62, limb-r: 2.4, leaf: 3.0, flat: 0.75, holes: 0.55, draw-seeds: false}
+      - {piece: gaps, count: 24, from: 0.50H, to: 0.95H, spread: 0.8R, size: [6, 12]}
+      - {piece: bark}
+      - {piece: foot-bark, to: 24, share: 0.6}
+      - {piece: drapes, block: leaves, chance: 0.15, length: [5, 40], from: 0.3, clump: 0.75}
+
+  # the Strangler Tower (reworked for 1.53.0): an S-curved strangler lattice with sky between the strands on tall fins;
+  # three staggered sub-crowns on long side limbs and a deep emergent crown of forking limbs at the top; woody
+  # liana loops, vine curtains in clumps, epiphyte clumps in the forks, cocoa on the lower bole
+  jungle:
+    plant: jungle_sapling
+    palette: {log: jungle_log, wood: jungle_wood, leaves: jungle_leaves, vine: vine}
+    radius: 84
+    rune: {default: jera, froglight: pearlescent, terracotta: black, bottom: 40}
+    pieces:
+      - {piece: lattice, strands: 9, top: 0.86H, helix: 11.5, turn: 34, r: 2.6, fused: 58, fused-r: 14.5, lean: 9, bend: 2, taper: 0.62, lean-angle: 60}
+      - {piece: roots, count: 11, reach: [18, 40], start: [18, 36], r0: 6.5, style: fin}
+      - piece: strands
+        list:
+          - {angle: 150, from: 0.30H, reach: 26, r0: 2.6, r1: 2.0, feet: 2, sag: 0.4}
+          - {angle: 250, from: 0.40H, reach: 32, r0: 2.4, r1: 1.8, feet: 1, sag: 0.3}
+          - {angle: 20, from: 0.24H, reach: 22, r0: 2.2, r1: 2.0, feet: 2, sag: 0.5}
+      - piece: scaffold
+        rise: 0.55
+        fork-at: 0.5
+        fork-spread: 38
+        fork-reach: 0.55
+        fork-rise: 0.10
+        sub-domes: 6
+        sub-spread: 0.9
+        sub-size: 0.55
+        fork-leaves: 3.5
+        list:
+          # three sub-crowns on long side limbs, staggered in height and side
+          - {angle: 200, start: 0.36H, reach: 0.56R, tip: 0.44H, r0: 4.6, r1: 1.5, forks: 2, dome-rx: 0.20R, dome-ry: 0.075H}
+          - {angle: 40, start: 0.50H, reach: 0.50R, tip: 0.58H, r0: 4.2, r1: 1.4, forks: 2, dome-rx: 0.19R, dome-ry: 0.075H}
+          - {angle: 300, start: 0.64H, reach: 0.40R, tip: 0.71H, r0: 3.6, r1: 1.3, forks: 2, dome-rx: 0.16R, dome-ry: 0.07H}
+          # the emergent crown: heavy limbs forking out of the top of the lattice
+          - {angle: 0, start: 0.80H, reach: 0.62R, tip: 0.88H, r0: 5.0, r1: 1.6, forks: 3, dome-rx: 0.24R, dome-ry: 0.085H}
+          - {angle: 95, start: 0.82H, reach: 0.52R, tip: 0.91H, r0: 4.8, r1: 1.6, forks: 3, dome-rx: 0.22R, dome-ry: 0.085H}
+          - {angle: 170, start: 0.79H, reach: 0.58R, tip: 0.86H, r0: 4.8, r1: 1.6, forks: 2, dome-rx: 0.23R, dome-ry: 0.08H}
+          - {angle: 250, start: 0.83H, reach: 0.46R, tip: 0.93H, r0: 4.4, r1: 1.5, forks: 2, dome-rx: 0.20R, dome-ry: 0.085H}
+          - {angle: 320, start: 0.81H, reach: 0.40R, tip: 0.95H, r0: 4.0, r1: 1.4, forks: 2, dome-rx: 0.18R, dome-ry: 0.08H}
+      - {piece: crown, from: 0.30H, to: H - 3, reach: 1.15R, points: 2400, tropism: 0.05, wobble: 0.38, lump: 0.62, shell: 0.5, limb-r: 3.4, leaf: 4.4S, flat: 0.55, holes: 0.20}
+      - {piece: gaps, count: 8, from: 0.80H, to: 0.97H, spread: 0.6R, size: [6, 11]}
+      - {piece: loops, count: 9, height: [0.40H, 0.92H], span: [14, 40], sag: 0.35, r: 0.8}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.62, to: 0.92H}
+      - {piece: drapes, block: vine, chance: 0.05, length: [5, 36], from: 0.3, beside: true, clump: 0.7}
+      - {piece: drapes, block: vine, chance: 0.0007, length: [90, 220], from: 0.3, beside: true, clump: 0.5}
+      - {piece: drapes, block: leaves, chance: 0.05, length: [2, 7], from: 0.35, clump: 0.5}
+      - {piece: cocoa, count: 200, from: 8, to: 0.36H}
+
+  acacia:
+    plant: acacia_sapling
+    palette: {log: acacia_log, wood: acacia_wood, leaves: acacia_leaves}
+    radius: 100
+    rune: {default: sowilo, froglight: ochre, terracotta: brown, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.10H + 6, lean: 5, r0: 12.5, r1: 9, flare: 5, flare-length: 10, taper: 1.2, lobes: 4, lobe-amp: 0.20, twist: 0.5, gnarl: 2, fissure: 0.9, hollow: true}
+      - {piece: roots, count: 10, reach: [14, 32], start: [6, 14], r0: 4, style: surface}
+      - piece: plates
+        fork: 0.10H
+        lean-angle: 36
+        shift: 0.12R
+        knee: 0.45
+        stem-r0: 5
+        stem-r1: 2
+        spokes: 9
+        thickness: 4.5
+        holes: 0.10
+        top-scale: 0.55
+        list:
+          - {angle: 0, offset: 0.58R, height: 0.34H, radius: 0.60R}
+          - {angle: 115, offset: 0.42R, height: 0.54H, radius: 0.44R}
+          - {angle: 223, offset: 0.50R, height: 0.48H, radius: 0.38R}
+          - {angle: 57, offset: 0.30R, height: 0.64H, radius: 0.32R}
+          - {angle: 298, offset: 0.36R, height: 0.58H, radius: 0.30R}
+      - {piece: bark}
+      - {piece: drapes, block: leaves, chance: 0.05, length: [1, 3], from: 0.3}
+
+  dark_oak:
+    plant: dark_oak_sapling
+    palette: {log: dark_oak_log, wood: dark_oak_wood, leaves: dark_oak_leaves}
+    radius: 100
+    orient: facing
+    orient-offset: 45
+    orient-jitter: 10
+    rune: {default: eihwaz, froglight: ochre, terracotta: cyan, bottom: 40}
+    pieces:
+      # the fused bole stands on four legs above an open gate you can walk through
+      - {piece: stem, from: 30, top: 0.32H, lean: 1, r0: 17, r1: 12, flare: 3, flare-length: 6, taper: 1.2, lobes: 8, lobe-amp: 0.25, twist: 0.2, gnarl: 2, fissure: 1.6, hollow: true}
+      - {piece: legs, count: 4, out: 25, to: 10, top: 38, r0: 8.5, r1: 7, gate-radius: 12, gate-height: 30, roots: 3, root-reach: [14, 30]}
+      - {piece: limbs, count: 9, jitter: 23, start: [0.24H, 0.24H + 12], reach: [0.55R, 0.75R], tip: [0.40H, 0.46H], sweep: 0.18, droop: 0, dome-rx: 0.34R, dome-ry: 0.08H, dome-along: 0.8, dome-lift: 4}
+      - {piece: dome, y: 0.48H, rx: 0.55R, ry: 0.09H}
+      # a hollower canopy (outer mantle only) keeps the closed roof with far fewer leaves
+      - {piece: crown, from: 0.30H, to: 0.62H, reach: 1.1R, points: 2000, tropism: 0, wobble: 0.30, lump: 0.3, shell: 0.55, limb-r: 4.6, leaf: 4.8S, flat: 0.55, holes: 0.22}
+      - {piece: clear-zone, below: 0.30H, radius: 40}
+      - {piece: aerial-roots, count: 14, style: wood}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.60, to: 0.5H}
+      - {piece: trunk-vines, density: 0.12}
+      - {piece: drapes, block: vine, chance: 0.12, length: [3, 16], from: 0.5, beside: true, clear: 45}
+
+  cherry:
+    plant: cherry_sapling
+    palette: {log: cherry_log, wood: cherry_wood, leaves: cherry_leaves, petals: pink_petals}
+    radius: 92
+    rune: {default: wunjo, froglight: verdant, terracotta: magenta, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.24H + 6, lean: 7, r0: 12.5, r1: 9, flare: 5, flare-length: 10, taper: 1.3, lobes: 4, lobe-amp: 0.25, twist: 0.8, gnarl: 4.5, fissure: 1.3, hollow: true}
+      - {piece: burls, count: 10}
+      - {piece: roots, count: 11, reach: [12, 30], start: [6, 14], r0: 4.2, style: surface}
+      - {piece: limbs, count: 7, jitter: 29, start: [0.24H - 2, 0.24H + 6], reach: [0.55R, 0.75R], tip: [0.40H, 0.46H], sweep: 0.35, droop: 0.18, dome-rx: 0.30R, dome-ry: 0.06H, dome-along: 0.85, dome-lift: 4}
+      - {piece: dome, y: 0.50H, rx: 0.42R, ry: 0.07H}
+      - {piece: crown, from: 0.24H, to: 0.62H, reach: 1.1R, points: 2200, tropism: -0.05, wobble: 0.40, lump: 0.4, shell: 0.2, limb-r: 4.6, leaf: 4.8S, flat: 0.55, holes: 0.06}
+      - {piece: bark}
+      # curtains in separate clumps with open gaps between them (round 4 was an even fringe)
+      - {piece: drapes, block: leaves, chance: 0.12, length: [16, 56], from: 0.45, clump: 0.62}
+      - {piece: ground-cover, block: petals, from: 10, to: 1.05R, chance: 0.55}
+
+  red_mushroom:
+    plant: red_mushroom
+    palette: {log: mushroom_stem, wood: mushroom_stem, leaves: red_mushroom_block, spot: mushroom_stem}
+    radius: 80
+    rune: {default: fehu, froglight: verdant, terracotta: red, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.64H, lean: 2, r0: 12.5, r1: 10, flare: 5, flare-length: 8, taper: 1.0, lobes: 3, lobe-amp: 0.05, gnarl: 1, fissure: 0.3}
+      - {piece: roots, count: 8, reach: [8, 22], start: [2, 6], r0: 3.4, style: surface}
+      - {piece: skirt, height: 0.42H, width: 12, fall: 0.7}
+      - piece: tiers
+        droop: 0.10
+        neck-from: 0.62H
+        neck-r0: 6
+        neck-r1: 5
+        list:
+          - {height: 0.64H, radius: 0.62R, dome: 0.26, thickness: 6}
+          - {height: 0.78H, radius: 0.42R, dome: 0.30, thickness: 5}
+          - {height: 0.90H, radius: 0.24R, dome: 0.40, thickness: 4}
+      - {piece: spots, from: 0.5H, threshold: 0.68}
+
+  brown_mushroom:
+    plant: brown_mushroom
+    palette: {log: mushroom_stem, wood: mushroom_stem, leaves: brown_mushroom_block}
+    radius: 80
+    rune: {default: uruz, froglight: ochre, terracotta: brown, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.22H, lean: 2, r0: 12.5, r1: 10, flare: 4, flare-length: 8, taper: 1.0, lobes: 4, lobe-amp: 0.08, twist: 0.1, gnarl: 1.5, fissure: 0.3}
+      - {piece: roots, count: 8, reach: [8, 22], start: [2, 6], r0: 3.4, style: surface}
+      # thick shelves with a drooping rim (round 4's were thin and flat, like a coat stand)
+      - piece: caps
+        arm: stem
+        arm-r0: 5.5
+        arm-r1: 3.0
+        base-offset: 5
+        holes: 0.02
+        edge: 0.30
+        list:
+          - {angle: 0, height: 0.95H, offset: 0.12R, radius: 0.44R, thickness: 10, dome: 0.18, droop: 0.18, tilt: 0.06}
+          - {angle: 80, height: 0.74H, offset: 0.33R, radius: 0.36R, thickness: 10, dome: 0.18, droop: 0.18, tilt: 0.06}
+          - {angle: 149, height: 0.58H, offset: 0.37R, radius: 0.30R, thickness: 9, dome: 0.18, droop: 0.18, tilt: 0.06}
+          - {angle: 223, height: 0.82H, offset: 0.25R, radius: 0.40R, thickness: 10, dome: 0.18, droop: 0.18, tilt: 0.06}
+          - {angle: 292, height: 0.46H, offset: 0.41R, radius: 0.26R, thickness: 8, dome: 0.18, droop: 0.18, tilt: 0.06}
+          - {angle: 40, height: 0.36H, offset: 0.42R, radius: 0.22R, thickness: 8, dome: 0.18, droop: 0.18, tilt: 0.06}
+
+  azalea:
+    plant: [azalea, flowering_azalea]
+    palette: {log: oak_log, wood: oak_wood, leaves: azalea_leaves, leaves-low: flowering_azalea_leaves, glow-berries: cave_vines, hanging-roots: hanging_roots, carpet: moss_carpet, moss-block: moss_block, rooted-dirt: rooted_dirt}
+    radius: 80
+    rune: {default: ingwaz, froglight: pearlescent, terracotta: green, bottom: 7}
+    pieces:
+      - {piece: stem, top: 20, r0: 12.5, r1: 11, flare: 6, flare-length: 8, taper: 1.0, lobes: 5, lobe-amp: 0.2, twist: 0.3, gnarl: 1, fissure: 0.5}
+      - {piece: roots, count: 12, reach: [12, 30], start: [3, 9], r0: 3.6, style: surface}
+      - {piece: mound, radius: 30, height: 7, slope: 3.5, dirt: 4}
+      # separate puffs on the stems instead of one round cloud
+      - {piece: stem-cluster, count: 8, tops: [0.40H, 0.64H], reach: [0.36R, 0.66R], jitter: 29, base: 6, from: 12, turn: 34, r0: 4.6, r1: 1.6, flare: 0, twist: 0.9, gnarl: 5, seed-from: 0.55, dome-rx: [0.15R, 0.20R], dome-ry: 0.07H, dome-along: 1, dome-at: 1, dome-lift: 4}
+      - {piece: dome, y: 0.68H, rx: 0.22R, ry: 0.07H}
+      - {piece: crown, from: 0.30H, to: 0.80H, reach: 1.1R, points: 2000, tropism: 0.05, wobble: 0.3, lump: 0.5, shell: 0, limb-r: 3.0, leaf: 5.0, flat: 0.85, holes: 0.05, draw-seeds: false}
+      # flowering leaves in patches, about half of the crown, so the pink reads from a distance
+      - {piece: leaf-mix, share: 0.55, patch: 5}
+      - {piece: moss, threshold: 0.55, to: 0.7H}
+      - {piece: drapes, block: glow-berries, chance: 0.07, length: [6, 30], from: 0.1}
+      - {piece: drapes, block: hanging-roots, chance: 0.04, length: [1, 2], from: 0}
+      - {piece: ground-cover, block: carpet, from: 28, to: 1R, chance: 0.45}
+
+# Earlier recipes kept for reference. The plugin does not read this section; copy a recipe into masters to use it.
+retired:
+  # the round-4 King Oak (sagging limbs with low domes around the bole, one central dome)
+  oak-round4:
+    plant: oak_sapling
+    palette: {log: oak_log, wood: oak_wood, leaves: oak_leaves}
+    radius: 95
+    orient: facing
+    orient-offset: -50
+    orient-jitter: 20
+    rune: {default: othala, froglight: verdant, terracotta: black, bottom: 16}
+    pieces:
+      - {piece: stem, top: 0.17H + 14, lean: 1.5, r0: 14.5, r1: 10, flare: 15, flare-length: 15, taper: 1.3, lobes: 9, lobe-amp: 0.30, twist: 0.30, gnarl: 2.5, fissure: 2.2, hollow: true}
+      - {piece: burls, count: 20}
+      - {piece: roots, count: 10, reach: [16, 34], start: [6, 18], r0: 6.5, style: fin}
+      - {piece: roots, count: 8, reach: [12, 26], start: [4, 10], r0: 4.5, style: surface}
+      - piece: sag-limbs
+        fork: 0.17H
+        rise: 0.16
+        r0: 6
+        r1: 1.6
+        tip-dome-rx: 0.22R
+        tip-dome-ry: 0.07H
+        mid-dome-rx: 0.19R
+        mid-dome-ry: 0.06H
+        list:
+          - {angle: 0, reach: [0.86R, 0.96R], tip: 0.06H}
+          - {angle: 57, reach: [0.64R, 0.74R], tip: 0.14H}
+          - {angle: 132, reach: [0.80R, 0.90R], tip: 0.09H}
+          - {angle: 189, reach: [0.60R, 0.70R], tip: 0.17H}
+          - {angle: 252, reach: [0.82R, 0.92R], tip: 0.07H}
+          - {angle: 309, reach: [0.70R, 0.80R], tip: 0.12H}
+      - {piece: limbs, list: [{angle: 160, start: 0.17H + 8, reach: 0.15R, tip: 0.44H, dome-rx: 0.42R, dome-ry: 0.11H, lead: true}], sweep: 0.4, droop: 0, jitter: 0, dome-along: 1, dome-lift: 0.03H}
+      - {piece: crown, from: 8, to: 0.62H, reach: 1.15R, points: 2600, tropism: 0.02, wobble: 0.38, lump: 0.5, shell: 0.30, limb-r: 5, leaf: 4.8S, flat: 0.62, holes: 0.10}
+      - {piece: clear-zone, below: 0.34H, radius: 34}
+      - {piece: gaps, count: 3, from: 0.30H, to: 0.50H, spread: 0.6R, size: [5, 8]}
+      - {piece: dead-limbs, anchor: lead, from: 0.48H, angle: 34, up: 69, length: 0.14H, r0: 2.2, forks: 2}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.66, to: 0.5H}
+      - {piece: drapes, block: leaves, chance: 0.06, length: [2, 6], from: 0.55, clear: 34}
+      - {piece: nests, count: 3, from: 0.15H, to: 0.40H}
+      # the King Oak's door: tall and wide enough to read at whole-tree scale, charred lining, beside the rune
+      - {piece: opening, angle: 45, relative: facing, from: 0, to: 30, width: 6.5, shape: arch, lining: charred}
+      - {piece: opening, angle: 125, relative: facing, from: 36, to: 43, width: 2, shape: rect}
+      - {piece: fallen-limb, angle: 281, distance: 30, length: 50, r: 3}
+
+  # the round-4 Strangler Tower (straight lattice, two flat crown plates, an even comb of vines)
+  jungle-round4:
+    plant: jungle_sapling
+    palette: {log: jungle_log, wood: jungle_wood, leaves: jungle_leaves}
+    radius: 82
+    rune: {default: jera, froglight: pearlescent, terracotta: black, bottom: 8}
+    pieces:
+      - {piece: lattice, strands: 8, top: 0.74H, helix: 10.5, turn: 38, r: 3.0, fused: 26, fused-r: 13.5}
+      - {piece: roots, count: 9, reach: [18, 40], start: [16, 34], r0: 6, style: fin}
+      - {piece: limbs, count: 7, jitter: 29, start: [0.40H, 0.40H + 10], reach: [0.45R, 0.57R], tip: [0.46H, 0.51H], sweep: 0.3, droop: 0.02, dome-rx: 0.20R, dome-ry: 0.055H, dome-along: 1, dome-lift: 3}
+      - {piece: limbs, count: 6, angle: 29, jitter: 0, start: 0.74H - 6, reach: 0.40R, tip: 0.86H, sweep: 0.65, droop: -0.05}
+      - {piece: dome, y: 0.88H, rx: 0.62R, ry: 0.045H}
+      - {piece: crown, from: 0.38H, reach: 1.1R, points: 2400, tropism: 0.06, wobble: 0.22, lump: 0.45, shell: 0.15, limb-r: 3.6, leaf: 4.6S, flat: 0.5, holes: 0.08}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.66, to: 0.7H}
+      - {piece: drapes, block: vine, chance: 0.025, length: [30, 120], from: 0.15, beside: true}
+      - {piece: cocoa, count: 260, from: 20, to: 0.74H - 10}
+
+  # the round-4 Walking Giant (four flat crown discs on stalks, straight vertical aerial roots)
+  mangrove-round4:
+    plant: mangrove_propagule
+    palette: {log: mangrove_log, wood: mangrove_wood, root: mangrove_roots, leaves: mangrove_leaves, propagule: mangrove_propagule}
+    radius: 90
+    rune: {default: laguz, froglight: pearlescent, terracotta: black, bottom: 0.17H + 9}
+    pieces:
+      - {piece: stem, from: 0.17H, top: 0.56H, lean: 10, r0: 11, r1: 6.5, flare: 2, flare-length: 6, taper: 1.3, lobes: 6, lobe-amp: 0.18, twist: 0.45, gnarl: 4, fissure: 0.9, hollow: true}
+      - {piece: roots, count: 20, reach: [28, 50], start: [0.17H + 2, 0.17H + 22], r0: 3.4, style: arch}
+      - {piece: roots, count: 12, reach: [16, 32], start: [0.17H - 2, 0.17H + 8], r0: 2.6, style: arch}
+      - piece: limbs
+        sweep: 0.35
+        droop: -0.04
+        reach-jitter: 0.2
+        dome-along: 0.92
+        dome-lift: 2
+        list:
+          - {angle: 0, start: 0.50H, reach: 0.62R, tip: 0.62H, dome-rx: 0.38R, dome-ry: 0.07H}
+          - {angle: 109, start: 0.52H, reach: 0.55R, tip: 0.70H, dome-rx: 0.33R, dome-ry: 0.07H}
+          - {angle: 206, start: 0.48H, reach: 0.66R, tip: 0.58H, dome-rx: 0.40R, dome-ry: 0.06H}
+          - {angle: 286, start: 0.54H, reach: 0.22R, tip: 0.79H, dome-rx: 0.28R, dome-ry: 0.08H}
+      - {piece: crown, from: 0.45H, reach: 1.15R, points: 2000, tropism: 0.02, wobble: 0.32, lump: 0.45, shell: 0.25, limb-r: 4, leaf: 4.4S, flat: 0.5, holes: 0.09}
+      - {piece: aerial-roots, count: 40, style: mangrove}
+      - {piece: bark}
+      - {piece: moss, threshold: 0.64, to: 0.62H}
+      - {piece: drapes, block: propagule, chance: 0.10, length: [1, 1], from: 0.3}
+      - {piece: drapes, block: leaves, chance: 0.06, length: [1, 4], from: 0.5}
+
+  # the round-4 White Grove (seven stems splitting right at the ground)
+  birch-round4:
+    plant: birch_sapling
+    palette: {log: birch_log, wood: birch_wood, leaves: birch_leaves}
+    radius: 70
+    rune: {default: berkano, froglight: pearlescent, terracotta: black, bottom: 4}
+    pieces:
+      - {piece: stem, top: 18, r0: 12.5, r1: 10, flare: 9, flare-length: 6, taper: 1.0, lobes: 5, lobe-amp: 0.15, twist: 0.1, gnarl: 0.5, fissure: 0.4}
+      - {piece: roots, count: 14, reach: [6, 13], start: [2, 7], r0: 3.2, style: surface}
+      - {piece: stem-cluster, count: 7, tops: [0.62H, 0.95H], reach: [0.15R, 0.92R], jitter: 34, base: [5, 8], from: 4, r0: 5.6, r0-step: -0.2, r1: 1.0, flare: 1.5, twist: 0.15, gnarl: 1.4, seed-from: 0.55, dome-rx: 0.15R, dome-ry: 0.15H, dome-along: 0.85, dome-at: 0.86}
+      - {piece: crown, from: 0.30H, reach: 1R, points: 1500, tropism: -0.10, wobble: 0.25, lump: 0.4, shell: 0, limb-r: 2.4, leaf: 3.2, flat: 0.7, holes: 0.12, draw-seeds: false}
+      - {piece: bark}
+      - {piece: drapes, block: leaves, chance: 0.26, length: [4, 16], from: 0}

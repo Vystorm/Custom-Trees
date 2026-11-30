@@ -1,10 +1,12 @@
 package at.esoren.customtrees;
 
 import Vystorm.vystorm_core.panel.Panel;
+import Vystorm.vystorm_core.panel.PanelAction;
 import Vystorm.vystorm_core.panel.PanelContext;
 import Vystorm.vystorm_core.panel.Result;
 import Vystorm.vystorm_core.panel.Ui;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -12,30 +14,96 @@ import org.bukkit.entity.Player;
 final class PlantingPanel {
     static final String NAME = "planting";
 
-    record Overview(List<PlantingStencil.Pattern> patterns, PlantingStencil.Pattern active, boolean herbarium) {}
+    /**
+     * {@code sapling} is the player's form and size for "Make sapling", null while that button is hidden (switch or
+     * permission of {@code /customtrees sapling}); {@code breed} shows "Breed saplings"; {@code listLayout} draws the
+     * sapling rows as a settings list (Core 0.66.0+, capability {@code panel-list-layout}).
+     */
+    record Overview(List<PlantingStencil.Pattern> patterns, PlantingStencil.Pattern active, boolean herbarium,
+                    PlantingHelper.SaplingChoice sapling, boolean breed, boolean listLayout, MasterPanel.View master) {
+        Overview(List<PlantingStencil.Pattern> patterns, PlantingStencil.Pattern active, boolean herbarium,
+                 PlantingHelper.SaplingChoice sapling, boolean breed, boolean listLayout) {
+            this(patterns, active, herbarium, sapling, breed, listLayout, null);
+        }
+        Overview(List<PlantingStencil.Pattern> patterns, PlantingStencil.Pattern active, boolean herbarium) {
+            this(patterns, active, herbarium, null, false, false);
+        }
+    }
 
     interface Actions {
         Result arm(Player player, PlantingStencil.Pattern pattern);
         Result disarm(Player player);
         Result check(Player player);
         void herbarium(Player player);
+        /** Remembers the crown form for "Make sapling". */
+        Result chooseForm(Player player, GrowthSapling.CrownForm form);
+        /** Remembers the growth size for "Make sapling". */
+        Result chooseSize(Player player, GrowthSapling.GrowthClass size);
+        /** Runs {@code /customtrees sapling <form> <size>} with the remembered choice on the held sapling. */
+        Result makeSapling(Player player);
+        /** Runs {@code /customtrees breed} on the saplings in both hands. */
+        Result breed(Player player);
     }
 
     private final PlantingHelper helper;
     private final HerbariumFeature herbarium;
     private final Actions actions;
+    private final MasterTrees masters;
+    private final MasterPanel.Actions masterActions;
 
-    PlantingPanel(PlantingHelper helper, HerbariumFeature herbarium, Actions actions) {
+    PlantingPanel(PlantingHelper helper, HerbariumFeature herbarium, Actions actions) { this(helper, herbarium, actions, null, null); }
+
+    PlantingPanel(PlantingHelper helper, HerbariumFeature herbarium, Actions actions, MasterTrees masters, MasterPanel.Actions masterActions) {
         this.helper = helper;
         this.herbarium = herbarium;
         this.actions = actions;
+        this.masters = masters;
+        this.masterActions = masterActions;
     }
 
     Panel render(PanelContext ctx) {
-        return panel(ctx, new Overview(helper.menuPatterns(), helper.activePattern(ctx.player()), herbarium.usable(ctx.player())), actions);
+        Player player = ctx.player();
+        return panel(ctx, new Overview(helper.menuPatterns(), helper.activePattern(player), herbarium.usable(player),
+                helper.saplingUsable(player) ? helper.saplingChoice(player) : null, helper.breedUsable(player),
+                Vystorm.vystorm_core.CoreApi.has("panel-list-layout"), masters != null && masters.usable(player) ? MasterPanel.view(masters, player) : null),
+                actions, masterActions);
     }
 
-    static Panel panel(PanelContext ctx, Overview o, Actions actions) {
+    /** Tab "Sapling": crown form and growth size for the held sapling, the make button and the breed button. */
+    static Ui.Box saplingTab(PanelContext ctx, Overview o, Actions actions) {
+        Ui.Section rows = Ui.section(ctx.text("planting.sapling-title"));
+        if (o.listLayout()) rows.list();
+        PlantingHelper.SaplingChoice choice = o.sapling();
+        if (choice != null) {
+            Ui.Select form = Ui.select("sapling-form", ctx.text("planting.sapling-form")).value(choice.formWord());
+            for (var value : GrowthSapling.CrownForm.values()) {
+                String word = value.name().toLowerCase(Locale.ROOT);
+                form.option(word, ctx.text("growth-sapling.crown." + word));
+            }
+            Ui.Select size = Ui.select("sapling-size", ctx.text("planting.sapling-size")).value(choice.sizeWord());
+            for (var value : GrowthSapling.GrowthClass.values()) {
+                String word = value.name().toLowerCase(Locale.ROOT);
+                size.option(word, ctx.text("growth-sapling.class." + word));
+            }
+            rows.child(form.onChange((a, value) -> refreshed(a, actions.chooseForm(a.player(), GrowthSapling.CrownForm.parseCommand(value)))))
+                .child(size.onChange((a, value) -> refreshed(a, actions.chooseSize(a.player(), GrowthSapling.GrowthClass.valueOf(value.toUpperCase(Locale.ROOT))))))
+                .child(Ui.button("sapling-make").label(ctx.text("planting.sapling-make")).tooltip(ctx.text("planting.sapling-how"))
+                        .icon(Ui.item(Material.OAK_SAPLING)).primary().onClick(a -> actions.makeSapling(a.player())));
+        }
+        if (o.breed()) rows.child(Ui.button("breed").label(ctx.text("planting.breed")).tooltip(ctx.text("planting.breed-how"))
+                .icon(Ui.item(Material.FLOWERING_AZALEA)).onClick(a -> actions.breed(a.player())));
+        return Ui.col().gap(8).child(Ui.text(ctx.text(choice != null ? "planting.sapling-how" : "planting.breed-how"))).child(rows);
+    }
+
+    private static Result refreshed(PanelAction a, Result result) {
+        if (result.success()) a.refresh();
+        return result;
+    }
+
+    static Panel panel(PanelContext ctx, Overview o, Actions actions) { return panel(ctx, o, actions, null); }
+
+    /** {@code master} (1.53.0) adds the master tree tab, only when the overview carries a master view (admins). */
+    static Panel panel(PanelContext ctx, Overview o, Actions actions, MasterPanel.Actions master) {
         Ui.Tabs tabs = Ui.tabs("formations");
         for (boolean hedge : new boolean[]{false, true}) {
             String group = hedge ? "hedges" : "squares";
@@ -61,6 +129,8 @@ final class PlantingPanel {
             }
             tabs.tab(group, ctx.text("panel." + group), choices);
         }
+        if (o.sapling() != null || o.breed()) tabs.tab("sapling", ctx.text("planting.sapling-tab"), saplingTab(ctx, o, actions));
+        if (o.master() != null && master != null) tabs.tab("master", ctx.text("master.tab"), MasterPanel.tab(ctx, o.master(), master));
         if (o.active() != null && o.patterns().contains(o.active())) tabs.select(o.active().hedge() ? "hedges" : "squares");
         Panel panel = Panel.page(ctx.text("planting.title")).subtitle(ctx.text("planting.menu-description"))
                 .icon(Ui.item(Material.DARK_OAK_SAPLING)).size(Panel.Size.MEDIUM)

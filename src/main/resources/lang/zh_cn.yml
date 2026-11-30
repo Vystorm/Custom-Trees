@@ -1,8 +1,27 @@
 # CustomTrees – 简体中文文本。缺失的键会回退到 en.yml。
 # MiniMessage 格式（<red>、<gold> 等）；&c 颜色代码同样可用。{name} 为占位符。
 
+area-flag:
+  timber: "整树砍伐"
+  timber-desc: "禁用后，砍伐只会破坏被击中的原木方块。"
+  tree-growth: "自定义树木生长"
+  tree-growth-desc: "禁用后，树木按原版规则生长。"
+  giant-trees: "巨树"
+  giant-trees-desc: "禁用后，3x3 和 5x5 的树苗方阵无法长成巨树。"
+  tree-generation: "树木生成"
+  tree-generation-desc: "禁用后，新区块会保留世界生成器生成的树木，CustomTrees 也不会添加地被植物。"
+  tree-regrowth: "森林再生"
+  tree-regrowth-desc: "禁用后，被砍伐的树木不会自动重新生长。"
+  tree-shaking: "摇树"
+  tree-shaking-desc: "禁用后，玩家无法通过摇晃树干获得物品。"
+  fruit-trees: "果树"
+  fruit-trees-desc: "禁用后，玩家无法标记果树苗或从树叶中采摘果实。"
+  tree-garden: "树木园艺"
+  tree-garden-desc: "禁用后，玩家无法修剪树木、使用种植助手或预览树苗的生长形态。"
+
 compat:
   missing-pale-oak: "此服务器不支持苍白橡树及其装饰；植物图鉴仅包含可用树种。"
+  missing-poplar: "此服务器有杨树（Minecraft 26.3），但 Vystorm Core 早于 0.74.0：更新 Core 之前不提供杨树。"
 
 growth:
   not-allowed: "<red>CustomTrees：这棵树不能在此生长。"
@@ -55,6 +74,7 @@ growth-sapling:
     mangrove: "红树"
     cherry: "樱花"
     pale_oak: "苍白橡树"
+    poplar: "杨树"
   crown:
     random: "随机"
     open_grown: "孤立型"
@@ -160,7 +180,7 @@ settings:
     description: "替换世界生成的树木（仅限新区块）"
   replacement-chance:
     label: "替换概率"
-    description: "被替换的生成树木比例（0 = 不替换，1 = 全部）"
+    description: "混合森林未保留为原版的树中被替换的比例（1 = 全部）"
   generated-tree-scan-depth:
     label: "扫描深度"
     description: "在地表以下多少格内搜索生成的树木"
@@ -374,6 +394,7 @@ web:
       mangrove: "红树"
       cherry: "樱花"
       pale_oak: "苍白橡树"
+      poplar: "杨树"
     variants: "变体"
     variant:
       open-grown: "孤立"
@@ -578,6 +599,7 @@ herbarium:
     explicit: "<gray>将 {count} 株植物种在同一高度，组成 {width}x{width} 的正方形，然后主手持骨粉右键其中一株。"
     hedge: "<gray>将四棵同种树苗种成一条直线（不是正方形），然后对其中一棵使用骨粉。"
     luminous: "<gray>种下一棵树苗，用荧石粉右键它。服务器可能收取经验值。"
+    azalea: "<gray>放置杜鹃花丛或盛开的杜鹃花丛并使用骨粉（盛开的花丛会长出更多花）。"
   menu-title: "植物图鉴"
   menu-description: "你种出的所有树木和菌类形态，以及你的林务员等级"
   title: "{player}的植物图鉴"
@@ -620,6 +642,8 @@ herbarium:
     mangrove: "红树"
     cherry: "樱花"
     pale_oak: "苍白橡树"
+    azalea: "杜鹃树"
+    poplar: "杨树"
     red_mushroom: "红色蘑菇"
     brown_mushroom: "棕色蘑菇"
     crimson_fungus: "绯红菌"
@@ -678,6 +702,15 @@ planting:
   done: "<green>种植助手：{size}×{size} 方阵已种好（放置了 {count} 株）。对其中任意一株使用骨粉即可。"
   disabled: "<red>本服务器已关闭种植助手。"
   usage: "<gray>用法：/customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  sapling-tab: "树苗"
+  sapling-title: "树苗档案"
+  sapling-how: "主手拿一棵普通树苗，选择树冠形状和生长大小，然后点击“制作树苗”。把它种在对应大小的方阵里。"
+  sapling-form: "树冠形状"
+  sapling-size: "生长大小"
+  sapling-make: "制作树苗"
+  breed: "杂交树苗"
+  breed-how: "两只手各拿一棵同种的档案树苗。两棵都会消耗，换成一棵新树苗。"
+  choice-hint: "<gray>点击：下一个，右键：上一个"
 planting-helper:
   max-hedge-length:
     label: "树篱最大长度"
@@ -696,7 +729,9 @@ planting-helper:
     description: "未使用的助手在此时间后自动关闭。"
 timber:
   progress: "<gray>树干已砍 <white>{chopped}/{required}</white>"
-  busy: "<gray>当前倒下的树太多；只破坏了这块原木。"
+  busy: "<gray>当前有很多树在倒下，所以这棵树直接垂直落下。"
+  busy-player: "<gray>你还有好几棵树正在倒下，所以这棵树直接垂直落下。"
+  too-big-to-fall: "<gray>这棵树非常大，所以直接垂直落下。"
   too-large: "<gray>这棵树太大或延伸到未加载的区域；只破坏了这块原木。"
   protected: "<red>这棵树的一部分受到保护；它将保持直立。"
   tool-spared: "<gold>你的斧会损坏；只砍下了这块原木。"
@@ -704,6 +739,10 @@ timber:
     title: "伐木"
     description: "用斧砍倒整棵树"
     locked: "此项由服务器统一决定。"
+    locked-chat: "<gray>伐木方式由服务器统一决定。"
+    now: "<gray>你的伐木：<white>{state}</white>。可用 /customtrees timber on|off|fall|drop|server 或在 /vsettings 中更改。"
+    state-off: "关闭（只破坏砍下的那块原木）"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
     mode-server: "服务器默认"
     mode-drop: "直接掉落"
     mode-fall: "树木倒下"
@@ -806,10 +845,19 @@ timber:
   fall:
     max-displays:
       label: "每棵树展示实体上限"
-      description: "倒下的树使用的展示实体数；更大的树会用合并的方块显示。"
+      description: "一棵倒下的树的显示实体数。被遮住的内部方块不显示；超过此数时，完整的 2x2x2 立方体合并为一个更大的方块，然后藤蔓和部分树叶不参与动画。"
     fall-ticks:
       label: "倒下时长（刻）"
       description: "一次完整倒下所需的刻数（20 = 1 秒）。"
+    duration-ticks:
+      label: "倒下时长（刻）"
+      description: "一棵 12 格高的树完整倒下所需的刻数（20 = 1 秒）。更高的树倒得更慢，更小的树稍快（0.8 至 1.4 倍）。"
+    max-tree-blocks:
+      label: "倒下的最大方块数"
+      description: "方块数超过此值的树直接垂直落下而不是倒下；0 = 不限制。"
+    view-distance:
+      label: "倒下可见距离"
+      description: "只有距离树桩不超过此方块数的玩家会看到倒下的树；0 = 服务器的追踪范围。"
   performance:
     blocks-per-tick:
       label: "每刻方块数"
@@ -817,12 +865,24 @@ timber:
     checks-per-tick:
       label: "每刻检查数"
       description: "每刻的保护检查（破坏事件）数，由所有正在倒下的树共享。"
+    displays-per-tick:
+      label: "每刻显示实体数"
+      description: "每刻生成的显示实体，由所有正在倒下的树共享；大树会在几刻内出现。"
+    max-ms-per-tick:
+      label: "每刻最大毫秒"
+      description: "伐木每刻可使用的服务器线程时间；其余的等到下一刻。"
     falls-per-world:
       label: "每个世界倒树数"
       description: "一个世界中同时倒下的树的数量。"
     falls-per-player:
       label: "每位玩家倒树数"
       description: "一位玩家同时可以有多少棵树在倒下。"
+    max-falling-trees-per-player:
+      label: "每位玩家动画倒树数"
+      description: "一名玩家同时可有的动画倒下数，按树单位计（普通树 1，大树每 100 个显示实体 1）。他的下一棵树不会被拒绝：它会无动画地直接垂直落下。"
+    max-falling-trees-total:
+      label: "动画倒树总数"
+      description: "整个服务器防卡顿的安全上限，按树单位计：所有玩家的动画倒下合计。通常由每名玩家的上限决定；更多的树直接垂直落下。"
   other-timber-plugins:
     label: "其他伐木插件"
     description: "pause = 安装 SmoothTimber 或其他伐木插件时关闭内置伐木；run-both = 两者同时保留。"
@@ -881,6 +941,12 @@ commands:
         description: "推荐尚未收集的植物形态并说明种植方法"
         args:
           plant: 植物
+      timber:
+        name: timber
+        aliases: []
+        description: "你自己的伐木：开启、关闭、倒树、垂直落下或服务器默认"
+        args:
+          choice: "on|off|fall|drop|server"
       status:
         name: 状态
         aliases: []
@@ -889,12 +955,31 @@ commands:
         name: 重载
         aliases: []
         description: "重新加载配置和语言文件"
+      repair:
+        name: repair
+        aliases: []
+        description: "查找并清除悬空的雪、树干里的雪和残留的倒树动画（已加载区块）"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "大师树：打开菜单、移除你所在处的树或列出全部"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
     values:
+      remove: remove
+      list: list
+      confirm: confirm
       status: 状态
       guide: 指南
       species: 树种
       admin: 管理
       top: 排行榜
+      loaded: loaded
+      apply: apply
 
 # Free feature release: breeding
 breeding:
@@ -915,6 +1000,9 @@ fruit:
 feature-off: "<red>此功能在本服务器上已关闭。"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 switch-names:
+  forest-mix: "混合森林（保留原版树）"
+  ground-cover: "地被（灌木）"
+  ground-hedges: "地被：树篱"
   trees: "CustomTrees"
   custom-growth: "树苗长成自定义树"
   shrubs-hedges: "灌木和树篱"
@@ -934,8 +1022,10 @@ switch-names:
   jungle-cocoa: "丛林树上的可可果"
   fire-trunks: "防火树干"
   fire-crowns: "防火树冠"
+  big-tree-fire: "防火大树"
   biome-profiles: "生物群系配置"
   world-trees: "世界树和巨型菌"
+  master-trees: "大师树"
   shaking: "摇树"
   golden-apples: "摇树掉落金苹果"
   herbarium: "植物图鉴"
@@ -953,6 +1043,9 @@ switch-names:
   rankings: "排名"
   tutorial: "教程"
 switches:
+  forest-mix: "新区块按群系保留一部分世界生成器的原版树；被替换的树分散分布"
+  ground-cover: "按群系在新区块地面放置灌木、树叶堆、树篱、浆果和枯萎的灌木"
+  ground-hedges: "地被中短而不规则的树叶树篱"
   trees: "整个插件：自定义生长、伐木、摇树、果实和标本集"
   custom-growth: "单个和 2x2 树苗长成自定义树木"
   shrubs-hedges: "相连的树苗长成灌木和树篱"
@@ -972,8 +1065,10 @@ switches:
   jungle-cocoa: "丛林树树干上的可可果"
   fire-trunks: "新树干不受火焰影响"
   fire-crowns: "新树冠不受火焰影响"
+  big-tree-fire: "火不会蔓延到 5x5、10x10 树和大师树上"
   biome-profiles: "biome-profiles 段中的生物群系配置"
   world-trees: "10x10 方阵长成世界树和巨型菌类"
+  master-trees: "由 25x25 方阵长成的大师树（仅限管理员）"
   shaking: "摇树掉落木棍、树苗和果实"
   golden-apples: "摇橡树可能掉落金苹果"
   herbarium: "带等级和种植任务的标本集"
@@ -1012,3 +1107,257 @@ rankings:
   giants:
     label: "种出的巨树"
     description: "玩家种出的巨树（3x3）、参天巨树（5x5）和世界树（10x10）"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>用法：/customtrees repair [半径|loaded] [apply] – 不加 apply 只统计。半径 1 到 1024（默认 64）；loaded = 所有已加载区块（控制台）。"
+  console: "<gray>在控制台中使用：/customtrees repair loaded [apply]"
+  busy: "<red>修复已在进行中，请等待结果。"
+  started: "<gray>正在检查 {chunks} 个已加载区块..."
+  result: "<gold>发现：{floating} 层悬空的雪，{gaps} 层树干里的雪，{displays} 个残留的倒树动画（已检查 {chunks} 个区块）。"
+  dry: "<gray>没有做任何更改。在同一命令末尾加上 apply 即可修复。"
+  done: "<green>已修复：清除 {floating} 层悬空的雪，用木头填补 {gaps} 处树干空缺，清除 {displays} 个倒树动画。失去的树叶无法长回。"
+
+forest-mix:
+  enabled:
+    label: "混合森林"
+    description: "按群系组在新区块中保留一部分世界生成器的树。"
+  natural-forms:
+    label: "来自 forms.yml 的野生形态"
+    description: "九种树被替换后按 forms.yml 中的野生形态生成（每种 2 到 3 个变体）。关闭：使用树苗形态。"
+  vanilla-percent:
+    label: "其他群系：保留原版树（%）"
+    description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+  min-spacing:
+    label: "其他群系：被替换树的间距"
+    description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "丛林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "丛林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    bamboo-jungle:
+      vanilla-percent:
+        label: "竹林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "竹林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    taiga:
+      vanilla-percent:
+        label: "针叶林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "针叶林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    old-growth-taiga:
+      vanilla-percent:
+        label: "原始针叶林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "原始针叶林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    forest:
+      vanilla-percent:
+        label: "森林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "森林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    birch-forest:
+      vanilla-percent:
+        label: "桦木森林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "桦木森林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+    dark-forest:
+      vanilla-percent:
+        label: "黑森林：保留原版树（%）"
+        description: "此处保持原版的世界生成器树木比例。0 = 全部替换，100 = 不替换。"
+      min-spacing:
+        label: "黑森林：被替换树的间距"
+        description: "两棵被替换的树之间至少相隔这么多方块（0 = 关闭）；中间的树保持原版。"
+ground-cover:
+  enabled:
+    label: "地被"
+    description: "新区块地面上的灌木、树叶堆、树篱、浆果和枯萎的灌木。"
+  hedges:
+    label: "地被：树篱"
+    description: "短而不规则的树叶列，在林缘和林间空地更密。"
+  density-percent:
+    label: "地被：密度（%）"
+    description: "所有地被密度的百分比：0 = 无，100 = 按群系组所列，最高 400。"
+
+# Master trees (1.53.0)
+master:
+  invalid-setting: "<red>master-trees.{setting} 必须是 {min} 到 {max} 之间的整数。"
+  square-found: "<green>找到大师树方阵：{species}，位于 {x} {y} {z}。在菜单中选择符文，然后让它生长。"
+  preview: "{species} - 符文：{runes} - 环：{rings} - 纹路：{veins} - 第一个符文朝向{face} - 约 {blocks} 个方块，约 {seconds} 秒"
+  no-square-short: "尚无方阵"
+  state-on: "开"
+  state-off: "关"
+  ring-style:
+    rough: "粗糙焦带"
+    plain: "简洁环带"
+    zigzag: "锯齿环带"
+  face:
+    east: "东"
+    south: "南"
+    west: "西"
+    north: "北"
+  no-square: "<red>这里没有由同一种大师树植物组成的完整 25x25 方阵。种一个（种植助手 25x25），然后站在上面或用骨粉右键点击它。"
+  busy: "<red>已有一棵大师树正在生长或移除中。请等它完成后再试。"
+  refused-soil: "<red>方阵中每株植物下方都需要合适的地面（泥土、草方块、苔藓、泥巴、菌丝；下界菌需要菌岩）。"
+  planning: "<gray>正在规划{species}……"
+  refused-low: "<red>空间不足：到建筑高度上限只有 {height} 格，大师树至少需要 {needed} 格。"
+  refused-wide: "<red>树冠将达到 {radius} 格，超过 master-trees.max-crown-radius（{max}）。"
+  refused-rule: "<red>此处树冠（{crown} 格）无法比树根（{roots} 格）多伸出三分之一；树不会生长。"
+  refused-blocks: "<red>这棵树将有 {blocks} 个方块，超过 master-trees.max-blocks（{max}）。"
+  refused-error: "<red>无法规划大师树：{error}"
+  refused-border: "<red>这棵树会超出世界边界。"
+  refused-region: "<red>这棵树会长进受保护区域 {region}。未放置任何方块。"
+  refused-event: "<red>另一个插件不允许在此方阵上长树。"
+  growing: "<green>{species}正在生长：{blocks} 个方块，约 {seconds} 秒。符文和装饰现已固定。"
+  remove-none: "<red>这里没有大师树。请站在要移除的树旁边或树下。"
+  remove-confirm: "<yellow>移除位于 {x} {z} 的{species}（{blocks} 个方块）并恢复它替换掉的方块？此操作无法撤销。"
+  remove-button: "[移除]"
+  remove-button-hint: "点击移除大师树"
+  world-missing: "<red>世界 {world} 未加载。"
+  removing: "<gray>正在移除{species}……"
+  removed: "<green>{species}已移除：移除了 {blocks} 个方块；生长后被改动的 {kept} 个方块保持原样。"
+  grown: "<green>{species}已长成：{seconds} 秒内放置 {blocks} 个方块（{skipped} 个因有障碍而略过）。"
+  list-empty: "<gray>本服务器上没有大师树。"
+  list-line: "<gray>{id}：{species}，位于 {world} 的 {x} {y} {z}，{status}，{blocks} 个方块"
+  status:
+    growing: "生长中"
+    grown: "已长成"
+    removing: "移除中"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "大师树"
+  menu-description: "25x25 方阵长到建筑高度上限，并带有你现在选择的符文"
+  tab: "大师树"
+  menu-no-square: "尚未选择方阵。种一个由同一种植物组成的 25x25 方阵，然后用骨粉右键点击它，或站在上面按“寻找方阵”。"
+  menu-square: "方阵：{species}，位于 {where}"
+  menu-find: "寻找方阵"
+  menu-find-hint: "在你脚下或视线所及处寻找完整的 25x25 方阵"
+  menu-arm: "种植 25x25"
+  menu-arm-hint: "你放下的下一株植物会填满一个 25x25 方阵（625 株）"
+  menu-runes: "符文"
+  menu-runes-chosen: "已选（每个树干面一个，第一个朝向你）：{runes}"
+  menu-default-rune: "恢复该树种的符文（{rune}）"
+  menu-look: "外观"
+  menu-rings: "环"
+  menu-rings-hint: "符文上下方的焦痕环带（两个及以上符文时自动开启）"
+  menu-ring-style: "环样式"
+  menu-veins: "纹路"
+  menu-veins-hint: "从树根向上延伸到符文的发光裂纹"
+  menu-facing: "第一个符文朝向"
+  facing:
+    player: "朝向我"
+    north: "北"
+    east: "东"
+    south: "南"
+    west: "西"
+  menu-grow: "生长"
+  menu-busy: "有大师树正在进行中"
+  grow-confirm-title: "让大师树生长？"
+  grow-confirm: "树长成后，符文和装饰将无法再更改。"
+  chest-rune-chosen: "已选，第 {n} 位。点击移除。"
+  chest-rune-pick: "点击添加（最多四个）。"
+  chest-grow-twice: "点击两次以生长。"
+  chest-grow-again: "再次点击立即生长。"
+  herbarium-entry: "<green>大师树已记入你的植物图鉴：{species}"
+  herbarium-line: "已长成的大师树：{species}"
+  species:
+    oak: "王者橡树（橡树）"
+    spruce: "烛台红杉（云杉）"
+    birch: "白色树丛（白桦）"
+    jungle: "绞杀之塔（丛林木）"
+    acacia: "天空之桌（金合欢）"
+    dark_oak: "堡垒（深色橡树）"
+    mangrove: "行走巨人（红树）"
+    cherry: "垂泪之幕（樱花树）"
+    pale_oak: "空心守望者（苍白橡树）"
+    poplar: "火炬簇（杨树）"
+    azalea: "繁茂巨人（杜鹃）"
+    red_mushroom: "斑点宝塔（红色蘑菇）"
+    brown_mushroom: "层架（棕色蘑菇）"
+    crimson_fungus: "燃烧巨人（绯红菌）"
+    warped_fungus: "螺旋阶梯（诡异菌）"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "牲畜、财富"
+    uruz:
+      name: "Uruz"
+      meaning: "原牛、力量"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "巨人、荆棘"
+    ansuz:
+      name: "Ansuz"
+      meaning: "神、言语"
+    raidho:
+      name: "Raidho"
+      meaning: "骑行、旅程"
+    kaunan:
+      name: "Kaunan"
+      meaning: "火炬"
+    gebo:
+      name: "Gebo"
+      meaning: "礼物"
+    wunjo:
+      name: "Wunjo"
+      meaning: "喜悦"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "冰雹"
+    naudiz:
+      name: "Naudiz"
+      meaning: "需求"
+    isaz:
+      name: "Isaz"
+      meaning: "冰"
+    jera:
+      name: "Jera"
+      meaning: "年、丰收"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "紫杉"
+    perthro:
+      name: "Perthro"
+      meaning: "签筒、命运"
+    algiz:
+      name: "Algiz"
+      meaning: "驼鹿、守护"
+    sowilo:
+      name: "Sowilo"
+      meaning: "太阳"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "提尔神"
+    berkano:
+      name: "Berkano"
+      meaning: "白桦"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "马"
+    mannaz:
+      name: "Mannaz"
+      meaning: "人类"
+    laguz:
+      name: "Laguz"
+      meaning: "湖、水"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "英格、种子"
+    dagaz:
+      name: "Dagaz"
+      meaning: "白昼"
+    othala:
+      name: "Othala"
+      meaning: "传承、家园"

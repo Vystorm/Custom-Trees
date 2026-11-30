@@ -49,3 +49,7 @@ permissions:
   customtrees.breed:
     description: Breed two profiled saplings into one inherited offspring
     default: true
+  # Master trees (1.53.0): admins only. Not part of customtrees.* or any player default; operators have it until it is set.
+  customtrees.master:
+    description: Master trees - plant a 25x25 square that grows to the build height, choose its runes, /customtrees master remove
+    default: op

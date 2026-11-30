@@ -56,7 +56,7 @@ final class WorldForm {
             case DARK_OAK, MANGROVE, PALE_OAK -> 1;
             case BIRCH -> -2;
             case SPRUCE -> -3; // keeps the narrow spire of its world tree
-            default -> 0;
+            default -> Poplar.is(species) ? -6 : 0; // poplar: a narrow column
         };
         int radius = Math.max(canopyRadius, (int) Math.round(height * 44 / 160.0)) + adjust + random.nextInt(3) - 1;
         radius = Math.max(ScaledWorldTree.MIN_RADIUS, Math.min(ScaledWorldTree.MAX_RADIUS, radius));

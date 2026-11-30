@@ -39,9 +39,18 @@ final class HerbariumPanel {
     }
 
     Panel render(PanelContext ctx, UUID target, String name) {
-        return panel(ctx, overview(feature.data(), target, name, planting.usable(ctx.player()),
+        Panel panel = panel(ctx, overview(feature.data(), target, name, planting.usable(ctx.player()),
                 selected.get(ctx.player().getUniqueId())), actions,
                 (player, key) -> selected.put(player.getUniqueId(), key));
+        // master trees (1.53.0): only admins see them; they are no collectable form
+        if (ctx.player() != null && ctx.player().hasPermission(MasterTrees.PERMISSION)) masters(ctx, panel, feature.data().masters(target));
+        return panel;
+    }
+
+    static void masters(PanelContext ctx, Panel panel, List<String> species) {
+        if (species.isEmpty()) return;
+        List<String> names = species.stream().map(s -> ctx.text("master.species." + s)).toList();
+        panel.child(Ui.text(ctx.text("master.herbarium-line", "species", String.join(", ", names))).id("masters"));
     }
 
     void forget(UUID player) { selected.remove(player); }

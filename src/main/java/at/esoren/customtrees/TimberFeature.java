@@ -66,21 +66,25 @@ final class TimberFeature implements Listener {
     static final String PERMISSION = "customtrees.timber";
     static final String PREF_USE = "timber-use", PREF_MODE = "timber-mode", SECTION_ID = "timber";
     private static final int SMALL_RADIUS = 12, CROWN_MARGIN = 8, SNAPSHOTS_PER_TICK = 16,
-            PER_BLOCK_CHECK_LIMIT = 4096, LEAF_DROP_SAMPLE = 2000, DROP_CELL = 3, MERGE_AT = 256, OBSTACLE_SAMPLE = 300;
+            PER_BLOCK_CHECK_LIMIT = 4096, LEAF_DROP_SAMPLE = 600, DROP_CELL = 3, MERGE_AT = 256, OBSTACLE_SAMPLE = 300;
 
     private final CustomTreesPlugin plugin;
     private final Lang lang;
     private volatile TimberOptions options = TimberOptions.DEFAULTS;
     private final ChopProgress progress = new ChopProgress();
     private final TimberGuards.Limits limits = new TimberGuards.Limits();
+    private final TimberClaims claims = new TimberClaims();
     private final TimberCoreProtect coreProtect = new TimberCoreProtect();
     private final List<Scan> scans = new ArrayList<>();
     private final List<Fell> fells = new ArrayList<>();
+    private final TimberCost cost = new TimberCost();
     private volatile String conflict;
     private String reportedConflict = "";
+    private String lastRefusal = "none";
     private BukkitTask ticker;
     private boolean settingsRegistered;
-    private long felled, blocksRemoved, displaysSpawned, refused, replanted;
+    private long felled, blocksRemoved, displaysSpawned, refused, replanted, straightOverCap, straightOverPlayer, straightTooBig,
+            snowRemoved, leftoversRemoved;
 
     TimberFeature(CustomTreesPlugin plugin, Lang lang) {
         this.plugin = plugin;
@@ -100,7 +104,8 @@ final class TimberFeature implements Listener {
         ticker = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
         int removed = 0;
         for (World world : Bukkit.getWorlds()) removed += TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
-        if (removed > 0) DebugMessages.mid("[CustomTrees/Timber] Removed " + removed + " leftover timber displays");
+        leftoversRemoved += removed;
+        if (removed > 0) plugin.getLogger().info("Removed " + removed + " leftover timber displays");
         // Other plugins enable after CustomTrees (load: STARTUP): look for a second timber once everything is up.
         Bukkit.getScheduler().runTask(plugin, this::checkConflicts);
         registerSettings();
@@ -110,10 +115,10 @@ final class TimberFeature implements Listener {
     void stop() {
         for (Fell fell : new ArrayList<>(fells)) finishNow(fell);
         fells.clear();
-        for (Scan scan : scans) limits.release(scan.world.getUID(), scan.playerId);
         scans.clear();
         progress.clear();
         limits.clear();
+        claims.clear();
         if (ticker != null) { ticker.cancel(); ticker = null; }
         for (World world : Bukkit.getWorlds()) TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
     }
@@ -162,6 +167,37 @@ final class TimberFeature implements Listener {
         catch (RuntimeException failure) { return TimberOptions.PlayerMode.SERVER; }
     }
 
+    /** Words of {@code /customtrees timber}; they write the same values as the two rows in /vsettings. */
+    static final List<String> PERSONAL_WORDS = List.of("on", "off", "fall", "drop", "server");
+
+    /**
+     * {@code /customtrees timber [on|off|fall|drop|server]}: the player's own timber switch and mode (same store as
+     * /vsettings → Timber). Without a word it shows the current choice. Locked while {@code player-choice} is false.
+     */
+    void personalCommand(Player player, String word) {
+        String choice = word == null ? null : word.trim().toLowerCase(Locale.ROOT);
+        if (choice != null && !PERSONAL_WORDS.contains(choice)) { lang.send(player, "timber.player.usage"); return; }
+        if (choice != null) {
+            if (!options.playerChoice()) { lang.send(player, "timber.player.locked-chat"); return; }
+            var prefs = plugin.core().settings().prefs();
+            switch (choice) {
+                case "on" -> prefs.setBool(plugin, player, PREF_USE, true);
+                case "off" -> prefs.setBool(plugin, player, PREF_USE, false);
+                default -> {
+                    prefs.setBool(plugin, player, PREF_USE, true);
+                    prefs.setText(plugin, player, PREF_MODE, TimberOptions.PlayerMode.parse(choice).id());
+                }
+            }
+        }
+        String key = !personallyEnabled(player) ? "timber.player.state-off" : switch (personalMode(player)) {
+            case DROP -> "timber.player.mode-drop";
+            case FALL -> "timber.player.mode-fall";
+            case SERVER -> "timber.player.mode-server";
+        };
+        String state = lang.plain(player, key);
+        lang.send(player, "timber.player.now", "state", state);
+    }
+
     // ---- other timber plugins ----
 
     /** Name of an enabled timber plugin, or null. */
@@ -200,9 +236,33 @@ final class TimberFeature implements Listener {
     /** Status line of {@code /customtrees status}. */
     String status() {
         TimberOptions o = options;
-        return String.format(Locale.ROOT, "CustomTrees timber: enabled=%s, mode=%s, trigger=%s%s, paused-by=%s, felled=%d, blocks=%d, displays=%d, refused=%d, replanted=%d, running=%d, chopping=%d",
+        return String.format(Locale.ROOT, "CustomTrees timber: enabled=%s, mode=%s, trigger=%s%s, paused-by=%s, felled=%d, blocks=%d, displays=%d, refused=%d, replanted=%d, running=%d, animated=%d/%d total, per-player-limit=%d, straight-over-cap=%d (player limit %d), chopping=%d, falling-per-player=%s",
                 o.enabled(), o.mode().id(), o.trigger().id(), o.trigger() == TimberOptions.Trigger.PERCENT ? " " + o.trunkPercent() + "%" : "",
-                paused() ? conflict : "none", felled, blocksRemoved, displaysSpawned, refused, replanted, fells.size() + scans.size(), progress.size());
+                paused() ? conflict : "none", felled, blocksRemoved, displaysSpawned, refused, replanted, fells.size() + scans.size(),
+                limits.active(), o.maxFallingTrees(), o.playerFallLimit(), straightOverCap, straightOverPlayer, progress.size(),
+                perPlayerLine(limits.perPlayer(), id -> {
+                    Player online = Bukkit.getPlayer(id);
+                    return online == null ? null : online.getName();
+                }))
+                + String.format(Locale.ROOT, ", straight-too-big=%d, last-refusal=%s, peak-timber-tick=%.2fms, snow-taken-off=%d, leftover-displays-removed=%d",
+                        straightTooBig, lastRefusal, cost.peakTickMs(), snowRemoved, leftoversRemoved)
+                + (cost.newest() == null ? "" : ", last-fell: " + cost.newest().line());
+    }
+
+    /**
+     * {@code name=count} of the ONLINE players with animated falls in progress (names sorted), or {@code none}; trees
+     * of a player who left are still in the total until they land.
+     */
+    static String perPlayerLine(Map<UUID, Integer> counts, java.util.function.Function<UUID, String> onlineName) {
+        java.util.TreeMap<String, Integer> named = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        counts.forEach((id, count) -> {
+            String name = onlineName.apply(id);
+            if (name != null && count > 0) named.merge(name, count, Integer::sum);
+        });
+        if (named.isEmpty()) return "none";
+        StringBuilder line = new StringBuilder();
+        named.forEach((name, count) -> line.append(line.isEmpty() ? "" : " ").append(name).append('=').append(count));
+        return line.toString();
     }
 
     // ---- chop ----
@@ -230,29 +290,23 @@ final class TimberFeature implements Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (o.requireAxe() && !TimberBlocks.axe(tool.getType())) return;
         if (!personallyEnabled(player)) return;
+        // master trees (1.53.0, up to 750,000 blocks) are never felled or animated: a break there stays one block
+        if (plugin.masters() != null && plugin.masters().covers(world, block.getX(), block.getY(), block.getZ())) return;
         long position = TimberScanner.pack(block.getX(), block.getY(), block.getZ());
+        // A log of a tree that is already coming down: that fell takes the rest; this break stays a plain break.
+        if (claims.claimed(world.getUID(), position)) return;
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TIMBER, player, block.getLocation())) return;
         long now = System.currentTimeMillis();
         if (o.trigger() == TimberOptions.Trigger.PERCENT) {
             ChopProgress.Cut cut = progress.find(world.getUID(), position, now);
             if (cut != null) {
                 progress.chop(cut, position, now, o.percentMemorySeconds() * 1000L);
-                if (!cut.ready()) {
-                    plugin.actionBar(player, "timber.progress", "chopped", cut.chopped(), "required", cut.required);
-                    return;
-                }
-                if (!limits.tryAcquire(world.getUID(), player.getUniqueId(), o.fallsPerWorld(), o.fallsPerPlayer())) {
-                    plugin.actionBar(player, "timber.busy");
-                    return;
-                }
                 plugin.actionBar(player, "timber.progress", "chopped", cut.chopped(), "required", cut.required);
-                fell(player, tool.clone(), world, cut.plan);
+                if (cut.ready()) fell(player, tool.clone(), world, cut.plan);
                 return;
             }
         }
-        if (!limits.tryAcquire(world.getUID(), player.getUniqueId(), o.fallsPerWorld(), o.fallsPerPlayer())) {
-            plugin.actionBar(player, "timber.busy");
-            return;
-        }
+        // No per-player lock: every chop gets its own scan and fell, so a quick player fells several trees at once.
         scans.add(new Scan(player, world, block, tool.clone(), o.trigger(), Math.min(SMALL_RADIUS, o.maxRadius())));
     }
 
@@ -261,8 +315,10 @@ final class TimberFeature implements Listener {
         UUID id = event.getPlayer().getUniqueId();
         for (Iterator<Scan> it = scans.iterator(); it.hasNext(); ) {
             Scan scan = it.next();
-            if (scan.playerId.equals(id) && !scan.async) { it.remove(); limits.release(scan.world.getUID(), id); }
+            if (scan.playerId.equals(id) && !scan.async) it.remove();
         }
+        // The feller's trees land at once: nothing of his stays half-way down after he left.
+        for (Fell fell : new ArrayList<>(fells)) if (fell.playerId.equals(id)) endBroken(fell);
     }
 
     /** Chunk snapshots and CustomTrees markers around one chop, captured over a few ticks, then scanned off-thread. */
@@ -279,6 +335,9 @@ final class TimberFeature implements Listener {
         final Map<Long, Set<Integer>> marks = new HashMap<>();
         final List<long[]> pending = new ArrayList<>();
         boolean async;
+        /** Server-thread time this scan took (chunk snapshots and markers). */
+        long mainNanos, mainPeakNanos;
+        int mainTicks;
 
         Scan(Player player, World world, Block block, ItemStack tool, TimberOptions.Trigger trigger, int radius) {
             this.player = player;
@@ -300,13 +359,32 @@ final class TimberFeature implements Listener {
         }
     }
 
+    /**
+     * What a block looks like as a display: leaves render the same whatever their distance or persistence, a log by
+     * its type and axis; anything else by its full block state. Blocks of one look may share a scaled display.
+     */
+    static String look(BlockData data) {
+        if (data instanceof Leaves) return data.getMaterial().name();
+        if (data instanceof Orientable orientable) return data.getMaterial().name() + "|" + orientable.getAxis();
+        return data.getAsString();
+    }
+
     static long chunkKey(int cx, int cz) { return ((long) cx << 32) | (cz & 0xFFFFFFFFL); }
 
     static TimberScanner.Cell cell(BlockData data, boolean marked) {
         Material type = data.getMaterial();
         org.bukkit.Axis axis = data instanceof Orientable orientable ? orientable.getAxis() : null;
         if (data instanceof Leaves leaves) return new TimberScanner.Cell(type, axis, leaves.isPersistent(), leaves.getDistance(), marked);
-        return new TimberScanner.Cell(type, axis, false, 7, marked);
+        boolean hanging = data instanceof org.bukkit.block.data.Hangable hangable && hangable.isHanging();
+        return new TimberScanner.Cell(type, axis, false, 7, marked, hanging);
+    }
+
+    /**
+     * What a removed block leaves: water when it was waterlogged (mangrove roots and leaves in a swamp, 1.52.0; before,
+     * the fell left holes of air in the water), air otherwise.
+     */
+    static Material leftBehind(BlockData data) {
+        return data instanceof org.bukkit.block.data.Waterlogged wet && wet.isWaterlogged() ? Material.WATER : Material.AIR;
     }
 
     /** Snapshot-backed view; the chopped log itself is overlaid (it may be gone from the world already). */
@@ -334,13 +412,25 @@ final class TimberFeature implements Listener {
         }
     }
 
+    /** Cost of the last fells (newest last), as in {@code /customtrees status}. */
+    List<String> costLines() { return cost.lines(); }
+
+    /** End of this tick's time budget for the timber ({@code performance.max-ms-per-tick}), System.nanoTime(). */
+    private long deadline = Long.MAX_VALUE;
+
+    /** Whether this tick's timber time budget is used up (every loop still makes a little progress per tick). */
+    private boolean overTime() { return System.nanoTime() > deadline; }
+
     private void tick() {
+        long tickStart = System.nanoTime();
+        deadline = tickStart + options.tickBudgetMillis() * 1_000_000L;
         try {
             int snapshotBudget = SNAPSHOTS_PER_TICK;
             for (Scan scan : new ArrayList<>(scans)) {
                 if (scan.async) continue;
-                if (!scan.player.isOnline()) { scans.remove(scan); limits.release(scan.world.getUID(), scan.playerId); continue; }
-                while (!scan.pending.isEmpty() && snapshotBudget > 0) {
+                if (!scan.player.isOnline()) { scans.remove(scan); continue; }
+                long scanStart = System.nanoTime();
+                while (!scan.pending.isEmpty() && snapshotBudget > 0 && (snapshotBudget == SNAPSHOTS_PER_TICK || !overTime())) {
                     long[] chunk = scan.pending.removeLast();
                     int cx = (int) chunk[0], cz = (int) chunk[1];
                     if (!scan.world.isChunkLoaded(cx, cz)) continue;
@@ -354,18 +444,37 @@ final class TimberFeature implements Listener {
                     if (!marked.isEmpty()) scan.marks.put(key, marked);
                     snapshotBudget--;
                 }
+                long scanSpent = System.nanoTime() - scanStart;
+                scan.mainNanos += scanSpent;
+                scan.mainPeakNanos = Math.max(scan.mainPeakNanos, scanSpent);
+                scan.mainTicks++;
                 if (scan.pending.isEmpty()) launch(scan);
             }
-            int checks = options.checksPerTick(), blocks = options.blocksPerTick();
+            int checks = options.checksPerTick(), blocks = options.blocksPerTick(), shown = options.displaysPerTick();
             for (Fell fell : new ArrayList<>(fells)) {
-                int[] budgets = {checks, blocks};
-                fell.step(budgets);
+                int[] budgets = {checks, blocks, shown};
+                Phase before = fell.phase;
+                fell.tickUpdates = 0;
+                fell.landing = 0;
+                long start = System.nanoTime();
+                try { fell.step(budgets); }
+                catch (RuntimeException failure) {
+                    // One broken fell must neither freeze (its displays would hang in the air) nor stop the others.
+                    DebugMessages.high("[CustomTrees/Timber] Fell failed, finishing it at once: " + failure);
+                    endBroken(fell);
+                    continue;
+                }
+                long spent = System.nanoTime() - start - fell.landing;
+                if (before == Phase.ANIMATE) fell.stats.anim(spent, fell.tickUpdates);
+                else if (before != Phase.DONE) fell.stats.chop(before.ordinal(), spent);
                 checks = budgets[0];
                 blocks = budgets[1];
+                shown = budgets[2];
             }
         } catch (RuntimeException failure) {
             DebugMessages.high("[CustomTrees/Timber] Tick failed: " + failure);
         }
+        if (!fells.isEmpty() || !scans.isEmpty()) cost.tick(System.nanoTime() - tickStart);
     }
 
     private void launch(Scan scan) {
@@ -407,21 +516,24 @@ final class TimberFeature implements Listener {
         Player player = scan.player;
         if (!result.tree() || !player.isOnline()
                 || !TimberGuards.originAccepted(result.markedBlocks(), history, o.coreProtectCheck(), o.onlyGeneratedTrees())) {
-            limits.release(scan.world.getUID(), scan.playerId);
             refused++;
+            lastRefusal = !result.tree() ? result.verdict().name() : !player.isOnline() ? "OFFLINE" : "ORIGIN";
             if (player.isOnline() && (result.verdict() == TimberScanner.Verdict.TOO_LARGE || result.verdict() == TimberScanner.Verdict.OUTSIDE_VIEW))
                 plugin.actionBar(player, "timber.too-large");
             return;
         }
-        if (o.effectiveMode(result.size(), personalMode(player)) == null) { limits.release(scan.world.getUID(), scan.playerId); return; }
+        if (decide(player, result.size()) == null) return;
+        // Another chop of the same tree finished its scan first: that fell already takes this tree.
+        if (claims.anyClaimed(scan.world.getUID(), result.logs())) return;
         long origin = TimberScanner.pack(scan.ox, scan.oy, scan.oz);
         if (scan.trigger == TimberOptions.Trigger.PERCENT) {
             ChopProgress.Cut cut = progress.start(scan.world.getUID(), result, origin, o.trunkPercent(),
                     System.currentTimeMillis(), o.percentMemorySeconds() * 1000L);
             plugin.actionBar(player, "timber.progress", "chopped", cut.chopped(), "required", cut.required);
-            if (!cut.ready()) { limits.release(scan.world.getUID(), scan.playerId); return; }
+            if (!cut.ready()) return;
         }
-        fell(player, scan.tool, scan.world, result);
+        Fell started = fell(player, scan.tool, scan.world, result);
+        if (started != null) started.stats.scan(scan.mainNanos, scan.mainPeakNanos, scan.mainTicks);
     }
 
     // ---- fell ----
@@ -430,19 +542,86 @@ final class TimberFeature implements Listener {
 
     private record Approved(long pos, BlockData data, int part, boolean drops, boolean logToCoreProtect) {}
 
-    /** Starts the fell of a scanned tree; the limit slot is already taken. */
-    private void fell(Player player, ItemStack tool, World world, TimberScanner.Result plan) {
+    /**
+     * What a worker thread works out for a fall (no world access): the keyframe ticks, the displays (pieces) and the
+     * order in which the real blocks go (each piece's blocks right after the piece, then those no piece shows).
+     */
+    private record FallPlan(int[] frames, List<TimberMath.Piece> pieces, int[] removal, int[] pieceEnd) {
+        static FallPlan make(List<Approved> approved, int total, double finalAngle, double radius,
+                double pivotX, double pivotY, double pivotZ, int budget) {
+            int[] frames = TimberMath.keyframes(total, finalAngle, TimberMath.KEYFRAME_ERROR_DEGREES,
+                    TimberMath.maxSegmentDegrees(radius, TimberMath.KEYFRAME_SAG_BLOCKS));
+            int bx = (int) Math.floor(pivotX), bz = (int) Math.floor(pivotZ);
+            List<int[]> blocks = new ArrayList<>(approved.size());
+            Map<String, Integer> looks = new HashMap<>();
+            for (Approved a : approved)
+                blocks.add(new int[] {TimberScanner.x(a.pos()) - bx, TimberScanner.y(a.pos()) - (int) pivotY, TimberScanner.z(a.pos()) - bz,
+                        a.part(), looks.computeIfAbsent(look(a.data()), key -> looks.size())});
+            List<TimberMath.Piece> pieces = TimberMath.pieces(blocks, budget);
+            boolean[] covered = new boolean[approved.size()];
+            int[] removal = new int[approved.size()];
+            int[] pieceEnd = new int[pieces.size()];
+            int n = 0;
+            for (int k = 0; k < pieces.size(); k++) {
+                for (int i : pieces.get(k).covers()) if (!covered[i]) { covered[i] = true; removal[n++] = i; }
+                pieceEnd[k] = n;
+            }
+            for (int i = 0; i < covered.length; i++) if (!covered[i]) removal[n++] = i;
+            return new FallPlan(frames, pieces, removal, pieceEnd);
+        }
+    }
+
+    /** The breaking player's mode for this tree, or null when only the chopped log breaks ({@link TimberOptions#decide}). */
+    private TimberOptions.Mode decide(Player player, TimberOptions.SizeClass size) {
+        return options.decide(player.hasPermission(PERMISSION), personallyEnabled(player), personalMode(player), size);
+    }
+
+    /**
+     * Starts the fell of a scanned tree. Each fell is independent (own blocks, drops, displays, cleanup). A tree whose
+     * trunk already belongs to a running fell is left to that fell; crown blocks of a neighbour that is coming down are
+     * left out. Over the cap of animated falls the tree is not refused: it comes down straight, without displays.
+     */
+    private Fell fell(Player player, ItemStack tool, World world, TimberScanner.Result plan) {
         TimberOptions o = options;
-        TimberOptions.Mode mode = o.effectiveMode(plan.size(), personalMode(player));
-        if (mode == null) { limits.release(world.getUID(), player.getUniqueId()); return; }
+        TimberOptions.Mode mode = decide(player, plan.size());
+        if (mode == null) return null;
+        UUID worldId = world.getUID();
+        if (claims.anyClaimed(worldId, plan.logs())) return null;
         boolean creative = player.getGameMode() == GameMode.CREATIVE;
         int damage = creative ? 0 : TimberDrops.damage(Math.max(0, plan.logs().size() - 1), o.durabilityPerLog());
         if (o.spareTool() && damage > 0 && !toolSurvives(tool, damage)) {
             plugin.actionBar(player, "timber.tool-spared");
-            limits.release(world.getUID(), player.getUniqueId());
-            return;
+            return null;
         }
-        fells.add(new Fell(player, tool, world, plan, mode, creative, o));
+        if (mode == TimberOptions.Mode.FALL && o.maxFallBlocks() > 0 && plan.blocks() > o.maxFallBlocks()) {
+            // Too big to animate cheaply: comes down straight, like a tree over the limits.
+            mode = TimberOptions.Mode.DROP;
+            straightTooBig++;
+            plugin.actionBar(player, "timber.too-big-to-fall");
+        }
+        int units = TimberMath.fallUnits(plan.blocks(), o.maxDisplays());
+        TimberGuards.Slot admitted = limits.admit(mode, worldId, player.getUniqueId(), fallLimit(player, o), o, units);
+        boolean slot = admitted == TimberGuards.Slot.GRANTED;
+        if (admitted != null && !slot) {
+            mode = TimberOptions.Mode.DROP;
+            straightOverCap++;
+            if (admitted == TimberGuards.Slot.PLAYER_FULL) straightOverPlayer++;
+            plugin.actionBar(player, admitted == TimberGuards.Slot.PLAYER_FULL ? "timber.busy-player" : "timber.busy");
+        }
+        Fell fell = new Fell(player, tool, world, plan, claims.free(worldId, plan.crown()), claims.free(worldId, plan.attachments()),
+                mode, slot, creative, o);
+        fell.units = units;
+        claims.claim(fell, worldId, fell.order);
+        fells.add(fell);
+        return fell;
+    }
+
+    /**
+     * How many trees this player may have falling with animation at once. The one lookup of the per-player limit:
+     * a permission-based override (planned as a family-wide Core limit helper) belongs here.
+     */
+    static int fallLimit(Player player, TimberOptions o) {
+        return o.playerFallLimit();
     }
 
     private static boolean toolSurvives(ItemStack tool, int damage) {
@@ -462,8 +641,12 @@ final class TimberFeature implements Listener {
         final World world;
         final TimberScanner.Result plan;
         final TimberOptions.Mode mode;
+        /** Holds one of the animated-fall slots ({@link TimberGuards.Limits}). */
+        final boolean slot;
         final boolean creative;
         final TimberOptions o;
+        /** This fell's own crown and attachments: blocks a neighbouring fell already owns are left out. */
+        final List<Long> crown, attachments;
         final List<Long> order = new ArrayList<>();
         final List<Region> regions;
         final Map<Long, Boolean> cellDecision = new HashMap<>();
@@ -471,6 +654,8 @@ final class TimberFeature implements Listener {
         final List<Approved> approved = new ArrayList<>();
         final List<Block> unmark = new ArrayList<>();
         final Map<Long, List<ItemStack>> drops = new HashMap<>();
+        /** Loot of each log block state of this tree (asked once per state, copied per block below). */
+        final Map<BlockData, Collection<ItemStack>> logDrops = new HashMap<>();
         final int leafEvery;
         Phase phase = Phase.CHECK;
         int index, leafIndex, logsRemoved;
@@ -481,22 +666,42 @@ final class TimberFeature implements Listener {
         double[] axis;
         int fallTick, fallTotal;
         List<double[]> impact = List.of();
+        final TimberCost.Fell stats = new TimberCost.Fell();
+        int tickUpdates;
+        long landing;
+        /** Animated-fall units this tree holds ({@link TimberMath#fallUnits}). */
+        int units = 1;
+        // display plan of a fall: pieces are spawned in batches, each batch's blocks removed in the same tick
+        List<TimberMath.Piece> pieces = List.of();
+        int[] removal = new int[0], pieceEnd = new int[0];
+        int pieceCursor, removeCursor, removeUntil;
+        int[] frames = {0, 1};
+        int frame;
+        Location anchor;
+        float viewRange = 1f;
+        List<Player> viewers = List.of();
+        /** The worker is making the fall plan; the fell waits in SPAWN. */
+        boolean planning;
 
-        Fell(Player player, ItemStack tool, World world, TimberScanner.Result plan, TimberOptions.Mode mode, boolean creative, TimberOptions o) {
+        Fell(Player player, ItemStack tool, World world, TimberScanner.Result plan, List<Long> crown, List<Long> attachments,
+                TimberOptions.Mode mode, boolean slot, boolean creative, TimberOptions o) {
             this.player = player;
             this.playerId = player.getUniqueId();
             this.playerName = player.getName();
             this.tool = tool;
             this.world = world;
             this.plan = plan;
+            this.crown = crown;
+            this.attachments = attachments;
             this.mode = mode;
+            this.slot = slot;
             this.creative = creative;
             this.o = o;
             order.addAll(plan.logs());
-            order.addAll(plan.crown());
-            order.addAll(plan.attachments());
-            batched = plan.crown().size() > PER_BLOCK_CHECK_LIMIT;
-            leafEvery = Math.max(1, (int) Math.ceil(plan.crown().size() / (double) LEAF_DROP_SAMPLE));
+            order.addAll(crown);
+            order.addAll(attachments);
+            batched = crown.size() > PER_BLOCK_CHECK_LIMIT;
+            leafEvery = Math.max(1, (int) Math.ceil(crown.size() / (double) LEAF_DROP_SAMPLE));
             int minX = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
             for (long p : order) {
                 minX = Math.min(minX, TimberScanner.x(p)); maxX = Math.max(maxX, TimberScanner.x(p));
@@ -512,15 +717,16 @@ final class TimberFeature implements Listener {
         }
 
         int part(int i) {
-            int logs = plan.logs().size(), crown = plan.crown().size();
-            return i < logs ? 0 : i < logs + crown ? 1 : 2;
+            int logs = plan.logs().size(), leaves = crown.size();
+            return i < logs ? 0 : i < logs + leaves ? 1 : 2;
         }
 
         boolean matches(int part, Material type) {
             return switch (part) {
                 case 0 -> TimberBlocks.trunk(plan.family(), type);
                 case 1 -> TimberBlocks.leaves(type) || TimberBlocks.cap(type);
-                default -> TimberBlocks.attachment(type) || type == Material.GLOWSTONE;
+                default -> TimberBlocks.attachment(type) || type == Material.GLOWSTONE || TimberBlocks.rootOf(type, plan.family())
+                        || type == Material.MANGROVE_PROPAGULE || TimberBlocks.carpet(type);
             };
         }
 
@@ -534,7 +740,7 @@ final class TimberFeature implements Listener {
         void step(int[] budgets) {
             switch (phase) {
                 case CHECK -> check(budgets);
-                case SPAWN -> spawn();
+                case SPAWN -> { if (!planning && budgets[2] > 0) spawn(); }
                 case REMOVE -> remove(budgets);
                 case ANIMATE -> animate();
                 case DONE -> { }
@@ -544,7 +750,8 @@ final class TimberFeature implements Listener {
         void check(int[] budgets) {
             if (!player.isOnline()) { abort(); return; }
             int visits = budgets[0] * 4;
-            while (index < order.size() && budgets[0] > 0 && visits-- > 0) {
+            int work = 0;
+            while (index < order.size() && budgets[0] > 0 && visits-- > 0 && !(((++work) & 15) == 0 && overTime())) {
                 int i = index++;
                 long p = order.get(i);
                 int part = part(i), x = TimberScanner.x(p), y = TimberScanner.y(p), z = TimberScanner.z(p);
@@ -575,6 +782,10 @@ final class TimberFeature implements Listener {
             }
             if (index < order.size()) return;
             if (approved.stream().noneMatch(a -> a.part() == 0)) { abort(); return; }
+            // Blocks a protection refused stay in the world and are free for other fells again.
+            List<Long> kept = new ArrayList<>(approved.size());
+            for (Approved a : approved) kept.add(a.pos());
+            claims.shrink(this, world.getUID(), kept);
             index = 0;
             if (mode == TimberOptions.Mode.DROP) {
                 approved.sort((a, b) -> Integer.compare(TimberScanner.y(a.pos()), TimberScanner.y(b.pos())));
@@ -594,7 +805,9 @@ final class TimberFeature implements Listener {
                 points.add(new double[] {TimberScanner.x(a.pos()) + 0.5 - pivotX, TimberScanner.y(a.pos()) + 0.5 - pivotY,
                         TimberScanner.z(a.pos()) + 0.5 - pivotZ});
             finalAngle = TimberMath.stopAngle(points, new double[] {pivotX, pivotY, pivotZ}, axis, 90, 5, blocked);
-            fallTotal = TimberMath.fallTicks(finalAngle, o.fallTicks());
+            int top = 0;
+            for (Approved a : approved) top = Math.max(top, TimberScanner.y(a.pos()) - (int) pivotY + 1);
+            fallTotal = TimberMath.fallTicks(finalAngle, TimberMath.fullFallTicks(o.fallTicks(), top));
             List<double[]> landing = new ArrayList<>();
             double radians = Math.toRadians(finalAngle);
             for (double[] point : TimberMath.sample(points, 64)) {
@@ -603,44 +816,137 @@ final class TimberFeature implements Listener {
             }
             impact = landing;
 
-            int bx = (int) Math.floor(pivotX), bz = (int) Math.floor(pivotZ);
-            List<int[]> blocks = new ArrayList<>(approved.size());
-            for (Approved a : approved)
-                blocks.add(new int[] {TimberScanner.x(a.pos()) - bx, TimberScanner.y(a.pos()) - (int) pivotY, TimberScanner.z(a.pos()) - bz, a.part()});
-            Location at = new Location(world, pivotX, pivotY, pivotZ);
-            float view = (float) Math.clamp(plan.blocks() / 400.0, 1.0, 4.0);
-            for (TimberMath.Voxel voxel : TimberMath.proxy(blocks, o.maxDisplays())) {
-                float[] offset = {(float) (voxel.x() + bx - pivotX), voxel.y(), (float) (voxel.z() + bz - pivotZ), voxel.size()};
-                BlockData data = approved.get(voxel.source()).data();
-                try {
-                    BlockDisplay display = world.spawn(at, BlockDisplay.class, d -> {
-                        d.setPersistent(false);
-                        d.addScoreboardTag(TimberGuards.DISPLAY_TAG);
-                        d.setBlock(data);
-                        d.setViewRange(view);
-                        d.setInterpolationDelay(0);
-                        d.setInterpolationDuration(0);
-                        d.setTransformation(transform(offset, 0));
-                    });
-                    displays.add(display);
-                    offsets.add(offset);
-                } catch (RuntimeException failure) {
-                    DebugMessages.mid("[CustomTrees/Timber] Display not spawned: " + failure);
-                    break;
+            double radius = 1;
+            for (double[] point : points) radius = Math.max(radius, Math.sqrt(point[0] * point[0] + point[1] * point[1] + point[2] * point[2]) + 1);
+            // Keyframes and the display plan are pure maths on the approved list (fixed since the checks): a worker
+            // thread does them, the server thread only takes the result. The tree stands untouched meanwhile.
+            planning = true;
+            List<Approved> fixed = List.copyOf(approved);
+            int total = fallTotal, budget = o.maxDisplays();
+            double angle = finalAngle, reach = radius, px = pivotX, py = pivotY, pz = pivotZ;
+            Runnable work = () -> {
+                long start = System.nanoTime();
+                FallPlan made;
+                try { made = FallPlan.make(fixed, total, angle, reach, px, py, pz, budget); }
+                catch (RuntimeException failure) {
+                    DebugMessages.high("[CustomTrees/Timber] Fall plan failed: " + failure);
+                    made = null;
                 }
-            }
-            displaysSpawned += displays.size();
-            world.playSound(at, Sound.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 0.8f, 0.5f);
+                FallPlan done = made;
+                long spent = System.nanoTime() - start;
+                if (!plugin.isEnabled()) return;
+                Bukkit.getScheduler().runTask(plugin, () -> planned(done, spent));
+            };
+            try { Bukkit.getScheduler().runTaskAsynchronously(plugin, work); }
+            catch (RuntimeException | LinkageError noScheduler) { work.run(); }
+        }
+
+        /** Server thread: takes the worker's plan; the pieces then appear in {@link #removeFalling}. */
+        void planned(FallPlan made, long workerNanos) {
+            long mainStart = System.nanoTime();
+            try { take(made, workerNanos); }
+            finally { if (phase != Phase.DONE) stats.chop(Phase.SPAWN.ordinal(), System.nanoTime() - mainStart); }
+        }
+
+        private void take(FallPlan made, long workerNanos) {
+            planning = false;
+            if (phase != Phase.SPAWN || !fells.contains(this)) return;
+            if (made == null) { abort(); return; }
+            stats.workerNanos = workerNanos;
+            frames = made.frames();
+            frame = 0;
+            pieces = made.pieces();
+            removal = made.removal();
+            pieceEnd = made.pieceEnd();
+            pieceCursor = removeCursor = removeUntil = 0;
+            anchor = new Location(world, pivotX, pivotY, pivotZ);
+            viewRange = (float) Math.clamp(plan.blocks() / 400.0, 1.0, 4.0);
+            viewers = o.viewDistance() > 0 ? nearby(anchor, o.viewDistance()) : List.of();
+            stats.blocks = approved.size();
+            stats.viewers = o.viewDistance() > 0 ? viewers.size() : viewers(anchor);
+            world.playSound(anchor, Sound.ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR, 0.8f, 0.5f);
             phase = Phase.REMOVE;
+        }
+
+        /** Spawns one display of the plan in its place (still upright). */
+        void spawnPiece(TimberMath.Piece piece, int bx, int bz) {
+            float[] offset = {(float) (piece.x() + bx - pivotX), piece.y(), (float) (piece.z() + bz - pivotZ), piece.size()};
+            BlockData data = approved.get(piece.source()).data();
+            boolean hide = o.viewDistance() > 0;
+            BlockDisplay display = null;
+            try {
+                display = world.spawn(anchor, BlockDisplay.class, d -> {
+                    d.setPersistent(false);
+                    d.addScoreboardTag(TimberGuards.DISPLAY_TAG);
+                    if (hide) d.setVisibleByDefault(false);
+                    d.setBlock(data);
+                    d.setViewRange(viewRange);
+                    d.setInterpolationDelay(0);
+                    d.setInterpolationDuration(0);
+                    d.setTransformation(transform(offset, 0));
+                });
+                // Kept before anything else can fail: every spawned display is in the list the fell removes.
+                displays.add(display);
+                offsets.add(offset);
+                displaysSpawned++;
+                stats.displays++;
+                stats.spawnUpdates++;
+                for (Player viewer : viewers) if (viewer.isOnline()) viewer.showEntity(plugin, display);
+            } catch (RuntimeException failure) {
+                DebugMessages.mid("[CustomTrees/Timber] Display not spawned: " + failure);
+                if (display != null && !displays.contains(display)) display.remove();
+                pieceCursor = pieces.size();
+            }
+        }
+
+        /**
+         * Fall, after {@link #spawn}: per tick up to the display budget of pieces appear, and the real blocks they show
+         * go in the same tick (no doubled block, no gap); the blocks without a piece go last. Then the fall starts.
+         */
+        void removeFalling(int[] budgets) {
+            int bx = (int) Math.floor(pivotX), bz = (int) Math.floor(pivotZ);
+            int removedNow = 0;
+            int work = 0;
+            while (!(((++work) & 15) == 0 && overTime())) {
+                if (removeCursor < removeUntil) {
+                    if (budgets[1] <= 0) break;
+                    if (removeOne(approved.get(removal[removeCursor++]))) removedNow++;
+                    budgets[1]--;
+                    continue;
+                }
+                if (pieceCursor < pieces.size()) {
+                    if (budgets[2] <= 0) break;
+                    spawnPiece(pieces.get(pieceCursor), bx, bz);
+                    budgets[2]--;
+                    removeUntil = pieceCursor < pieceEnd.length ? pieceEnd[pieceCursor] : removal.length;
+                    pieceCursor++;
+                    continue;
+                }
+                if (removeUntil < removal.length) { removeUntil = removal.length; continue; }
+                break;
+            }
+            flushUnmark();
+            if (pieceCursor >= pieces.size() && removeCursor >= removal.length) { phase = Phase.ANIMATE; fallTick = 0; }
+        }
+
+        /** Online players within {@code distance} blocks of the stump (they are sent the displays). */
+        List<Player> nearby(Location at, int distance) {
+            List<Player> near = new ArrayList<>();
+            double square = (double) distance * distance;
+            for (Player online : world.getPlayers()) if (online.getLocation().distanceSquared(at) <= square) near.add(online);
+            return near;
         }
 
         TimberMath.Blocked blockedCheck() {
             Set<Long> own = new HashSet<>(approved.size() * 2);
             for (Approved a : approved) own.add(a.pos());
             int minY = world.getMinHeight(), maxY = world.getMaxHeight();
+            UUID worldId = world.getUID();
             return (x, y, z) -> {
                 if (y < minY) return true;
-                if (y >= maxY || own.contains(TimberScanner.pack(x, y, z))) return false;
+                long p = TimberScanner.pack(x, y, z);
+                // Own blocks, and blocks of a neighbour that is coming down at the same time, do not stop the fall.
+                if (y >= maxY || own.contains(p) || claims.claimed(worldId, p)) return false;
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) return true;
                 Material type = world.getBlockAt(x, y, z).getType();
                 return !(TimberBlocks.open(type) || type == Material.WATER || type == Material.LAVA || TimberBlocks.cap(type));
@@ -648,17 +954,26 @@ final class TimberFeature implements Listener {
         }
 
         Transformation transform(float[] offset, double degrees) {
+            return transform(offset, rotation(degrees));
+        }
+
+        Quaternionf rotation(double degrees) {
             float[] q = TimberMath.quaternion(axis == null ? new double[] {1, 0, 0} : axis, Math.toRadians(degrees));
-            Quaternionf rotation = new Quaternionf(q[0], q[1], q[2], q[3]);
+            return new Quaternionf(q[0], q[1], q[2], q[3]);
+        }
+
+        Transformation transform(float[] offset, Quaternionf rotation) {
             Vector3f translation = new Vector3f(offset[0], offset[1], offset[2]).rotate(rotation);
-            return new Transformation(translation, rotation, new Vector3f(offset[3], offset[3], offset[3]), new Quaternionf());
+            return new Transformation(translation, new Quaternionf(rotation), new Vector3f(offset[3], offset[3], offset[3]), new Quaternionf());
         }
 
         void remove(int[] budgets) {
+            if (mode == TimberOptions.Mode.FALL) { removeFalling(budgets); return; }
             int perTick = budgets[1];
             if (mode == TimberOptions.Mode.DROP) perTick = Math.min(perTick, Math.max(32, (int) Math.ceil(approved.size() / 20.0)));
             int removedNow = 0;
-            while (index < approved.size() && removedNow < perTick) {
+            int work = 0;
+            while (index < approved.size() && removedNow < perTick && !(((++work) & 15) == 0 && overTime())) {
                 Approved a = approved.get(index++);
                 if (removeOne(a)) removedNow++;
                 if (mode == TimberOptions.Mode.DROP && removedNow % 12 == 1) {
@@ -684,12 +999,29 @@ final class TimberFeature implements Listener {
             Block block = world.getBlockAt(x, y, z);
             if (block.getType() != a.data().getMaterial()) return false;
             collectDrops(block, a);
-            block.setType(Material.AIR, false);
+            block.setType(leftBehind(block.getBlockData()), false);
+            snowCleared += clearSnowAbove(block);
             if (a.logToCoreProtect()) coreProtect.logRemoval(playerName, block, a.data());
             unmark.add(block);
             if (a.part() == 0) logsRemoved++;
             blocksRemoved++;
             return true;
+        }
+
+        /** Snow layers this fell took off removed blocks (they would have floated). */
+        int snowCleared;
+
+        /**
+         * After the landing: no snow layer may stay in the air where this tree stood (snow another plugin laid on a
+         * block after its own check, or on blocks the removal reached before the snow's turn).
+         */
+        void sweepSnow() {
+            for (Approved a : approved) {
+                int x = TimberScanner.x(a.pos()), y = TimberScanner.y(a.pos()), z = TimberScanner.z(a.pos());
+                if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+                Block block = world.getBlockAt(x, y, z);
+                if (block.getType().isAir()) snowCleared += clearSnowAbove(block);
+            }
         }
 
         void flushUnmark() {
@@ -706,8 +1038,20 @@ final class TimberFeature implements Listener {
                 scale = leafEvery;
             }
             Collection<ItemStack> items;
-            try { items = block.getDrops(tool, player.isOnline() ? player : null); }
+            long dropStart = System.nanoTime();
+            try {
+                // A log drops the same for the same block state and tool (vanilla: itself), so its loot is asked once.
+                if (a.part() == 0) {
+                    Collection<ItemStack> known = logDrops.get(a.data());
+                    if (known == null) {
+                        known = block.getDrops(tool, player.isOnline() ? player : null);
+                        logDrops.put(a.data(), known);
+                    }
+                    items = known;
+                } else items = block.getDrops(tool, player.isOnline() ? player : null);
+            }
             catch (RuntimeException failure) { return; }
+            finally { stats.dropNanos += System.nanoTime() - dropStart; }
             long bucket = mode == TimberOptions.Mode.DROP
                     ? TimberScanner.pack(Math.floorDiv(block.getX(), DROP_CELL), 0, Math.floorDiv(block.getZ(), DROP_CELL)) : 0L;
             List<ItemStack> list = drops.computeIfAbsent(bucket, ignored -> new ArrayList<>());
@@ -726,16 +1070,23 @@ final class TimberFeature implements Listener {
 
         void animate() {
             fallTick++;
-            if (fallTick == 1 || fallTick % 2 == 1) {
-                int target = Math.min(fallTotal, fallTick + 1);
+            int now = fallTick - 1;
+            // At each keyframe every display gets the next keyframe's angle and turns there on the client by itself.
+            if (frame < frames.length - 1 && now >= frames[frame]) {
+                int target = frames[frame + 1];
+                frame++;
                 double degrees = TimberMath.angleAt(target, fallTotal, finalAngle);
+                int duration = Math.max(1, target - now);
+                Quaternionf rotation = rotation(degrees);
                 for (int i = 0; i < displays.size(); i++) {
                     BlockDisplay display = displays.get(i);
                     if (!display.isValid()) continue;
                     display.setInterpolationDelay(0);
-                    display.setInterpolationDuration(2);
-                    display.setTransformation(transform(offsets.get(i), degrees));
+                    display.setInterpolationDuration(duration);
+                    display.setTransformation(transform(offsets.get(i), rotation));
+                    tickUpdates++;
                 }
+                stats.keyframes++;
             }
             if (fallTick >= fallTotal + 2) finish();
         }
@@ -743,18 +1094,46 @@ final class TimberFeature implements Listener {
         /** Impact (fall) or end of the collapse (drop): particles, sound, items, tool wear; displays go. */
         void finish() {
             if (phase == Phase.DONE) return;
+            long landingStart = System.nanoTime();
+            try { land(); }
+            finally {
+                landing = System.nanoTime() - landingStart;
+                stats.landingNanos = landing;
+                stats.mode = mode.id();
+                if (stats.blocks == 0) stats.blocks = approved.size();
+                cost.finished(stats);
+            }
+        }
+
+        private void land() {
             phase = Phase.DONE;
             fells.remove(this);
-            limits.release(world.getUID(), playerId);
+            releaseSlots();
             felled++;
-            for (BlockDisplay display : displays) if (display.isValid()) display.remove();
+            // Every display goes, also one that is not "valid" right now (its chunk left the tracked state): skipped,
+            // it would come back frozen in mid-fall when the chunk is tracked again.
+            for (BlockDisplay display : displays) { display.remove(); stats.removeUpdates++; }
             displays.clear();
             flushUnmark();
+            sweepSnow();
+            // 1.53.0: a felled big tree gives up its fire region once none of its base blocks is wood any more
+            TreeFireRegions fire = plugin.fireRegions();
+            if (fire != null && !approved.isEmpty()) {
+                java.util.Set<Long> seen = new java.util.HashSet<>();
+                for (Approved a : approved) {
+                    int ax = TimberScanner.x(a.pos()), az = TimberScanner.z(a.pos());
+                    if (seen.add(MasterPlan.chunkKey(ax, az))) fire.check(world.getUID(), ax, az, p -> TreeFireRegions.wood(world, p));
+                }
+            }
+            snowRemoved += snowCleared;
             BlockData logData = approved.isEmpty() ? Material.OAK_LOG.createBlockData() : approved.getFirst().data();
+            long t0 = System.nanoTime();
             boolean replantedByPlayer = o.replant() && plan.size() == TimberOptions.SizeClass.SMALL && !approved.isEmpty() && replant(approved.getFirst().data().getMaterial());
             ForestRegrowth regrowth = plugin.regrowth();
             if (regrowth != null && !approved.isEmpty() && regrowth.felled(world, plan.size(), plan.logs(), approved.getFirst().data().getMaterial(), replantedByPlayer)
                     && player.isOnline()) plugin.actionBar(player, "regrowth.queued");
+            long t1 = System.nanoTime();
+            stats.landParts[0] += t1 - t0;
             if (mode == TimberOptions.Mode.FALL) {
                 List<double[]> spots = impact.isEmpty() ? List.of(new double[] {pivotX, pivotY + 0.5, pivotZ}) : impact;
                 for (double[] spot : TimberMath.sample(spots, 24)) {
@@ -776,6 +1155,7 @@ final class TimberFeature implements Listener {
                 }
             }
             drops.clear();
+            stats.landParts[1] += System.nanoTime() - t1;
             int damage = TimberDrops.damage(Math.max(0, logsRemoved), o.durabilityPerLog());
             if (!creative && damage > 0 && player.isOnline()) {
                 ItemStack hand = player.getInventory().getItemInMainHand();
@@ -793,23 +1173,48 @@ final class TimberFeature implements Listener {
          */
         boolean replant(Material log) {
             Material sapling = TimberReplant.sapling(log);
+            // an azalea tree (oak wood under azalea leaves) gets its bush back, not an oak sapling (second 1.52.0 run)
+            if (sapling == Material.OAK_SAPLING) {
+                java.util.Map<Material, Integer> crown = new java.util.EnumMap<>(Material.class);
+                for (Approved a : approved) if (a.part() != 0) crown.merge(a.data().getMaterial(), 1, Integer::sum);
+                if (TimberReplant.leafCount(crown) == 0) {
+                    // leaves that stay (timber without leaves): read the crown around the felled wood
+                    for (long pos : plan.logs()) for (org.bukkit.block.BlockFace f : new org.bukkit.block.BlockFace[] {org.bukkit.block.BlockFace.UP,
+                            org.bukkit.block.BlockFace.NORTH, org.bukkit.block.BlockFace.SOUTH, org.bukkit.block.BlockFace.EAST, org.bukkit.block.BlockFace.WEST}) {
+                        int x = TimberScanner.x(pos) + f.getModX(), y = TimberScanner.y(pos) + f.getModY(), z = TimberScanner.z(pos) + f.getModZ();
+                        if (world.isChunkLoaded(x >> 4, z >> 4)) crown.merge(world.getBlockAt(x, y, z).getType(), 1, Integer::sum);
+                    }
+                }
+                sapling = TimberReplant.oakOrAzalea(crown);
+            }
             List<Long> spots = TimberReplant.spots(plan.logs());
             if (sapling == null || spots.isEmpty() || !player.isOnline() || !player.getWorld().equals(world)) return false;
             BlockData data = sapling.createBlockData();
             List<Block> blocks = new ArrayList<>(spots.size());
+            List<BlockData> datas = new ArrayList<>(spots.size());
+            // A mangrove stands high on its roots: its propagule goes down through the cleared roots, air and water to
+            // the swamp floor (1.52.0; before, the spot over the roots never took a propagule, so nothing was replanted).
+            int depth = TimberReplant.sinks(sapling) ? TimberScanner.ROOT_DEPTH : 0;
             for (long pos : spots) {
                 int x = TimberScanner.x(pos), y = TimberScanner.y(pos), z = TimberScanner.z(pos);
                 if (!world.isChunkLoaded(x >> 4, z >> 4)) return false;
-                Block block = world.getBlockAt(x, y, z);
-                if (!block.getType().isAir() || !data.isSupported(block)) return false;
+                int at = TimberReplant.plantY(y, depth, world.getMinHeight(),
+                        yy -> { Material t = world.getBlockAt(x, yy, z).getType(); return t.isAir() || (depth > 0 && t == Material.WATER); },
+                        yy -> data.isSupported(world.getBlockAt(x, yy, z)));
+                if (at == Integer.MIN_VALUE) return false;
+                Block block = world.getBlockAt(x, at, z);
+                BlockData placed = data.clone();
+                if (block.getType() == Material.WATER && placed instanceof org.bukkit.block.data.Waterlogged wet) wet.setWaterlogged(true);
                 blocks.add(block);
+                datas.add(placed);
             }
             int need = blocks.size();
             if (!creative && countSaplings(sapling) < need) return false;
             List<org.bukkit.block.BlockState> placed = new ArrayList<>(need);
-            for (Block block : blocks) {
+            for (int k = 0; k < blocks.size(); k++) {
+                Block block = blocks.get(k);
                 org.bukkit.block.BlockState before = block.getState();
-                block.setBlockData(data, false);
+                block.setBlockData(datas.get(k), false);
                 placed.add(before);
                 TimberReplantEvent event = new TimberReplantEvent(block, before, new ItemStack(sapling), player);
                 Bukkit.getPluginManager().callEvent(event);
@@ -873,10 +1278,23 @@ final class TimberFeature implements Listener {
             if (phase == Phase.DONE) return;
             phase = Phase.DONE;
             fells.remove(this);
-            limits.release(world.getUID(), playerId);
+            releaseSlots();
             refused++;
-            for (BlockDisplay display : displays) if (display.isValid()) display.remove();
+            for (BlockDisplay display : displays) display.remove();
             displays.clear();
+        }
+
+        /** Gives back the animated-fall slot and this fell's blocks. */
+        void releaseSlots() {
+            if (slot) limits.release(world.getUID(), playerId, units);
+            claims.release(this);
+        }
+
+        /** Players close enough to be sent the displays (entity tracking reaches about 128 blocks). */
+        int viewers(Location at) {
+            int count = 0;
+            for (Player online : world.getPlayers()) if (online.getLocation().distanceSquared(at) < 128 * 128) count++;
+            return count;
         }
 
         boolean touches(int cx, int cz) {
@@ -884,9 +1302,37 @@ final class TimberFeature implements Listener {
         }
     }
 
+    /**
+     * Removes the snow layers lying on {@code below} (a block the timber just took away without physics, so vanilla
+     * never drops them): the whole stack of layers, nothing else. Returns how many layers went.
+     */
+    static int clearSnowAbove(Block below) {
+        int cleared = 0;
+        Block up = below.getRelative(org.bukkit.block.BlockFace.UP);
+        while (cleared < 16 && up.getY() < up.getWorld().getMaxHeight() && up.getType() == Material.SNOW) {
+            up.setType(Material.AIR, false);
+            cleared++;
+            up = up.getRelative(org.bukkit.block.BlockFace.UP);
+        }
+        return cleared;
+    }
+
     private static List<ItemStack> merge(List<ItemStack> items) {
         return TimberDrops.merge(items, ItemStack::isSimilar, ItemStack::getAmount, ItemStack::getMaxStackSize,
                 (item, amount) -> { ItemStack copy = item.clone(); copy.setAmount(amount); return copy; });
+    }
+
+    /** A fell whose step threw: land it at once; if that fails too, drop it and take its displays away. */
+    private void endBroken(Fell fell) {
+        try { finishNow(fell); }
+        catch (RuntimeException again) {
+            DebugMessages.high("[CustomTrees/Timber] Fell could not land, removed: " + again);
+            fell.abort();
+        } finally {
+            if (fells.remove(fell)) fell.releaseSlots();
+            for (BlockDisplay display : fell.displays) display.remove();
+            fell.displays.clear();
+        }
     }
 
     /** Ends a fell at once: unchecked fells are dropped, started ones remove the rest and land immediately. */
@@ -894,7 +1340,9 @@ final class TimberFeature implements Listener {
         if (fell.phase == Phase.CHECK || fell.phase == Phase.DONE) { fell.abort(); return; }
         if (fell.phase == Phase.SPAWN) { fell.abort(); return; }
         if (fell.phase == Phase.REMOVE) {
-            while (fell.index < fell.approved.size()) fell.removeOne(fell.approved.get(fell.index++));
+            if (fell.mode == TimberOptions.Mode.FALL) {
+                while (fell.removeCursor < fell.removal.length) fell.removeOne(fell.approved.get(fell.removal[fell.removeCursor++]));
+            } else while (fell.index < fell.approved.size()) fell.removeOne(fell.approved.get(fell.index++));
         }
         fell.finish();
     }
@@ -902,8 +1350,22 @@ final class TimberFeature implements Listener {
     @EventHandler
     public void onChunkUnload(ChunkUnloadEvent event) {
         int cx = event.getChunk().getX(), cz = event.getChunk().getZ();
-        for (Fell fell : new ArrayList<>(fells)) if (fell.world.equals(event.getWorld()) && fell.touches(cx, cz)) finishNow(fell);
-        TimberGuards.cleanup(List.of(event.getChunk().getEntities()));
+        for (Fell fell : new ArrayList<>(fells)) if (fell.world.equals(event.getWorld()) && fell.touches(cx, cz)) endBroken(fell);
+        leftoversRemoved += TimberGuards.cleanup(List.of(event.getChunk().getEntities()));
+    }
+
+    /** Timber displays in loaded chunks that no running fell owns (leftovers), optionally removed. */
+    int leftovers(World world, boolean remove, java.util.function.Predicate<Location> where) {
+        Set<Entity> running = new HashSet<>();
+        for (Fell fell : fells) running.addAll(fell.displays);
+        int found = 0;
+        for (BlockDisplay display : world.getEntitiesByClass(BlockDisplay.class)) {
+            if (!TimberGuards.isTimberDisplay(display) || running.contains(display) || !where.test(display.getLocation())) continue;
+            found++;
+            if (remove) display.remove();
+        }
+        if (remove) leftoversRemoved += found;
+        return found;
     }
 
     @EventHandler
@@ -915,6 +1377,6 @@ final class TimberFeature implements Listener {
         Set<Entity> running = new HashSet<>();
         for (Fell fell : fells) running.addAll(fell.displays);
         stale.removeIf(running::contains);
-        TimberGuards.cleanup(stale);
+        leftoversRemoved += TimberGuards.cleanup(stale);
     }
 }

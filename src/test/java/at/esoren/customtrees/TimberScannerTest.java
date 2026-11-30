@@ -43,6 +43,20 @@ class TimberScannerTest {
 
     static final TimberScanner.Limits LIMITS = new TimberScanner.Limits(10_000, 32, 64, 4, true);
 
+    @Test void aBushIsNoTreeButAShortTrunkOnALogStillIs() {
+        World bush = new World().log(0, 64, 0);
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) if (dx != 0 || dz != 0) bush.leaf(dx, 64, dz, 1);
+        bush.leaf(0, 65, 0, 1);
+        assertEquals(Verdict.BUSH, TimberScanner.scan(bush, 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS).verdict());
+        // a clump: the log sits in the ground under its leaves
+        World clump = new World().set(0, 63, 0, new Cell(Material.OAK_LOG, Axis.Y, false, 0, false));
+        for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) clump.leaf(dx, 64, dz, Math.abs(dx) + Math.abs(dz) + 1);
+        assertEquals(Verdict.BUSH, TimberScanner.scan(clump, 0, 63, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS).verdict());
+        assertEquals(Verdict.TREE, TimberScanner.scan(new World().oak(0, 0, 3), 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS).verdict());
+        // percent trigger high on a trunk: two logs above the cut still fall (they stand on the trunk, not the ground)
+        assertNotEquals(Verdict.BUSH, TimberScanner.scan(new World().oak(0, 0, 6), 0, 68, 0, TimberOptions.Trigger.PERCENT, LIMITS).verdict());
+    }
+
     @Test void naturalOakIsATree() {
         World world = new World().oak(0, 0, 5);
         var result = TimberScanner.scan(world, 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS);
@@ -133,6 +147,49 @@ class TimberScannerTest {
         assertEquals(5, left.logs().size());
         assertFalse(left.crown().contains(TimberScanner.pack(4, 68, 0)), "leaf at distance 2 from the right trunk");
         assertTrue(left.crown().contains(TimberScanner.pack(2, 68, 0)));
+    }
+
+    /** CustomTrees-marked spruce-like pole: trunk at (x, 64..64+height-1), leaf rings (radius 2) every second layer. */
+    static World markedSpruce(World world, int x, int z, int height) {
+        for (int y = 64; y < 64 + height; y++) world.set(x, y, z, new Cell(Material.SPRUCE_LOG, Axis.Y, false, 0, true));
+        for (int y = 66; y < 64 + height + 1; y += 2)
+            for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
+                if ((dx == 0 && dz == 0 && y < 64 + height) || Math.abs(dx) + Math.abs(dz) > 3) continue;
+                world.set(x + dx, y, z + dz, new Cell(Material.SPRUCE_LEAVES, null, false, Math.max(1, Math.abs(dx) + Math.abs(dz)), true));
+            }
+        return world;
+    }
+
+    @Test void markedLeavesOfANeighbourTreeStay() {
+        // Two CustomTrees spruces 4 apart: their leaf rings touch. Before 1.50.0 a fell took every marked leaf within
+        // 12 steps, so the neighbour lost its rings (bare trunk, owner report 2026-11-28).
+        World world = markedSpruce(markedSpruce(new World(), 0, 0, 10), 4, 0, 10);
+        var left = TimberScanner.scan(world, 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS);
+        assertEquals(Verdict.TREE, left.verdict());
+        for (long p : left.crown()) {
+            int x = TimberScanner.x(p), z = TimberScanner.z(p);
+            int own = Math.abs(x) + Math.abs(z), other = Math.abs(x - 4) + Math.abs(z);
+            assertTrue(own < other, "leaf " + x + "," + TimberScanner.y(p) + "," + z + " is not nearer to the felled trunk");
+        }
+        // The middle column x = 2 is as near to both trunks: it stays with the neighbour.
+        assertFalse(left.crown().contains(TimberScanner.pack(2, 66, 0)));
+        assertTrue(left.crown().contains(TimberScanner.pack(1, 66, 0)));
+        assertTrue(left.crown().contains(TimberScanner.pack(-2, 66, 0)));
+        // A lone tree keeps its whole crown.
+        var alone = TimberScanner.scan(markedSpruce(new World(), 0, 0, 10), 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS);
+        assertTrue(alone.crown().contains(TimberScanner.pack(2, 66, 0)));
+    }
+
+    @Test void neighbourTrunkReachedOnlyAroundTheCrownStillCounts() {
+        // The other trunk touches none of the felled tree's leaves directly; its leaves bridge the gap.
+        World world = markedSpruce(new World(), 0, 0, 10);
+        for (int x = 3; x <= 6; x++) world.set(x, 70, 0, new Cell(Material.SPRUCE_LEAVES, null, false, 1, true));
+        for (int y = 64; y < 72; y++) world.set(7, y, 0, new Cell(Material.SPRUCE_LOG, Axis.Y, false, 0, true));
+        var result = TimberScanner.scan(world, 0, 64, 0, TimberOptions.Trigger.FIRST_LOG, LIMITS);
+        assertEquals(Verdict.TREE, result.verdict());
+        assertTrue(result.crown().contains(TimberScanner.pack(3, 70, 0)), "3 from own, 4 from other");
+        assertFalse(result.crown().contains(TimberScanner.pack(4, 70, 0)), "4 from own, 3 from other");
+        assertFalse(result.crown().contains(TimberScanner.pack(6, 70, 0)));
     }
 
     @Test void giantTrunkCrossSectionSetsTheSize() {

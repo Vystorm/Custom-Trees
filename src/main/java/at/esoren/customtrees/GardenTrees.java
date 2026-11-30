@@ -48,6 +48,7 @@ final class GardenTrees implements Listener {
     }
     void prune(Player player) {
         if(!player.hasPermission("customtrees.garden") || !store.healthy()) { plugin.message(player,"garden.unavailable"); return; }
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, player.getLocation())) return;
         Block target=lookedAt(player); if(target==null) { plugin.message(player,"garden.no-tree"); return; }
         GardenState.Tree tree=store.trees().stream().filter(t->t.world().equals(target.getWorld().getUID()) && t.owner().equals(player.getUniqueId())
                 && t.leaves().stream().anyMatch(l->l.pos().equals(pos(target)))).findFirst().orElse(null);

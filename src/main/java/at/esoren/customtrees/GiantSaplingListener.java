@@ -119,6 +119,8 @@ final class GiantSaplingListener implements Listener {
     }
     /* Stage ACT, registered in handleInteract */
     public void onGrowthCatalyst(PlayerInteractEvent event) {
+        // master trees (1.53.0): an admin's bone meal on a complete 25x25 square opens their menu; nobody else notices them
+        if (plugin.masters() != null && plugin.masters().interact(event)) return;
         if (plugin.worldTrees() != null && plugin.worldTrees().interact(event)) return;
         TreeSettings settings = currentSettings();
         Block clicked = event.getClickedBlock();
@@ -129,6 +131,7 @@ final class GiantSaplingListener implements Listener {
                 && isEmpty(item) && isEmpty(player.getInventory().getItemInOffHand())) {
             TreeSpecies previewSpecies = TreeSpecies.fromSapling(clicked.getType());
             if (previewSpecies != null && player.hasPermission("customtrees.grow")) {
+                if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, clicked.getLocation())) return;
                 if (settings.enables(clicked.getWorld().getName(), clicked.getWorld().getEnvironment())) {
                     preview(player, clicked, previewSpecies, settings);
                 } else {
@@ -153,10 +156,12 @@ final class GiantSaplingListener implements Listener {
             return;
         }
 
+        if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, clicked.getLocation())) return;
         ColossalGrid colossal = findColossalGrid(clicked, species);
         if (settings.colossalSaplings()
                 && (method != GrowthMethod.BONEMEAL || settings.bonemealColossalGrowth())
                 && colossal != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, clicked.getLocation())) return;
             if (!canFit(colossal, settings)) {
                 rejectNoRoom(event, player);
                 return;
@@ -169,6 +174,7 @@ final class GiantSaplingListener implements Listener {
         if (settings.giantSaplings()
                 && (method != GrowthMethod.BONEMEAL || settings.bonemealGiantGrowth())
                 && grid != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, clicked.getLocation())) return;
             if (!canFit(grid, settings)) {
                 rejectNoRoom(event, player);
                 return;
@@ -454,8 +460,10 @@ final class GiantSaplingListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onNaturalGrowth(BlockGrowEvent event) {
-        if (plugin.worldTrees() != null && plugin.worldTrees().interceptNatural(event.getBlock())) {
-            event.setCancelled(true); return;
+        if ((plugin.worldTrees() != null && plugin.worldTrees().interceptNatural(event.getBlock()))
+                || (plugin.masters() != null && plugin.masters().reserved(event.getBlock()))) {
+            if (CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, event.getBlock().getLocation())) event.setCancelled(true);
+            return;
         }
         TreeSettings settings = currentSettings();
         Block block = event.getBlock();
@@ -464,19 +472,26 @@ final class GiantSaplingListener implements Listener {
                 || !settings.enables(block.getWorld().getName(), block.getWorld().getEnvironment())) {
             return;
         }
+        if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, block.getLocation())) return;
         ColossalGrid colossal = findColossalGrid(block, species);
         if (settings.colossalSaplings() && settings.naturalColossalGrowth()
-                && colossal != null && canFit(colossal, settings)) {
-            event.setCancelled(true);
-            schedule(colossalGrowth(colossal), GrowthMethod.DEFAULT, null, false, Refund.NONE);
-            return;
+                && colossal != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, block.getLocation())) return;
+            if (canFit(colossal, settings)) {
+                event.setCancelled(true);
+                schedule(colossalGrowth(colossal), GrowthMethod.DEFAULT, null, false, Refund.NONE);
+                return;
+            }
         }
         GiantGrid grid = findGrid(block, species);
         if (settings.giantSaplings() && settings.naturalGiantGrowth()
-                && grid != null && canFit(grid, settings)) {
-            event.setCancelled(true);
-            schedule(giantGrowth(grid), GrowthMethod.DEFAULT, null, false, Refund.NONE);
-            return;
+                && grid != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, block.getLocation())) return;
+            if (canFit(grid, settings)) {
+                event.setCancelled(true);
+                schedule(giantGrowth(grid), GrowthMethod.DEFAULT, null, false, Refund.NONE);
+                return;
+            }
         }
         if (settings.customPlayerGrownTrees()) {
             SaplingPlan square = findTwoByTwo(block, species);
@@ -502,13 +517,17 @@ final class GiantSaplingListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onVanillaTreeAttempt(StructureGrowEvent event) {
+        if (plugin.masters() != null && plugin.masters().ownsEvent()) return;
         if (firingOwnGrowEvent || plugin.worldTrees() != null && plugin.worldTrees().ownsEvent()) return;
+        if (!CustomTreesPlugin.enabled(plugin, Feature.TREES)
+                || !CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, event.getLocation())) return;
         takeOverVanillaTree(event);
         // Still vanilla's tree after the checks above: it gets the hearts here (after the protection plugins' turn).
         if (!event.isCancelled()) decorateVanillaTree(event, currentSettings());
     }
 
     private void takeOverVanillaTree(StructureGrowEvent event) {
+        if (plugin.masters() != null && !event.isFromBonemeal() && plugin.masters().reserved(event.getLocation().getBlock())) { event.setCancelled(true); return; }
         if (plugin.worldTrees() != null) {
             if (plugin.worldTrees().ownsEvent()) return;
             if (plugin.worldTrees().interceptNatural(event.getLocation().getBlock())) {event.setCancelled(true);return;}
@@ -530,19 +549,25 @@ final class GiantSaplingListener implements Listener {
         ColossalGrid colossal = findColossalGrid(block, species);
         boolean colossalGrowthEnabled = settings.colossalSaplings()
                 && (bonemeal ? settings.bonemealColossalGrowth() : settings.naturalColossalGrowth());
-        if (colossalGrowthEnabled && colossal != null && canFit(colossal, settings)) {
-            event.setCancelled(true);
-            schedule(colossalGrowth(colossal), GrowthMethod.DEFAULT, player, bonemeal, Refund.NONE);
-            return;
+        if (colossalGrowthEnabled && colossal != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, block.getLocation())) return;
+            if (canFit(colossal, settings)) {
+                event.setCancelled(true);
+                schedule(colossalGrowth(colossal), GrowthMethod.DEFAULT, player, bonemeal, Refund.NONE);
+                return;
+            }
         }
 
         GiantGrid grid = findGrid(block, species);
         boolean giantGrowthEnabled = settings.giantSaplings()
                 && (bonemeal ? settings.bonemealGiantGrowth() : settings.naturalGiantGrowth());
-        if (giantGrowthEnabled && grid != null && canFit(grid, settings)) {
-            event.setCancelled(true);
-            schedule(giantGrowth(grid), GrowthMethod.DEFAULT, player, bonemeal, Refund.NONE);
-            return;
+        if (giantGrowthEnabled && grid != null) {
+            if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.GIANT_TREES, block.getLocation())) return;
+            if (canFit(grid, settings)) {
+                event.setCancelled(true);
+                schedule(giantGrowth(grid), GrowthMethod.DEFAULT, player, bonemeal, Refund.NONE);
+                return;
+            }
         }
 
         if (!settings.customPlayerGrownTrees()) {
@@ -690,6 +715,7 @@ final class GiantSaplingListener implements Listener {
             case "MANGROVE" -> large ? TreeType.TALL_MANGROVE : TreeType.MANGROVE;
             case "CHERRY" -> TreeType.CHERRY;
             case "PALE_OAK" -> PaperCompat.treeType("PALE_OAK", TreeType.DARK_OAK);
+            case "POPLAR" -> PaperCompat.treeType("POPLAR", large ? TreeType.BIG_TREE : TreeType.TREE);
             default -> large ? TreeType.BIG_TREE : TreeType.TREE;
         };
     }
@@ -902,6 +928,14 @@ final class GiantSaplingListener implements Listener {
             DebugMessages.mid("[CustomTrees] Tree follow-up failed after placement: " + failure);
         }
         if (plugin.fireGuard() != null) plugin.fireGuard().markAll(committedTreeBlocks);
+        // 1.53.0: a colossal (5x5) tree keeps fire out for as long as it stands
+        if (growth.growthClass() == CoalGrowthCosts.GrowthClass.COLOSSAL && protectedGrowth(method, growth.protectedByDefault()) && plugin.fireRegions() != null) {
+            try {
+                List<Long> base = new ArrayList<>();
+                for (StructurePos s : growth.saplings()) base.add(MasterRegistry.pos(s.x(), s.y(), s.z()));
+                plugin.fireRegions().grown("colossal", world, growth.species().name().toLowerCase(java.util.Locale.ROOT), committedTreeBlocks, base);
+            } catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees] Fire region failed: " + failure); }
+        }
         if (plugin.plantings() != null) for (StructurePos pos : growth.saplings()) {
             if (world.isChunkLoaded(pos.x() >> 4, pos.z() >> 4)
                     && world.getBlockAt(pos.x(), pos.y(), pos.z()).getType() != growth.species().sapling)
@@ -1149,8 +1183,7 @@ final class GiantSaplingListener implements Listener {
         } else if (method == GrowthMethod.COAL) {
             coalTreesGrown.increment();
         }
-        boolean protectLogs = method == GrowthMethod.GLOWSTONE
-                || (method != GrowthMethod.COAL && protectedByDefault);
+        boolean protectLogs = protectedGrowth(method, protectedByDefault);
         List<StructurePos> toLog = new ArrayList<>(access.glowstonePositions());
         if (protectLogs) {
             for (StructurePos position : access.changedPositions()) {
@@ -1163,6 +1196,15 @@ final class GiantSaplingListener implements Listener {
             Bukkit.getScheduler().runTaskLater(plugin, () -> coreProtect.logPlacements(world, toLog),
                     COREPROTECT_LOG_DELAY_TICKS);
         }
+    }
+
+    /**
+     * A protected tree: grown with glowstone, or a formation protected by default (3x3, 5x5) grown without coal. Its trunk
+     * is logged to CoreProtect as a CustomTrees placement and (5x5, 1.53.0) fire does not spread into it; coal builds
+     * without protection.
+     */
+    private static boolean protectedGrowth(GrowthMethod method, boolean protectedByDefault) {
+        return method == GrowthMethod.GLOWSTONE || method != GrowthMethod.COAL && protectedByDefault;
     }
 
     private void playGrowthEffects(World world, double x, int y, double z, int particles, float pitch) {

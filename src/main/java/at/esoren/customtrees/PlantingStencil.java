@@ -52,6 +52,7 @@ final class PlantingStencil {
         }
 
         boolean accepts(Material material) {
+            if (!hedge && size == 25 && (material == Material.AZALEA || material == Material.FLOWERING_AZALEA)) return true; // master azalea
             return hedge ? TreeSpecies.fromSapling(material) != null : plantable(material);
         }
 

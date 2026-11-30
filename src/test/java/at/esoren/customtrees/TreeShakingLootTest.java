@@ -42,7 +42,8 @@ class TreeShakingLootTest {
 
     @Test void everySpeciesHasAnOwnTable() {
         Map<String, LootTable> tables = TreeShaking.lootTables();
-        assertEquals(Species.values().length, tables.size());
+        // species whose blocks this API lacks (poplar before 26.3) have no table
+        assertEquals(java.util.Arrays.stream(Species.values()).filter(s -> s.sapling != null).count(), tables.size());
         assertTrue(tables.containsKey("customtrees:shaking/oak"));
         assertTrue(tables.containsKey("customtrees:shaking/pale_oak"));
         LootTable oak = tables.get("customtrees:shaking/oak");

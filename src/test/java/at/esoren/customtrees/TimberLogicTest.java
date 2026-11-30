@@ -196,23 +196,8 @@ class TimberLogicTest {
         assertEquals(40, TimberMath.fallTicks(90, 40));
         assertTrue(TimberMath.fallTicks(30, 40) < 40);
         assertEquals(0, TimberMath.angleAt(0, 40, 90), 1e-9);
-        assertEquals(22.5, TimberMath.angleAt(20, 40, 90), 1e-9);
+        assertEquals(90 * Math.pow(0.5, TimberMath.CURVE), TimberMath.angleAt(20, 40, 90), 1e-9);
         assertEquals(90, TimberMath.angleAt(40, 40, 90), 1e-9);
-    }
-
-    @Test void proxyKeepsSmallTreesAndMergesHugeOnes() {
-        List<int[]> blocks = new ArrayList<>();
-        for (int y = 0; y < 5; y++) blocks.add(new int[] {0, y, 0, 0});
-        assertEquals(5, TimberMath.proxy(blocks, 400).size());
-        List<int[]> huge = new ArrayList<>();
-        for (int x = 0; x < 40; x++) for (int y = 0; y < 40; y++) for (int z = 0; z < 10; z++) huge.add(new int[] {x, y, z, 1});
-        huge.add(new int[] {0, 0, 0, 0});
-        List<TimberMath.Voxel> voxels = TimberMath.proxy(huge, 400);
-        assertTrue(voxels.size() <= 400, "voxels " + voxels.size());
-        assertTrue(voxels.getFirst().size() > 1);
-        // The cube at the origin shows the log (priority 0), not a leaf.
-        TimberMath.Voxel origin = voxels.stream().filter(v -> v.x() == 0 && v.y() == 0 && v.z() == 0).findFirst().orElseThrow();
-        assertEquals(0, huge.get(origin.source())[3]);
     }
 
     // ---- drops and durability ----
@@ -251,12 +236,12 @@ class TimberLogicTest {
     @Test void concurrencyCaps() {
         TimberGuards.Limits limits = new TimberGuards.Limits();
         UUID world = UUID.randomUUID(), a = UUID.randomUUID(), b = UUID.randomUUID(), c = UUID.randomUUID();
-        assertTrue(limits.tryAcquire(world, a, 2, 1));
-        assertFalse(limits.tryAcquire(world, a, 2, 1), "per player");
-        assertTrue(limits.tryAcquire(world, b, 2, 1));
-        assertFalse(limits.tryAcquire(world, c, 2, 1), "per world");
+        assertTrue(limits.tryAcquire(world, a, 2, 1, 32));
+        assertFalse(limits.tryAcquire(world, a, 2, 1, 32), "per player");
+        assertTrue(limits.tryAcquire(world, b, 2, 1, 32));
+        assertFalse(limits.tryAcquire(world, c, 2, 1, 32), "per world");
         limits.release(world, a);
-        assertTrue(limits.tryAcquire(world, c, 2, 1));
+        assertTrue(limits.tryAcquire(world, c, 2, 1, 32));
         assertEquals(2, limits.active());
     }
 

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.esoren"
-version = "1.49.0-26.2"
+version = "1.54.0-26.2"
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
 
@@ -42,6 +42,8 @@ tasks.processResources {
 
 tasks.test {
     useJUnitPlatform()
+    // master trees (1.53.0): a 750,000-block plan holds a voxel grid of up to about 80 MB while it is generated
+    maxHeapSize = "2g"
 }
 
 val paper1206Libraries = file(providers.gradleProperty("paper1206Libraries")
@@ -76,7 +78,10 @@ val test1206 by tasks.registering(Test::class) {
         includeTestsMatching("*HerbariumPanelTest")
         includeTestsMatching("*PlantingPanelTest")
         includeTestsMatching("*TreesPanelsTest")
+        includeTestsMatching("*MasterPanelTest")
+        includeTestsMatching("*MasterRecipesTest")
     }
+    maxHeapSize = "2g"
 }
 tasks.check { dependsOn(test1206) }
 

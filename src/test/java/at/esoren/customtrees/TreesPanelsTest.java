@@ -56,6 +56,26 @@ class TreesPanelsTest {
         verify(planting, never()).disarm(viewer);
     }
 
+    @Test void givenSaplingButtons_whenPermissionChanges_thenTheCommandCodeRunsOnlyWithTheCommandPermission() {
+        var actions = TreesPanels.plantingActions(plugin);
+        when(planting.saplingChoice(viewer)).thenReturn(PlantingHelper.SaplingChoice.DEFAULT);
+        when(planting.breedUsable(viewer)).thenReturn(true);
+        assertTrue(actions.chooseForm(viewer, GrowthSapling.CrownForm.FOREST).success());
+        verify(planting).saplingChoice(viewer, PlantingHelper.SaplingChoice.DEFAULT.withForm(GrowthSapling.CrownForm.FOREST));
+        assertTrue(actions.makeSapling(viewer).success());
+        assertTrue(actions.breed(viewer).success());
+        verify(planting).makeSapling(viewer);
+        verify(planting).breed(viewer);
+        when(viewer.hasPermission("customtrees.grow")).thenReturn(false);
+        assertFalse(actions.chooseSize(viewer, GrowthSapling.GrowthClass.GIANT).success());
+        assertFalse(actions.makeSapling(viewer).success());
+        when(planting.breedUsable(viewer)).thenReturn(false);
+        assertFalse(actions.breed(viewer).success());
+        verify(planting, times(1)).makeSapling(viewer);
+        verify(planting, times(1)).breed(viewer);
+        verify(planting, times(1)).saplingChoice(eq(viewer), any(PlantingHelper.SaplingChoice.class));
+    }
+
     @Test void givenDelayedHandover_whenPermissionIsRevokedOrPlayerDisconnects_thenNoServiceRuns() {
         var actions = TreesPanels.herbariumActions(plugin);
         actions.suggest(viewer, "oak");

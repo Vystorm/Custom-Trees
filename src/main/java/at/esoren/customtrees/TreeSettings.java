@@ -191,6 +191,11 @@ record TreeSettings(
         }
     }
 
+    /** The world is in the enabled worlds (or none are listed), whatever its environment (Nether fungi, 1.52.0). */
+    boolean enablesWorld(String worldName) {
+        return enabledWorlds.isEmpty() || enabledWorlds.contains(worldName.toLowerCase(Locale.ROOT));
+    }
+
     boolean enables(String worldName, World.Environment environment) {
         return environment == World.Environment.NORMAL
                 && (enabledWorlds.isEmpty() || enabledWorlds.contains(worldName.toLowerCase(Locale.ROOT)));

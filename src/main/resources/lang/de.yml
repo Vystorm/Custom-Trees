@@ -1,8 +1,27 @@
 # CustomTrees – deutsche Texte. Fehlende Schlüssel fallen auf en.yml zurück.
 # MiniMessage-Formatierung (<red>, <gold>, …); &c-Codes funktionieren auch. {name} sind Platzhalter.
 
+area-flag:
+  timber: "Baumfällung"
+  timber-desc: "Bei einem Verbot fällt nur der abgebaute Stammblock."
+  tree-growth: "Eigenes Baumwachstum"
+  tree-growth-desc: "Bei einem Verbot wachsen Bäume nach den Regeln des Grundspiels."
+  giant-trees: "Riesenbäume"
+  giant-trees-desc: "Bei einem Verbot wachsen aus 3x3- und 5x5-Setzlingsflächen keine Riesenbäume."
+  tree-generation: "Baumgenerierung"
+  tree-generation-desc: "Bei einem Verbot bleiben die Bäume des Weltgenerators in neuen Chunks erhalten und CustomTrees fügt keinen Bodenbewuchs hinzu."
+  tree-regrowth: "Wiederbewaldung"
+  tree-regrowth-desc: "Bei einem Verbot wachsen gefällte Bäume nicht von selbst nach."
+  tree-shaking: "Bäume schütteln"
+  tree-shaking-desc: "Bei einem Verbot können Spieler keine Gegenstände aus Bäumen schütteln."
+  fruit-trees: "Obstbäume"
+  fruit-trees-desc: "Bei einem Verbot können Spieler keine Obstsetzlinge markieren und kein Obst aus dem Laub ernten."
+  tree-garden: "Baumpflege"
+  tree-garden-desc: "Bei einem Verbot können Spieler keine Bäume beschneiden, keine Pflanzhilfe verwenden und keine Setzlingsvorschau anzeigen."
+
 compat:
   missing-pale-oak: "Blasseichen und ihre Dekoration sind auf diesem Server nicht verfügbar; das Herbarium berücksichtigt nur verfügbare Arten."
+  missing-poplar: "Dieser Server hat Pappeln (Minecraft 26.3), aber Vystorm Core ist älter als 0.74.0: Pappeln gibt es erst nach einem Core-Update."
 
 growth:
   not-allowed: "<red>CustomTrees: Der Baum darf hier nicht wachsen."
@@ -55,6 +74,7 @@ growth-sapling:
     mangrove: "Mangrove"
     cherry: "Kirsche"
     pale_oak: "Blasse Eiche"
+    poplar: "Pappel"
   crown:
     random: "Zufällig"
     open_grown: "Freistehend"
@@ -160,7 +180,7 @@ settings:
     description: "Ersetzt Bäume der Weltgeneration (nur neue Chunks)"
   replacement-chance:
     label: "Ersetzungschance"
-    description: "Anteil generierter Bäume, die ersetzt werden (0 = keiner, 1 = alle)"
+    description: "Anteil der Bäume, die die Waldmischung nicht als Vanilla behält, die ersetzt werden (1 = alle)"
   generated-tree-scan-depth:
     label: "Scan-Tiefe"
     description: "Wie viele Blöcke unter der Oberfläche nach generierten Bäumen gesucht wird"
@@ -374,6 +394,7 @@ web:
       mangrove: "Mangrove"
       cherry: "Kirsche"
       pale_oak: "Blasse Eiche"
+      poplar: "Pappel"
     variants: "Varianten"
     variant:
       open-grown: "freistehend"
@@ -578,6 +599,7 @@ herbarium:
     explicit: "<gray>Pflanze {count} Pflanzen in einem {width}x{width}-Quadrat auf gleicher Höhe und rechtsklicke eine mit Knochenmehl in der Haupthand."
     hedge: "<gray>Pflanze vier gleiche Setzlinge in einer geraden Reihe (kein Quadrat) und benutze Knochenmehl an einem."
     luminous: "<gray>Pflanze einen Setzling und rechtsklicke ihn mit Leuchtsteinstaub. Der Server kann dafür XP verlangen."
+    azalea: "<gray>Setze einen Azaleen- oder blühenden Azaleenbusch und dünge ihn mit Knochenmehl (ein blühender Busch trägt mehr Blüten)."
   menu-title: "Herbarium"
   menu-description: "Jede Baum- und Pilzform, die du gezogen hast, mit deinem Förster-Rang"
   title: "Herbarium von {player}"
@@ -620,6 +642,8 @@ herbarium:
     mangrove: "Mangrove"
     cherry: "Kirschbaum"
     pale_oak: "Blasseiche"
+    azalea: "Azaleenbaum"
+    poplar: "Pappel"
     red_mushroom: "Roter Pilz"
     brown_mushroom: "Brauner Pilz"
     crimson_fungus: "Karmesinpilz"
@@ -678,6 +702,15 @@ planting:
   done: "<green>Pflanzhilfe: {size}×{size}-Quadrat gepflanzt ({count} gesetzt). Gib einem davon Knochenmehl."
   disabled: "<red>Die Pflanzhilfe ist auf diesem Server ausgeschaltet."
   usage: "<gray>Verwendung: /customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  sapling-tab: "Setzling"
+  sapling-title: "Setzlingsprofil"
+  sapling-how: "Halte einen normalen Setzling in der Haupthand, wähle Kronenform und Wuchsgröße und drücke Profil setzen. Pflanze ihn im passenden Quadrat."
+  sapling-form: "Kronenform"
+  sapling-size: "Wuchsgröße"
+  sapling-make: "Profil setzen"
+  breed: "Kreuzen"
+  breed-how: "Halte je einen Profilsetzling derselben Art in jeder Hand. Beide werden für einen neuen Setzling verbraucht."
+  choice-hint: "<gray>Klick: weiter, Rechtsklick: zurück"
 planting-helper:
   max-hedge-length:
     label: "Maximale Heckenlänge"
@@ -696,7 +729,9 @@ planting-helper:
     description: "Eine unbenutzte Pflanzhilfe schaltet sich nach dieser Zeit selbst aus."
 timber:
   progress: "<gray>Stamm <white>{chopped}/{required}</white> angeschlagen"
-  busy: "<gray>Gerade fallen zu viele Bäume; nur dieser Stamm ist abgebaut."
+  busy: "<gray>Gerade fallen viele Bäume, darum kommt dieser gerade herunter."
+  busy-player: "<gray>Mehrere deiner Bäume fallen noch, darum kommt dieser gerade herunter."
+  too-big-to-fall: "<gray>Dieser Baum ist sehr groß, darum kommt er gerade herunter."
   too-large: "<gray>Dieser Baum ist zu groß oder reicht in ungeladenes Land; nur der Stamm ist abgebaut."
   protected: "<red>Ein Teil dieses Baums ist geschützt; er bleibt stehen."
   tool-spared: "<gold>Deine Axt würde zerbrechen; nur dieser Stamm ist abgebaut."
@@ -704,6 +739,10 @@ timber:
     title: "Baumfällen"
     description: "Ganze Bäume mit der Axt fällen"
     locked: "Das legt der Server für alle fest."
+    locked-chat: "<gray>Das Baumfällen legt der Server für alle fest."
+    now: "<gray>Baumfällen für dich: <white>{state}</white>. Ändern mit /customtrees timber on|off|fall|drop|server oder in /vsettings."
+    state-off: "aus (nur der abgebaute Stamm bricht)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
     mode-server: "Server-Vorgabe"
     mode-drop: "Gerade nach unten"
     mode-fall: "Baumfall"
@@ -806,10 +845,19 @@ timber:
   fall:
     max-displays:
       label: "Max. Anzeigen pro Baum"
-      description: "Anzeige-Entities eines fallenden Baums; größere Bäume werden mit zusammengefassten Würfeln gezeigt."
+      description: "Anzeige-Entities eines fallenden Baums. Verdeckte innere Blöcke bekommen keine; darüber werden volle 2x2x2-Würfel zu einem größeren Block, dann fallen Ranken und einige Blätter aus der Animation weg."
     fall-ticks:
       label: "Falldauer (Ticks)"
       description: "Dauer eines vollen Falls in Ticks (20 = 1 Sekunde)."
+    duration-ticks:
+      label: "Falldauer (Ticks)"
+      description: "Dauer eines vollen Falls eines 12 Blöcke hohen Baums in Ticks (20 = 1 Sekunde). Höhere Bäume fallen langsamer, kleinere etwas schneller (0,8- bis 1,4-fach)."
+    max-tree-blocks:
+      label: "Max. Blöcke für Fall"
+      description: "Bäume mit mehr Blöcken kommen gerade herunter statt zu fallen; 0 = keine Grenze."
+    view-distance:
+      label: "Sichtweite des Falls"
+      description: "Nur Spieler bis zu so vielen Blöcken vom Stumpf bekommen den fallenden Baum zu sehen; 0 = Reichweite des Servers."
   performance:
     blocks-per-tick:
       label: "Blöcke pro Tick"
@@ -817,12 +865,24 @@ timber:
     checks-per-tick:
       label: "Prüfungen pro Tick"
       description: "Schutzprüfungen (Abbau-Events) pro Tick, geteilt durch alle fallenden Bäume."
+    displays-per-tick:
+      label: "Anzeigen pro Tick"
+      description: "Anzeige-Entities, die pro Tick erscheinen, geteilt von allen fallenden Bäumen; ein großer Baum erscheint über einige Ticks."
+    max-ms-per-tick:
+      label: "Max. ms pro Tick"
+      description: "Zeit auf dem Server-Thread, die die Baumfällung pro Tick nutzen darf; der Rest wartet auf den nächsten Tick."
     falls-per-world:
       label: "Fälle pro Welt"
       description: "Gleichzeitig fallende Bäume in einer Welt."
     falls-per-player:
       label: "Fälle pro Spieler"
       description: "Gleichzeitig fallende Bäume eines Spielers."
+    max-falling-trees-per-player:
+      label: "Animierte Fälle je Spieler"
+      description: "Animierte Fälle, die ein Spieler gleichzeitig haben kann, in Baum-Einheiten (normaler Baum 1, großer Baum 1 je 100 Anzeigen). Sein nächster Baum wird nicht verweigert: er kommt ohne Animation gerade herunter."
+    max-falling-trees-total:
+      label: "Animierte Fälle gesamt"
+      description: "Sicherheitsnetz für den ganzen Server gegen Lag, in Baum-Einheiten: animierte Fälle aller Spieler zusammen. Normalerweise entscheidet das Limit pro Spieler; weitere Bäume kommen gerade herunter."
   other-timber-plugins:
     label: "Andere Timber-Plugins"
     description: "pause = eigenes Baumfällen aus, solange SmoothTimber oder ein anderes Timber-Plugin installiert ist; run-both = beide laufen."
@@ -881,6 +941,12 @@ commands:
         description: "Eine fehlende Herbarium-Form mit Pflanzanleitung vorschlagen"
         args:
           plant: PFLANZE
+      timber:
+        name: timber
+        aliases: []
+        description: "Dein eigenes Baumfällen: an, aus, Baumfall, gerade herunter oder Server-Standard"
+        args:
+          choice: "on|off|fall|drop|server"
       status:
         name: status
         aliases: []
@@ -889,12 +955,31 @@ commands:
         name: neuladen
         aliases: []
         description: "Konfiguration und Sprachdateien neu laden"
+      repair:
+        name: reparieren
+        aliases: []
+        description: "Schwebenden Schnee, Schnee in Stämmen und übrig gebliebene Fall-Anzeigen finden und entfernen (geladene Chunks)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Meisterbäume: das Menü, den Baum entfernen, an dem du stehst, oder alle auflisten"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
     values:
+      remove: remove
+      list: list
+      confirm: confirm
       status: status
       guide: ratgeber
       species: arten
       admin: admin
       top: bestenliste
+      loaded: loaded
+      apply: apply
 
 # Free feature release: breeding
 breeding:
@@ -915,6 +1000,9 @@ fruit:
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 switch-names:
+  forest-mix: "Waldmischung (Vanilla-Bäume bleiben)"
+  ground-cover: "Bodendecker (Büsche)"
+  ground-hedges: "Bodendecker: Hecken"
   trees: "CustomTrees"
   custom-growth: "Eigene Bäume aus Setzlingen"
   shrubs-hedges: "Sträucher und Hecken"
@@ -934,8 +1022,10 @@ switch-names:
   jungle-cocoa: "Kakao an Tropenbäumen"
   fire-trunks: "Feuerfeste Stämme"
   fire-crowns: "Feuerfeste Kronen"
+  big-tree-fire: "Feuerfeste große Bäume"
   biome-profiles: "Biomprofile"
   world-trees: "Weltenbäume und Riesenpilze"
+  master-trees: "Meisterbäume"
   shaking: "Bäume schütteln"
   golden-apples: "Goldäpfel beim Schütteln"
   herbarium: "Herbarium"
@@ -953,6 +1043,9 @@ switch-names:
   rankings: "Ranglisten"
   tutorial: "Tutorial"
 switches:
+  forest-mix: "Neue Chunks behalten pro Biom einen Teil der Bäume des Weltgenerators; ersetzte Bäume stehen verteilt"
+  ground-cover: "Büsche, Laubhaufen, Hecken, Beeren und tote Büsche auf dem Boden neuer Chunks, je nach Biom"
+  ground-hedges: "Kurze, unregelmäßige Laubhecken im Bodendecker"
   trees: "Das ganze Plugin: eigenes Wachstum, Fällen, Schütteln, Obst und Herbarium"
   custom-growth: "Eigene Bäume aus einzelnen und 2x2-Setzlingen"
   shrubs-hedges: "Büsche und Hecken aus verbundenen Setzlingen"
@@ -972,8 +1065,10 @@ switches:
   jungle-cocoa: "Kakaobohnen an den Stämmen von Tropenbäumen"
   fire-trunks: "Neue Stämme sind vor Feuer sicher"
   fire-crowns: "Neue Kronen sind vor Feuer sicher"
+  big-tree-fire: "Feuer breitet sich nicht in 5x5-, 10x10- und Meisterbäume aus"
   biome-profiles: "Biomprofile aus dem Abschnitt biome-profiles"
   world-trees: "Weltbäume und große Pilze aus 10x10-Flächen"
+  master-trees: "Meisterbäume aus 25x25-Quadraten (nur Admins)"
   shaking: "Bäume schütteln für Stöcke, Setzlinge und Obst"
   golden-apples: "Geschüttelte Eichen können einen goldenen Apfel geben"
   herbarium: "Herbarium mit Rängen und Pflanzaufgaben"
@@ -1012,3 +1107,257 @@ rankings:
   giants:
     label: "Gewachsene Riesenbäume"
     description: "Riesenbäume (3x3), Kolossbäume (5x5) und Weltenbäume (10x10), die ein Spieler wachsen ließ"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Nutzung: /customtrees reparieren [radius|loaded] [apply] – ohne apply wird nur gezählt. Radius 1 bis 1024 um dich (Standard 64); loaded = alle geladenen Chunks (Konsole)."
+  console: "<gray>In der Konsole: /customtrees reparieren loaded [apply]"
+  busy: "<red>Eine Reparatur läuft schon; warte auf ihr Ergebnis."
+  started: "<gray>Prüfe {chunks} geladene Chunks..."
+  result: "<gold>Gefunden: {floating} Schneeschichten in der Luft, {gaps} Schneeschichten in Baumstämmen, {displays} übrig gebliebene Fall-Anzeigen ({chunks} Chunks geprüft)."
+  dry: "<gray>Es wurde nichts geändert. Hänge apply an denselben Befehl an, um das zu reparieren."
+  done: "<green>Repariert: {floating} schwebende Schneeschichten entfernt, {gaps} Stammlücken mit Holz gefüllt, {displays} Fall-Anzeigen entfernt. Verlorene Blätter wachsen nicht nach."
+
+forest-mix:
+  enabled:
+    label: "Waldmischung"
+    description: "Ein Teil der Bäume des Weltgenerators bleibt in neuen Chunks erhalten, je Biomgruppe."
+  natural-forms:
+    label: "Wilde Formen aus forms.yml"
+    description: "Ersetzte Bäume aller neun Arten werden nach den wilden Formen aus forms.yml gebaut (2 bis 3 Varianten je Art). Aus: die Setzlingsformen."
+  vanilla-percent:
+    label: "Andere Biome: Vanilla-Bäume behalten (%)"
+    description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+  min-spacing:
+    label: "Andere Biome: Abstand ersetzter Bäume"
+    description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Dschungel: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Dschungel: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Bambusdschungel: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Bambusdschungel: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Taiga: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Urtaiga: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Urtaiga: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    forest:
+      vanilla-percent:
+        label: "Wald: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Wald: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Birkenwald: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Birkenwald: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Dunkler Wald: Vanilla-Bäume behalten (%)"
+        description: "Anteil der Bäume des Weltgenerators, die hier unverändert bleiben. 0 = alle ersetzt, 100 = keiner ersetzt."
+      min-spacing:
+        label: "Dunkler Wald: Abstand ersetzter Bäume"
+        description: "Zwei ersetzte Bäume stehen nie näher als so viele Blöcke (0 = aus); ein Baum dazwischen bleibt Vanilla."
+ground-cover:
+  enabled:
+    label: "Bodendecker"
+    description: "Büsche, Laubhaufen, Hecken, Beeren und tote Büsche auf dem Boden neuer Chunks."
+  hedges:
+    label: "Bodendecker: Hecken"
+    description: "Kurze, unregelmäßige Reihen aus Laub, dichter an Waldrändern und Lichtungen."
+  density-percent:
+    label: "Bodendecker: Dichte (%)"
+    description: "Alle Dichten des Bodendeckers in Prozent: 0 = keine, 100 = wie je Biomgruppe angegeben, bis 400."
+
+# Master trees (1.53.0)
+master:
+  invalid-setting: "<red>master-trees.{setting} muss eine ganze Zahl von {min} bis {max} sein."
+  square-found: "<green>Quadrat für einen Meisterbaum gefunden: {species} bei {x} {y} {z}. Wähle die Runen im Menü und lass ihn wachsen."
+  preview: "{species} - Runen: {runes} - Ringe: {rings} - Adern: {veins} - erste Rune nach {face} - etwa {blocks} Blöcke, etwa {seconds} s"
+  no-square-short: "noch kein Quadrat"
+  state-on: "an"
+  state-off: "aus"
+  ring-style:
+    rough: "rau gebranntes Band"
+    plain: "schlichtes Band"
+    zigzag: "Zickzackband"
+  face:
+    east: "Osten"
+    south: "Süden"
+    west: "Westen"
+    north: "Norden"
+  no-square: "<red>Hier ist kein vollständiges 25x25-Quadrat aus einer Meisterbaum-Pflanze. Pflanze eines (Pflanzhilfe 25x25) und stell dich darauf oder klick es mit Knochenmehl an."
+  busy: "<red>Gerade wächst schon ein Meisterbaum oder wird entfernt. Versuch es, wenn er fertig ist."
+  refused-soil: "<red>Jede Pflanze des Quadrats braucht passenden Boden darunter (Erde, Gras, Moos, Schlamm, Myzel; Nezel für Pilze)."
+  planning: "<gray>Plane den {species}..."
+  refused-low: "<red>Zu wenig Platz: {height} Blöcke bis zur Bauhöhe, ein Meisterbaum braucht mindestens {needed}."
+  refused-wide: "<red>Die Krone würde {radius} Blöcke weit reichen, mehr als master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>Die Krone ({crown} Blöcke) kann die Wurzeln ({roots} Blöcke) hier nicht um ein Drittel überragen; der Baum wächst nicht."
+  refused-blocks: "<red>Der Baum hätte {blocks} Blöcke, mehr als master-trees.max-blocks ({max})."
+  refused-error: "<red>Der Meisterbaum konnte nicht geplant werden: {error}"
+  refused-border: "<red>Der Baum würde über die Weltgrenze hinausreichen."
+  refused-region: "<red>Der Baum würde in die geschützte Region {region} wachsen. Es wurde nichts gesetzt."
+  refused-event: "<red>Ein anderes Plugin erlaubt auf diesem Quadrat keinen Baum."
+  growing: "<green>Der {species} wächst: {blocks} Blöcke, etwa {seconds} s. Runen und Schmuck stehen jetzt fest."
+  remove-none: "<red>Hier steht kein Meisterbaum. Stell dich an oder unter den Baum, den du entfernen willst."
+  remove-confirm: "<yellow>Den {species} bei {x} {z} ({blocks} Blöcke) entfernen und zurücksetzen, was er ersetzt hat? Das lässt sich nicht rückgängig machen."
+  remove-button: "[Entfernen]"
+  remove-button-hint: "Klicken, um den Meisterbaum zu entfernen"
+  world-missing: "<red>Die Welt {world} ist nicht geladen."
+  removing: "<gray>Entferne den {species}..."
+  removed: "<green>Der {species} ist weg: {blocks} Blöcke entfernt; {kept} seit dem Wachsen veränderte Blöcke blieben, wie sie sind."
+  grown: "<green>Der {species} ist gewachsen: {blocks} Blöcke in {seconds} s ({skipped} ausgelassen, weil etwas im Weg war)."
+  list-empty: "<gray>Auf diesem Server gibt es keine Meisterbäume."
+  list-line: "<gray>{id}: {species} in {world} bei {x} {y} {z}, {status}, {blocks} Blöcke"
+  status:
+    growing: "wächst"
+    grown: "gewachsen"
+    removing: "wird entfernt"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Meisterbaum"
+  menu-description: "Ein 25x25-Quadrat wächst bis zur Bauhöhe, mit Runen, die du jetzt wählst"
+  tab: "Meisterbaum"
+  menu-no-square: "Kein Quadrat gewählt. Pflanze ein 25x25-Quadrat aus einer Pflanze und klick es mit Knochenmehl an oder drück \"Quadrat suchen\", während du darauf stehst."
+  menu-square: "Quadrat: {species} bei {where}"
+  menu-find: "Quadrat suchen"
+  menu-find-hint: "Sucht ein vollständiges 25x25-Quadrat unter dir oder wo du hinschaust"
+  menu-arm: "25x25 pflanzen"
+  menu-arm-hint: "Die nächste Pflanze, die du setzt, füllt ein 25x25-Quadrat (625 Pflanzen)"
+  menu-runes: "Runen"
+  menu-runes-chosen: "Gewählt (eine je Stammseite, die erste schaut zu dir): {runes}"
+  menu-default-rune: "Zurück zur Rune der Art ({rune})"
+  menu-look: "Aussehen"
+  menu-rings: "Ringe"
+  menu-rings-hint: "Gebrannte Bänder über und unter den Runen (bei zwei oder mehr Runen von selbst an)"
+  menu-ring-style: "Ringart"
+  menu-veins: "Adern"
+  menu-veins-hint: "Leuchtende Nähte von den Wurzeln hinauf in die Rune"
+  menu-facing: "Erste Rune schaut nach"
+  facing:
+    player: "zu mir"
+    north: "Norden"
+    east: "Osten"
+    south: "Süden"
+    west: "Westen"
+  menu-grow: "Wachsen lassen"
+  menu-busy: "Ein Meisterbaum ist in Arbeit"
+  grow-confirm-title: "Meisterbaum wachsen lassen?"
+  grow-confirm: "Runen und Schmuck lassen sich nach dem Wachsen nicht mehr ändern."
+  chest-rune-chosen: "Gewählt, Platz {n}. Klicken zum Entfernen."
+  chest-rune-pick: "Klicken zum Hinzufügen (bis zu vier)."
+  chest-grow-twice: "Zweimal klicken zum Wachsen."
+  chest-grow-again: "Nochmal klicken, dann wächst er."
+  herbarium-entry: "<green>Meisterbaum in deinem Herbarium: {species}"
+  herbarium-line: "Gewachsene Meisterbäume: {species}"
+  species:
+    oak: "Königseiche (Eiche)"
+    spruce: "Kandelaber-Mammut (Fichte)"
+    birch: "Weißer Hain (Birke)"
+    jungle: "Würgerturm (Tropenbaum)"
+    acacia: "Himmelstafel (Akazie)"
+    dark_oak: "Festung (Schwarzeiche)"
+    mangrove: "Wandelnder Riese (Mangrove)"
+    cherry: "Trauerschleier (Kirsche)"
+    pale_oak: "Hohler Wächter (Blasseiche)"
+    poplar: "Fackelbündel (Pappel)"
+    azalea: "Üppiger Riese (Azalee)"
+    red_mushroom: "Getupfte Pagode (roter Pilz)"
+    brown_mushroom: "Etagerenständer (brauner Pilz)"
+    crimson_fungus: "Brennender Riese (Karmesinpilz)"
+    warped_fungus: "Wendeltreppe (Wirrpilz)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "Vieh, Reichtum"
+    uruz:
+      name: "Uruz"
+      meaning: "Auerochse, Kraft"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "Riese, Dorn"
+    ansuz:
+      name: "Ansuz"
+      meaning: "der Gott, das Wort"
+    raidho:
+      name: "Raidho"
+      meaning: "Ritt, Reise"
+    kaunan:
+      name: "Kaunan"
+      meaning: "Fackel"
+    gebo:
+      name: "Gebo"
+      meaning: "Gabe"
+    wunjo:
+      name: "Wunjo"
+      meaning: "Freude"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "Hagel"
+    naudiz:
+      name: "Naudiz"
+      meaning: "Not"
+    isaz:
+      name: "Isaz"
+      meaning: "Eis"
+    jera:
+      name: "Jera"
+      meaning: "Jahr, Ernte"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "Eibe"
+    perthro:
+      name: "Perthro"
+      meaning: "Losbecher, Schicksal"
+    algiz:
+      name: "Algiz"
+      meaning: "Elch, Schutz"
+    sowilo:
+      name: "Sowilo"
+      meaning: "Sonne"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "der Gott Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "Birke"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "Pferd"
+    mannaz:
+      name: "Mannaz"
+      meaning: "Mensch"
+    laguz:
+      name: "Laguz"
+      meaning: "See, Wasser"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, Same"
+    dagaz:
+      name: "Dagaz"
+      meaning: "Tag"
+    othala:
+      name: "Othala"
+      meaning: "Erbe, Heimat"

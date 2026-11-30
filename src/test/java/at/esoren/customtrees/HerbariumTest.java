@@ -16,13 +16,13 @@ class HerbariumTest {
     private static final UUID BOB = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
     @Test void everyPlantHasItsFormsAndTheTotalAddsUp() {
-        assertEquals(9 * 7 + 4 * 5, Herbarium.TOTAL);
+        assertEquals(9 * 7 + 1 + 4 * 5, Herbarium.TOTAL); // nine trees, the azalea tree (single form), four fungi
         assertEquals(Herbarium.TOTAL, Herbarium.ENTRIES.stream().distinct().count());
         assertEquals("oak:giant", Herbarium.entry(Plant.OAK, Stage.GIANT));
         assertEquals("warped_fungus:10x10", Herbarium.entry(Plant.WARPED_FUNGUS, Stage.FUNGUS_10));
         assertEquals(Plant.MANGROVE, Plant.of(Material.MANGROVE_PROPAGULE));
         assertEquals(Plant.CRIMSON_FUNGUS, Plant.of(Material.CRIMSON_FUNGUS));
-        assertNull(Plant.of(Material.AZALEA));
+        assertEquals(Plant.AZALEA, Plant.of(Material.AZALEA));
         assertTrue(Plant.BROWN_MUSHROOM.fungus());
         assertFalse(Plant.PALE_OAK.fungus());
     }
@@ -116,7 +116,7 @@ class HerbariumTest {
         var options = Herbarium.Options.read(config);
         assertEquals(List.of("give {player} bone_meal 16"), options.rankCommands().get(Rank.FORESTER));
         assertEquals(1, options.rankCommands().size());
-        assertEquals("CustomTrees herbarium: enabled=true, forms=83, collectors=4, all-forms=1, announce-ranks=true, rank-commands=1",
+        assertEquals("CustomTrees herbarium: enabled=true, forms=84, collectors=4, all-forms=1, announce-ranks=true, rank-commands=1",
                 HerbariumFeature.statusLine(options, 4, 1));
     }
 

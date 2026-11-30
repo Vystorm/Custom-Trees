@@ -37,11 +37,16 @@ final class TreeShaking {
         ACACIA(Material.ACACIA_LEAVES, Material.ACACIA_SAPLING, new Loot(Material.STICK, 10)),
         CHERRY(Material.CHERRY_LEAVES, Material.CHERRY_SAPLING, new Loot(Material.PINK_PETALS, 45)),
         MANGROVE(Material.MANGROVE_LEAVES, Material.MANGROVE_PROPAGULE, new Loot(Material.MANGROVE_PROPAGULE, 20)),
-        PALE_OAK(PaperCompat.material("PALE_OAK_LEAVES"), PaperCompat.material("PALE_OAK_SAPLING"), new Loot(PaperCompat.material("PALE_HANGING_MOSS"), 30));
+        PALE_OAK(PaperCompat.material("PALE_OAK_LEAVES"), PaperCompat.material("PALE_OAK_SAPLING"), new Loot(PaperCompat.material("PALE_HANGING_MOSS"), 30)),
+        // Minecraft 26.3: three leaf colours, all of them count as the crown
+        POPLAR(PaperCompat.material("ORANGE_POPLAR_LEAVES"), PaperCompat.material("POPLAR_SAPLING"), new Loot(Material.STICK, 15));
 
         final Material leaves, sapling;
         final Loot special;
         Species(Material leaves, Material sapling, Loot special) { this.leaves = leaves; this.sapling = sapling; this.special = special; }
+
+        /** Leaves of this species' crown (poplar: every colour). */
+        boolean leaf(Material material) { return material != null && (material == leaves || (this == POPLAR && Poplar.leaves(material))); }
 
         /** Loot table of one roll: species item, sticks, sapling, a little nothing, and a rare golden apple for apple trees. */
         List<Loot> table() { return table(true); }
@@ -182,6 +187,7 @@ final class TreeShaking {
         if (species == null) return;
         long now = System.currentTimeMillis();
         if (now < playerPause.getOrDefault(player.getUniqueId(), 0L)) return;
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_SHAKING, player, event.getClickedBlock().getLocation())) return;
         playerPause.put(player.getUniqueId(), now + 1000);
         Block base = trunkBase(event.getClickedBlock());
         String key = base.getWorld().getUID() + ":" + base.getX() + "," + base.getY() + "," + base.getZ();
@@ -190,7 +196,7 @@ final class TreeShaking {
             plugin.actionBar(player, "shaking.resting", "minutes", Math.max(1, (ready - now + 59_999) / 60_000));
             return;
         }
-        List<Block> leaves = crown(event.getClickedBlock(), species.leaves);
+        List<Block> leaves = crown(event.getClickedBlock(), species);
         if (leaves.size() < options.minLeaves()) { plugin.actionBar(player, "shaking.no-crown"); return; }
         rested.put(key, now + options.cooldownMillis());
         if (rested.size() > 4096) rested.values().removeIf(time -> time < now);
@@ -233,7 +239,7 @@ final class TreeShaking {
     }
 
     /** Leaves of the species around the logs connected to the clicked one (bounded). */
-    static List<Block> crown(Block clicked, Material leafType) {
+    static List<Block> crown(Block clicked, Species species) {
         World world = clicked.getWorld();
         Set<Block> logs = new HashSet<>();
         ArrayDeque<Block> queue = new ArrayDeque<>(List.of(clicked));
@@ -258,7 +264,7 @@ final class TreeShaking {
             for (int y = Math.max(world.getMinHeight(), minY); y <= Math.min(world.getMaxHeight() - 1, maxY + 4); y++) {
                 if (--budget < 0) return leaves;
                 Block block = world.getBlockAt(x, y, z);
-                if (block.getType() == leafType) leaves.add(block);
+                if (species.leaf(block.getType())) leaves.add(block);
             }
         }
         return leaves;

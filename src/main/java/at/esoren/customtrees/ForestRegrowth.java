@@ -87,9 +87,10 @@ final class ForestRegrowth {
         Material sapling = TimberReplant.sapling(log);
         List<Long> spots = spots(logs);
         if (sapling == null || spots.isEmpty() || pending.size() >= MAX_PENDING) return false;
+        for (long spot : spots) if (!regrowthAllowed(world, spot)) return false;
         if (options.chance() < 1.0 && ThreadLocalRandom.current().nextDouble() >= options.chance()) return false;
         pending.add(new Pending(world.getUID(), spots, sapling, System.currentTimeMillis() + options.delayMillis()));
-        save();
+        saveLater();
         return true;
     }
 
@@ -204,10 +205,15 @@ final class ForestRegrowth {
             changed = true;
             if (result == Result.PLANTED) planted++;
         }
-        if (changed) save();
+        if (changed) saveLater();
     }
 
     enum Result { PLANTED, BLOCKED, WAIT }
+
+    private boolean regrowthAllowed(World world, long pos) {
+        return CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_REGROWTH,
+                new org.bukkit.Location(world, TimberScanner.x(pos), TimberScanner.y(pos), TimberScanner.z(pos)));
+    }
 
     private Result plant(World world, Pending p) {
         BlockData data = p.sapling().createBlockData();
@@ -215,6 +221,7 @@ final class ForestRegrowth {
         for (long pos : p.spots()) {
             int x = TimberScanner.x(pos), y = TimberScanner.y(pos), z = TimberScanner.z(pos);
             if (!world.isChunkLoaded(x >> 4, z >> 4)) return Result.WAIT;
+            if (!regrowthAllowed(world, pos)) return Result.WAIT;
             Block block = world.getBlockAt(x, y, z);
             if (!block.getType().isAir() || !data.isSupported(block)) return Result.BLOCKED;
             blocks.add(block);
@@ -265,8 +272,33 @@ final class ForestRegrowth {
         files.write(file, yaml);
     }
 
+    /** Number of the newest list handed to the writer, and of the newest one written (under {@link #writeLock}). */
+    private final java.util.concurrent.atomic.AtomicLong queued = new java.util.concurrent.atomic.AtomicLong();
+    private long written;
+    private final Object writeLock = new Object();
+
+    /**
+     * Writes a copy of the list on a worker thread: an atomic file write costs tens of milliseconds on some disks
+     * (measured about 45 ms per felled tree on the server thread), which a fell must not pay. Writes keep their order;
+     * an older copy that arrives after a newer one was written is skipped. {@link #stop()} writes synchronously.
+     */
+    private void saveLater() {
+        List<Pending> copy = List.copyOf(pending);
+        long number = queued.incrementAndGet();
+        Runnable job = () -> writeCopy(copy, number);
+        try { Bukkit.getScheduler().runTaskAsynchronously(plugin, job); }
+        catch (RuntimeException | LinkageError noScheduler) { job.run(); }
+    }
+
+    private void writeCopy(List<Pending> copy, long number) {
+        synchronized (writeLock) {
+            if (number <= written) return;
+            try { write(plugin.core().data().files(), file, copy); written = number; }
+            catch (IOException | RuntimeException failure) { DebugMessages.high("[CustomTrees/Regrowth] regrowth.yml not saved: " + failure); }
+        }
+    }
+
     private void save() {
-        try { write(plugin.core().data().files(), file, pending); }
-        catch (IOException | RuntimeException failure) { DebugMessages.high("[CustomTrees/Regrowth] regrowth.yml not saved: " + failure); }
+        writeCopy(List.copyOf(pending), queued.incrementAndGet());
     }
 }

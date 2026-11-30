@@ -38,7 +38,16 @@ final class HerbariumFeature {
     static final String MENU = "customtrees:herbarium";
     private static final int SUMMARY_SLOT = 4, TOP_SLOT = 45, PLANTING_SLOT = 53;
     /** Menu slots of the 13 plants: trees in the second and third row, fungi in the fourth. */
-    private static final int[] PLANT_SLOTS = {10, 11, 12, 13, 14, 15, 16, 21, 23, 29, 30, 32, 33};
+    /** Trees in the first two rows (room for twelve), the four fungi below. */
+    private static final int[] TREE_SLOTS = {10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24}, FUNGUS_SLOTS = {29, 30, 32, 33};
+
+    /** Chest slot of every available plant, in the order of {@link Herbarium.Plant#available()}. */
+    static int[] plantSlots(Herbarium.Plant[] plants) {
+        int[] out = new int[plants.length];
+        int trees = 0, fungi = 0;
+        for (int i = 0; i < plants.length; i++) out[i] = plants[i].fungus() ? FUNGUS_SLOTS[fungi++] : TREE_SLOTS[trees++];
+        return out;
+    }
 
     private final CustomTreesPlugin plugin;
     private final Lang lang;
@@ -133,6 +142,13 @@ final class HerbariumFeature {
     void giantGrown(Player player) {
         if (player == null) return;
         data.giantGrown(player.getUniqueId(), player.getName());
+    }
+
+    /** A master tree grew for an admin (1.53.0): an entry only admins see; it does not count for forms or ranks. */
+    void masterGrown(Player player, String species) {
+        if (player == null || !options.enabled() || !player.hasPermission("customtrees.herbarium") || !player.hasPermission(MasterTrees.PERMISSION)) return;
+        if (data.recordMaster(player.getUniqueId(), player.getName(), species))
+            lang.send(player, "master.herbarium-entry", "species", lang.plain(player, "master.species." + species));
     }
 
     /** Whether a growth of this class or world formation counts as a giant tree (trees only, no fungi). */
@@ -243,8 +259,9 @@ final class HerbariumFeature {
                         event.setCancelled(true);
                         if (event.getClickedInventory() != plugin.core().compat().inventory().top(event.getView())) return;
                         int slot = event.getRawSlot();
-                        for (int i = 0; i < Herbarium.Plant.available().length; i++) {
-                            if (slot != PLANT_SLOTS[i]) continue;
+                        int[] slots = plantSlots(Herbarium.Plant.available());
+                        for (int i = 0; i < slots.length; i++) {
+                            if (slot != slots[i]) continue;
                             String plant = Herbarium.Plant.available()[i].id();
                             Bukkit.getScheduler().runTask(plugin, () -> { viewer.closeInventory(); suggest(viewer, plant); });
                             return;
@@ -276,7 +293,7 @@ final class HerbariumFeature {
             }
             ItemStack icon = item(plugin.core().compat().platform(), plant.icon, Component.text(plantName(viewer, plant)), lore, plantFound == plant.stages().size());
             icon.setAmount(Math.max(1, plantFound));
-            inventory.setItem(PLANT_SLOTS[i], icon);
+            inventory.setItem(plantSlots(plants)[i], icon);
         }
         List<Component> topLore = new ArrayList<>();
         List<Herbarium.Standing> top = data.top(5);

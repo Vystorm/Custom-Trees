@@ -34,6 +34,45 @@ final class TimberReplant {
         };
     }
 
+    /** Share of flowering azalea leaves from which a felled azalea tree gets a flowering bush back. */
+    static final double FLOWERING_SHARE = 0.4;
+
+    /** Leaves among the counted crown blocks. */
+    static int leafCount(java.util.Map<Material, Integer> crown) {
+        int n = 0;
+        for (var e : crown.entrySet()) if (e.getKey().name().endsWith("_LEAVES")) n += e.getValue();
+        return n;
+    }
+
+    /**
+     * What an oak-wood tree is replanted with (second 1.52.0 run): an azalea tree has oak wood under azalea leaves, so the
+     * crown decides. More azalea than oak leaves: an azalea bush, a flowering one when at least {@link #FLOWERING_SHARE}
+     * of the azalea leaves flower; otherwise the oak sapling.
+     */
+    static Material oakOrAzalea(java.util.Map<Material, Integer> crown) {
+        int oak = crown.getOrDefault(Material.OAK_LEAVES, 0), plain = crown.getOrDefault(Material.AZALEA_LEAVES, 0),
+                flowering = crown.getOrDefault(Material.FLOWERING_AZALEA_LEAVES, 0);
+        if (plain + flowering <= oak) return Material.OAK_SAPLING;
+        return flowering >= FLOWERING_SHARE * (plain + flowering) ? Material.FLOWERING_AZALEA : Material.AZALEA;
+    }
+
+    /** Saplings that may sink below the lowest log to the ground (a mangrove's trunk starts high on its roots). */
+    static boolean sinks(Material sapling) { return sapling == Material.MANGROVE_PROPAGULE; }
+
+    /**
+     * Height for a sapling whose spot is {@code y}: the first height from {@code y} down (at most {@code depth} below)
+     * where the cell is {@code open} and {@code supported}; {@link Integer#MIN_VALUE} when a closed cell or the limit
+     * comes first.
+     */
+    static int plantY(int y, int depth, int minY, java.util.function.IntPredicate open, java.util.function.IntPredicate supported) {
+        for (int k = 0; k <= depth && y - k > minY; k++) {
+            int at = y - k;
+            if (!open.test(at)) return Integer.MIN_VALUE;
+            if (supported.test(at)) return at;
+        }
+        return Integer.MIN_VALUE;
+    }
+
     /**
      * The packed positions ({@link TimberScanner#pack}) where saplings go: the trunk logs of the lowest layer when
      * they are a single block or a 2x2 square; otherwise none (shrubs, hedges, odd trunks).

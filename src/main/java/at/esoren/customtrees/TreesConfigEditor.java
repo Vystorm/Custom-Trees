@@ -66,6 +66,17 @@ final class TreesConfigEditor {
             label("fire-protect-crowns"),
             range("garden-regrowth-seconds", 10, 86_400, 1),
             range("garden-max-trees", GardenState.MIN_TREES, GardenState.HARD_MAX_TREES, 1),
+            new Entry("forest-mix.enabled", Double.NaN, Double.NaN, Double.NaN),
+            new Entry("forest-mix.natural-forms", Double.NaN, Double.NaN, Double.NaN),
+            new Entry("forest-mix.vanilla-percent", 0, 100, 1),
+            new Entry("forest-mix.min-spacing", 0, ForestMix.MAX_SPACING, 1),
+            group("jungle"), spacing("jungle"), group("bamboo-jungle"), spacing("bamboo-jungle"),
+            group("taiga"), spacing("taiga"), group("old-growth-taiga"), spacing("old-growth-taiga"),
+            group("forest"), spacing("forest"), group("birch-forest"), spacing("birch-forest"),
+            group("dark-forest"), spacing("dark-forest"),
+            new Entry("ground-cover.enabled", Double.NaN, Double.NaN, Double.NaN),
+            new Entry("ground-cover.hedges", Double.NaN, Double.NaN, Double.NaN),
+            new Entry("ground-cover.density-percent", 0, 400, 1),
             new Entry("world-trees.enabled", Double.NaN, Double.NaN, Double.NaN),
             new Entry("world-trees.tree-height",32,192,1),
             new Entry("world-trees.mushroom-height",32,192,1),
@@ -129,11 +140,15 @@ final class TreesConfigEditor {
             new Entry("timber.detection.coreprotect-check", Double.NaN, Double.NaN, Double.NaN),
             new Entry("timber.detection.only-generated-trees", Double.NaN, Double.NaN, Double.NaN),
             new Entry("timber.fall.max-displays", 16, 2000, 1),
-            new Entry("timber.fall.fall-ticks", 10, 200, 1),
+            new Entry("timber.fall.duration-ticks", 10, 200, 1),
+            new Entry("timber.fall.max-tree-blocks", 0, 250000, 1),
+            new Entry("timber.fall.view-distance", 0, 256, 1),
             new Entry("timber.performance.blocks-per-tick", 64, 20000, 1),
             new Entry("timber.performance.checks-per-tick", 64, 20000, 1),
-            new Entry("timber.performance.falls-per-world", 1, 64, 1),
-            new Entry("timber.performance.falls-per-player", 1, 16, 1),
+            new Entry("timber.performance.displays-per-tick", 16, 5000, 1),
+            new Entry("timber.performance.max-ms-per-tick", 1, 50, 1),
+            new Entry("timber.performance.max-falling-trees-per-player", 1, TimberOptions.MAX_PER_PLAYER, 1),
+            new Entry("timber.performance.max-falling-trees-total", 1, TimberOptions.MAX_TOTAL, 1),
             new Entry("timber.other-timber-plugins", Double.NaN, Double.NaN, Double.NaN),
             new Entry("timber.percent-memory-seconds", 10, 86400, 1),
             new Entry("timber.protected-region-kinds", Double.NaN, Double.NaN, Double.NaN));
@@ -155,6 +170,11 @@ final class TreesConfigEditor {
     private TreesConfigEditor() {}
 
     private static Entry range(String name, double min, double max, double step) { return new Entry("settings." + name, min, max, step); }
+    /** Groups of the shipped forest mix: vanilla share and spacing (groups an admin adds show their plain key). */
+    static final List<String> MIX_GROUPS = List.of("jungle", "bamboo-jungle", "taiga", "old-growth-taiga", "forest", "birch-forest", "dark-forest");
+
+    private static Entry group(String id) { return new Entry("forest-mix.groups." + id + ".vanilla-percent", 0, 100, 1); }
+    private static Entry spacing(String id) { return new Entry("forest-mix.groups." + id + ".min-spacing", 0, ForestMix.MAX_SPACING, 1); }
     private static Entry label(String name) { return new Entry("settings." + name, Double.NaN, Double.NaN, Double.NaN); }
 
     static String labelKey(String path) { return path + ".label"; }

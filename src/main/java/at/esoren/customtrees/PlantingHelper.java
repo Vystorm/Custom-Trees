@@ -42,13 +42,36 @@ final class PlantingHelper implements Listener {
     static final String MENU = "customtrees:planting";
     private static final int[] SIZE_SLOTS = {10, 12, 14, 16};
     private static final int OFF_SLOT = 31;
+    /** Master trees (1.53.0), only shown to admins. */
+    private static final int MASTER_SLOT = 35;
+    /** Fifth chest row (1.50.0), only while the sapling or breeding tiles are shown: form, size, make, breed. */
+    private static final int FORM_SLOT = 37, GROWTH_SLOT = 39, MAKE_SLOT = 41, BREED_SLOT = 43;
     private static final List<Integer> HEDGE_LENGTHS = List.of(4, 8, 16);
 
     private record Armed(PlantingStencil.Pattern pattern, long expiresMillis) {}
 
+    /** The crown form and growth size a player picked for "Make sapling" (screen and chest share it). */
+    record SaplingChoice(GrowthSapling.CrownForm form, GrowthSapling.GrowthClass size) {
+        static final SaplingChoice DEFAULT = new SaplingChoice(GrowthSapling.CrownForm.RANDOM, GrowthSapling.GrowthClass.NORMAL);
+
+        SaplingChoice withForm(GrowthSapling.CrownForm next) { return new SaplingChoice(next, size); }
+        SaplingChoice withSize(GrowthSapling.GrowthClass next) { return new SaplingChoice(form, next); }
+        SaplingChoice nextForm(int step) { return withForm(cycle(GrowthSapling.CrownForm.values(), form, step)); }
+        SaplingChoice nextSize(int step) { return withSize(cycle(GrowthSapling.GrowthClass.values(), size, step)); }
+
+        /** The words {@code /customtrees sapling <form> <size>} takes. */
+        String formWord() { return form.name().toLowerCase(java.util.Locale.ROOT); }
+        String sizeWord() { return size.name().toLowerCase(java.util.Locale.ROOT); }
+
+        private static <E extends Enum<E>> E cycle(E[] values, E current, int step) {
+            return values[Math.floorMod(current.ordinal() + step, values.length)];
+        }
+    }
+
     private final CustomTreesPlugin plugin;
     private final Lang lang;
     private final Map<UUID, Armed> armed = new HashMap<>();
+    private final Map<UUID, SaplingChoice> saplingChoices = new HashMap<>();
     private volatile PlantingStencil.Options options = PlantingStencil.Options.read(new org.bukkit.configuration.file.YamlConfiguration());
     private boolean firing;
     private long squares, plants;
@@ -61,10 +84,16 @@ final class PlantingHelper implements Listener {
     void apply(PlantingStencil.Options options) {
         this.options = options;
         if (!options.enabled()) armed.clear();
-        else armed.values().removeIf(entry -> !entry.pattern().allowed(options));
+        else armed.values().removeIf(entry -> entry.pattern().size() != MasterTrees.SIZE && !entry.pattern().allowed(options));
     }
 
     boolean usable(Player player) { return options.enabled() && player.hasPermission("customtrees.plant"); }
+
+    /** The 25x25 square of master trees (1.53.0) is only for admins with customtrees.master; the others follow max-size. */
+    boolean allowed(Player player, PlantingStencil.Pattern pattern) {
+        if (!pattern.hedge() && pattern.size() == MasterTrees.SIZE) return options.enabled() && plugin.masters() != null && plugin.masters().usable(player);
+        return pattern.allowed(options);
+    }
 
     /** Current selection, or null after expiry. */
     Armed selection(Player player) {
@@ -74,7 +103,34 @@ final class PlantingHelper implements Listener {
         return entry;
     }
 
-    void forget(UUID player) { armed.remove(player); }
+    void forget(UUID player) { armed.remove(player); saplingChoices.remove(player); }
+
+    SaplingChoice saplingChoice(Player player) { return saplingChoices.getOrDefault(player.getUniqueId(), SaplingChoice.DEFAULT); }
+
+    void saplingChoice(Player player, SaplingChoice choice) { saplingChoices.put(player.getUniqueId(), choice); }
+
+    /** "Make sapling" is shown: the same switch and permission as {@code /customtrees sapling}. */
+    boolean saplingUsable(Player player) {
+        return CustomTreesPlugin.enabled(plugin, Feature.CROWN_CHOICE) && player.hasPermission("customtrees.grow");
+    }
+
+    /** "Breed saplings" is shown: the same switch and permission as {@code /customtrees breed}. */
+    boolean breedUsable(Player player) {
+        return CustomTreesPlugin.enabled(plugin, Feature.BREEDING) && player.hasPermission("customtrees.breed");
+    }
+
+    /** The menu button runs exactly what {@code /customtrees sapling <form> <size>} runs (held sapling, messages). */
+    void makeSapling(Player player) {
+        if (plugin.off(player, Feature.CROWN_CHOICE)) return;
+        if (!player.hasPermission("customtrees.grow")) { lang.send(player, "command.no-permission"); return; }
+        SaplingChoice choice = saplingChoice(player);
+        plugin.commandSapling(player, choice.formWord(), choice.sizeWord());
+    }
+
+    /** The menu button runs exactly what {@code /customtrees breed} runs (both hands, cooldown, messages). */
+    void breed(Player player) {
+        new SaplingBreeding(plugin).breed(player); // checks switch, permission, game mode and cooldown itself
+    }
 
     String status() {
         long now = System.currentTimeMillis();
@@ -87,6 +143,7 @@ final class PlantingHelper implements Listener {
         if (!(sender instanceof Player player)) { lang.send(sender, "command.players-only"); return; }
         if (!options.enabled()) { lang.send(player, "feature-off"); return; }
         if (!player.hasPermission("customtrees.plant")) { lang.send(player, "command.no-permission"); return; }
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, player.getLocation())) return;
         if (args.length == 1) { openMenu(player); return; }
         if (args.length != 2) { lang.send(player, "planting.usage"); return; }
         if (args[1].equalsIgnoreCase("off")) { disarm(player); return; }
@@ -101,14 +158,16 @@ final class PlantingHelper implements Listener {
             return;
         }
         PlantingStencil.Pattern pattern = PlantingStencil.Pattern.parse(args[1]);
-        if (pattern == null || !pattern.allowed(options)) { lang.send(player, "planting.usage"); return; }
+        if (pattern == null && args[1].replace("×", "x").equalsIgnoreCase("25x25")) pattern = new PlantingStencil.Pattern(MasterTrees.SIZE, false);
+        if (pattern == null || !allowed(player, pattern)) { lang.send(player, "planting.usage"); return; }
         arm(player, pattern);
     }
 
     void arm(Player player, int size) { arm(player, new PlantingStencil.Pattern(size, false)); }
 
     void arm(Player player, PlantingStencil.Pattern pattern) {
-        if (!usable(player) || !pattern.allowed(options)) { lang.send(player, "planting.disabled"); return; }
+        if (!usable(player) || !allowed(player, pattern)) { lang.send(player, "planting.disabled"); return; }
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, player.getLocation())) return;
         armed.put(player.getUniqueId(), new Armed(pattern, System.currentTimeMillis() + options.timeoutMillis()));
         plugin.core().compat().platform().sendMessage(player, lang.component(player, pattern.key("armed"), "size", pattern.size()).append(Component.text(" "))
                 .append(plugin.core().message().chat().button(lang.ref("planting.off-button"), lang.ref("planting.off"),
@@ -146,7 +205,8 @@ final class PlantingHelper implements Listener {
     void openChest(Player player) {
         if (!usable(player)) { lang.send(player, "planting.disabled"); return; }
         List<Integer> sizes = options.sizes();
-        Inventory inventory = plugin.core().gui().createInventory(plugin, null, player.getUniqueId(), 36,
+        boolean sapling = saplingUsable(player), breeding = breedUsable(player);
+        Inventory inventory = plugin.core().gui().createInventory(plugin, null, player.getUniqueId(), sapling || breeding ? 45 : 36,
                 lang.text(player, "planting.title"), new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
@@ -162,6 +222,19 @@ final class PlantingHelper implements Listener {
                             if (slot == 20 + i * 2 && pattern.allowed(options)) action = () -> arm(player, pattern);
                         }
                         if (slot == OFF_SLOT) action = () -> disarm(player);
+                        if (slot == MASTER_SLOT && plugin.masters() != null && plugin.masters().usable(player)) action = () -> plugin.masters().openChest(player);
+                        if (sapling && (slot == FORM_SLOT || slot == GROWTH_SLOT)) {
+                            int step = event.isRightClick() ? -1 : 1;
+                            Inventory top = event.getInventory();
+                            Bukkit.getScheduler().runTask(plugin, () -> {
+                                SaplingChoice choice = saplingChoice(player);
+                                saplingChoice(player, slot == FORM_SLOT ? choice.nextForm(step) : choice.nextSize(step));
+                                saplingTiles(player, top);
+                            });
+                            return;
+                        }
+                        if (sapling && slot == MAKE_SLOT) action = () -> makeSapling(player);
+                        if (breeding && slot == BREED_SLOT) action = () -> breed(player);
                         if (action == null) return;
                         Runnable chosen = action;
                         Bukkit.getScheduler().runTask(plugin, () -> { player.closeInventory(); chosen.run(); });
@@ -188,7 +261,26 @@ final class PlantingHelper implements Listener {
         }
         inventory.setItem(OFF_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.BARRIER, lang.component(player, "planting.off"),
                 List.of(line(player, "planting.how")), false));
+        if (plugin.masters() != null && plugin.masters().usable(player))
+            inventory.setItem(MASTER_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.OAK_SAPLING, lang.component(player, "master.menu-title"),
+                    List.of(line(player, "master.menu-description")), true));
+        if (sapling) saplingTiles(player, inventory);
+        if (breeding) inventory.setItem(BREED_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.FLOWERING_AZALEA,
+                lang.component(player, "planting.breed"), List.of(line(player, "planting.breed-how")), false));
         player.openInventory(inventory);
+    }
+
+    /** Fifth row of the chest: crown form, growth size (click cycles, right-click goes back) and "Make sapling". */
+    private void saplingTiles(Player player, Inventory inventory) {
+        SaplingChoice choice = saplingChoice(player);
+        String language = lang.language(player);
+        List<Component> cycle = List.of(line(player, "planting.choice-hint"));
+        inventory.setItem(FORM_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.OAK_LEAVES,
+                lang.component(player, "growth-sapling.form", "form", lang.plain(language, "growth-sapling.crown." + choice.formWord())), cycle, false));
+        inventory.setItem(GROWTH_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.OAK_LOG,
+                lang.component(player, "growth-sapling.size", "growthClass", lang.plain(language, "growth-sapling.class." + choice.sizeWord())), cycle, false));
+        inventory.setItem(MAKE_SLOT, HerbariumFeature.item(plugin.core().compat().platform(), Material.OAK_SAPLING,
+                lang.component(player, "planting.sapling-make"), List.of(line(player, "planting.sapling-how")), false));
     }
 
     static Material icon(int size) {
@@ -222,13 +314,14 @@ final class PlantingHelper implements Listener {
         Material plant = block.getType();
         if (selected == null || !selected.pattern().accepts(plant) || event.getItemInHand().getType() != plant) return;
         if (!player.hasPermission("customtrees.plant")) return;
+        if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, block.getLocation())) return;
         if (event.getItemInHand().hasItemMeta()) { plugin.actionBar(player, "planting.tagged"); return; }
         BlockFace facing = player.getFacing();
         StructurePos origin = new StructurePos(block.getX(), block.getY(), block.getZ());
         World world = block.getWorld();
         // Next tick: the placed plant is final and the hand item already used up.
         Bukkit.getScheduler().runTask(plugin, () -> {
-            if (player.isOnline() && player.getWorld().equals(world) && selection(player) == selected && usable(player) && selected.pattern().allowed(options)
+            if (player.isOnline() && player.getWorld().equals(world) && selection(player) == selected && usable(player) && allowed(player, selected.pattern())
                     && world.isChunkLoaded(origin.x() >> 4, origin.z() >> 4)
                     && world.getBlockAt(origin.x(), origin.y(), origin.z()).getType() == plant) {
                 fill(player, world, origin, plant, facing, selected.pattern());
