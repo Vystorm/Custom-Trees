@@ -25,7 +25,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
  * Every master tree on the server (1.53.0), one small record file each in {@code plugins/CustomTrees/masters/}: where
  * it stands, its seed, the recipe it was grown from (a copy, so a later edit of masters.yml never changes a grown tree),
  * the planting choices, the growth progress and the burnt decoration blocks. Next to it {@code <id>.orig} lists the
- * blocks the tree replaced (anything but air), so {@code /customtrees master remove} can put the ground back.
+ * blocks the tree replaced, including air for new trees, so {@code /customtrees master remove} can restore them.
  *
  * <p>A growth interrupted by a server stop is resumed from its record: the plan is generated again from seed and
  * recipe (it is deterministic) and placement continues at the saved block index. Server thread except file writes.
@@ -45,8 +45,10 @@ final class MasterRegistry {
         final boolean rings, veins;
         final String ringStyle;
         final String planter;
+        UUID collector;
         int minX, maxX, minY, maxY, minZ, maxZ;
         Status status;
+        int removalIndex, originalRows = -1;
         int index, placed, skipped, logged;
         long created;
         /** Decoration blocks (rune, ring, vein, charred lining): packed world positions, drop nothing when broken. */
@@ -121,7 +123,10 @@ final class MasterRegistry {
                         y.getLong("seed"), y.getDouble("facing"), y.getStringList("runes"), y.getBoolean("rings"), y.getString("ring-style", "rough"),
                         y.getBoolean("veins"), y.getString("planter", "?"));
                 e.status = Status.valueOf(y.getString("status", "GROWN"));
+                e.removalIndex = y.getInt("removal-index");
+                e.originalRows = y.getInt("original-rows", -1);
                 e.index = y.getInt("index"); e.placed = y.getInt("placed"); e.skipped = y.getInt("skipped"); e.logged = y.getInt("logged");
+                if (y.isString("collector")) e.collector = UUID.fromString(y.getString("collector"));
                 e.created = y.getLong("created");
                 List<Integer> box = y.getIntegerList("box");
                 if (box.size() == 6) { e.minX = box.get(0); e.minY = box.get(1); e.minZ = box.get(2); e.maxX = box.get(3); e.maxY = box.get(4); e.maxZ = box.get(5); }
@@ -141,7 +146,9 @@ final class MasterRegistry {
         y.set("id", e.id); y.set("world", e.world.toString()); y.set("world-name", e.worldName); y.set("species", e.species);
         y.set("x", e.cx); y.set("y", e.y); y.set("z", e.cz); y.set("room", e.room); y.set("depth", e.depth); y.set("seed", e.seed);
         y.set("facing", e.facing); y.set("runes", e.runes); y.set("rings", e.rings); y.set("ring-style", e.ringStyle); y.set("veins", e.veins);
+        if (e.collector != null) y.set("collector", e.collector.toString());
         y.set("planter", e.planter); y.set("status", e.status.name()); y.set("index", e.index); y.set("placed", e.placed); y.set("skipped", e.skipped);
+        y.set("removal-index", e.removalIndex); y.set("original-rows", e.originalRows);
         y.set("logged", e.logged); y.set("created", e.created);
         y.set("box", List.of(e.minX, e.minY, e.minZ, e.maxX, e.maxY, e.maxZ));
         StringBuilder d = new StringBuilder();
@@ -169,15 +176,16 @@ final class MasterRegistry {
             }
             w.write(x + " " + y + " " + z + " " + state);
             w.newLine();
+            if (e.originalRows >= 0) e.originalRows++;
         } catch (IOException failure) {
-            log.accept("masters/" + e.id + ".orig could not be written: " + failure.getMessage());
+            throw new java.io.UncheckedIOException(failure);
         }
     }
 
     /** Flushes the originals before the progress that relies on them is saved. */
     void flush(Entry e) {
         BufferedWriter w = originals.get(e.id);
-        if (w != null) try { w.flush(); } catch (IOException ignored) { /* reported on the next write */ }
+        if (w != null) try { w.flush(); } catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
     }
 
     void closeFiles() {
@@ -187,22 +195,41 @@ final class MasterRegistry {
 
     /** The replaced blocks of a tree: packed position to block state (the first state written wins). */
     Map<Long, String> originals(Entry e) {
-        flush(e);
         Map<Long, String> out = new HashMap<>();
+        int count = journalRows(e, out);
+        return count < 0 || e.originalRows >= 0 && count != e.originalRows ? null : out;
+    }
+
+    /** A crash can flush additional complete journal rows before the corresponding growth cursor reaches disk. */
+    int resumeRows(Entry e) {
+        if (e.originalRows < 0) return -1;
+        int actual = journalRows(e, null);
+        if (actual < e.originalRows) throw new IllegalStateException("Restore masters/" + e.id + ".orig from backup before resuming.");
+        return actual;
+    }
+
+    private int journalRows(Entry e, Map<Long, String> states) {
+        flush(e);
         File f = new File(folder, e.id + ".orig");
-        if (!f.isFile()) return out;
+        if (!f.isFile()) return !f.exists() && e.originalRows == 0 ? 0 : -1;
+        int rows = 0;
         try (BufferedReader r = Files.newBufferedReader(f.toPath(), StandardCharsets.UTF_8)) {
             String line;
             while ((line = r.readLine()) != null) {
                 String[] parts = line.split(" ", 4);
-                if (parts.length < 4) continue;
-                out.putIfAbsent(pos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2])), parts[3]);
+                if (parts.length < 4 || parts[3].isBlank()) return -1;
+                long position = pos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+                if (states != null) states.putIfAbsent(position, parts[3]);
+                rows++;
             }
         } catch (IOException | RuntimeException failure) {
             log.accept("masters/" + e.id + ".orig could not be read completely: " + failure.getMessage());
+            return -1;
         }
-        return out;
+        return rows;
     }
+
+    boolean archived(String id) { return !entries.containsKey(id) && new File(new File(folder, "removed"), id + ".yml").isFile(); }
 
     /** Removes the tree's files (after a removal); the files are moved into masters/removed/, never deleted. */
     void forget(Entry e) {

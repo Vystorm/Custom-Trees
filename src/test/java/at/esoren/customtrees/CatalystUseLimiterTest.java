@@ -32,6 +32,7 @@ class CatalystUseLimiterTest {
         assertTrue(fixture.stored().isEmpty(), "a reservation is not persisted as a successful use");
         assertTrue(limiter.reserve(player, CatalystUseLimiter.Catalyst.GLOWSTONE, settings).isEmpty(),
                 "in-flight attempts reserve daily capacity");
+        assertEquals(new CatalystUseLimiter.Denial(true, 60), limiter.denial(player, CatalystUseLimiter.Catalyst.GLOWSTONE, settings));
         limiter.release(failed);
         CatalystUseLimiter.Reservation successful = limiter.reserve(player,
                 CatalystUseLimiter.Catalyst.GLOWSTONE, settings).orElseThrow();
@@ -63,6 +64,7 @@ class CatalystUseLimiterTest {
                 settings).orElseThrow();
         limiter.commit(first, firstUse, settings);
         assertTrue(limiter.reserve(first, CatalystUseLimiter.Catalyst.COAL, settings).isEmpty());
+        assertEquals(new CatalystUseLimiter.Denial(false, 3600), limiter.denial(first, CatalystUseLimiter.Catalyst.COAL, settings));
         assertTrue(limiter.reserve(first, CatalystUseLimiter.Catalyst.GLOWSTONE, settings).isPresent());
         assertTrue(limiter.reserve(second, CatalystUseLimiter.Catalyst.COAL, settings).isPresent());
 

@@ -10,6 +10,7 @@ import org.bukkit.configuration.file.FileConfiguration;
 record TreeSettings(
         Set<String> enabledWorlds,
         boolean customPlayerGrownTrees,
+        double crownScale,
         boolean replaceGeneratedTrees,
         double replacementChance,
         int scanDepth,
@@ -47,6 +48,7 @@ record TreeSettings(
         boolean spruceSnowColdOnly,
         int giantWorldFormPercent,
         int colossalWorldFormPercent,
+        WorldFormShares worldFormShares,
         TreeExtras.Options extras
 ) {
     static final int MIN_SCAN_DEPTH = 24;
@@ -58,7 +60,13 @@ record TreeSettings(
     TreeSettings {
         enabledWorlds = Set.copyOf(enabledWorlds);
         Objects.requireNonNull(coalGrowthCosts, "coalGrowthCosts");
+        Objects.requireNonNull(worldFormShares, "worldFormShares");
         Objects.requireNonNull(extras, "extras");
+    }
+
+    /** World-form share for this species at 3x3 ({@code giant}) or 5x5, with the per-species entries applied. */
+    int worldFormPercent(Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies species, boolean giant) {
+        return worldFormShares.percent(species, giant);
     }
 
     static TreeSettings load(FileConfiguration config) {
@@ -67,6 +75,9 @@ record TreeSettings(
             worlds.add(world.toLowerCase(Locale.ROOT));
         }
         double chance = config.getDouble("settings.replacement-chance", 1.0);
+        double crownScale = config.getDouble("settings.crown-scale", 1.35);
+        if (!Double.isFinite(crownScale) || crownScale < 1 || crownScale > 2)
+            throw new TreeSettingsException("validation.crown-scale", "min", 1, "max", 2);
         int minHeight = config.getInt("settings.giant-min-height", 36);
         int maxHeight = config.getInt("settings.giant-max-height", 48);
         int radius = config.getInt("settings.giant-canopy-radius", 11);
@@ -124,9 +135,12 @@ record TreeSettings(
         boolean shrubsAndHedges = config.contains("settings.connected-shrubs-and-hedges")
                 ? config.getBoolean("settings.connected-shrubs-and-hedges", true)
                 : config.getBoolean("settings.linear-shrubs-and-hedges", true);
+        int giantWorldForm = worldFormPercent(config, "giant");
+        int colossalWorldForm = worldFormPercent(config, "colossal");
         return new TreeSettings(
                 worlds,
                 config.getBoolean("settings.custom-player-grown-trees", true),
+                crownScale,
                 config.getBoolean("settings.replace-generated-trees", true),
                 chance,
                 scanDepth,
@@ -162,8 +176,9 @@ record TreeSettings(
                 config.getBoolean("settings.spruce-ground", true),
                 config.getBoolean("settings.spruce-snow", true),
                 config.getBoolean("settings.spruce-snow-cold-only", true),
-                worldFormPercent(config, "giant"),
-                worldFormPercent(config, "colossal"),
+                giantWorldForm,
+                colossalWorldForm,
+                WorldFormShares.read(config, giantWorldForm, colossalWorldForm),
                 TreeExtras.Options.read(config));
     }
 

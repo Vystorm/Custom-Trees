@@ -183,11 +183,15 @@ final class Herbarium {
 
     /** Prefer the smallest missing planting; ties follow the stable species and stage order. Read-only. */
     Suggestion next(UUID player, Plant filter) {
+        return next(player, filter, (plant, stage) -> true);
+    }
+
+    Suggestion next(UUID player, Plant filter, java.util.function.BiPredicate<Plant, Stage> enabled) {
         Suggestion best = null;
         for (Plant plant : Plant.available()) {
             if (filter != null && plant != filter) continue;
             for (Stage stage : plant.stages()) {
-                if (has(player, plant, stage)) continue;
+                if (!enabled.test(plant, stage) || has(player, plant, stage)) continue;
                 Suggestion candidate = new Suggestion(plant, stage);
                 if (best == null || candidate.plants() < best.plants()) best = candidate;
             }
@@ -307,6 +311,12 @@ final class Herbarium {
             if (entry.getValue().name != null && entry.getValue().name.equalsIgnoreCase(name)) return entry.getKey();
         }
         return null;
+    }
+
+    List<Standing> savedPlayers() {
+        return collectors.entrySet().stream().filter(e -> e.getValue().name != null)
+                .map(e -> new Standing(e.getKey(), e.getValue().name, found(e.getValue())))
+                .sorted(Comparator.comparing(Standing::name, String.CASE_INSENSITIVE_ORDER).thenComparing(Standing::id)).toList();
     }
 
     int collectors() { return collectors.size(); }

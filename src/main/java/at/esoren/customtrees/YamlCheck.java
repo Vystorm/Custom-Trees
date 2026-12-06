@@ -25,7 +25,8 @@ final class YamlCheck {
 
     /** Null for a missing or valid file, else "line L, column C: problem" (SnakeYAML's last mark is the problem). */
     static String problem(File file) {
-        if (file == null || !file.isFile()) return null;
+        if (file == null || Files.notExists(file.toPath())) return null;
+        if (!file.isFile()) return "not a readable regular file";
         try {
             new YamlConfiguration().load(file);
             return null;
@@ -53,7 +54,7 @@ final class YamlCheck {
     /**
      * The first step of start AND reload: reads {@code config.yml} unless it has a YAML error. A broken file is left
      * untouched and reported (SEVERE, once per call); on a reload nothing is read, so the last good settings stay
-     * active; at start Bukkit's defaults from the jar are used. Returns the problem, or null when the file was read.
+     * active; at startup world-changing features wait for recovery. Returns the problem, or null when the file was read.
      */
     static String readConfig(JavaPlugin plugin, boolean reload) {
         File file = new File(plugin.getDataFolder(), "config.yml");
@@ -63,22 +64,23 @@ final class YamlCheck {
             return null;
         }
         plugin.getLogger().severe("config.yml has a YAML error at " + problem + ". The file was not changed; "
-                + (reload ? "the last good settings stay active." : "the plugin runs with its default settings.")
+                + (reload ? "the last good settings stay active." : "world changes are paused until the corrected file is loaded.")
                 + " Fix the file and reload.");
         return problem;
     }
 
     /**
      * Loads a data file the plugin writes again later. A file with a YAML error is first copied aside
-     * ({@link #backup}), so the next save cannot lose it, and an empty configuration is returned.
+     * ({@link #backup}), so the next save cannot lose it, and null tells the store to suspend writes until recovery.
      */
     static YamlConfiguration loadData(Path file, Logger log) {
         YamlConfiguration yaml = new YamlConfiguration();
-        if (file == null || !Files.isRegularFile(file)) return yaml;
-        if (backup(file, log) != null) return yaml;
+        if (file == null || Files.notExists(file)) return yaml;
         try { yaml.load(file.toFile()); }
         catch (IOException | InvalidConfigurationException | RuntimeException unreadable) {
-            log.severe(file.getFileName() + " could not be read (" + unreadable.getMessage() + ").");
+            if (Files.isRegularFile(file)) backup(file, log);
+            log.severe(file.getFileName() + " could not be read. Restore the file and restart to resume writes.");
+            return null;
         }
         return yaml;
     }
@@ -90,9 +92,9 @@ final class YamlCheck {
     static Path backup(Path file, Logger log) {
         String problem = problem(file.toFile());
         if (problem == null) return null;
-        Path copy = file.resolveSibling(file.getFileName() + ".broken-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")));
+        Path copy = file.resolveSibling(file.getFileName() + ".broken-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")) + "-" + java.util.UUID.randomUUID());
         try {
-            Files.copy(file, copy, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
+            Files.copy(file, copy, StandardCopyOption.COPY_ATTRIBUTES);
             log.severe(file.getFileName() + " has a YAML error at " + problem + "; it was copied to " + copy.getFileName() + " before it is written again.");
             return copy;
         } catch (IOException failure) {

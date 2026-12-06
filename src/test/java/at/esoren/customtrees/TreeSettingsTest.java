@@ -84,6 +84,57 @@ class TreeSettingsTest {
     }
 
     @Test
+    void perSpeciesWorldFormSharesOverrideTheSizeShareAndCherryGiantsStartAtZero() {
+        YamlConfiguration yaml = new YamlConfiguration();
+        TreeSettings defaults = TreeSettings.load(yaml);
+        assertEquals(0, defaults.worldFormPercent(TreeSpecies.CHERRY, true), "an old config without the section: no cherry giants");
+        assertEquals(50, defaults.worldFormPercent(TreeSpecies.CHERRY, false), "cherry colossi follow the colossal share");
+        for (TreeSpecies species : TreeSpecies.values()) {
+            if (species == TreeSpecies.CHERRY) continue;
+            assertEquals(50, defaults.worldFormPercent(species, true), species.name());
+            assertEquals(50, defaults.worldFormPercent(species, false), species.name());
+        }
+        yaml.set("settings.giant-world-form-percent", 20);
+        yaml.set("settings.colossal-world-form-percent", 70);
+        yaml.set("settings.world-form-percent-by-species.cherry.giant", 30);
+        yaml.set("settings.world-form-percent-by-species.dark-oak.colossal", 100);
+        yaml.set("settings.world-form-percent-by-species.birch.giant", 0.0); // as the config editor may store it
+        TreeSettings set = TreeSettings.load(yaml);
+        assertEquals(30, set.worldFormPercent(TreeSpecies.CHERRY, true));
+        assertEquals(70, set.worldFormPercent(TreeSpecies.CHERRY, false));
+        assertEquals(100, set.worldFormPercent(TreeSpecies.DARK_OAK, false));
+        assertEquals(20, set.worldFormPercent(TreeSpecies.DARK_OAK, true));
+        assertEquals(0, set.worldFormPercent(TreeSpecies.BIRCH, true));
+        assertEquals(20, set.worldFormPercent(TreeSpecies.OAK, true));
+        assertEquals(70, set.worldFormPercent(TreeSpecies.OAK, false));
+        for (Object bad : new Object[]{101, -1, 2.5, "half"}) {
+            YamlConfiguration wrong = new YamlConfiguration();
+            wrong.set("settings.world-form-percent-by-species.oak.giant", bad);
+            org.junit.jupiter.api.Assertions.assertThrows(TreeSettingsException.class, () -> TreeSettings.load(wrong), String.valueOf(bad));
+        }
+        for (String path : new String[]{"settings.world-form-percent-by-species.palm.giant", "settings.world-form-percent-by-species.oak.huge",
+                "settings.world-form-percent-by-species.oak", "settings.world-form-percent-by-species"}) {
+            YamlConfiguration wrong = new YamlConfiguration();
+            wrong.set(path, 10);
+            TreeSettingsException failure = org.junit.jupiter.api.Assertions.assertThrows(TreeSettingsException.class, () -> TreeSettings.load(wrong), path);
+            assertEquals("validation.world-form-species", failure.languageKey(), path);
+        }
+    }
+
+    @Test
+    void theBundledConfigShipsCherryGiantsAtZero() throws Exception {
+        YamlConfiguration yaml;
+        try (var stream = getClass().getClassLoader().getResourceAsStream("config.yml")) {
+            yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(java.util.Objects.requireNonNull(stream), StandardCharsets.UTF_8));
+        }
+        assertEquals(0, yaml.getInt("settings.world-form-percent-by-species.cherry.giant", -1), "documented in config.yml");
+        TreeSettings settings = TreeSettings.load(yaml);
+        assertEquals(0, settings.worldFormPercent(TreeSpecies.CHERRY, true));
+        assertEquals(50, settings.worldFormPercent(TreeSpecies.CHERRY, false));
+        assertEquals(50, settings.worldFormPercent(TreeSpecies.ACACIA, true));
+    }
+
+    @Test
     void allConfiguredSpeciesMapBothWays() {
         for (TreeSpecies species : TreeSpecies.values()) {
             // Core 0.74.0 lists poplar on every server; without its blocks it carries oak and is never found

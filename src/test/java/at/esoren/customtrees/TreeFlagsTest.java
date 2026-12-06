@@ -161,6 +161,32 @@ class TreeFlagsTest {
         verify(player.getInventory(), never()).addItem(any(ItemStack[].class));
     }
 
+    @Test void explicitClickDenialPreventsFruitHandlingBeforeInventoryOrFlags(@TempDir Path dir) {
+        when(plugin.getDataFolder()).thenReturn(dir.toFile());
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        var fruit = new FruitTrees(plugin);
+        var event = mock(org.bukkit.event.player.PlayerInteractEvent.class);
+        when(event.useInteractedBlock()).thenReturn(org.bukkit.event.Event.Result.DENY);
+        fruit.mark(event);
+        fruit.harvest(event);
+        verify(event, never()).getPlayer();
+        verifyNoInteractions(flags);
+    }
+
+    @Test void emptyFruitTrunkReportsTimeToNextCrop(@TempDir Path dir) throws Exception {
+        UUID id = UUID.randomUUID();
+        when(world.getUID()).thenReturn(id);
+        when(plugin.getDataFolder()).thenReturn(dir.toFile());
+        when(plugin.getConfig()).thenReturn(new YamlConfiguration());
+        Files.writeString(dir.resolve("fruittrees.yml"), "trees:\n  - world: " + id
+                + "\n    fruit: APPLE\n    x: 7\n    y: 64\n    z: 9\n    leaves: [1]\n    ripe: 0\n    next: " + (System.currentTimeMillis() + 60000));
+        var event = click(Material.OAK_LOG, Material.AIR);
+        when(flags.allowedOrTell(FRUIT_TREES, player, at)).thenReturn(true);
+        new FruitTrees(plugin).harvest(event);
+        verify(event).setCancelled(true);
+        verify(plugin).actionBar(eq(player), eq("fruit.unripe"), eq("seconds"), longThat(seconds -> seconds > 0 && seconds <= 60));
+    }
+
     @Test void deniedPlantCommandCannotArmPattern() {
         when(player.getLocation()).thenReturn(at);
         when(player.hasPermission("customtrees.plant")).thenReturn(true);

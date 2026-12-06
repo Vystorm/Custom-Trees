@@ -56,6 +56,6 @@ class LanguageBundleContractTest {
     }
     @Test void givenEnglishTutorial_whenPackaged_thenAllFourTranslationsArePresent() throws Exception {
         if (getClass().getClassLoader().getResource("tutorial_en.yml") != null)
-            for (String code : LANGUAGES) compare("tutorial_en.yml", "tutorial_" + code + ".yml");
+            for (String code : List.of("fr", "pt_br", "it", "ru", "zh_cn")) compare("tutorial_en.yml", "tutorial_" + code + ".yml");
     }
 }

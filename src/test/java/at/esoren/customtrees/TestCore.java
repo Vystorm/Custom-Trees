@@ -19,6 +19,7 @@ final class TestCore {
     /** A mocked plugin whose {@code core()} is {@link #api()}. */
     static CustomTreesPlugin plugin() {
         CustomTreesPlugin plugin = mock(CustomTreesPlugin.class);
+        org.mockito.Mockito.when(plugin.owner()).thenReturn(mock(org.bukkit.plugin.java.JavaPlugin.class));
         org.mockito.Mockito.when(plugin.core()).thenReturn(api());
         return plugin;
     }

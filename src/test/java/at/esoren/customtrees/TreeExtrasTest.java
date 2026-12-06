@@ -191,7 +191,9 @@ class TreeExtrasTest {
         yaml.set("settings.jungle-cocoa-max-per-width", 0);
         assertThrows(TreeSettingsException.class, () -> TreeSettings.load(yaml));
         YamlConfiguration packaged = YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/config.yml"));
-        assertEquals(TreeExtras.Options.DEFAULTS, TreeSettings.load(packaged).extras(), "config.yml documents the defaults");
+        var shipped = TreeSettings.load(packaged).extras();
+        assertEquals(0.0, shipped.heartPercent(true), "new installations leave planted hearts off");
+        assertEquals(defaults.heartPercent(false), shipped.heartPercent(false), "wild trees keep the previous rate");
     }
 
     @Test void plantedSwitchOffKeepsPlantedPaleOaksWithoutHearts() {

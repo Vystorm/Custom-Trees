@@ -15,6 +15,27 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class WorldTreeCommitTest {
+    @Test void worldFloorClipsOnlyTheBuriedRootAtNegativeChunkCoordinates() throws Exception {
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            Fixture f = new Fixture();
+            var origin = new StructurePos(-17, -60, -1);
+            var square = new WorldTreeGrowth.Formation(f.world, origin, Material.DARK_OAK_SAPLING);
+            var job = new WorldTreeGrowth.Job(square, f.player, WorldTreeSettings.load(new YamlConfiguration()));
+            bukkit.when(() -> Bukkit.createBlockData(Material.DARK_OAK_LOG)).thenReturn(f.data);
+            var floor = origin.add(0, -4, 0);
+            var limb = origin.add(1, 23, 1);
+            job.plan = Map.of(floor.add(0, -1, 0), Material.DARK_OAK_LOG, floor, Material.DARK_OAK_LOG,
+                    origin, Material.DARK_OAK_LOG, limb, Material.DARK_OAK_LOG);
+            job.iterator = job.plan.entrySet().iterator();
+            f.invoke("validate", job);
+            assertEquals(Set.of(floor, origin, limb), job.originals.keySet());
+            assertEquals(1, job.skippedPlan);
+            verify(f.world, never()).getBlockAt(-17, -65, -1);
+            verify(f.world, atLeastOnce()).isChunkLoaded(-2, -1);
+            verify(f.world, atLeastOnce()).isChunkLoaded(-1, 0);
+        }
+    }
+
     @Test void validationIsBudgetedAndDoesNotWriteOrConsumeItems() throws Exception {
         try(var bukkit=mockStatic(Bukkit.class)) {
             Fixture f=new Fixture();
@@ -26,6 +47,35 @@ class WorldTreeCommitTest {
             verify(f.world,times(512)).getBlockAt(anyInt(),anyInt(),anyInt());
             verify(f.state,never()).update(anyBoolean(),anyBoolean());
             verify(f.player,never()).getInventory();
+        }
+    }
+
+    @Test void heavilyObstructedWorldTreeQuotesLossBeforeCostsOrGrowEvent() throws Exception {
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            Fixture f = new Fixture();
+            when(f.block.getType()).thenReturn(Material.BEDROCK);
+            Object job = f.job(Map.of(new StructurePos(12, 72, 0), Material.OAK_LOG));
+            f.invoke("validate", job);
+            verify(f.plugin).message(f.player, "world-tree.obstructed", "percent", 100);
+            verify(f.player, never()).getInventory();
+            verify(f.state, never()).update(anyBoolean(), anyBoolean());
+        }
+    }
+
+    @Test void neighbouringOrchardSaplingIsExcludedFromTheWorldTreePlan() throws Exception {
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            Fixture f = new Fixture();
+            var orchard = mock(FruitTrees.class);
+            when(f.plugin.fruitTrees()).thenReturn(orchard);
+            when(orchard.marked(f.block)).thenReturn(true);
+            when(f.block.getType()).thenReturn(Material.OAK_SAPLING);
+            bukkit.when(() -> Bukkit.createBlockData(Material.OAK_LOG)).thenReturn(f.data);
+            var job = (WorldTreeGrowth.Job) f.job(Map.of(new StructurePos(12, 64, 0), Material.OAK_LOG));
+            f.invoke("validate", job);
+            assertEquals(1, job.skippedPlan);
+            assertTrue(job.states.isEmpty());
+            verify(f.block, never()).getState();
+            verify(f.player, never()).getInventory();
         }
     }
 
@@ -109,12 +159,12 @@ class WorldTreeCommitTest {
             f.service.loadChunks((WorldTreeGrowth.Job)job,chunks);
             for(long[] c:chunks) {
                 verify(f.world).getChunkAtAsync((int)c[0],(int)c[1],true);
-                verify(f.world).addPluginChunkTicket((int)c[0],(int)c[1],f.plugin);
+                verify(f.world).addPluginChunkTicket((int)c[0],(int)c[1],f.owner);
             }
             verify(f.world,never()).getChunkAt(anyInt(),anyInt());
-            verify(scheduler).runTaskAsynchronously(eq(f.plugin),any(Runnable.class));
+            verify(scheduler).runTaskAsynchronously(eq(f.owner),any(Runnable.class));
             f.service.close();
-            for(long[] c:chunks) verify(f.world).removePluginChunkTicket((int)c[0],(int)c[1],f.plugin);
+            for(long[] c:chunks) verify(f.world).removePluginChunkTicket((int)c[0],(int)c[1],f.owner);
         }
     }
 
@@ -134,11 +184,30 @@ class WorldTreeCommitTest {
         }
     }
 
+    @Test void ticketFailureReleasesEarlierTicketsAndTheQueueSlot() throws Exception {
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            Fixture f = new Fixture();
+            bukkit.when(Bukkit::isPrimaryThread).thenReturn(true);
+            when(f.player.isOnline()).thenReturn(true);
+            when(f.world.getChunkAtAsync(anyInt(), anyInt(), eq(true)))
+                    .thenAnswer(call -> CompletableFuture.completedFuture(mock(Chunk.class)));
+            when(f.world.addPluginChunkTicket(1, 0, f.owner)).thenThrow(new IllegalStateException("world unloading"));
+            var job = (WorldTreeGrowth.Job) f.job(Map.of());
+            field(f.service, "job", job);
+            f.service.loadChunks(job, List.of(new long[]{0, 0}, new long[]{1, 0}));
+            verify(f.world).removePluginChunkTicket(0, 0, f.owner);
+            verify(f.plugin).message(f.player, "world-tree.load-failed");
+            verify(f.player, never()).getInventory();
+            assertFalse(f.service.growing());
+        }
+    }
+
     static void field(Object object,String name,Object value)throws Exception {
         var field=object.getClass().getDeclaredField(name);field.setAccessible(true);field.set(object,value);
     }
     static final class Fixture {
         final CustomTreesPlugin plugin=TestCore.plugin();
+        final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
         final World world=mock(World.class);final Player player=mock(Player.class);
         final Block block=mock(Block.class);final BlockState state=mock(BlockState.class);final BlockData data=mock(BlockData.class);
         final WorldTreeGrowth service=new WorldTreeGrowth(plugin);

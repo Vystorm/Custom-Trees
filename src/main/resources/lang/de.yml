@@ -24,6 +24,12 @@ compat:
   missing-poplar: "Dieser Server hat Pappeln (Minecraft 26.3), aber Vystorm Core ist älter als 0.74.0: Pappeln gibt es erst nach einem Core-Update."
 
 growth:
+  crown-scale-unavailable: "Diese Core-Version unterstützt keine Kronenvergrößerung. Bäume aus Knochenblöcken wachsen in normaler Größe."
+  denied-refund: "Wachstum verweigert. {amount} Katalysator(en) und {xp} XP zurückgegeben."
+  limit-day: "{catalyst}: Tageslimit erreicht. Zurücksetzung in {seconds} s (UTC)."
+  limit-wait: "{catalyst}: Abklingzeit, noch {seconds} s."
+  footprint: "{side}×{side}, dazu {fillers} passende normale Setzlinge"
+  glow-quote: "Kosten: 1 Glowstonestaub und {xp} XP. Klicke erneut, um diesen Preis zu akzeptieren."
   not-allowed: "<red>CustomTrees: Der Baum darf hier nicht wachsen."
   no-room: "<red>CustomTrees: Direkt über dem Stamm ist nicht genug Platz."
   refunded: "<yellow>CustomTrees: Wachstum abgebrochen, Kosten erstattet."
@@ -95,21 +101,25 @@ action:
   web-guide: "<aqua><u>[Baumführer]</u>"
 
 command:
+  storage-paused: "Speicherung pausiert. Wiederherstellen: {files}."
+  health: "CustomTrees {version} · Welten: {worlds} · /customtrees status details"
   reloaded: "CustomTrees-Konfiguration neu geladen."
   reload-failed: "<red>CustomTrees-Reload fehlgeschlagen; die bisherigen Einstellungen bleiben aktiv: {error}"
   all-worlds: "alle normalen Welten"
   no-permission: "<red>Dafür hast du keine Berechtigung."
-  usage: "<gray>Verwendung: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off], herbarium [Spieler|top] – Admins zusätzlich: status, reload"
+  usage: "<gray>Verwendung: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [Spieler|top] – Admins zusätzlich: status, reload"
   players-only: "Nur Spieler können den Baumführer öffnen."
   guide-unavailable: "<red>Der Baumführer ist gerade nicht verfügbar."
 
 validation:
+  crown-scale: "Der Kronenfaktor muss zwischen {min} und {max} liegen."
   replacement-chance: "replacement-chance muss zwischen {min} und {max} liegen."
   giant-heights: "Die Höhe des Riesenbaums muss {min} <= min <= max <= {max} erfüllen."
   giant-canopy-radius: "giant-canopy-radius muss zwischen {min} und {max} liegen."
   colossal-heights: "Die Höhe des Kolosses muss {min} <= min <= max <= {max} erfüllen."
   colossal-canopy-radius: "colossal-canopy-radius muss zwischen {min} und {max} liegen."
   world-form-percent: "{setting} muss zwischen {min} und {max} liegen."
+  world-form-species: "{setting}: unbekannte Art oder Größe. Arten: {species}. Größen: {sizes}."
   glowstone-xp-cost: "glowstone-xp-cost muss zwischen {min} und {max} liegen."
   generated-tree-scan-depth: "generated-tree-scan-depth muss zwischen {min} und {max} liegen."
   glowstone-leaves-per-block: "glowstone-leaves-per-block muss zwischen {min} und {max} liegen."
@@ -136,6 +146,9 @@ validation:
   biome-profiles-core: "Nicht leere biome-profiles benötigen Vystorm Core 0.26.5 oder neuer mit TREE_GROWTH_PROFILES."
 
 settings:
+  share-growth-worlds:
+    label: "Wachstumswelten teilen"
+    description: "Die Wachstumsliste gilt auch für Fällen, Nachwachsen, Obst und Schütteln, sofern keine eigenen Welten eingetragen sind."
   spruce-ground:
     label: "Waldboden um Fichten"
     description: "Podsol und grobe Erde um große gepflanzte und neu generierte Fichten."
@@ -169,6 +182,9 @@ settings:
   applied: "<green>CustomTrees-Einstellungen übernommen."
   rejected: "<red>Ungültige Kombination: {error} – die vorherigen Werte wurden wiederhergestellt."
   section-description: "Baumwachstum, Weltgeneration, Katalysatorkosten, Feuermarker und Garten-Regrowth. Welt-Freigaben (enabled-worlds) nur in config.yml."
+  crown-scale:
+    label: "Baumkrone bei Knochenblöcken"
+    description: "Faktor für Radius und Höhe der Krone beim Wachstum mit einem Knochenblock (1 = normale Größe)."
   custom-player-grown-trees:
     label: "Eigene Bäume aus Setzlingen"
     description: "Ersetzt das Wachstum von 1×1- und 2×2-Setzlingen durch eigene Baumformen"
@@ -232,6 +248,11 @@ settings:
   colossal-world-form-percent:
     label: "Koloss: Anteil Weltbaumform"
     description: "Prozent der 5x5-Kolosse, die als kleiner Weltbaum wachsen (0 bis 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Kirschriese: Anteil Weltbaumform"
+        description: "Prozent der 3x3-Kirschriesen, die als kleiner Weltbaum wachsen (0 bis 100). Die übrigen Arten folgen dem Anteil der Riesen."
   glowstone-growth:
     label: "Leuchtbäume (Glühsteinstaub)"
     description: "Rechtsklick mit Glühsteinstaub lässt einen geschützten Leuchtbaum wachsen"
@@ -453,16 +474,22 @@ web:
       "off": "aus"
 
 garden:
+  inventory-full: "Schaffe im Inventar Platz für den Profilsetzling."
+  registry-full: "Das Gartenregister ist voll. Dein Setzling bleibt stehen."
+  chunk-full: "Dieser Chunk enthält bereits 256 Profilsetzlinge. Pflanze in einem anderen Chunk."
   unavailable: 'Diese Gartenfunktion ist gerade nicht verfügbar; Rechte, Core-Version oder Speicherstatus prüfen.'
   no-tree: 'Schau auf Blätter eines von dir gepflanzten Wuchsform-Baums in höchstens sechs Blöcken Entfernung.'
   denied: 'Hier konnten keine passenden Kronenblätter mit deinen aktuellen Baurechten geschnitten werden.'
   pruned: '{count} Kronenblätter geschnitten. Nachwachsen frühestens in {seconds} Sekunden, wenn du online bist und der Platz frei bleibt.'
   sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Benötigt Core 0.26.5 und customtrees.grow.'
-  single-sapling: 'Halte genau einen unveränderten Setzling in der Haupthand.'
+  single-sapling: "Halte unveränderte Setzlinge in der Haupthand."
   sapling-ready: 'Wuchsform gespeichert. Pflanze den Setzling im passenden Größenmuster; die üblichen Kosten und Schutzregeln gelten weiter.'
   pattern-mismatch: 'Die gemerkte Wuchsform benötigt das passende Größenmuster. Gemerkte Setzlinge eines Musters müssen dieselbe Form und denselben Besitzer haben.'
 
 world-tree:
+  queued: "Wachstum vorgemerkt. Bleibe mit Knochenmehl in der Haupthand in der Nähe."
+  obstructed: "{percent}% des Baums sind blockiert. Nutze binnen zwei Minuten erneut Knochenmehl, um ihn so zu pflanzen."
+  keep-meal: "Behalte Knochenmehl bis zum Wachstumsbeginn in der Haupthand."
   invalid-setting: 'Weltenbaum-Einstellung {setting} muss eine ganze Zahl von {min} bis {max} sein.'
   preview: '{size}x{size}-Formation: Höhe {height}, Kronenradius {radius}. Rechtsklick mit Knochenmehl. Hindernisse werden umwachsen, Bauten bleiben erhalten.'
   bonemeal: 'Benutze Knochenmehl für diese Formation. Kohle, Glowstone und markierte Profilsetzlinge werden bei dieser Größe nicht unterstützt.'
@@ -562,6 +589,7 @@ world-trees:
         label: '5x5 Nether-Radius'
         description: 'Maß für diese Pilzformation. Höhe enthält den Hut, Radius wird von der Mitte gemessen.'
 shaking:
+  rest-seconds: "Versuche es in {seconds} s erneut."
   resting: "<gray>Dieser Baum wurde gerade geschüttelt. Versuch es in {minutes} min wieder."
   no-crown: "<gray>Dieser Stamm hat keine Krone zum Schütteln."
   nothing: "<gray>Nur ein paar Blätter fallen herunter."
@@ -589,6 +617,10 @@ panel:
   active: "Aktiv"
   selected: "Ausgewählt: {pattern}"
 herbarium:
+  next-unavailable: "Für die fehlenden Formen dieser Auswahl ist kein Pflanzrezept aktiviert."
+  server-notices: "Rangmeldungen anderer Sammler"
+  personal-notices: "Meine Funde und Ränge"
+  storage-paused: "Der Sammelfortschritt pausiert. Ein Admin kann herbarium.yml wiederherstellen und CustomTrees neu laden."
   next-unknown: "<red>Unbekannte Pflanze: {plant}. Nutze die Tab-Vervollständigung für Pflanzen-IDs."
   next-complete: "<green>Du hast alle Formen dieser Auswahl gesammelt!"
   next-form: "<gold>Deine nächste Herbarium-Form: {plant} — {stage}"
@@ -668,6 +700,8 @@ herbarium:
     label: "Ränge ankündigen"
     description: "Allen Spielern online mitteilen, wenn jemand einen neuen Herbarium-Rang erreicht."
 planting:
+  repeat-choice: "Wiederholung umschalten"
+  retry: "An dieser Ecke erneut versuchen"
   status-none: "Keine Pflanzvorlage ausgewählt."
   status-selection: "Ausgewählt: {pattern}; insgesamt {count} Pflanzen; noch {seconds} Sekunden; {mode}."
   status-repeat: "bleibt nach Benutzung aktiv"
@@ -701,7 +735,7 @@ planting:
   tagged: "<yellow>Pflanzhilfe: Markierte Setzlinge werden einzeln gepflanzt."
   done: "<green>Pflanzhilfe: {size}×{size}-Quadrat gepflanzt ({count} gesetzt). Gib einem davon Knochenmehl."
   disabled: "<red>Die Pflanzhilfe ist auf diesem Server ausgeschaltet."
-  usage: "<gray>Verwendung: /customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  usage: "<gray>Verwendung: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
   sapling-tab: "Setzling"
   sapling-title: "Setzlingsprofil"
   sapling-how: "Halte einen normalen Setzling in der Haupthand, wähle Kronenform und Wuchsgröße und drücke Profil setzen. Pflanze ihn im passenden Quadrat."
@@ -728,6 +762,12 @@ planting-helper:
     label: "Abschaltzeit (Sekunden)"
     description: "Eine unbenutzte Pflanzhilfe schaltet sich nach dieser Zeit selbst aus."
 timber:
+  single-log: "Schleiche, um einen einzelnen Stammblock abzubauen."
+  first-use: "Nutze /customtrees timber on, um ganze Bäume mit der Axt zu fällen."
+  soil: "Dieser Stamm steht nicht auf geeignetem Boden."
+  built: "Baublöcke in der Nähe verhindern das Fällen des ganzen Baums."
+  inventory-saplings-help: "Nutze normale Setzlinge aus deinem Inventar, wenn die Drops zum Nachpflanzen nicht reichen."
+  inventory-saplings: "Setzlinge aus dem Inventar"
   progress: "<gray>Stamm <white>{chopped}/{required}</white> angeschlagen"
   busy: "<gray>Gerade fallen viele Bäume, darum kommt dieser gerade herunter."
   busy-player: "<gray>Mehrere deiner Bäume fallen noch, darum kommt dieser gerade herunter."
@@ -928,7 +968,7 @@ commands:
         aliases: [pflanzhilfe]
         description: "Pflanzhilfe: Quadrate und Heckenreihen (Menü, Größe, hedgeN oder aus)"
         args:
-          size: "2x2|3x3|5x5|10x10|hedge4..hedge32|aus"
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|aus|status"
       herbarium:
         name: herbarium
         aliases: []
@@ -991,11 +1031,15 @@ breeding:
   cancelled: "Züchtung abgebrochen; kein Elternsetzling wurde verbraucht."
   success: "Generation {generation} gezüchtet! Krone und Größe sind vererbt, mit kleiner Mutationschance. Normal einpflanzen."
 regrowth:
+  cancelled: "Nachwachsen an diesem Stumpf abgebrochen."
+  cancel: "Diesen Stumpf freihalten"
   queued: "<green>🌱 Dieser Wald wächst wieder nach."
 fruit:
+  conflict: "Diese Setzlinge tragen verschiedene Früchte. Lass sie getrennt wachsen."
+  capacity: "Der Obstgarten ist voll. Du behältst dein Obst."
   already: "<gray>Dieser Setzling trägt schon dieses Obst."
-  marked: "<green>🍎 Obstsetzling! Der Baum, der hier wächst, trägt Früchte."
-  unripe: "<gray>Noch ist nichts reif."
+  marked: "<green>🍎 Obstsetzling markiert. Ernte mit leerer Hand am Stamm."
+  unripe: "Nächste Frucht in {seconds} s."
   harvested: "<green>🍎 Du hast {amount} Früchte gepflückt."
 feature-off: "<red>Diese Funktion ist auf diesem Server ausgeschaltet."
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
@@ -1084,7 +1128,7 @@ switches:
   preview: "Wachstumsvorschau mit Partikeln"
   guide: "Baumführer als Befehl und Webseite"
   rankings: "Ranglisten trees:herbarium und trees:giants für Tafeln und Platzhalter (braucht Vystorm Core 0.67.0)"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
 placeholder:
   herbarium_found: "Formen, die der Spieler im Herbarium gefunden hat"
   herbarium_total: "Alle Herbariumformen"
@@ -1194,6 +1238,7 @@ ground-cover:
 
 # Master trees (1.53.0)
 master:
+  restore-journal: "<red>Meisterbaum {id} pausiert. Stelle masters/{id}.orig vor dem nächsten Versuch aus einer Sicherung wieder her."
   invalid-setting: "<red>master-trees.{setting} muss eine ganze Zahl von {min} bis {max} sein."
   square-found: "<green>Quadrat für einen Meisterbaum gefunden: {species} bei {x} {y} {z}. Wähle die Runen im Menü und lass ihn wachsen."
   preview: "{species} - Runen: {runes} - Ringe: {rings} - Adern: {veins} - erste Rune nach {face} - etwa {blocks} Blöcke, etwa {seconds} s"
@@ -1361,3 +1406,24 @@ master:
     othala:
       name: "Othala"
       meaning: "Erbe, Heimat"
+
+qol:
+  dismiss: "Hinweise ausblenden"
+  "hub": "Baumzentrale"
+  "back": "Zurück"
+  "previous": "Vorherige Seite"
+  "next": "Nächste Seite"
+  "search": "Sammler suchen"
+  "filter": "Spielername (leer für alle)"
+  "registry": "Meisterbaumregister"
+  "world": "Welt: {world}"
+  "plant": "{count} Setzlinge pflanzen"
+  "limit": "Begrenzt durch {setting}."
+  "parents": "Haupthand: {main}. Nebenhand: {off}. Beide Eltern für einen Nachkommen verbrauchen?"
+  "changed": "Die Eltern haben sich geändert. Prüfe sie erneut."
+  "main": "Halte einen Profilsetzling in der Haupthand."
+  "off": "Halte einen Profilsetzling derselben Art in der Nebenhand."
+  "world-scan": "{world}: {floating} schwebende Schneeschichten, {gaps} Stammlücken, {displays} übrige Anzeigen."
+  "repair": "Geladene Welten reparieren?"
+  "rescan": "Starte einen neuen Reparaturscan."
+  apply-scan: "Zum Anwenden dieses Scans innerhalb von zwei Minuten /customtrees repair loaded apply ausführen."

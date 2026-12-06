@@ -28,7 +28,8 @@ class BrokenFilesTest {
     final List<LogRecord> logged = new ArrayList<>();
 
     CustomTreesPlugin plugin() throws Exception {
-        CustomTreesPlugin plugin = mock(CustomTreesPlugin.class, CALLS_REAL_METHODS);
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        CustomTreesPlugin plugin = new CustomTreesPlugin(owner);
         Logger logger = Logger.getAnonymousLogger();
         logger.setUseParentHandlers(false);
         logger.addHandler(new Handler() {
@@ -36,11 +37,11 @@ class BrokenFilesTest {
             @Override public void flush() { }
             @Override public void close() { }
         });
-        doReturn(folder.toFile()).when(plugin).getDataFolder();
-        doReturn(logger).when(plugin).getLogger();
-        doReturn(new YamlConfiguration()).when(plugin).getConfig();
-        doNothing().when(plugin).reloadConfig();
-        doNothing().when(plugin).saveConfig();
+        doReturn(folder.toFile()).when(owner).getDataFolder();
+        doReturn(logger).when(owner).getLogger();
+        doReturn(new YamlConfiguration()).when(owner).getConfig();
+        doNothing().when(owner).reloadConfig();
+        doNothing().when(owner).saveConfig();
         Lang lang = mock(Lang.class);
         when(lang.language(null)).thenReturn("en");
         when(lang.plain(eq("en"), eq("config-error"), any(Object[].class))).thenAnswer(call -> "config.yml has a YAML error at " + call.getArgument(3));
@@ -58,12 +59,12 @@ class BrokenFilesTest {
         String error = plugin.reload("en");
         assertNotNull(error, "the reload is refused");
         assertTrue(error.contains("line 4, column"), error);
-        verify(plugin, never()).reloadConfig();
-        verify(plugin, never()).saveConfig();
+        verify(plugin.owner(), never()).reloadConfig();
+        verify(plugin.owner(), never()).saveConfig();
         assertArrayEquals(before, Files.readAllBytes(file));
         assertEquals(1, logged.stream().filter(r -> r.getLevel() == Level.SEVERE).count());
         // start: the same check, Bukkit then serves the jar defaults; nothing is written
-        assertNotNull(YamlCheck.readConfig(plugin, false));
+        assertNotNull(YamlCheck.readConfig(plugin.owner(), false));
         assertArrayEquals(before, Files.readAllBytes(file));
         for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
             assertTrue(YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml")).getString("config-error", "").contains("{problem}"), code);
@@ -74,11 +75,11 @@ class BrokenFilesTest {
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
         CustomTreesPlugin plugin = plugin();
         plugin.saveCheckedConfig();
-        verify(plugin, never()).saveConfig();
+        verify(plugin.owner(), never()).saveConfig();
         assertEquals(BROKEN, Files.readString(file, StandardCharsets.UTF_8));
         Files.writeString(file, "trees:\n  enabled: true\n", StandardCharsets.UTF_8);
         plugin.saveCheckedConfig();
-        verify(plugin).saveConfig();
+        verify(plugin.owner()).saveConfig();
     }
 
     @Test void givenBrokenRegrowthFile_whenLoaded_thenItIsCopiedAsideBeforeItCanBeWritten() throws Exception {
@@ -88,6 +89,104 @@ class BrokenFilesTest {
         try (Stream<Path> files = Files.list(folder)) {
             Path copy = files.filter(p -> p.getFileName().toString().startsWith("forest-regrowth.yml.broken-")).findFirst().orElseThrow(() -> new AssertionError("no copy"));
             assertEquals(BROKEN, Files.readString(copy, StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test void invalidStartupOnlySchedulesConfigurationRecovery() throws Exception {
+        Files.writeString(folder.resolve("config.yml"), BROKEN);
+        CustomTreesPlugin plugin = plugin();
+        var api = mock(Vystorm.vystorm_core.API.class);
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        try (var core = mockStatic(Vystorm.vystorm_core.CoreApi.class);
+             var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            core.when(Vystorm.vystorm_core.CoreApi::api).thenReturn(java.util.Optional.of(api));
+            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
+            when(scheduler.runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L)))
+                    .thenReturn(mock(org.bukkit.scheduler.BukkitTask.class));
+            plugin.onEnable();
+            verifyNoInteractions(api);
+            assertNull(plugin.masters());
+            assertNull(plugin.worldTrees());
+            assertEquals(BROKEN, Files.readString(folder.resolve("config.yml")));
+        }
+    }
+
+    @Test void unreadableDataDoesNotBecomeWritableEmptyState() throws Exception {
+        Path directory = Files.createDirectory(folder.resolve("fruittrees.yml"));
+        assertNull(YamlCheck.loadData(directory, Logger.getAnonymousLogger()));
+        Path missing = folder.resolve("missing.yml");
+        assertNotNull(YamlCheck.loadData(missing, Logger.getAnonymousLogger()));
+    }
+
+    @Test void sharedWorldScopePreservesOverridesAndSupportsAllWorlds() {
+        var config = new YamlConfiguration();
+        config.set("settings.enabled-worlds", List.of("Orchard"));
+        assertTrue(WorldScope.worlds(config, "shaking").isEmpty());
+        config.set("settings.share-growth-worlds", true);
+        assertEquals(List.of("orchard"), WorldScope.worlds(config, "shaking"));
+        assertFalse(TimberOptions.read(config).worldAllowed("elsewhere"));
+        assertEquals(List.of("orchard"), ForestRegrowth.Options.read(config).worlds());
+        config.set("shaking.worlds", List.of("Spawn"));
+        assertEquals(List.of("spawn"), WorldScope.worlds(config, "shaking"));
+        config.set("shaking.worlds", List.of("*"));
+        assertTrue(WorldScope.worlds(config, "shaking").isEmpty());
+    }
+
+    @Test void removalRequiresCompleteJournalAndPersistsIndependentCursor() throws Exception {
+        var registry = new MasterRegistry(folder.toFile(), ignored -> {});
+        var tree = new MasterRegistry.Entry("oak", java.util.UUID.randomUUID(), "world", "oak", "{}", 0, 64, 0,
+                32, 8, 1, 0, List.of(), false, "rough", false, "planter");
+        tree.status = MasterRegistry.Status.REMOVING;
+        tree.index = 1200;
+        tree.removalIndex = 42;
+        tree.originalRows = 0;
+        registry.original(tree, 2, 64, 3, "minecraft:air");
+        registry.original(tree, 2, 65, 3, "minecraft:dirt");
+        registry.closeFiles();
+        registry.add(tree);
+        registry.load();
+        var loaded = registry.get("oak");
+        assertEquals(1200, loaded.index);
+        assertEquals(42, loaded.removalIndex);
+        assertEquals(2, registry.originals(loaded).size());
+        Path journal = folder.resolve("masters/oak.orig");
+        Files.writeString(journal, "2 66 3 minecraft:air\n", java.nio.file.StandardOpenOption.APPEND);
+        assertEquals(3, registry.resumeRows(loaded), "growth can recover a journal flushed ahead of its cursor");
+        assertNull(registry.originals(loaded), "removal still requires the exact recorded count");
+        Files.writeString(journal, "2 64 3 minecraft:air\n");
+        assertNull(registry.originals(loaded));
+        Files.writeString(journal, "2 64 3 minecraft:air\nbroken row\n");
+        assertNull(registry.originals(loaded));
+        Files.delete(journal);
+        assertNull(registry.originals(loaded));
+    }
+
+    @Test void startupResumesOnlyPreviouslySavedJobsWhenTheirWorldLoads() throws Exception {
+        var plugin = plugin();
+        var masters = new MasterTrees(plugin, LangFilesTest.bundle());
+        var worldId = java.util.UUID.randomUUID();
+        var saved = new MasterRegistry.Entry("saved", worldId, "world", "oak", "{}", 0, 64, 0,
+                32, 8, 1, 0, List.of(), false, "rough", false, "Ada");
+        saved.status = MasterRegistry.Status.GROWING;
+        masters.registry().add(saved);
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        try (var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
+            bukkit.when(org.bukkit.Bukkit::getScheduler).thenReturn(scheduler);
+            masters.start();
+            var later = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+            verify(scheduler).runTaskLater(eq(plugin.owner()), later.capture(), eq(40L));
+            var fresh = new MasterRegistry.Entry("new", java.util.UUID.randomUUID(), "other", "oak", "{}", 0, 64, 0,
+                    32, 8, 1, 0, List.of(), false, "rough", false, "Bob");
+            fresh.status = MasterRegistry.Status.GROWING;
+            masters.registry().add(fresh);
+            var loaded = mock(org.bukkit.World.class);
+            bukkit.when(() -> org.bukkit.Bukkit.getWorld(fresh.world)).thenReturn(loaded);
+            later.getValue().run();
+            assertFalse(masters.busy(), "only the saved job needs to resume, and its world is still absent");
+            bukkit.when(() -> org.bukkit.Bukkit.getWorld(worldId)).thenReturn(loaded);
+            masters.nextResume();
+            assertTrue(masters.busy());
+            verify(scheduler).runTaskAsynchronously(eq(plugin.owner()), any(Runnable.class));
         }
     }
 

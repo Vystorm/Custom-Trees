@@ -16,6 +16,11 @@ class PlantingPanelTest {
     private final PlantingStencil.Pattern square = new PlantingStencil.Pattern(3, false);
     private final PlantingStencil.Pattern hedge = new PlantingStencil.Pattern(8, true);
 
+    PlantingPanelTest() {
+        when(actions.status(null)).thenReturn("8 plants, 30 seconds, single use");
+        when(actions.description(null, null)).thenReturn("Two parents for one offspring");
+    }
+
     @Test void givenAllowedFormations_whenRendered_thenTabsCountsActiveSelectionAndNavigationAreShown() {
         var doc = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
                 new PlantingPanel.Overview(List.of(square, hedge), hedge, true), actions));
@@ -59,6 +64,7 @@ class PlantingPanelTest {
         for (boolean list : new boolean[]{false, true}) {
             var doc = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
                     new PlantingPanel.Overview(List.of(square), null, false, choice, true, list), actions));
+            assertTrue(PanelTesting.find(doc, "breed").has("confirm"));
             assertTrue(PanelTesting.ids(doc).containsAll(List.of("sapling-form", "sapling-size", "sapling-make", "breed")));
             assertEquals("windswept", PanelTesting.find(doc, "sapling-form").get("value").getAsString());
             assertEquals("giant", PanelTesting.find(doc, "sapling-size").get("value").getAsString());
@@ -94,11 +100,11 @@ class PlantingPanelTest {
         assertFalse(((Ui.Change<String>) PanelTestSupport.handler(panel, "sapling-size")).handle(action, "colossal").success());
         verify(action, times(1)).refresh();
         when(actions.makeSapling(player)).thenReturn(Result.ok());
-        when(actions.breed(player)).thenReturn(Result.ok());
+        when(actions.breed(player, null)).thenReturn(Result.ok());
         assertTrue(((Ui.Click) PanelTestSupport.handler(panel, "sapling-make")).handle(action).success());
         assertTrue(((Ui.Click) PanelTestSupport.handler(panel, "breed")).handle(action).success());
         verify(actions).makeSapling(player);
-        verify(actions).breed(player);
+        verify(actions).breed(player, null);
     }
 
     @Test void givenSaplingChoice_whenCycled_thenItWrapsBothWaysAndGivesTheCommandWords() {

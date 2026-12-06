@@ -4,7 +4,7 @@
 language: auto
 
 # Every feature has an on/off switch. They are listed in Vystorm Core's /vadmin features and apply at once without a
-# restart, except tutorial.enabled. A switched-off feature does nothing, its commands answer "This feature is switched
+# restart. A switched-off feature does nothing, its commands answer "This feature is switched
 # off on this server." and its placeholders are empty. Trees that already grew stay as they are; herbarium entries,
 # tagged saplings, fruit trees, pruned gardens and pending regrowth stay saved and are used again when it is back on.
 # The growth switches under settings: keep their names.
@@ -16,6 +16,8 @@ trees:
   enabled: true
 
 settings:
+  # Inherit enabled-worlds for timber, regrowth, fruit and shaking unless the feature lists its own worlds.
+  share-growth-worlds: false
   # Natural surface patches around 2x2/3x3/5x5 spruce growth and generated spruces.
   # Only grass/dirt/podzol/coarse dirt are replaced; existing snow is preserved.
   spruce-ground: true
@@ -29,7 +31,7 @@ settings:
   # vanilla. Set false for no hearts from CustomTrees (hearts vanilla generated stay).
   pale-oak-hearts: true
   # Also in pale oaks that players grow from saplings (false = only in trees of newly generated chunks).
-  pale-oak-hearts-in-planted-trees: true
+  pale-oak-hearts-in-planted-trees: false
   # Chance per possible heart in percent (0 to 100, decimals allowed): trees grown from saplings, trees in new chunks.
   pale-oak-heart-planted-percent: 1.0
   pale-oak-heart-generated-percent: 1.0
@@ -59,6 +61,8 @@ settings:
   # feature; 1x1 becomes custom, 2x2 of every species becomes medium-large,
   # and 3x3 becomes extra-large.
   custom-player-grown-trees: true
+  # Radius and height multiplier for the foliage of bone-block sapling trees.
+  crown-scale: 1.35
   # Two or three connected equal saplings become a shrub group. Four or more
   # become a continuous hedge. Connections may run straight, diagonally, around
   # corners or branch; complete 2x2 and 3x3 squares still remain trees.
@@ -119,6 +123,12 @@ settings:
   # or a tagged sapling with a fixed crown form keeps the usual shapes. Height and crown follow the settings above.
   giant-world-form-percent: 50
   colossal-world-form-percent: 50
+  # Share per species for the species and sizes listed here; everything else uses the two shares above. Species: oak,
+  # birch, spruce, jungle, acacia, dark-oak, mangrove, cherry, pale-oak; sizes: giant, colossal; 0 to 100. Cherry giants stay at 0 even when this section is missing: the cherry's world-tree shape needs the room
+  # of a 5x5 square, at 3x3 its blossom clouds run together. Set cherry giant to a number to change that.
+  world-form-percent-by-species:
+    cherry:
+      giant: 0
 
   # Right-clicking a sapling with glowstone dust grows a protected luminous
   # variant. One dust and this many spendable XP points are consumed. Glowstone
@@ -135,8 +145,8 @@ settings:
   # Right-clicking with coal grows the same custom tree, but deliberately does
   # not register its logs in CoreProtect for SmoothTimber protection.
   coal-growth: true
-  # Planned configurable prices for coal-triggered formations. Values are validated but do not
-  # change coal consumption until the catalyst integration is complete. Missing entries default to 1.
+  # Coal consumed per formation. Prices above one require a second click to confirm.
+  # Missing entries cost one coal.
   # Each value is a whole number from 1 to 64 (one held stack); charcoal is not accepted.
   coal-costs:
     normal: 1
@@ -331,6 +341,7 @@ master-trees:
   save-seconds: 5
 
 shaking:
+  worlds: []
   enabled: true
   cooldown-seconds: 300
   max-rolls: 6
@@ -468,9 +479,10 @@ timber:
   protected-region-kinds: [spawn, safe, arena, arena-zone, market, dungeon, structure]
 
 fruit-trees:
+  worlds: []
   # Fruit trees: right-click a sapling with a fruit to make it a fruit sapling (one fruit is used). The tree that
-  # grows from it bears that fruit: ripe fruit hangs under the leaves and is picked by right-clicking the leaves with
-  # an empty hand. Shaking the trunk still works as before. Permission customtrees.fruit (default: everyone).
+  # grows from it bears that fruit. Right-click the trunk base or a fruit-bearing leaf with an empty hand to harvest.
+  # Other trunk logs can still be shaken. Marking requires customtrees.fruit (default: everyone).
   enabled: true
   # Fruits that can be planted (item names).
   fruits: [apple, sweet_berries, glow_berries, cocoa_beans]
@@ -529,6 +541,6 @@ guide:
 rankings:
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials).
 tutorial:
   enabled: true

@@ -144,7 +144,7 @@ final class GeneratedTreeListener implements Listener {
         if (!pending.add(key)) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> process(key), active.settings().postProcessDelayTicks());
+        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> process(key), active.settings().postProcessDelayTicks());
     }
 
     /**
@@ -252,7 +252,7 @@ final class GeneratedTreeListener implements Listener {
         int startZ = key.chunkZ() << 4;
         mainNanos += System.nanoTime() - started;
         boolean nether = netherPass(active, world);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
             long workStart = workerTime();
             SnapshotReader reader = new SnapshotReader(snapshot);
             List<Decision> trees = settings.replaceGeneratedTrees()
@@ -266,7 +266,7 @@ final class GeneratedTreeListener implements Listener {
             if ((trees.isEmpty() && cover.isEmpty()) || !plugin.isEnabled()) {
                 return;
             }
-            Bukkit.getScheduler().runTask(plugin, () -> enqueue(key, seed, trees, cover));
+            Bukkit.getScheduler().runTask(plugin.owner(), () -> enqueue(key, seed, trees, cover));
         });
     }
 
@@ -343,7 +343,7 @@ final class GeneratedTreeListener implements Listener {
             queue.removeFirst();
         }
         if (drainTask == null) {
-            drainTask = Bukkit.getScheduler().runTaskTimer(plugin, this::drain, 1L, 1L);
+            drainTask = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::drain, 1L, 1L);
         }
         mainNanos += System.nanoTime() - started;
     }
@@ -535,7 +535,7 @@ final class GeneratedTreeListener implements Listener {
         if (plan.wood() < GeneratedTreeScanner.MIN_TREE_LOGS + 1) return false; // no room for a real trunk here
         // A trunk or branch may take a neighbour's leaf (vanilla trunks grow through leaves too); leaves only fill free
         // cells; roots and what hangs may also go into water (mangrove swamps).
-        java.util.function.Predicate<StructurePos> mine = pos -> access.contains(pos.x(), pos.y(), pos.z()) && !access.isPassBlock(pos.x(), pos.y(), pos.z());
+        java.util.function.Predicate<FormPos> mine = pos -> access.contains(pos.x(), pos.y(), pos.z()) && !access.isPassBlock(pos.x(), pos.y(), pos.z());
         if (!plan.finish(pos -> mine.test(pos) && (free(access.getType(pos.x(), pos.y(), pos.z()))
                         || access.getType(pos.x(), pos.y(), pos.z()).name().endsWith("_LEAVES")),
                 (pos, kind) -> {
@@ -549,87 +549,11 @@ final class GeneratedTreeListener implements Listener {
 
     /** Writes a generator plan with the form's palette; roots, leaves and propagules in water are waterlogged. */
     static void write(StructureAccess access, BlockPlan plan, TreeForm.Palette palette) {
-        for (Map.Entry<StructurePos, BlockPlan.Cell> e : plan.cells.entrySet()) {
-            StructurePos p = e.getKey();
-            BlockData data = data(plan, p, e.getValue(), palette, access.getType(p.x(), p.y(), p.z()) == Material.WATER);
+        for (Map.Entry<FormPos, BlockPlan.Cell> e : plan.cells.entrySet()) {
+            FormPos p = e.getKey();
+            BlockData data = FormBlocks.data(plan, p, e.getValue(), palette, access.getType(p.x(), p.y(), p.z()) == Material.WATER);
             if (data != null) access.setBlockData(p.x(), p.y(), p.z(), data);
         }
-    }
-
-    /** The block of one plan cell with the form's palette; null when the palette has nothing for it. */
-    static BlockData data(BlockPlan plan, StructurePos p, BlockPlan.Cell cell, TreeForm.Palette palette, boolean water) {
-        {
-            BlockData data;
-            switch (cell.kind()) {
-                case LOG -> {
-                    data = palette.log().createBlockData();
-                    if (data instanceof Orientable orientable) orientable.setAxis(cell.axis());
-                }
-                case WOOD -> data = palette.wood().createBlockData();
-                case LEAVES, FLOWERING_LEAVES -> {
-                    Material m = cell.kind() == BlockPlan.Kind.FLOWERING_LEAVES && palette.flowering() != null ? palette.flowering() : palette.leaves();
-                    data = m.createBlockData();
-                    if (data instanceof Leaves leaf) {
-                        leaf.setPersistent(false);
-                        leaf.setDistance(Math.max(1, Math.min(7, cell.distance())));
-                    }
-                }
-                case CAP -> data = palette.leaves().createBlockData();
-                case LIGHT -> {
-                    if (palette.light() == null) return null;
-                    data = palette.light().createBlockData();
-                }
-                case RISING -> {
-                    if (palette.rising() == null) return null;
-                    // the top of a twisting vine column is the growing tip, the blocks below it the plant
-                    boolean tip = !isKind(plan, p.add(0, 1, 0), BlockPlan.Kind.RISING);
-                    data = (tip ? palette.rising() : plantOf(palette.rising())).createBlockData();
-                }
-                case ROOT -> data = (palette.root() == null ? palette.log() : palette.root()).createBlockData();
-                case HANGING -> {
-                    if (palette.hanging() == null) return null;
-                    boolean tip = !isKind(plan, p.add(0, -1, 0), BlockPlan.Kind.HANGING);
-                    data = (tip ? palette.hanging() : plantOf(palette.hanging())).createBlockData();
-                    if (data instanceof org.bukkit.block.data.Hangable hangable) hangable.setHanging(true);
-                    if (data instanceof Ageable ageable && palette.hanging() == Material.MANGROVE_PROPAGULE) ageable.setAge(Math.min(ageable.getMaximumAge(), 2));
-                }
-                case BEE_NEST -> {
-                    data = Material.BEE_NEST.createBlockData();
-                    if (data instanceof org.bukkit.block.data.Directional d && cell.face() != null) d.setFacing(cell.face());
-                }
-                default -> {
-                    data = Material.VINE.createBlockData();
-                    if (data instanceof MultipleFacing facing) facing.setFace(cell.face(), true);
-                }
-            }
-            if (data instanceof org.bukkit.block.data.Waterlogged wet) wet.setWaterlogged(water);
-            mushroomFaces(plan, p, data);
-            return data;
-        }
-    }
-
-    /** Huge mushroom blocks and stems: the skin outside, the pores where they touch another block of the same tree. */
-    static void mushroomFaces(BlockPlan plan, StructurePos p, BlockData data) {
-        if (!(data instanceof MultipleFacing faces) || !(data.getMaterial() == Material.MUSHROOM_STEM
-                || data.getMaterial() == Material.RED_MUSHROOM_BLOCK || data.getMaterial() == Material.BROWN_MUSHROOM_BLOCK)) return;
-        for (org.bukkit.block.BlockFace face : faces.getAllowedFaces()) {
-            BlockPlan.Cell n = plan.cells.get(p.add(face.getModX(), face.getModY(), face.getModZ()));
-            boolean inner = n != null && (n.wood() || n.kind() == BlockPlan.Kind.CAP);
-            boolean stemEnd = data.getMaterial() == Material.MUSHROOM_STEM && (face == org.bukkit.block.BlockFace.UP || face == org.bukkit.block.BlockFace.DOWN);
-            faces.setFace(face, !inner && !stemEnd);
-        }
-    }
-
-    private static boolean isKind(BlockPlan plan, StructurePos pos, BlockPlan.Kind kind) {
-        BlockPlan.Cell c = plan.cells.get(pos);
-        return c != null && c.kind() == kind;
-    }
-
-    /** The plant block below a growing vine tip (weeping and twisting vines); other blocks stand for themselves. */
-    static Material plantOf(Material tip) {
-        if (tip == Material.WEEPING_VINES) return Material.WEEPING_VINES_PLANT;
-        if (tip == Material.TWISTING_VINES) return Material.TWISTING_VINES_PLANT;
-        return tip;
     }
 
     /** Cells a forest form may fill after the old tree is gone. */
@@ -641,8 +565,8 @@ final class GeneratedTreeListener implements Listener {
     }
 
     static void write(StructureAccess access, BlockPlan plan, Material log, Material leaves) {
-        for (Map.Entry<StructurePos, BlockPlan.Cell> e : plan.cells.entrySet()) {
-            StructurePos p = e.getKey();
+        for (Map.Entry<FormPos, BlockPlan.Cell> e : plan.cells.entrySet()) {
+            FormPos p = e.getKey();
             BlockPlan.Cell cell = e.getValue();
             BlockData data;
             switch (cell.kind()) {
@@ -697,7 +621,7 @@ final class GeneratedTreeListener implements Listener {
                         && GroundCover.placeable(placement, pos, access.getType(pos.x(), pos.y(), pos.z())));
                 if (placed) {
                     write(access, plan, placement.kind().log(), placement.kind().leaves());
-                    if (placement.snowy()) snowTop(access, world, plan.cells.keySet());
+                    if (placement.snowy()) snowTop(access, world, plan.cells.keySet().stream().map(p -> new StructurePos(p.x(), p.y(), p.z())).toList());
                 }
             }
         }

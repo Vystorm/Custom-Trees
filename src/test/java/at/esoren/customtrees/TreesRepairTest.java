@@ -51,8 +51,8 @@ class TreesRepairTest {
         var found = scan(chunk);
         assertEquals(5, found.floating().size());
         assertEquals(6, found.stackedFloating());
-        assertTrue(found.floating().contains(TimberScanner.pack(2, 80, 2)));
-        assertFalse(found.floating().contains(TimberScanner.pack(2, 81, 2)));
+        assertTrue(found.floating().contains(new TreesRepair.SnowStack(TimberScanner.pack(2, 80, 2), 2)));
+        assertFalse(found.floating().stream().anyMatch(stack -> stack.bottom() == TimberScanner.pack(2, 81, 2)));
         assertTrue(found.gaps().isEmpty());
     }
 
@@ -74,7 +74,7 @@ class TreesRepairTest {
         Chunk chunk = new Chunk();
         chunk.set(2, 80, 2, Material.SNOW).set(12, 80, 12, Material.SNOW);
         var found = TreesRepair.scan(chunk, 0, 0, -64, 320, (x, z) -> x < 8 ? 1 : 0);
-        assertEquals(java.util.List.of(TimberScanner.pack(2, 80, 2)), found.floating());
+        assertEquals(java.util.List.of(new TreesRepair.SnowStack(TimberScanner.pack(2, 80, 2), 1)), found.floating());
     }
 
     @Test void areaContainsBySquareRadius() {

@@ -100,14 +100,14 @@ final class TimberFeature implements Listener {
 
     /** Registers listener, ticker and the personal settings; removes displays a crash may have left behind. */
     void start() {
-        Bukkit.getPluginManager().registerEvents(this, plugin);
-        ticker = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
+        Bukkit.getPluginManager().registerEvents(this, plugin.owner());
+        ticker = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 1, 1);
         int removed = 0;
         for (World world : Bukkit.getWorlds()) removed += TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
         leftoversRemoved += removed;
         if (removed > 0) plugin.getLogger().info("Removed " + removed + " leftover timber displays");
         // Other plugins enable after CustomTrees (load: STARTUP): look for a second timber once everything is up.
-        Bukkit.getScheduler().runTask(plugin, this::checkConflicts);
+        Bukkit.getScheduler().runTask(plugin.owner(), this::checkConflicts);
         registerSettings();
     }
 
@@ -116,6 +116,7 @@ final class TimberFeature implements Listener {
         for (Fell fell : new ArrayList<>(fells)) finishNow(fell);
         fells.clear();
         scans.clear();
+        clearIdleAxeMarks();
         progress.clear();
         limits.clear();
         claims.clear();
@@ -135,35 +136,119 @@ final class TimberFeature implements Listener {
             SettingsSection section = SettingsSection.player(SECTION_ID, lang.ref("timber.player.title"),
                     lang.ref("timber.player.description"), List.of(
                             Setting.toggle(PREF_USE, lang.ref("timber.player.use.label"), lang.ref("timber.player.use.description"),
-                                    player -> plugin.core().settings().prefs().bool(plugin, player, PREF_USE, true),
+                                    this::personalPreference,
                                     (player, value) -> {
                                         if (!options.playerChoice()) return lang.ref("timber.player.locked");
-                                        plugin.core().settings().prefs().setBool(plugin, player, PREF_USE, value);
+                                        plugin.core().settings().prefs().setBool(plugin.owner(), player, PREF_USE, value);
+                                        if (value) singleLogHint(player);
                                         return null;
                                     }).permission(PERMISSION),
                             Setting.choice(PREF_MODE, lang.ref("timber.player.mode.label"), lang.ref("timber.player.mode.description"), modes,
-                                    player -> TimberOptions.PlayerMode.parse(plugin.core().settings().prefs().text(plugin, player, PREF_MODE, "server")).id(),
+                                    player -> TimberOptions.PlayerMode.parse(plugin.core().settings().prefs().text(plugin.owner(), player, PREF_MODE, "server")).id(),
                                     (player, value) -> {
                                         if (!options.playerChoice()) return lang.ref("timber.player.locked");
-                                        plugin.core().settings().prefs().setText(plugin, player, PREF_MODE, TimberOptions.PlayerMode.parse(value).id());
+                                        plugin.core().settings().prefs().setText(plugin.owner(), player, PREF_MODE, TimberOptions.PlayerMode.parse(value).id());
+                                        return null;
+                                    }).permission(PERMISSION),
+                            Setting.toggle("inventory-saplings", lang.ref("timber.inventory-saplings"), lang.ref("timber.inventory-saplings-help"),
+                                    this::inventorySaplings, (player, value) -> {
+                                        plugin.core().settings().prefs().setBool(plugin.owner(), player, "inventory-saplings", value);
                                         return null;
                                     }).permission(PERMISSION)));
-            plugin.core().settings().register(plugin, section);
+            plugin.core().settings().register(plugin.owner(), section);
             settingsRegistered = true;
         } catch (RuntimeException failure) {
             DebugMessages.mid("[CustomTrees/Timber] Personal timber settings unavailable: " + failure);
         }
     }
 
+    private static final org.bukkit.NamespacedKey FIRST_CUT = new org.bukkit.NamespacedKey("customtrees", "first_timber_cut");
+
+    @EventHandler
+    public void onFirstJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        if (player.hasPlayedBefore() || !options.enabled() || !options.playerChoice()) return;
+        player.getPersistentDataContainer().set(FIRST_CUT, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+    }
+
+    private void singleLogHint(Player player) {
+        if (options.sneaking() == TimberOptions.Sneaking.STANDING) lang.send(player, "timber.single-log");
+    }
+
+    private static final org.bukkit.NamespacedKey AXE_ID = new org.bukkit.NamespacedKey("customtrees", "timber_axe");
+    private final Map<UUID, Long> refusalTimes = new HashMap<>();
+
+    private static String axeId(ItemStack tool) {
+        if (tool == null || !tool.hasItemMeta()) return null;
+        return tool.getItemMeta().getPersistentDataContainer().get(AXE_ID, org.bukkit.persistence.PersistentDataType.STRING);
+    }
+
+    private final Map<String, UUID> markedAxes = new HashMap<>();
+    private int markerTicks;
+
+    private void identifyAxe(Player player, ItemStack tool) {
+        if (player.getGameMode() == GameMode.CREATIVE || options.durabilityPerLog() <= 0 || !TimberBlocks.axe(tool.getType())) return;
+        String id = axeId(tool);
+        if (id == null) {
+            id = UUID.randomUUID().toString();
+            var meta = tool.getItemMeta();
+            meta.getPersistentDataContainer().set(AXE_ID, org.bukkit.persistence.PersistentDataType.STRING, id);
+            tool.setItemMeta(meta);
+            player.getInventory().setItemInMainHand(tool);
+        }
+        markedAxes.put(id, player.getUniqueId());
+    }
+
+    private void clearIdleAxeMarks() {
+        if (markedAxes.isEmpty()) return;
+        Set<String> active = new HashSet<>();
+        for (Scan scan : scans) active.add(axeId(scan.tool));
+        for (Fell fell : fells) active.add(axeId(fell.tool));
+        markedAxes.entrySet().removeIf(entry -> {
+            if (active.contains(entry.getKey())) return false;
+            Player player = Bukkit.getPlayer(entry.getValue());
+            if (player != null) {
+                int slot = axeSlot(player, entry.getKey());
+                if (slot >= 0) {
+                    ItemStack stack = player.getInventory().getItem(slot);
+                    var meta = stack.getItemMeta();
+                    meta.getPersistentDataContainer().remove(AXE_ID);
+                    stack.setItemMeta(meta);
+                    player.getInventory().setItem(slot, stack);
+                }
+            }
+            return true;
+        });
+    }
+
+    private static int axeSlot(Player player, String id) {
+        if (id == null) return -1;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getSize(); i++)
+            if (id.equals(axeId(inventory.getItem(i)))) return i;
+        return -1;
+    }
+
+    private boolean inventorySaplings(Player player) {
+        return plugin.core().settings().prefs().bool(plugin.owner(), player, "inventory-saplings", false);
+    }
+
+    private boolean personalPreference(Player player) {
+        var data = player.getPersistentDataContainer();
+        // Timber stays on by default for everyone, new players included (released behaviour since 1.0)
+        boolean fallback = true;
+        try { return plugin.core().settings().prefs().bool(plugin.owner(), player, PREF_USE, fallback); }
+        catch (RuntimeException unavailable) { return fallback; }
+    }
+
     private boolean personallyEnabled(Player player) {
         if (!options.playerChoice()) return true;
-        try { return plugin.core().settings().prefs().bool(plugin, player, PREF_USE, true); }
-        catch (RuntimeException failure) { return true; }
+        return personalPreference(player);
     }
 
     private TimberOptions.PlayerMode personalMode(Player player) {
         if (!options.playerChoice()) return TimberOptions.PlayerMode.SERVER;
-        try { return TimberOptions.PlayerMode.parse(plugin.core().settings().prefs().text(plugin, player, PREF_MODE, "server")); }
+        try { return TimberOptions.PlayerMode.parse(plugin.core().settings().prefs().text(plugin.owner(), player, PREF_MODE, "server")); }
         catch (RuntimeException failure) { return TimberOptions.PlayerMode.SERVER; }
     }
 
@@ -181,14 +266,15 @@ final class TimberFeature implements Listener {
             if (!options.playerChoice()) { lang.send(player, "timber.player.locked-chat"); return; }
             var prefs = plugin.core().settings().prefs();
             switch (choice) {
-                case "on" -> prefs.setBool(plugin, player, PREF_USE, true);
-                case "off" -> prefs.setBool(plugin, player, PREF_USE, false);
+                case "on" -> prefs.setBool(plugin.owner(), player, PREF_USE, true);
+                case "off" -> prefs.setBool(plugin.owner(), player, PREF_USE, false);
                 default -> {
-                    prefs.setBool(plugin, player, PREF_USE, true);
-                    prefs.setText(plugin, player, PREF_MODE, TimberOptions.PlayerMode.parse(choice).id());
+                    prefs.setBool(plugin.owner(), player, PREF_USE, true);
+                    prefs.setText(plugin.owner(), player, PREF_MODE, TimberOptions.PlayerMode.parse(choice).id());
                 }
             }
         }
+        if (choice != null && !"off".equals(choice)) singleLogHint(player);
         String key = !personallyEnabled(player) ? "timber.player.state-off" : switch (personalMode(player)) {
             case DROP -> "timber.player.mode-drop";
             case FALL -> "timber.player.mode-fall";
@@ -228,10 +314,10 @@ final class TimberFeature implements Listener {
     boolean paused() { return conflict != null && options.pauseForOtherTimber(); }
 
     @EventHandler
-    public void onPluginEnable(PluginEnableEvent event) { if (ticker != null && event.getPlugin() != plugin) checkConflicts(); }
+    public void onPluginEnable(PluginEnableEvent event) { if (ticker != null && event.getPlugin() != plugin.owner()) checkConflicts(); }
 
     @EventHandler
-    public void onPluginDisable(PluginDisableEvent event) { if (ticker != null && event.getPlugin() != plugin) checkConflicts(); }
+    public void onPluginDisable(PluginDisableEvent event) { if (ticker != null && event.getPlugin() != plugin.owner()) checkConflicts(); }
 
     /** Status line of {@code /customtrees status}. */
     String status() {
@@ -290,12 +376,19 @@ final class TimberFeature implements Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (o.requireAxe() && !TimberBlocks.axe(tool.getType())) return;
         if (!personallyEnabled(player)) return;
+        var firstCut = player.getPersistentDataContainer();
+        if (firstCut != null && Byte.valueOf((byte) 1).equals(firstCut.get(FIRST_CUT, org.bukkit.persistence.PersistentDataType.BYTE))) {
+            // a new player's first fell: tell once how to chop a single log instead
+            firstCut.set(FIRST_CUT, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 0);
+            singleLogHint(player);
+        }
         // master trees (1.53.0, up to 750,000 blocks) are never felled or animated: a break there stays one block
         if (plugin.masters() != null && plugin.masters().covers(world, block.getX(), block.getY(), block.getZ())) return;
         long position = TimberScanner.pack(block.getX(), block.getY(), block.getZ());
         // A log of a tree that is already coming down: that fell takes the rest; this break stays a plain break.
         if (claims.claimed(world.getUID(), position)) return;
         if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TIMBER, player, block.getLocation())) return;
+        identifyAxe(player, tool);
         long now = System.currentTimeMillis();
         if (o.trigger() == TimberOptions.Trigger.PERCENT) {
             ChopProgress.Cut cut = progress.find(world.getUID(), position, now);
@@ -313,6 +406,7 @@ final class TimberFeature implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
+        refusalTimes.remove(id);
         for (Iterator<Scan> it = scans.iterator(); it.hasNext(); ) {
             Scan scan = it.next();
             if (scan.playerId.equals(id) && !scan.async) it.remove();
@@ -422,6 +516,7 @@ final class TimberFeature implements Listener {
     private boolean overTime() { return System.nanoTime() > deadline; }
 
     private void tick() {
+        if (++markerTicks == 20) { markerTicks = 0; clearIdleAxeMarks(); }
         long tickStart = System.nanoTime();
         deadline = tickStart + options.tickBudgetMillis() * 1_000_000L;
         try {
@@ -484,7 +579,7 @@ final class TimberFeature implements Listener {
         SnapshotView view = new SnapshotView(Map.copyOf(scan.snapshots), Map.copyOf(scan.marks),
                 TimberScanner.pack(scan.ox, scan.oy, scan.oz), scan.origin, scan.world.getMinHeight(), scan.world.getMaxHeight());
         boolean lookup = o.coreProtectCheck() || o.onlyGeneratedTrees();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
             TimberScanner.Result result;
             TimberGuards.History history = TimberGuards.History.UNKNOWN;
             try {
@@ -501,7 +596,7 @@ final class TimberFeature implements Listener {
             TimberScanner.Result done = result;
             TimberGuards.History known = history;
             if (!plugin.isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin, () -> scanned(scan, done, known));
+            Bukkit.getScheduler().runTask(plugin.owner(), () -> scanned(scan, done, known));
         });
     }
 
@@ -520,6 +615,11 @@ final class TimberFeature implements Listener {
             lastRefusal = !result.tree() ? result.verdict().name() : !player.isOnline() ? "OFFLINE" : "ORIGIN";
             if (player.isOnline() && (result.verdict() == TimberScanner.Verdict.TOO_LARGE || result.verdict() == TimberScanner.Verdict.OUTSIDE_VIEW))
                 plugin.actionBar(player, "timber.too-large");
+            else if (player.isOnline() && (result.verdict() == TimberScanner.Verdict.FOREIGN_BLOCK || result.verdict() == TimberScanner.Verdict.NOT_GROUNDED)
+                    && System.currentTimeMillis() >= refusalTimes.getOrDefault(player.getUniqueId(), 0L)) {
+                refusalTimes.put(player.getUniqueId(), System.currentTimeMillis() + 5000);
+                plugin.actionBar(player, result.verdict() == TimberScanner.Verdict.FOREIGN_BLOCK ? "timber.built" : "timber.soil");
+            }
             return;
         }
         if (decide(player, result.size()) == null) return;
@@ -589,7 +689,9 @@ final class TimberFeature implements Listener {
         if (claims.anyClaimed(worldId, plan.logs())) return null;
         boolean creative = player.getGameMode() == GameMode.CREATIVE;
         int damage = creative ? 0 : TimberDrops.damage(Math.max(0, plan.logs().size() - 1), o.durabilityPerLog());
-        if (o.spareTool() && damage > 0 && !toolSurvives(tool, damage)) {
+        int startingAxeSlot = axeSlot(player, axeId(tool));
+        if (damage > 0 && axeId(tool) != null && startingAxeSlot < 0) return null;
+        if (o.spareTool() && damage > 0 && !toolSurvives(startingAxeSlot < 0 ? tool : player.getInventory().getItem(startingAxeSlot), damage)) {
             plugin.actionBar(player, "timber.tool-spared");
             return null;
         }
@@ -835,9 +937,9 @@ final class TimberFeature implements Listener {
                 FallPlan done = made;
                 long spent = System.nanoTime() - start;
                 if (!plugin.isEnabled()) return;
-                Bukkit.getScheduler().runTask(plugin, () -> planned(done, spent));
+                Bukkit.getScheduler().runTask(plugin.owner(), () -> planned(done, spent));
             };
-            try { Bukkit.getScheduler().runTaskAsynchronously(plugin, work); }
+            try { Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), work); }
             catch (RuntimeException | LinkageError noScheduler) { work.run(); }
         }
 
@@ -891,7 +993,7 @@ final class TimberFeature implements Listener {
                 displaysSpawned++;
                 stats.displays++;
                 stats.spawnUpdates++;
-                for (Player viewer : viewers) if (viewer.isOnline()) viewer.showEntity(plugin, display);
+                for (Player viewer : viewers) if (viewer.isOnline()) viewer.showEntity(plugin.owner(), display);
             } catch (RuntimeException failure) {
                 DebugMessages.mid("[CustomTrees/Timber] Display not spawned: " + failure);
                 if (display != null && !displays.contains(display)) display.remove();
@@ -1131,7 +1233,7 @@ final class TimberFeature implements Listener {
             boolean replantedByPlayer = o.replant() && plan.size() == TimberOptions.SizeClass.SMALL && !approved.isEmpty() && replant(approved.getFirst().data().getMaterial());
             ForestRegrowth regrowth = plugin.regrowth();
             if (regrowth != null && !approved.isEmpty() && regrowth.felled(world, plan.size(), plan.logs(), approved.getFirst().data().getMaterial(), replantedByPlayer)
-                    && player.isOnline()) plugin.actionBar(player, "regrowth.queued");
+                    && player.isOnline()) regrowth.offerCancel(player);
             long t1 = System.nanoTime();
             stats.landParts[0] += t1 - t0;
             if (mode == TimberOptions.Mode.FALL) {
@@ -1158,10 +1260,20 @@ final class TimberFeature implements Listener {
             stats.landParts[1] += System.nanoTime() - t1;
             int damage = TimberDrops.damage(Math.max(0, logsRemoved), o.durabilityPerLog());
             if (!creative && damage > 0 && player.isOnline()) {
-                ItemStack hand = player.getInventory().getItemInMainHand();
-                if (hand.getType() == tool.getType()) {
-                    try { plugin.core().compat().gameplay().damageItemStack(player, EquipmentSlot.HAND, damage); }
-                    catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees/Timber] Tool wear failed: " + failure); }
+                int slot = axeSlot(player, axeId(tool));
+                if (slot >= 0) {
+                    var inventory = player.getInventory();
+                    try {
+                        if (slot == inventory.getHeldItemSlot())
+                            plugin.core().compat().gameplay().damageItemStack(player, EquipmentSlot.HAND, damage);
+                        else {
+                            ItemStack axe = inventory.getItem(slot);
+                            plugin.core().compat().gameplay().damage(axe, damage, player);
+                            if (axeId(tool).equals(axeId(inventory.getItem(slot)))) inventory.setItem(slot, axe);
+                        }
+                    } catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees/Timber] Tool wear failed: " + failure); }
+                } else if (axeId(tool) == null && !TimberBlocks.axe(tool.getType()) && tool.isSimilar(player.getInventory().getItemInMainHand())) {
+                    plugin.core().compat().gameplay().damageItemStack(player, EquipmentSlot.HAND, damage);
                 }
             }
         }
@@ -1233,6 +1345,7 @@ final class TimberFeature implements Listener {
             int count = 0;
             for (List<ItemStack> list : drops.values())
                 for (ItemStack item : list) if (item.getType() == sapling && !item.hasItemMeta()) count += item.getAmount();
+            if (!inventorySaplings(player)) return count;
             for (ItemStack item : player.getInventory().getStorageContents())
                 if (item != null && item.getType() == sapling && !item.hasItemMeta()) count += item.getAmount();
             return count;
@@ -1306,10 +1419,12 @@ final class TimberFeature implements Listener {
      * Removes the snow layers lying on {@code below} (a block the timber just took away without physics, so vanilla
      * never drops them): the whole stack of layers, nothing else. Returns how many layers went.
      */
-    static int clearSnowAbove(Block below) {
+    static int clearSnowAbove(Block below) { return clearSnowAbove(below, 16); }
+
+    static int clearSnowAbove(Block below, int limit) {
         int cleared = 0;
         Block up = below.getRelative(org.bukkit.block.BlockFace.UP);
-        while (cleared < 16 && up.getY() < up.getWorld().getMaxHeight() && up.getType() == Material.SNOW) {
+        while (cleared < Math.min(16, limit) && up.getY() < up.getWorld().getMaxHeight() && up.getType() == Material.SNOW) {
             up.setType(Material.AIR, false);
             cleared++;
             up = up.getRelative(org.bukkit.block.BlockFace.UP);
@@ -1355,17 +1470,26 @@ final class TimberFeature implements Listener {
     }
 
     /** Timber displays in loaded chunks that no running fell owns (leftovers), optionally removed. */
-    int leftovers(World world, boolean remove, java.util.function.Predicate<Location> where) {
+    Set<UUID> leftoverIds(World world, java.util.function.Predicate<Location> where) {
         Set<Entity> running = new HashSet<>();
         for (Fell fell : fells) running.addAll(fell.displays);
-        int found = 0;
-        for (BlockDisplay display : world.getEntitiesByClass(BlockDisplay.class)) {
-            if (!TimberGuards.isTimberDisplay(display) || running.contains(display) || !where.test(display.getLocation())) continue;
-            found++;
-            if (remove) display.remove();
-        }
-        if (remove) leftoversRemoved += found;
+        Set<UUID> found = new HashSet<>();
+        for (BlockDisplay display : world.getEntitiesByClass(BlockDisplay.class))
+            if (TimberGuards.isTimberDisplay(display) && !running.contains(display) && where.test(display.getLocation()))
+                found.add(display.getUniqueId());
         return found;
+    }
+
+    int removeLeftovers(World world, Set<UUID> preview, java.util.function.Predicate<Location> where) {
+        if (preview.isEmpty()) return 0;
+        int removed = 0;
+        for (UUID id : leftoverIds(world, where)) {
+            if (!preview.contains(id)) continue;
+            Entity entity = plugin.core().compat().platform().getEntity(world, id);
+            if (entity != null) { entity.remove(); removed++; }
+        }
+        leftoversRemoved += removed;
+        return removed;
     }
 
     @EventHandler

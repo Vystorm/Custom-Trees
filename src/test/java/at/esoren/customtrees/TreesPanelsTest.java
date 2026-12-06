@@ -17,6 +17,7 @@ import org.mockito.ArgumentCaptor;
 
 class TreesPanelsTest {
     private final CustomTreesPlugin plugin = TestCore.plugin();
+    final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
     private final HerbariumFeature herbarium = mock(HerbariumFeature.class);
     private final PlantingHelper planting = mock(PlantingHelper.class);
     private final Player viewer = mock(Player.class);
@@ -62,17 +63,20 @@ class TreesPanelsTest {
         when(planting.breedUsable(viewer)).thenReturn(true);
         assertTrue(actions.chooseForm(viewer, GrowthSapling.CrownForm.FOREST).success());
         verify(planting).saplingChoice(viewer, PlantingHelper.SaplingChoice.DEFAULT.withForm(GrowthSapling.CrownForm.FOREST));
-        assertTrue(actions.makeSapling(viewer).success());
-        assertTrue(actions.breed(viewer).success());
+        when(planting.makeSapling(viewer)).thenReturn(new SaplingResult(false, "garden.single-sapling"));
+        when(planting.breed(viewer, null)).thenReturn(new SaplingResult(true, "breeding.success", "generation", 2));
+        when(viewer.hasPermission("customtrees.plant")).thenReturn(false);
+        assertFalse(actions.makeSapling(viewer).success());
+        assertTrue(actions.breed(viewer, null).success());
         verify(planting).makeSapling(viewer);
-        verify(planting).breed(viewer);
+        verify(planting).breed(viewer, null);
         when(viewer.hasPermission("customtrees.grow")).thenReturn(false);
         assertFalse(actions.chooseSize(viewer, GrowthSapling.GrowthClass.GIANT).success());
         assertFalse(actions.makeSapling(viewer).success());
         when(planting.breedUsable(viewer)).thenReturn(false);
-        assertFalse(actions.breed(viewer).success());
+        assertFalse(actions.breed(viewer, null).success());
         verify(planting, times(1)).makeSapling(viewer);
-        verify(planting, times(1)).breed(viewer);
+        verify(planting, times(1)).breed(viewer, null);
         verify(planting, times(1)).saplingChoice(eq(viewer), any(PlantingHelper.SaplingChoice.class));
     }
 
@@ -96,7 +100,7 @@ class TreesPanelsTest {
     @Test void givenRegistration_whenNativeOrFallbackOpens_thenTargetIsPreservedAndSelfCanBeRestored() {
         Panels core = mock(Panels.class);
         try (var factory = mockStatic(Panels.class)) {
-            factory.when(() -> Panels.of(plugin)).thenReturn(core);
+            factory.when(() -> Panels.of(owner)).thenReturn(core);
             TreesPanels integration = new TreesPanels(plugin);
             integration.register();
             ArgumentCaptor<PanelSpec> herbariumSpec = ArgumentCaptor.forClass(PanelSpec.class);
@@ -123,7 +127,7 @@ class TreesPanelsTest {
             assertFalse(herbariumSpec.getValue().access().test(viewer));
             assertFalse(plantingSpec.getValue().access().test(viewer));
             integration.close();
-            factory.verify(() -> Panels.release(plugin));
+            factory.verify(() -> Panels.release(owner));
         }
     }
 

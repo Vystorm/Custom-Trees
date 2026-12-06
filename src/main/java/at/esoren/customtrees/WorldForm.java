@@ -44,20 +44,15 @@ final class WorldForm {
 
     /**
      * The world tree's crown radius is 44/160 of its height for every species; the world form keeps that proportion
-     * starting from the configured canopy radius when that is larger. Wide-crowned species get a little more; birch and
-     * spruce a little less (narrow stems, a narrow spire), as their existing giants and their world trees look.
+     * starting from the configured canopy radius when that is larger. Every species uses the same proportion: the
+     * species' recipe already gives its crown its width, as in the world tree, and an extra radius per species moved
+     * the small crowns away from that shape.
      */
     static Size size(TreeSpecies species, long seed, int minHeight, int maxHeight, int canopyRadius, int heightBonus) {
         Random random = new Random(seed);
         int height = minHeight + random.nextInt(Math.max(1, maxHeight - minHeight + 1)) + heightBonus;
         height = Math.max(ScaledWorldTree.MIN_HEIGHT, Math.min(Math.min(ScaledWorldTree.MAX_HEIGHT, maxHeight + heightBonus), height));
-        int adjust = switch (species) {
-            case JUNGLE, ACACIA, CHERRY -> 3;
-            case DARK_OAK, MANGROVE, PALE_OAK -> 1;
-            case BIRCH -> -2;
-            case SPRUCE -> -3; // keeps the narrow spire of its world tree
-            default -> Poplar.is(species) ? -6 : 0; // poplar: a narrow column
-        };
+        int adjust = Poplar.is(species) ? -6 : 0; // poplar: a narrow column (1.52.0); the others follow their recipe (1.49.0)
         int radius = Math.max(canopyRadius, (int) Math.round(height * 44 / 160.0)) + adjust + random.nextInt(3) - 1;
         radius = Math.max(ScaledWorldTree.MIN_RADIUS, Math.min(ScaledWorldTree.MAX_RADIUS, radius));
         return new Size(height, radius);

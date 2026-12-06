@@ -58,11 +58,11 @@ final class TreeFireRegions {
     private final File file;
     private final Consumer<String> log;
     /** Core's region service, or null (old Core, tests): enforcement then works on our own index alone. */
-    private final Object owner;
+    private final org.bukkit.plugin.Plugin owner;
     private Vystorm.vystorm_core.region.RegionService regions;
     private volatile boolean enabled = true;
 
-    TreeFireRegions(File dataFolder, Consumer<String> log, Object owner) {
+    TreeFireRegions(File dataFolder, Consumer<String> log, org.bukkit.plugin.Plugin owner) {
         this.file = dataFolder == null ? null : new File(dataFolder, "fire-trees.yml");
         this.log = log;
         this.owner = owner;
@@ -214,7 +214,7 @@ final class TreeFireRegions {
             if (g.type().equals("master") || g.base().isEmpty()) continue;
             boolean standing = false;
             for (long p : g.base()) if (wood.test(p)) { standing = true; break; }
-            if (!standing) { remove(g.id()); log.accept("Fire protection of the " + g.type() + " tree " + g.id() + " ended: the tree is gone."); }
+            if (!standing) { remove(g.id()); Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.low("Fire protection of the " + g.type() + " tree " + g.id() + " ended: the tree is gone."); }
         }
     }
 
@@ -235,7 +235,7 @@ final class TreeFireRegions {
             RegionShape shape = new RegionShape.Chunks(g.world(), g.chunks(), g.minY(), g.maxY());
             Region r = Region.of(KIND, "customtrees." + g.id(), shape).withPriority(RegionPriority.DEFAULT)
                     .withFlags(Map.of(FLAG, false)).withAttributes(Map.of("plugin", "CustomTrees", "tree", g.type(), "species", String.valueOf(g.species())));
-            service.register(owner instanceof org.bukkit.plugin.Plugin p ? p : null, r);
+            service.register(owner, r);
         } catch (RuntimeException | LinkageError failure) {
             log.accept("The fire region of tree " + g.id() + " could not be published in Core (" + failure + "); CustomTrees still keeps fire out itself.");
         }

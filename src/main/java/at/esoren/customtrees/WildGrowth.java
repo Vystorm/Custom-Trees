@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import at.esoren.customtrees.GeneratedTreeScanner.WildKind;
 import java.util.List;
@@ -132,18 +131,18 @@ final class WildGrowth implements Listener {
     private List<BlockState> plan(World world, Block plant, WildKind kind, TreeForms forms, List<BlockState> vanilla) {
         int x = plant.getX(), y = plant.getY(), z = plant.getZ();
         // the vanilla shape's cells count as free: they are still empty in the world while the event runs
-        java.util.Set<StructurePos> vanillaCells = new java.util.HashSet<>();
-        for (BlockState s : vanilla) vanillaCells.add(new StructurePos(s.getX(), s.getY(), s.getZ()));
-        StructurePos foot = new StructurePos(x, y, z);
-        java.util.function.Predicate<StructurePos> loaded = p -> p.y() > world.getMinHeight() && p.y() < world.getMaxHeight()
+        java.util.Set<FormPos> vanillaCells = new java.util.HashSet<>();
+        for (BlockState s : vanilla) vanillaCells.add(new FormPos(s.getX(), s.getY(), s.getZ()));
+        FormPos foot = new FormPos(x, y, z);
+        java.util.function.Predicate<FormPos> loaded = p -> p.y() > world.getMinHeight() && p.y() < world.getMaxHeight()
                 && world.isChunkLoaded(p.x() >> 4, p.z() >> 4);
-        java.util.function.Predicate<StructurePos> free = p -> p.equals(foot) || (loaded.test(p) && GeneratedTreeListener.free(world.getBlockAt(p.x(), p.y(), p.z()).getType()));
+        java.util.function.Predicate<FormPos> free = p -> p.equals(foot) || (loaded.test(p) && GeneratedTreeListener.free(world.getBlockAt(p.x(), p.y(), p.z()).getType()));
         FormGenerator.Space space = (bx, by, bz) -> {
-            StructurePos p = new StructurePos(bx, by, bz);
+            FormPos p = new FormPos(bx, by, bz);
             if (!free.test(p)) return false;
             // the new wood never touches other wood (it would join two trees for timber)
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                StructurePos n = p.add(dx, dy, dz);
+                FormPos n = p.add(dx, dy, dz);
                 if (!loaded.test(n) || vanillaCells.contains(n)) continue;
                 if (TimberScanner.woodForLeaves(world.getBlockAt(n.x(), n.y(), n.z()).getType())) return false;
             }
@@ -161,8 +160,8 @@ final class WildGrowth implements Listener {
             if (!plan.finish(free, (p, k) -> free.test(p))) continue;
             List<BlockState> states = new java.util.ArrayList<>(plan.cells.size());
             for (var e : plan.cells.entrySet()) {
-                StructurePos p = e.getKey();
-                BlockData data = GeneratedTreeListener.data(plan, p, e.getValue(), form.palette(), world.getBlockAt(p.x(), p.y(), p.z()).getType() == Material.WATER);
+                FormPos p = e.getKey();
+                BlockData data = FormBlocks.data(plan, p, e.getValue(), form.palette(), world.getBlockAt(p.x(), p.y(), p.z()).getType() == Material.WATER);
                 if (data == null) continue;
                 BlockState state = world.getBlockAt(p.x(), p.y(), p.z()).getState();
                 state.setBlockData(data);

@@ -28,17 +28,23 @@ final class MasterChest {
     private MasterChest() {}
 
     static void open(CustomTreesPlugin plugin, MasterTrees trees, Lang lang, Player player) {
+        open(plugin, trees, lang, player, () -> plugin.commandHub(player));
+    }
+
+    static void open(CustomTreesPlugin plugin, MasterTrees trees, Lang lang, Player player, Runnable previous) {
         if (!trees.usable(player)) { lang.send(player, "command.no-permission"); return; }
         MasterPanel.Actions actions = MasterPanel.actions(plugin);
-        Inventory inventory = plugin.core().gui().createInventory(plugin, null, player.getUniqueId(), 54, lang.text(player, "master.menu-title"), new GuiCallbacks() {
+        Inventory inventory = plugin.core().gui().createInventory(plugin.owner(), null, player.getUniqueId(), 54, lang.text(player, "master.menu-title"), new GuiCallbacks() {
             @Override public void click(InventoryClickEvent event) {
                 event.setCancelled(true);
                 if (event.getClickedInventory() != plugin.core().compat().inventory().top(event.getView())) return;
                 int slot = event.getRawSlot();
                 boolean back = event.isRightClick();
                 Inventory top = event.getInventory();
-                Bukkit.getScheduler().runTask(plugin, () -> {
+                Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                     MasterTrees.Choices c = trees.choices(player);
+                    if (slot == 46) { previous.run(); return; }
+                    if (slot == 47) { trees.list(player); return; }
                     if (slot >= 0 && slot < MasterRunes.NAMES.size()) actions.toggleRune(player, MasterRunes.NAMES.get(slot));
                     else if (slot == RINGS) actions.rings(player, !c.effectiveRings(recipe(trees, player)));
                     else if (slot == STYLE) actions.ringStyle(player, cycle(MasterRunes.RingStyle.values(), c.ringStyle(), back).id());
@@ -77,6 +83,8 @@ final class MasterChest {
 
     static void fill(CustomTreesPlugin plugin, MasterTrees trees, Lang lang, Player p, Inventory inv) {
         inv.clear();
+        TreeMenus.tile(plugin, p, inv, 46, Material.ARROW, "qol.back");
+        TreeMenus.tile(plugin, p, inv, 47, Material.BOOK, "qol.registry");
         MasterPanel.View v = MasterPanel.view(trees, p);
         var platform = plugin.core().compat().platform();
         for (int i = 0; i < MasterRunes.NAMES.size(); i++) {

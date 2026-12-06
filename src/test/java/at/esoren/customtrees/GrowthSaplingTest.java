@@ -51,7 +51,8 @@ class GrowthSaplingTest {
                 "de", "growth-sapling.name", "species", "Kirsche")));
         verify(fixture.meta).lore(eq(List.of(
                 lang.component("de", "growth-sapling.form", "form", "Windgebeugt"),
-                lang.component("de", "growth-sapling.size", "growthClass", "Riesig"))));
+                lang.component("de", "growth-sapling.size", "growthClass", "Riesig"),
+                lang.component("de", "growth.footprint", "side", 3, "fillers", 8))));
     }
 
     @Test
@@ -86,6 +87,35 @@ class GrowthSaplingTest {
         fixture.values.put(GrowthSapling.CROWN_KEY, 42);
         fixture.values.put(GrowthSapling.CLASS_KEY, "GIANT");
         assertTrue(GrowthSapling.read(fixture.item).isEmpty());
+    }
+
+    @Test void commandConsumesOneFromAStackOnlyWhenTheResultFits() throws Exception {
+        var plugin = new CustomTreesPlugin(mock(org.bukkit.plugin.java.JavaPlugin.class));
+        var api = CustomTreesPlugin.class.getDeclaredField("core");
+        api.setAccessible(true);
+        api.set(plugin, TestCore.api());
+        var lang = CustomTreesPlugin.class.getDeclaredField("lang");
+        lang.setAccessible(true);
+        lang.set(plugin, mock(Vystorm.vystorm_core.lang.Lang.class));
+        var player = mock(org.bukkit.entity.Player.class);
+        var inventory = mock(org.bukkit.inventory.PlayerInventory.class);
+        when(player.getInventory()).thenReturn(inventory);
+        when(player.hasPermission("customtrees.grow")).thenReturn(true);
+        var plain = new Fixture(Material.CHERRY_SAPLING, 8);
+        var tagged = mock(ItemStack.class);
+        when(inventory.getItemInMainHand()).thenReturn(plain.item);
+        var overflow = new java.util.HashMap<Integer, ItemStack>();
+        overflow.put(0, tagged);
+        when(inventory.addItem(tagged)).thenReturn(overflow).thenReturn(new java.util.HashMap<>());
+        try (var profiles = org.mockito.Mockito.mockStatic(GrowthSapling.class)) {
+            profiles.when(() -> GrowthSapling.create(any(), any(), any(), eq(TreeSpecies.CHERRY),
+                    eq(GrowthSapling.CrownForm.WINDSWEPT), eq(GrowthSapling.GrowthClass.GIANT))).thenReturn(tagged);
+            assertEquals("garden.inventory-full", plugin.makeSapling(player, "windswept", "giant").key());
+            verify(plain.item, org.mockito.Mockito.never()).setAmount(org.mockito.ArgumentMatchers.anyInt());
+            assertTrue(plugin.makeSapling(player, "windswept", "giant").success());
+            verify(plain.item).setAmount(7);
+            verify(inventory).setItemInMainHand(plain.item);
+        }
     }
 
     @Test

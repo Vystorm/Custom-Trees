@@ -24,6 +24,12 @@ compat:
   missing-poplar: "此服务器有杨树（Minecraft 26.3），但 Vystorm Core 早于 0.74.0：更新 Core 之前不提供杨树。"
 
 growth:
+  crown-scale-unavailable: "当前 Core 版本不支持扩大树冠。骨块催生的树将使用正常树冠大小。"
+  denied-refund: "生长被拒绝，已退还 {amount} 份催化物和 {xp} 点经验。"
+  limit-day: "{catalyst}：今日配额已用完，{seconds} 秒后重置（UTC）。"
+  limit-wait: "{catalyst}：冷却还剩 {seconds} 秒。"
+  footprint: "{side}×{side} 方阵，另需 {fillers} 株同种普通树苗"
+  glow-quote: "花费 1 份荧石粉和 {xp} 点经验。再次点击即可接受此价格。"
   not-allowed: "<red>CustomTrees：这棵树不能在此生长。"
   no-room: "<red>CustomTrees：树干正上方空间不足。"
   refunded: "<yellow>CustomTrees：生长已取消，消耗已退还。"
@@ -95,21 +101,25 @@ action:
   web-guide: "<aqua><u>[树木指南]</u>"
 
 command:
+  storage-paused: "存储已暂停。请恢复：{files}。"
+  health: "CustomTrees {version} · 启用世界：{worlds} · /customtrees status details"
   reloaded: "CustomTrees 配置已重新加载。"
   reload-failed: "<red>CustomTrees 重新加载失败，仍沿用之前的设置：{error}"
   all-worlds: "所有普通世界"
   no-permission: "<red>你没有权限执行此操作。"
-  usage: "<gray>用法：/customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off], herbarium [player|top] – 管理员另有：status, reload"
+  usage: "<gray>用法：/customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – 管理员另有：status, reload"
   players-only: "只有玩家可以打开树木指南。"
   guide-unavailable: "<red>树木指南目前不可用。"
 
 validation:
+  crown-scale: "树冠倍率必须在 {min} 到 {max} 之间。"
   replacement-chance: "replacement-chance 必须在 {min} 到 {max} 之间。"
   giant-heights: "巨树高度必须满足 {min} <= min <= max <= {max}。"
   giant-canopy-radius: "giant-canopy-radius 必须在 {min} 到 {max} 之间。"
   colossal-heights: "巨像高度必须满足 {min} <= min <= max <= {max}。"
   colossal-canopy-radius: "colossal-canopy-radius 必须在 {min} 到 {max} 之间。"
   world-form-percent: "{setting} 必须在 {min} 到 {max} 之间。"
+  world-form-species: "{setting}：未知的树种或尺寸。树种：{species}。尺寸：{sizes}。"
   glowstone-xp-cost: "glowstone-xp-cost 必须在 {min} 到 {max} 之间。"
   generated-tree-scan-depth: "generated-tree-scan-depth 必须在 {min} 到 {max} 之间。"
   glowstone-leaves-per-block: "glowstone-leaves-per-block 必须在 {min} 到 {max} 之间。"
@@ -136,6 +146,9 @@ validation:
   biome-profiles-core: "非空的 biome-profiles 需要 Vystorm Core 0.26.5 或更高版本（含 TREE_GROWTH_PROFILES）。"
 
 settings:
+  share-growth-worlds:
+    label: "共用生长世界列表"
+    description: "伐木、重新种植、果树和摇树共用树木生长的世界列表；各功能可单独指定世界。"
   spruce-ground:
     label: "云杉林地面"
     description: "在种植和新生成的大型云杉周围铺上灰化土和砂土。"
@@ -169,6 +182,9 @@ settings:
   applied: "<green>CustomTrees 设置已应用。"
   rejected: "<red>无效的组合：{error} – 已恢复之前的值。"
   section-description: "树木生长、世界生成、催化剂消耗、防火标记和花园再生。世界选择（enabled-worlds）只能在 config.yml 中设置。"
+  crown-scale:
+    label: "骨块催生树冠大小"
+    description: "使用骨块催生树苗时，树冠半径和高度的倍率（1 为正常大小）。"
   custom-player-grown-trees:
     label: "树苗长成自定义树"
     description: "用自定义树形替换 1×1 和 2×2 树苗的生长"
@@ -232,6 +248,11 @@ settings:
   colossal-world-form-percent:
     label: "巨像：世界树形态比例"
     description: "以小型世界树形态生长的 5x5 巨像百分比（0 到 100）"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "樱花巨树：世界树形态比例"
+        description: "以小型世界树形态生长的 3x3 樱花巨树百分比（0 到 100）。其他树种沿用巨树比例。"
   glowstone-growth:
     label: "发光树（荧石粉）"
     description: "手持荧石粉右键可长出一棵受保护的发光树"
@@ -453,16 +474,22 @@ web:
       "off": "关"
 
 garden:
+  inventory-full: "请在背包中为定制树苗腾出空间。"
+  registry-full: "花园登记已满，树苗将保留在原处。"
+  chunk-full: "此区块已有 256 株定制树苗，请换一个区块种植。"
   unavailable: '此花园操作不可用；请检查权限、Core 版本或存储状态。'
   no-tree: '请看向六格内你种下的配置树的树叶。'
   denied: '以你当前的建造权限，无法修剪任何匹配的树冠树叶。'
   pruned: '已修剪 {count} 片树冠树叶。最早 {seconds} 秒后开始再生，前提是你在线且该空间保持空置。'
   sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>。需要 Core 0.26.5 和 customtrees.grow。'
-  single-sapling: '请在主手中只拿一株未修改的树苗。'
+  single-sapling: "请在主手中拿着普通树苗。"
   sapling-ready: '生长配置已保存。请按匹配的尺寸阵型种下树苗；常规消耗和保护规则仍然适用。'
   pattern-mismatch: '保存的配置需要匹配的尺寸阵型。同一阵型中的标记树苗必须拥有相同的配置和所有者。'
 
 world-tree:
+  queued: "已排队，请留在附近并将骨粉拿在主手中。"
+  obstructed: "计划中有 {percent}% 被阻挡。两分钟内再次使用骨粉即可确认种植这棵不完整的树。"
+  keep-meal: "请将骨粉留在主手中，直到开始生长。"
   invalid-setting: '世界树设置 {setting} 必须是 {min} 到 {max} 之间的整数。'
   preview: '{size}x{size} 阵型：高度 {height}，树冠半径 {radius}。手持骨粉右键。障碍物会被绕开生长；建筑会被保留。'
   bonemeal: '此阵型请使用骨粉。此尺寸不支持煤炭、荧石粉和带标记的配置植物。'
@@ -562,6 +589,7 @@ world-trees:
         label: '5x5 下界菌半径'
         description: '此菌类阵型的尺寸。高度包含伞盖；半径从中心计算。'
 shaking:
+  rest-seconds: "请在 {seconds} 秒后再试。"
   resting: "<gray>这棵树刚被摇过。请 {minutes} 分钟后再试。"
   no-crown: "<gray>这根树干没有可摇的树冠。"
   nothing: "<gray>只落下了几片叶子。"
@@ -589,6 +617,10 @@ panel:
   active: "已启用"
   selected: "已选择：{pattern}"
 herbarium:
+  next-unavailable: "当前选择中尚未收集的形态都没有已启用的种植配方。"
+  server-notices: "其他玩家的等级公告"
+  personal-notices: "我的发现和等级"
+  storage-paused: "收藏进度已暂停。管理员可恢复 herbarium.yml 并重新加载 CustomTrees。"
   next-unknown: "<red>未知植物：{plant}。请使用 Tab 补全查看植物 ID。"
   next-complete: "<green>你已收集此范围内的所有形态！"
   next-form: "<gold>下一个图鉴目标：{plant} — {stage}"
@@ -668,6 +700,8 @@ herbarium:
     label: "公告等级"
     description: "玩家达到新的植物图鉴等级时通知所有在线玩家。"
 planting:
+  repeat-choice: "切换连续种植"
+  retry: "从此角点重试"
   status-none: "未选择种植模板。"
   status-selection: "已选：{pattern}；共 {count} 株；剩余 {seconds} 秒；{mode}。"
   status-repeat: "使用后保持启用"
@@ -701,7 +735,7 @@ planting:
   tagged: "<yellow>种植助手：带标记的树苗会逐株种植。"
   done: "<green>种植助手：{size}×{size} 方阵已种好（放置了 {count} 株）。对其中任意一株使用骨粉即可。"
   disabled: "<red>本服务器已关闭种植助手。"
-  usage: "<gray>用法：/customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  usage: "<gray>用法：/customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
   sapling-tab: "树苗"
   sapling-title: "树苗档案"
   sapling-how: "主手拿一棵普通树苗，选择树冠形状和生长大小，然后点击“制作树苗”。把它种在对应大小的方阵里。"
@@ -728,6 +762,12 @@ planting-helper:
     label: "自动关闭时间（秒）"
     description: "未使用的助手在此时间后自动关闭。"
 timber:
+  single-log: "潜行砍伐时只会砍下一格原木。"
+  first-use: "使用 /customtrees timber on 可开启整树砍伐。"
+  soil: "这根树干没有扎根在合适的土壤里。"
+  built: "附近有建筑方块，因此只砍下了一格。"
+  inventory-saplings-help: "掉落的树苗不足以补种时，从背包中取用同种普通树苗。"
+  inventory-saplings: "使用背包里的树苗"
   progress: "<gray>树干已砍 <white>{chopped}/{required}</white>"
   busy: "<gray>当前有很多树在倒下，所以这棵树直接垂直落下。"
   busy-player: "<gray>你还有好几棵树正在倒下，所以这棵树直接垂直落下。"
@@ -928,7 +968,7 @@ commands:
         aliases: []
         description: "种植助手：方阵和树篱行（菜单、大小、hedgeN 或关）"
         args:
-          size: "2x2|3x3|5x5|10x10|hedge4..hedge32|关"
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|关|状态"
       herbarium:
         name: 植物图鉴
         aliases: [图鉴]
@@ -991,11 +1031,15 @@ breeding:
   cancelled: "育种已取消，未消耗亲本。"
   success: "第{generation}代培育成功！继承树冠和大小，有小概率变异。正常种植即可。"
 regrowth:
+  cancelled: "已取消此处的重新种植。"
+  cancel: "保留这处空地"
   queued: "<green>🌱 这片森林会重新长出来。"
 fruit:
+  conflict: "这些树苗的果实种类不同，请分开种植。"
+  capacity: "果园已满，你的水果不会被消耗。"
   already: "<gray>这棵树苗已经结这种果实。"
-  marked: "<green>🍎 果树苗！在这里长出的树会结果。"
-  unripe: "<gray>还没有成熟的果实。"
+  marked: "<green>🍎 果树苗已标记。成熟后用空手点击树干即可采摘。"
+  unripe: "下一枚果实将在 {seconds} 秒后成熟。"
   harvested: "<green>🍎 你摘了 {amount} 个果实。"
 feature-off: "<red>此功能在本服务器上已关闭。"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
@@ -1084,7 +1128,7 @@ switches:
   preview: "用粒子预览生长"
   guide: "树木指南命令和网页"
   rankings: "用于展板和占位符的排名 trees:herbarium 和 trees:giants（需要 Vystorm Core 0.67.0）"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
 placeholder:
   herbarium_found: "玩家在标本集中找到的形态数"
   herbarium_total: "标本集的全部形态数"
@@ -1194,6 +1238,7 @@ ground-cover:
 
 # Master trees (1.53.0)
 master:
+  restore-journal: "<red>主树 {id} 的任务已暂停。请从备份恢复 masters/{id}.orig 后重试。"
   invalid-setting: "<red>master-trees.{setting} 必须是 {min} 到 {max} 之间的整数。"
   square-found: "<green>找到大师树方阵：{species}，位于 {x} {y} {z}。在菜单中选择符文，然后让它生长。"
   preview: "{species} - 符文：{runes} - 环：{rings} - 纹路：{veins} - 第一个符文朝向{face} - 约 {blocks} 个方块，约 {seconds} 秒"
@@ -1361,3 +1406,24 @@ master:
     othala:
       name: "Othala"
       meaning: "传承、家园"
+
+qol:
+  dismiss: "关闭提示"
+  "hub": "树木中心"
+  "back": "返回"
+  "previous": "上一页"
+  "next": "下一页"
+  "search": "查找收藏者"
+  "filter": "玩家名称（留空显示全部）"
+  "registry": "大师树名录"
+  "world": "世界：{world}"
+  "plant": "种植 {count} 棵树苗"
+  "limit": "受 {setting} 限制。"
+  "parents": "主手：{main}。副手：{off}。消耗两株亲本培育一株后代？"
+  "changed": "亲本已变更，请重新确认。"
+  "main": "主手需要一株带有生长配置的树苗。"
+  "off": "副手需要一株同种且带有生长配置的树苗。"
+  "world-scan": "{world}：浮雪 {floating}，树干缺口 {gaps}，残留展示实体 {displays}。"
+  "repair": "应用已加载世界的修复？"
+  "rescan": "请重新扫描修复范围。"
+  apply-scan: "请在两分钟内运行 /customtrees repair loaded apply 应用本次扫描结果。"

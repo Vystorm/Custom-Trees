@@ -18,7 +18,7 @@ final class GardenTrees implements Listener {
     GardenTrees(CustomTreesPlugin plugin) {
         this.plugin=plugin; store=new GardenState(plugin.getDataFolder().toPath().resolve("garden-trees.properties"));
         if (!store.healthy()) plugin.getLogger().warning("Garden tree records are invalid; pruning and regrowth are disabled, file preserved.");
-        Bukkit.getScheduler().runTaskTimer(plugin,this::tick,20,20);
+        Bukkit.getScheduler().runTaskTimer(plugin.owner(),this::tick,20,20);
     }
     /** {@code settings.garden-max-trees}: garden trees for the whole server (default 128, 16 to 1024). */
     int maxTrees() { return GardenState.clampMaxTrees(plugin.getConfig().getLong("settings.garden-max-trees", GardenState.MAX_TREES)); }
@@ -32,6 +32,8 @@ final class GardenTrees implements Listener {
         plugin.getLogger().warning("Garden trees are full (" + reason + "): newly grown profile trees are not registered for pruning."
                 + " Existing garden trees keep working.");
     }
+    boolean full() { return store.size() >= maxTrees(); }
+
     void register(UUID owner,List<Block> committed) {
         if (!store.healthy()) return;
         int max=maxTrees();
@@ -49,10 +51,15 @@ final class GardenTrees implements Listener {
     void prune(Player player) {
         if(!player.hasPermission("customtrees.garden") || !store.healthy()) { plugin.message(player,"garden.unavailable"); return; }
         if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, player.getLocation())) return;
-        Block target=lookedAt(player); if(target==null) { plugin.message(player,"garden.no-tree"); return; }
-        GardenState.Tree tree=store.trees().stream().filter(t->t.world().equals(target.getWorld().getUID()) && t.owner().equals(player.getUniqueId())
+        if (plugin.worldExcluded("garden", player.getWorld().getName())) { plugin.message(player, "garden.unavailable"); return; }
+        Block target=lookedAt(player);
+        GardenState.Tree tree=target == null ? null : store.trees().stream().filter(t->t.world().equals(target.getWorld().getUID()) && t.owner().equals(player.getUniqueId())
                 && t.leaves().stream().anyMatch(l->l.pos().equals(pos(target)))).findFirst().orElse(null);
-        if(tree==null || !rootPresent(tree,target.getWorld())) { plugin.message(player,"garden.no-tree"); return; }
+        if(tree==null || !rootPresent(tree,target.getWorld())) {
+            highlight(player);
+            plugin.message(player,"garden.no-tree");
+            return;
+        }
         Set<GardenState.Pos> selected=new HashSet<>();
         for(GardenState.Leaf leaf:tree.leaves()) {
             if(selected.size()>=16) break;
@@ -82,7 +89,7 @@ final class GardenTrees implements Listener {
             if(budget<=0) break;
             if(!hasDueLeaf(tree,now)) continue; // nothing to regrow: skip the player, permission and block lookups
             World world=Bukkit.getWorld(tree.world()); Player owner=Bukkit.getPlayer(tree.owner());
-            if(world==null || owner==null || !owner.isOnline() || !owner.hasPermission("customtrees.garden") || !rootPresent(tree,world)) continue;
+            if(world==null || plugin.worldExcluded("garden", world.getName()) || owner==null || !owner.isOnline() || !owner.hasPermission("customtrees.garden") || !rootPresent(tree,world)) continue;
             List<GardenState.Leaf> changed=new ArrayList<>(tree.leaves()); boolean dirty=false;
             for(int index=0; index<changed.size() && budget>0; index++) {
                 GardenState.Leaf leaf=changed.get(index); if(leaf.dueMillis()==0 || leaf.dueMillis()>now) continue;
@@ -107,7 +114,7 @@ final class GardenTrees implements Listener {
             if(dirty) try { store.put(copy(tree,changed)); } catch(Exception failure) { report(failure); return; }
         }
     }
-    private boolean may(Player player,Block block,String right) {
+    boolean may(Player player,Block block,String right) {
         // Core structure/spawn protection is conservative; standard claim plugins additionally receive the events.
         var shapes=ProtectedRegions.within(plugin.core().area().regions(), block.getWorld().getUID(),block.getX(),block.getZ(),block.getX(),block.getZ());
         if(ProtectedRegions.contains(shapes,block.getWorld().getUID(),block.getX(),block.getY(),block.getZ())) return false;
@@ -122,6 +129,24 @@ final class GardenTrees implements Listener {
         } catch(ReflectiveOperationException | RuntimeException failure) { return false; }
         return false;
     }
+    private void highlight(Player player) {
+        World world = player.getWorld();
+        Location viewer = player.getLocation();
+        int shown = 0;
+        for (var tree : store.trees()) {
+            if (!tree.owner().equals(player.getUniqueId()) || !tree.world().equals(world.getUID())) continue;
+            for (var leaf : tree.leaves()) {
+                var p = leaf.pos();
+                Location at = new Location(world, p.x() + .5, p.y() + .5, p.z() + .5);
+                if (leaf.dueMillis() != 0 || viewer.distanceSquared(at) > 24 * 24) continue;
+                Block block = loaded(world, p);
+                if (block == null || !block.getBlockData().getAsString().equals(leaf.blockData())) continue;
+                player.spawnParticle(Particle.HAPPY_VILLAGER, at, 4, .3, .3, .3, 0);
+                if (++shown == 16) return;
+            }
+        }
+    }
+
     static Block lookedAt(Player player) {
         Location eye=player.getEyeLocation(); var dir=eye.getDirection();
         for(double d=0;d<=6;d+=0.2) { Location at=eye.clone().add(dir.clone().multiply(d)); World world=at.getWorld();

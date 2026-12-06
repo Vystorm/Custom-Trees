@@ -3,13 +3,15 @@
 
 ## Sapling breeding (1.41.0-26.2)
 
-Create two same-species growth-profile saplings with `/customtrees sapling <form> <size>`, hold exactly one in each hand, then use `/customtrees breed`. Both parents are consumed and one offspring replaces the main-hand parent. The offspring independently inherits a crown form and growth class from its parents; its generation is shown in the lore.
+Use `/customtrees sapling inspect` to read a held profile in your language. Create two same-species growth-profile saplings with `/customtrees sapling <form> <size>`, hold exactly one in each hand, then use `/customtrees breed`. Both parents are consumed and one offspring replaces the main-hand parent. The offspring independently inherits a crown form and growth class from its parents; its generation is shown in the lore.
 
 `breeding.mutation-chance` defaults to 0.10 and is bounded to 0–0.25. A mutation changes at most one trait: a crown form or one adjacent growth class, always within the existing NORMAL/MEDIUM/GIANT/COLOSSAL classes. `breeding.cooldown-seconds` defaults to 30 (0–3600). Player cooldowns and offspring traits survive restarts. `customtrees.breed` defaults to true; breeding requires Survival or Adventure mode.
 
 Plant the offspring in the formation indicated by its profile. The existing chunk-persisted planting record and Core tree generator apply the inherited size and crown; existing costs, protection checks, CoreProtect handling and cancelled-growth refunds still apply. No second tree generator is introduced. Plugins may cancel `SaplingBreedEvent` before either parent is consumed; item views are defensive copies, and the player lifecycle, permission and both hands are rechecked after the event. All messages and help are translated into all seven bundled languages.
 
 CustomTrees replaces vanilla tree growth with bigger, more varied trees. Plant one sapling and you get a tree close to vanilla. Plant a 3x3 or 5x5 square and you get a giant up to 68 blocks tall. Lines of saplings turn into shrubs and hedges, and new chunks get the same trees during world generation. It runs on the server only, so players need no mod.
+
+Fruit trees can be harvested at the base log or a fruit-bearing leaf with an empty main hand. Set `settings.share-growth-worlds` to use the growth world list for timber, fruit trees, shaking, forest regrowth, gardens, planting helpers and new master trees. A feature's own `worlds` list overrides inheritance. Use `["*"]` for all worlds.
 
 ## Area flags
 
@@ -29,24 +31,24 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in an ar
 ## Features
 
 - **Bigger formations.** One sapling grows a custom tree, a 2x2 square a medium tree, a 3x3 square a giant (36 to 48 blocks, crown radius 11) and a 5x5 square a colossus with a round trunk (52 to 68 blocks, crown radius 17).
-- **World forms for giants and colossi.** About half of the 3x3 giants and 5x5 colossi grow as a smaller copy of their species' 10x10 world tree: a spruce with drooping tiers and a narrow spire, an oak with a low broad dome, a birch as a cluster of white stems, a dark oak with prop roots. The place decides which shape a square gets, so a planted grove mixes both and the same square at the same spot always grows the same tree. The share is set per size (`settings.giant-world-form-percent`, `settings.colossal-world-form-percent`, 0 to 100).
+- **World forms for giants and colossi.** About half of the 3x3 giants and 5x5 colossi grow as a smaller copy of their species' 10x10 world tree: a spruce with drooping tiers and a narrow spire, an oak with a low broad dome, a birch as a cluster of white stems, a dark oak with prop roots. The place decides which shape a square gets, so a planted grove mixes both and the same square at the same spot always grows the same tree. The share is set per size (`settings.giant-world-form-percent`, `settings.colossal-world-form-percent`, 0 to 100) and can be changed per species. Leaf pads and the crown proportion follow the world tree at the smaller size, so an acacia keeps its bare stem under a flat crown and a cherry colossus its separate blossom clouds. Cherry giants grow only the usual shapes by default, since the cherry's outline needs a 5x5 square.
 - **Nine species, four styles each.** Oak, birch, spruce, jungle, acacia, dark oak, mangrove, cherry and pale oak. Every species comes free-standing, forest, wind-bent or as an old tree. Single saplings stay close to the vanilla look; jungle trees get vines and cocoa, cherries hanging blossoms, acacias the odd side fork.
-- **Creaking hearts and cocoa.** Pale oaks can carry creaking hearts in their trunk, at most one per block of trunk width (1x1 one, 2x2 two, up to ten in a world tree), each with 1 % by default. A heart lets a creaking appear near the tree at night, also next to player builds; `settings.pale-oak-hearts: false` turns it off. Jungle trees of every size get cocoa pods on the lower trunk, by default one tree in five as in vanilla.
+- **Creaking hearts and cocoa.** Pale oaks can carry creaking hearts in their trunk, at most one per block of trunk width (1x1 one, 2x2 two, up to ten in a world tree), each with a 1 % chance when enabled. New configs allow hearts in wild pale oaks and disable them in planted trees. A heart lets a creaking appear near the tree at night, also next to player builds; `settings.pale-oak-hearts: false` turns it off. Jungle trees of every size get cocoa pods on the lower trunk, by default one tree in five as in vanilla.
 - **Shrubs and hedges.** Two or three connected saplings of the same kind become a shrub. Four or more become one continuous hedge, straight, diagonal, around corners or branching, up to 128 saplings.
 - **Luminous trees.** Right-click a sapling formation with glowstone dust and it grows at once, with glowstone hidden in the dark inner foliage. Default cost: one dust and 100 XP points. The glowstone is decoration, so it drops nothing and pistons can't move it.
 - **Coal trees.** Right-click with coal for an instant tree that tree-felling plugins may cut down. Prices per formation size are set by the admin; above one coal you click twice to confirm.
 - **Pick the crown yourself.** `/customtrees sapling <form> <size>` tags the sapling in your hand with a crown form (open-grown, forest, windswept, ancient or random) and a formation size. The same works without typing in the planting helper menu, tab **Sapling**, which also has a button for breeding two tagged saplings.
 - **Garden trees.** Trees grown from tagged saplings remember their crown. The owner can trim up to 16 leaves at a time with `/customtrees prune`, and they grow back after a while (default 5 minutes).
-- **Preview before growing.** Sneak and right-click a sapling with empty hands to see the formation and the space it needs as particles only you can see. Nothing grows and nothing is spent.
+- **Preview before growing.** Sneak and right-click a sapling with an empty main hand to see the formation and the space it needs as particles only you can see. Nothing grows and nothing is spent. Use `/customtrees guide preview` for the limits of the estimate.
 - **World generation.** Trees in freshly generated chunks are swapped for the same custom shapes, on vanilla and Iris worlds. Chunks players have already touched, and protected Vystorm Core regions, are left alone.
-- **Plays nice with protection.** Growth only replaces air, grass, ferns, vines, natural leaves and its own saplings, never loads chunks and fires a normal `StructureGrowEvent`, so protection plugins can block it. Blocked growth refunds the catalyst and XP.
+- **Plays nice with protection.** Growth only replaces air, grass, ferns, vines, natural leaves and its own saplings, and fires a normal `StructureGrowEvent`, so protection plugins can block it. Regular sapling growth uses loaded chunks. World trees (10×10), giant fungus formations and master trees load their footprint. Blocked growth refunds the catalyst and XP.
 - **CoreProtect and SmoothTimber.** CoreProtect logs every growth, so rollbacks work. Trunks of 3x3, 5x5 and luminous trees are protected from SmoothTimber; 1x1, 2x2, coal and hedge trees can be felled normally.
 - **Shake a tree.** Right-click a trunk with an empty hand: sticks, saplings and the species' own fruit fall from the crown (apples, cocoa beans, cherry petals, sweet berries, propagules, pale moss), rarely a golden apple. Each tree rests 5 minutes afterwards.
 - **Herbarium.** Every tree and fungus form you grow yourself is collected: 84 forms, seven ranks from Sprout to Keeper of Yggdrasil, a menu with your progress and the top foresters, and a look at other players' herbaria from Core's player menu.
-- **Planting helper.** Pick 2x2, 3x3, 5x5 or 10x10 in a menu, place one sapling and the whole square is planted from your inventory. Blocked spots are shown, claims are respected.
+- **Planting helper.** Pick 2x2, 3x3, 5x5 or 10x10 in a menu, place one sapling and the whole square is planted from your inventory. Blocked spots are shown and claims are respected. Use `/customtrees plant retry` near the original corner or `/customtrees plant repeat` to toggle repeated planting.
 - **Timber.** Chop one log with an axe and the whole tree falls: as a real tree fall that topples away from you and breaks into items, or straight down. Choose between the first log and a share of the trunk (default 80 %). Player builds are left alone, claims are respected and CoreProtect logs every block. It pauses itself while SmoothTimber is installed. See [Timber](#timber-1330).
 - **Optional fire markers.** If enabled, trunks and crowns of newly grown trees ignore fire events aimed directly at them. This is not wildfire containment.
-- **Guide in game and in the browser.** `/vmenu tutorials` has an English and German guide. With Vystorm Core's web platform, `/customtrees guide` opens an illustrated tree guide with formation diagrams and all nine species.
+- **Guide in game and in the browser.** `/vmenu tutorials` has a guide in all seven bundled languages. With Vystorm Core's web platform, `/customtrees guide` opens an illustrated tree guide with formation diagrams and all nine species.
 
 ### Herbarium planting tasks (1.35.0)
 
@@ -56,7 +58,7 @@ Leaves decay naturally after the tree is cut.
 
 ### Hedge planting templates (1.36.0)
 
-Choose a row of 4, 8 or 16 saplings in `/customtrees plant`, or use `/customtrees plant hedge12` for any length from 4 to 32 within the server limit. Place an untagged sapling: the row extends in your facing direction on the same Y level, using matching plain saplings from your inventory. Existing matching saplings count toward the row. Mushrooms and fungi do not trigger this mode.
+Choose any hedge length from 4 up to the configured maximum (at most 32) in `/customtrees plant`, or enter the length directly, for example `/customtrees plant hedge12`. Place an untagged sapling: the row extends in your facing direction on the same Y level, using matching plain saplings from your inventory. Existing matching saplings count toward the row. Mushrooms and fungi do not trigger this mode.
 
 `planting-helper.max-hedge-length` defaults to 16; values below 4 disable rows, and the maximum is 32. Existing configs use the default automatically. The Core config editor exposes the setting. The existing `customtrees.plant` permission, timeout and keep-active setting also apply. Blocked ground, unloaded chunks or a denied placement prevent the additional row; the originally placed sapling remains. No chunks are loaded. Use bone meal afterwards to grow the hedge. Keep rows away from other saplings if you want a separate hedge: normal connected-formation detection still applies.
 
@@ -68,7 +70,7 @@ Build with JDK 25; all source sets emit Java 21 bytecode. `check` includes `comp
 
 ## Installation
 
-This release requires **Vystorm Core 0.65.0 or newer** (placeholders), including its compatibility helpers. The optional client mod has separate version requirements.
+Custom tree growth and the other gameplay features require **Vystorm Core 0.65.0 or newer**. Without a compatible Core, CustomTrees starts in Lite mode and shows an installation notice in the console and to server operators when they join. The optional client mod has separate version requirements.
 
 
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. **Java 21 or newer**, subject to the Java requirement of your server version. See [compatibility checks](COMPATIBILITY.md).
@@ -83,17 +85,19 @@ Changes: [CHANGELOG.md](CHANGELOG.md).
 
 | Command | Permission | What it does |
 |---|---|---|
+| `/customtrees` or `/vtrees` | none | Opens the tree hub with the tools available to you |
 | `/customtrees guide [species\|admin]` | none | Opens the tree guide (web page, or the in-game tutorial without it). `web` works as an alias. |
 | `/customtrees sapling <form> <size>` | `customtrees.grow` | Tags the vanilla sapling in your main hand with a crown form and formation size |
 | `/customtrees prune` | `customtrees.garden` | Trims up to 16 leaves on a garden tree you own |
 | `/customtrees next [plant]` | `customtrees.herbarium` | Suggests a missing form with a planting recipe; optional plant ID (tab completion) |
-| `/customtrees plant [2x2\|3x3\|5x5\|10x10\|hedge<N>\|off]` | `customtrees.plant` | Planting helper: without a size it opens the menu; the next plant you place fills the selected square or hedge row |
+| `/customtrees plant [2x2\|3x3\|5x5\|10x10\|25x25\|hedge<N>\|off\|status]` | `customtrees.plant` | Planting helper: without a size it opens the menu; the next plant you place fills the selected square or hedge row |
 | `/customtrees plant status` | `customtrees.plant` | Shows your selected pattern, plant count, remaining selection time and whether it stays active after use; does not renew or consume the selection |
 | `/customtrees herbarium [player\|top]` | `customtrees.herbarium` | Opens your herbarium (or another player's), `top` lists the best foresters |
 | `/customtrees timber [on\|off\|fall\|drop\|server]` | `customtrees.timber` | Your own timber: `off` = only the chopped log breaks, `on` = fell whole trees again, `fall`/`drop` = with or without the fall animation, `server` = the server's mode; without a word it shows your choice. Same setting as `/vsettings` → Timber; locked while `timber.player-choice` is false |
-| `/customtrees status` | `customtrees.admin` | Active worlds, switches, growth counters since restart, world trees and tree shaking (trees shaken, items and golden apples dropped, trees resting) |
+| `/customtrees status [details]` | `customtrees.admin` | Version and active worlds. Add `details` for feature settings and counters. |
 | `/customtrees reload` | `customtrees.admin` | Reloads config and language files; a broken config keeps the old settings |
-| `/customtrees master [remove [confirm]\|list]` | `customtrees.master` | Master trees: opens the master tree menu, takes down the master tree you stand at (with confirmation), or lists all |
+| `/customtrees master [remove [confirm]\|list]` | `customtrees.master` | Master trees: opens the master tree menu, takes down the master tree you stand at (with confirmation), or opens a world-filtered registry |
+| `/customtrees repair loaded [apply]` | `customtrees.admin` | Previews repairs per loaded world. Use `apply` within two minutes to confirm the reviewed scan. |
 
 | Permission | Default | For |
 |---|---|---|
@@ -119,13 +123,14 @@ The settings most servers touch:
 - `settings.replace-generated-trees`, `replacement-chance`: world generation. Only affects new chunks.
 - `settings.giant-*`, `settings.colossal-*`: heights, crown radius, and whether natural growth and bone meal can trigger 3x3 and 5x5 trees.
 - `settings.giant-world-form-percent`, `settings.colossal-world-form-percent` (default 50): share of 3x3 and 5x5 trees that grow in the world form. `0` keeps only the usual shapes, `100` grows only world forms. A world form keeps the height settings above; its crown keeps the world tree's proportions, so it can reach a bit farther than the crown radius setting.
-- `settings.pale-oak-hearts`, `pale-oak-hearts-in-planted-trees`, `pale-oak-heart-planted-percent`, `pale-oak-heart-generated-percent` (default on, on, 1, 1): creaking hearts in pale oak trunks. A heart lets a creaking appear near the tree at night.
+- `settings.world-form-percent-by-species` (default `cherry: {giant: 0}`): own share per species and size (`giant`, `colossal`, 0 to 100), with species named `oak`, `birch`, `spruce`, `jungle`, `acacia`, `dark-oak`, `mangrove`, `cherry`, `pale-oak`. Anything not listed uses the two shares above; a config.yml without the section still keeps cherry giants at 0.
+- `settings.pale-oak-hearts`, `pale-oak-hearts-in-planted-trees`, `pale-oak-heart-planted-percent`, `pale-oak-heart-generated-percent` (new configs default to on, off, 1, 1): creaking hearts in pale oak trunks. A heart lets a creaking appear near the tree at night.
 - `settings.jungle-cocoa`, `jungle-cocoa-percent`, `jungle-cocoa-max-per-width` (default on, 20, 4): cocoa pods on jungle trunks of every size. `false` keeps the cocoa of 1.48 (some single and 2x2 jungle trees), `0` percent means no cocoa.
 - `settings.glowstone-*`, `settings.coal-growth`, `settings.coal-costs.*`: catalyst growth and prices (1 to 64 coal per size).
 - `settings.*-cooldown-seconds`, `*-daily-limit`: optional per-player limits for glowstone and coal growth. `0` turns them off.
 - `settings.fire-protect-trunks`, `fire-protect-crowns`: fire markers, off by default.
 - `settings.garden-regrowth-seconds`: leaf regrowth for garden trees, 10 to 86,400 seconds.
-- `settings.garden-max-trees`: garden trees for the whole server, 16 to 1,024 (default 128). When all places are taken, newly grown trees from tagged saplings are not registered and the console says so once; `/customtrees status` shows how many are used.
+- `settings.garden-max-trees`: garden trees for the whole server, 16 to 1,024 (default 128). At capacity, tagged saplings stay planted. `/customtrees status details` shows how many places are used.
 - `shaking.*`: tree shaking on/off, rest time, drops per shake, minimum crown size, and `golden-apples` (default `true`; `false` keeps golden apples out of the loot). Labelled in `/vadmin config CustomTrees` since 1.31.0. `loot-table` (default empty): Vystorm Core loot table or category id for shaking (Core 0.44+); empty = `category:gathering_find` with the species list as own table `customtrees:shaking/<species>` (same odds), the player's luck counts.
 - `herbarium.*`: herbarium on/off, `announce-ranks` and optional console `rank-commands` per rank. Since 1.32.0.
 - `planting-helper.*`: planting helper on/off, largest square (`max-size`), `keep-active` and `timeout-seconds`. Since 1.32.0.
@@ -169,14 +174,14 @@ goes into protected Core regions or chunks a player touched, never next to paths
 built blocks and never over tall plants; snowy biomes get snow on top where the generator laid snow.
 
 Switches in `/vadmin features`: `forest-mix.enabled` (Forest mix), `ground-cover.enabled` (Ground cover),
-`ground-cover.hedges` (hedges). `/customtrees status` shows a `CustomTrees forest:` line with replaced and kept trees,
+`ground-cover.hedges` (hedges). `/customtrees status details` shows a `CustomTrees forest:` line with replaced and kept trees,
 the ground cover placed per kind and the server-thread time per chunk. An older `config.yml` gets both sections appended
 once at the first start of 1.51.0; nothing you set is changed and the old file is kept as `config.yml.before-1.51.0`.
 
 ## Switches
 
 Every feature has an on/off switch in `config.yml`. They are listed in Core's `/vadmin features` with a one-line
-description and apply at once, except `tutorial.enabled` (restart). A switched-off feature answers "This feature is
+description and apply at once. A switched-off feature answers "This feature is
 switched off on this server.", its subcommands disappear from help and tab completion, its menu entries go and its
 placeholders are empty. Grown trees stay; herbarium entries, tagged saplings, fruit trees, pruned gardens and pending
 regrowth stay saved.
@@ -195,7 +200,7 @@ regrowth stay saved.
   `breeding.enabled`.
 - New: `crown-choice.enabled` (`/customtrees sapling`), `garden.enabled` (`/customtrees prune` and regrowing leaves),
   `preview.enabled` (sneak + right-click preview), `guide.enabled` (`/customtrees guide` and the web guide),
-  `tutorial.enabled` (restart).
+  `tutorial.enabled`.
 - Rankings: `rankings.enabled` (the rankings below, 1.48.0).
 
 Protection and logging (grow events, refunds, CoreProtect, SmoothTimber) and the admin commands have no switch: they
@@ -328,7 +333,7 @@ Validation for 1.28.0: all 115 CustomTrees tests pass. Core 0.38.0: 934 cases, 9
 
 ## Vanilla fallback for small fungi (1.28.1)
 
-Only complete 10x10 formations are reserved against vanilla growth. Smaller mushroom and fungus squares (1x1 to 5x5) behave like vanilla again whenever CustomTrees does not grow them itself: dispensers, off-hand bone meal, players without `customtrees.grow`, and bone meal on soil the custom path does not accept (for example a mushroom on stone in a dark cave or on netherrack) produce the normal vanilla huge mushroom or fungus. Coal and glowstone dust on a small fungus are no longer intercepted. Main-hand bone meal from a player with `customtrees.grow` on supported soil still uses the custom staged growth above. Only one growth job runs per server at a time; a second player gets a short "please wait" message.
+Only complete 10x10 formations are reserved against vanilla growth. Smaller mushroom and fungus squares (1x1 to 5x5) behave like vanilla again whenever CustomTrees does not grow them itself: dispensers, off-hand bone meal, players without `customtrees.grow`, and bone meal on soil the custom path does not accept (for example a mushroom on stone in a dark cave or on netherrack) produce the normal vanilla huge mushroom or fungus. Coal and glowstone dust on a small fungus are no longer intercepted. Main-hand bone meal from a player with `customtrees.grow` on supported soil still uses the custom staged growth above. Only one growth job runs per server at a time; later requests are queued and rechecked for permission, plants and payment.
 
 Validation for 1.28.1: all 118 CustomTrees tests pass against Core 0.38.0. Real-client in-game acceptance has not been rerun.
 
@@ -379,7 +384,7 @@ herbarium:
   rank-commands: {}   # e.g. forester: ["give {player} bone_meal 16"], run from the console
 ```
 
-Only growth started by a player counts (bone meal, glowstone, coal, world trees); natural sapling ticks don't. Data is stored in `plugins/CustomTrees/herbarium.yml`, written atomically at most once a minute and on shutdown. An unreadable file is moved aside as `herbarium.yml.broken-<time>` instead of being overwritten.
+Growth started by a player counts, and natural growth of a profile sapling credits its recorded planter. CustomTrees saves the collection in `plugins/CustomTrees/herbarium.yml` at most once a minute and on shutdown. If the file cannot be read, collection awards pause. Restore the file from its backup and run `/customtrees reload` to resume.
 
 ## Planting helper (1.32.0)
 
@@ -433,15 +438,15 @@ By default the timber needs an axe and works while you are not sneaking, so you 
 
 **Drops and tool.** Logs drop as logs. Leaves drop like vanilla with your tool: saplings, sticks and apples, Fortune helps, and Silk Touch keeps the leaves (`drops.leaves: none` turns leaf drops off). Drops are merged into full stacks. `drops.into-inventory` puts them straight into your inventory. The axe loses `tool.durability-per-log` (default 1) per felled log, and Unbreaking applies. With `tool.spare-tool` (default on), a tree is not felled when the axe would break, so only the chopped log breaks.
 
-**Replanting.** After a small tree (single or 2x2 trunk) falls, a fitting sapling, propagule or fungus is planted where the trunk stood, four for a 2x2 trunk, if the ground fits (`replant`, default on). The saplings come from the tree's own drops first, then from your inventory; with too few nothing is planted. Each sapling fires a block-place event, so claim plugins can refuse it and CoreProtect logs it.
+**Replanting.** After a small tree (single or 2x2 trunk) falls, a fitting sapling, propagule or fungus is planted where the trunk stood, four for a 2x2 trunk, if the ground fits (`replant`, default on). The saplings come from the tree's own drops. Enable inventory saplings in your timber preferences to supplement them from your inventory; with too few nothing is planted. Each sapling fires a block-place event, so claim plugins can refuse it and CoreProtect logs it.
 
 **Protection and logging.** Before a block is removed, the timber fires a block-break event for it (`TimberBreakEvent`, a `BlockBreakEvent`). Claim plugins (CityClaim, Estates, WorldGuard, ...) can refuse it, and CoreProtect logs it as your removal. If one log is refused, the whole tree stays standing. Vystorm Core regions of the kinds in `protected-region-kinds` (spawn, safe, arena, market, dungeon, structure) are never touched, and a region flag `timber` overrides that. On very large crowns (over 4096 leaves) one event is fired per 4x4x4 cell and the remaining leaves are logged to CoreProtect through its API.
 
 **Other timber plugins.** If SmoothTimber (or UltimateTimber, TreeAssist, TreeCapitator, ...) is installed, the built-in timber pauses itself by default and the console says so (`other-timber-plugins: pause`). Set `run-both` to use both anyway, which is not recommended because both react to the same chop.
 
-**Performance.** Chunk snapshots are taken on the server thread and the tree is detected off-thread, together with the CoreProtect lookup. Protection checks and block changes run in budgeted batches (`performance.checks-per-tick` 1000, `blocks-per-tick` 500, `displays-per-tick` 150; a config with the old 1500 blocks is read as 500), all within `performance.max-ms-per-tick` (4 ms of server-thread time per tick); the fall plan is made on a worker thread. Each tree is limited by `detection.max-blocks`, `max-radius` and `max-height`, and the search never loads chunks. Each player has at most `max-falling-trees-per-player` (6) trees falling with display entities at once, the whole server at most `max-falling-trees-total` (128); more come down straight. `/customtrees status` shows what the last fell cost (chop, animation, landing, display updates). Display entities are tagged and never saved with the chunk. They are removed when the fall ends, when the chunk unloads, when the plugin stops, and when entities load after a crash.
+**Performance.** Chunk snapshots are taken on the server thread and the tree is detected off-thread, together with the CoreProtect lookup. Protection checks and block changes run in budgeted batches (`performance.checks-per-tick` 1000, `blocks-per-tick` 500, `displays-per-tick` 150; a config with the old 1500 blocks is read as 500), all within `performance.max-ms-per-tick` (4 ms of server-thread time per tick); the fall plan is made on a worker thread. Each tree is limited by `detection.max-blocks`, `max-radius` and `max-height`, and the search never loads chunks. Each player has at most `max-falling-trees-per-player` (6) trees falling with display entities at once, the whole server at most `max-falling-trees-total` (128); more come down straight. `/customtrees status details` shows what the last fell cost (chop, animation, landing, display updates). Display entities are tagged and never saved with the chunk. They are removed when the fall ends, when the chunk unloads, when the plugin stops, and when entities load after a crash.
 
-Permission `customtrees.timber` (default: everyone). `/customtrees status` shows a timber line, and every setting has English and German labels in `/vadmin config CustomTrees`.
+New players can enable whole-tree felling with `/customtrees timber on` when personal choices are allowed. Existing players keep their preference. Permission `customtrees.timber` (default: everyone). `/customtrees status details` shows a timber line, and every setting has English and German labels in `/vadmin config CustomTrees`.
 
 ```yaml
 timber:

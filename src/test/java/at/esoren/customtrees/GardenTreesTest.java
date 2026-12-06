@@ -34,6 +34,21 @@ import org.mockito.MockedStatic;
 class GardenTreesTest {
     @TempDir Path directory;
 
+    @Test void pruneWithNoTargetShowsAnIntactRecordedLeaf() throws Exception {
+        try (Fixture f = new Fixture(true, true, 1, 0)) {
+            var eye = new org.bukkit.Location(f.world, 0, 83, 0);
+            when(f.owner.getWorld()).thenReturn(f.world);
+            when(f.owner.getEyeLocation()).thenReturn(eye);
+            when(f.owner.getLocation()).thenReturn(eye);
+            var data = mock(org.bukkit.block.data.BlockData.class);
+            when(data.getAsString()).thenReturn("minecraft:cherry_leaves");
+            when(f.block(1, 83, 0).getBlockData()).thenReturn(data);
+            f.gardens.prune(f.owner);
+            verify(f.owner).spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER,
+                    new org.bukkit.Location(f.world, 1.5, 83.5, .5), 4, .3, .3, .3, 0);
+        }
+    }
+
     @Test
     void regrowthSkipsDisconnectedOrUnauthorizedOwnerBeforeReadingBlocks() throws Exception {
         for (boolean connected : List.of(false, true)) {
@@ -90,6 +105,7 @@ class GardenTreesTest {
 
     private final class Fixture implements AutoCloseable {
         final CustomTreesPlugin plugin = TestCore.plugin();
+        final org.bukkit.plugin.java.JavaPlugin pluginOwner = plugin.owner();
         final BukkitScheduler scheduler = mock(BukkitScheduler.class);
         final PluginManager pluginManager = mock(PluginManager.class);
         final World world = mock(World.class);
@@ -98,7 +114,7 @@ class GardenTreesTest {
         final UUID worldId = UUID.fromString("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
         final UUID treeId = UUID.fromString("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
         final TreeFireGuard fireGuard = mock(TreeFireGuard.class);
-        final long dueTime = 1_700_000_000_000L;
+        final long dueTime;
         final int leafX;
         final AtomicReference<Runnable> tick = new AtomicReference<>();
         final Map<StructurePos, Block> blocks = new HashMap<>();
@@ -111,6 +127,11 @@ class GardenTreesTest {
         }
 
         Fixture(boolean online, boolean permitted, int leafX) throws Exception {
+            this(online, permitted, leafX, 1_700_000_000_000L);
+        }
+
+        Fixture(boolean online, boolean permitted, int leafX, long dueTime) throws Exception {
+            this.dueTime = dueTime;
             this.leafX = leafX;
             owner = mock(org.bukkit.entity.Player.class);
             when(owner.getUniqueId()).thenReturn(ownerId);
@@ -124,7 +145,7 @@ class GardenTreesTest {
             when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
             when(world.getBlockAt(anyInt(), anyInt(), anyInt()))
                     .thenAnswer(call -> block(call.getArgument(0), call.getArgument(1), call.getArgument(2)));
-            when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), eq(20L), eq(20L)))
+            when(scheduler.runTaskTimer(eq(pluginOwner), any(Runnable.class), eq(20L), eq(20L)))
                     .thenAnswer(call -> { tick.set(call.getArgument(1)); return mock(BukkitTask.class); });
             bukkitApi.when(Bukkit::getScheduler).thenReturn(scheduler);
             bukkitApi.when(Bukkit::getPluginManager).thenReturn(pluginManager);

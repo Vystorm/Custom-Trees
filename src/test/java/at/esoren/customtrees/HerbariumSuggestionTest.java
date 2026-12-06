@@ -14,6 +14,17 @@ import org.junit.jupiter.api.io.TempDir;
 class HerbariumSuggestionTest {
     private final UUID player = UUID.randomUUID();
 
+    @Test void disabledFormsAreSkippedWithoutRemovingDiscoveries() {
+        var data = new Herbarium();
+        var player = java.util.UUID.randomUUID();
+        var plant = Herbarium.Plant.OAK;
+        for (var stage : plant.stages()) {
+            if (stage != Herbarium.Stage.LUMINOUS) data.record(player, "Ada", plant, stage);
+        }
+        assertNull(data.next(player, plant, (species, stage) -> stage != Herbarium.Stage.LUMINOUS));
+        assertEquals(Herbarium.Stage.LUMINOUS, data.next(player, plant).stage());
+    }
+
     @Test void prefersSmallPlantingsAndNeverChangesTheCollection() {
         Herbarium data = new Herbarium();
         assertEquals(new Herbarium.Suggestion(Herbarium.Plant.OAK, Herbarium.Stage.SINGLE), data.next(player, null));
@@ -26,6 +37,27 @@ class HerbariumSuggestionTest {
         assertEquals(Herbarium.Stage.MEDIUM, data.next(player, Herbarium.Plant.OAK).stage());
         assertFalse(data.dirty());
         assertEquals(Herbarium.Stage.SINGLE, data.next(UUID.randomUUID(), Herbarium.Plant.OAK).stage());
+    }
+
+    @Test void recommendationsFollowTheAdvertisedBoneMealAndSingleSaplingRecipes(@TempDir Path directory) throws Exception {
+        var plugin = TestCore.plugin();
+        when(plugin.getDataFolder()).thenReturn(directory.toFile());
+        var config = new YamlConfiguration();
+        config.set(Feature.CUSTOM_GROWTH.path, false);
+        config.set(Feature.GIANT_BONEMEAL.path, false);
+        config.set(Feature.WORLD_TREES.path, false);
+        var field = CustomTreesPlugin.class.getDeclaredField("switches");
+        field.setAccessible(true);
+        field.set(plugin, Feature.Switches.read(config));
+        var lang = mock(Lang.class);
+        var feature = new HerbariumFeature(plugin, lang);
+        var viewer = mock(Player.class);
+        when(viewer.hasPermission("customtrees.herbarium")).thenReturn(true);
+        when(viewer.getUniqueId()).thenReturn(player);
+        feature.suggest(viewer, "oak");
+        verify(lang).send(viewer, "herbarium.recipe.sapling", "count", 25, "width", 5);
+        feature.suggest(viewer, "red_mushroom");
+        verify(lang).send(viewer, "herbarium.next-unavailable");
     }
 
     @Test void walksAll84FormsAndRecognizesCompletedSelections() {

@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -328,7 +327,7 @@ record GroundCover(boolean enabled, double densityPercent, Map<String, List<Shar
     }
 
     /** Whether the cell may take a block of the plan: the buried log of a clump replaces the ground block itself. */
-    static boolean placeable(Placement placement, StructurePos pos, Material current) {
+    static boolean placeable(Placement placement, FormPos pos, Material current) {
         Shape shape = placement.kind().shape();
         if (shape == Shape.CLUMP || shape == Shape.HEDGE)
             for (int[] c : placement.run()) if (c[0] == pos.x() && c[1] == pos.y() && c[2] == pos.z()) return SOIL.contains(current);

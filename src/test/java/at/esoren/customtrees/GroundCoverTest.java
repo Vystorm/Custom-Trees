@@ -2,7 +2,6 @@ package at.esoren.customtrees;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,7 +66,7 @@ class GroundCoverTest {
             for (var p : spots) for (int[] c : p.run()) {
                 assertTrue(c[0] >= GroundCover.EDGE && c[0] < 16 - GroundCover.EDGE && c[2] >= GroundCover.EDGE && c[2] < 16 - GroundCover.EDGE);
                 BlockPlan plan = GroundCover.shape(p);
-                if (plan != null) for (StructurePos pos : plan.cells.keySet())
+                if (plan != null) for (FormPos pos : plan.cells.keySet())
                     assertTrue(pos.x() >= 0 && pos.x() < 16 && pos.z() >= 0 && pos.z() < 16, "never in a neighbour chunk");
             }
         }
@@ -136,11 +135,11 @@ class GroundCoverTest {
 
     @Test void onlyTheBuriedLogMayTakeTheGround() {
         GroundCover.Placement clump = new GroundCover.Placement(GroundCover.Kind.parse("oak-clump"), 5, 63, 5, false, 1);
-        assertTrue(GroundCover.placeable(clump, new StructurePos(5, 63, 5), Material.GRASS_BLOCK));
-        assertFalse(GroundCover.placeable(clump, new StructurePos(6, 63, 5), Material.GRASS_BLOCK));
-        assertTrue(GroundCover.placeable(clump, new StructurePos(6, 64, 5), Material.AIR));
-        assertFalse(GroundCover.placeable(clump, new StructurePos(6, 64, 5), Material.TALL_GRASS));
-        assertFalse(GroundCover.placeable(clump, new StructurePos(6, 64, 5), Material.OAK_PLANKS));
+        assertTrue(GroundCover.placeable(clump, new FormPos(5, 63, 5), Material.GRASS_BLOCK));
+        assertFalse(GroundCover.placeable(clump, new FormPos(6, 63, 5), Material.GRASS_BLOCK));
+        assertTrue(GroundCover.placeable(clump, new FormPos(6, 64, 5), Material.AIR));
+        assertFalse(GroundCover.placeable(clump, new FormPos(6, 64, 5), Material.TALL_GRASS));
+        assertFalse(GroundCover.placeable(clump, new FormPos(6, 64, 5), Material.OAK_PLANKS));
     }
 
     @Test void badEntriesAreReported() throws Exception {

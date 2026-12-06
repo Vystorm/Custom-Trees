@@ -1,4 +1,40 @@
-## 1.54.0-26.2 — unreleased
+## 1.57.0-26.2 — 2026-12-06
+
+- Use a bone block on a sapling tree to grow a crown 35% wider and taller with the same trunk. Adjust the multiplier with `settings.crown-scale`. Core versions without crown expansion grow the usual shape.
+
+## 1.56.3-26.2
+
+- On shallow flat worlds, 10×10 sapling trees keep their crown size when even the shortest roots would reach below the world floor. Roots stop at the floor and crowns still respect the build ceiling.
+
+## 1.56.2-26.2
+
+- World changes wait for a valid startup configuration. Damaged orchard, forest regrowth and Herbarium files pause their stores.
+- Master trees record the blocks they replace, check their restoration records before removal, checkpoint removal progress and resume when their world loads.
+- Fruit trees respect denied interactions, reserve planting capacity and ripen over elapsed intervals. Harvest at a trunk or fruit-bearing leaf. Orchard saves are batched.
+- Harvesting at the trunk base takes priority over shaking. World trees grow around neighboring fruit-marked saplings.
+- Bred saplings retain their profile on harvest. Planting checks the whole footprint and offers retry and repeat controls. Inspect traded saplings in your language.
+- World-tree previews show fitted dimensions. Busy growers can queue, heavily obstructed squares require confirmation and paid glowstone growth quotes its price.
+- Timber tracks the initiating axe and offers a personal setting for inventory saplings. Herbarium discovery and server rank notices have separate preferences.
+- Added a Simplified Chinese tutorial, live tutorial visibility and a short localized status command. Use `/customtrees status details` for the counters.
+
+## 1.56.1-26.2 — 2026-12-04
+
+- In Lite mode, nearby players now see the whole custom tree in the tick it grows, without reloading the chunk.
+
+## 1.56.0-26.2 — 2026-12-03
+
+- Open the tree hub with `/customtrees` or `/vtrees`. Sapling tools are available independently of the planting helper. Breeding previews both parents before consuming them.
+- Choose any supported hedge length in the planting menu and see the plant count, expiry and repeat mode. Command completion follows server limits.
+- Browse forester standings, search saved collectors and inspect master trees by world. Removing a master tree requires confirming the tree you previewed.
+- Loaded-world repairs show per-world counts first. Applying the scan repairs only the reviewed candidates.
+- CustomTrees now starts even if Vystorm Core is missing, disabled or too old. It tells operators which version to install when they join and writes the same notice to the console. Vanilla trees grow normally. Install Core 0.65.0 or newer and restart to enable custom trees and the other features.
+
+## 1.55.0-26.2 — 2026-12-02
+
+- The crowns of the world forms keep the outline of their world tree at 3x3 and 5x5. Leaf pads shrink with the tree, and only thin twigs get extra leaves along a limb, so an acacia keeps its long bare stem and a flat crown with visible limbs, and a cherry 5x5 its separate blossom clouds. All species use the world tree's crown proportion; the extra crown radius of jungle, acacia, cherry, dark oak, mangrove and pale oak and the smaller one of birch and spruce are gone. Most world forms have fewer leaf blocks than before (at 3x3 often a third to a half), the spruce a few more. Every leaf stays within 6 blocks of wood, so nothing decays.
+- New setting `settings.world-form-percent-by-species`: a share per species and size, for example `cherry: {giant: 0}`. Species and sizes that are not listed use `giant-world-form-percent` and `colossal-world-form-percent`. Cherry giants are at 0 by default, because at 3x3 the cherry's blossom clouds run into one; cherry colossi keep the share of 50. A config.yml without the section works the same way. To get cherry world forms at 3x3, set `cherry: {giant: 50}`. The cherry giant value is also in `/vadmin config`.
+
+## 1.54.0-26.2 — 2026-11-30
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in an area's menu to control whole-tree felling, custom growth, giant saplings, new-chunk trees and ground cover, forest regrowth, shaking, fruit trees and gardening. Without this integration, trees behave as before. The existing timber region rule still applies.
 

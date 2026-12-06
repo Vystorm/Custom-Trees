@@ -1,12 +1,12 @@
 name: CustomTrees
 version: '${version}'
-main: at.esoren.customtrees.CustomTreesPlugin
-description: Custom tree shapes from saplings and world generation, giant 3x3/5x5 trees, 10x10 world trees, giant mushrooms and Nether fungi, shrubs, hedges, luminous and coal trees, a herbarium collection, a planting helper and a built-in timber. Requires Vystorm Core 0.65.0 or newer.
+main: at.esoren.customtrees.CustomTreesBootstrap
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
+description: Custom tree shapes from saplings and world generation, giant 3x3/5x5 trees, 10x10 world trees, giant mushrooms and Nether fungi, shrubs, hedges, luminous and coal trees, a herbarium collection, a planting helper and a built-in timber. Tree features require Vystorm Core 0.65.0 or newer.
 author: Esoren
 api-version: '1.20.6'
 load: STARTUP
-depend: [vystorm_core]
-softdepend: [Iris, CoreProtect, SmoothTimber]
+softdepend: [vystorm_core, Iris, CoreProtect, SmoothTimber]
 permissions:
   customtrees.*:
     description: Alle CustomTrees-Rechte

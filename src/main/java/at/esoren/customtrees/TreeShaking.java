@@ -181,23 +181,30 @@ final class TreeShaking {
         if (options == null || !options.enabled() || event.getHand() != EquipmentSlot.HAND
                 || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getClickedBlock() == null) return;
         Player player = event.getPlayer();
-        if (player.isSneaking() || !player.getInventory().getItemInMainHand().getType().isAir()
+        if (!player.getInventory().getItemInMainHand().getType().isAir()
                 || !player.hasPermission("customtrees.shake")) return;
         Species species = Species.of(event.getClickedBlock().getType());
         if (species == null) return;
         long now = System.currentTimeMillis();
         if (now < playerPause.getOrDefault(player.getUniqueId(), 0L)) return;
         if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_SHAKING, player, event.getClickedBlock().getLocation())) return;
+        if (plugin.worldExcluded("shaking", event.getClickedBlock().getWorld().getName())) return;
         playerPause.put(player.getUniqueId(), now + 1000);
+        if (player.isSneaking()) {
+            if (crown(event.getClickedBlock(), species).size() < options.minLeaves())
+                plugin.actionBar(player, "shaking.no-crown");
+            return;
+        }
         Block base = trunkBase(event.getClickedBlock());
         String key = base.getWorld().getUID() + ":" + base.getX() + "," + base.getY() + "," + base.getZ();
         Long ready = rested.get(key);
         if (ready != null && now < ready) {
-            plugin.actionBar(player, "shaking.resting", "minutes", Math.max(1, (ready - now + 59_999) / 60_000));
+            if (ready - now < 60_000) plugin.actionBar(player, "shaking.rest-seconds", "seconds", (ready - now + 999) / 1000);
+            else plugin.actionBar(player, "shaking.resting", "minutes", Math.max(1, (ready - now + 59_999) / 60_000));
             return;
         }
         List<Block> leaves = crown(event.getClickedBlock(), species);
-        if (leaves.size() < options.minLeaves()) { plugin.actionBar(player, "shaking.no-crown"); return; }
+        if (leaves.size() < options.minLeaves()) return;
         rested.put(key, now + options.cooldownMillis());
         if (rested.size() > 4096) rested.values().removeIf(time -> time < now);
         ThreadLocalRandom random = ThreadLocalRandom.current();

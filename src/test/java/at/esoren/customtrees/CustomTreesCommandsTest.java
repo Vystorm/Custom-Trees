@@ -77,7 +77,8 @@ class CustomTreesCommandsTest {
         Player p = player(Locale.US, "customtrees.plant");
         run(p, "customtrees", "plant", "hedge12");
         verify(plugin).commandPlant(p, "hedge12");
-        assertEquals(List.of("hedge4", "hedge8", "hedge16"),
+        when(plugin.planting()).thenReturn(new PlantingHelper(plugin, LangFilesTest.bundle()));
+        assertEquals(java.util.stream.IntStream.rangeClosed(4, 16).mapToObj(n -> "hedge" + n).toList(),
                 registration().suggest(p, "customtrees", new String[]{"plant", "hedge"}));
         assertEquals(List.of(), registration().suggest(player(Locale.US), "customtrees", new String[]{"plant", "hedge"}));
     }
@@ -98,6 +99,7 @@ class CustomTreesCommandsTest {
 
     @Test
     void givenDeeperLevels_whenCompleting_thenLocalizedKeywordsAndPermissionFiltered() {
+        when(plugin.planting()).thenReturn(new PlantingHelper(plugin, LangFilesTest.bundle()));
         CommandRegistration r = registration();
         assertEquals(List.of("guide", "species", "admin"), r.suggest(player(Locale.US, ALL), "customtrees", new String[]{"WEB", ""}));
         assertEquals(List.of("ratgeber", "arten"), r.suggest(player(Locale.GERMANY), "customtrees", new String[]{"guide", ""}));
@@ -114,10 +116,10 @@ class CustomTreesCommandsTest {
     void givenOldEnglishCommands_whenRun_thenSameHandlersWithSameArguments() {
         Player p = player(Locale.US, ALL);
         run(p, "customtrees");
-        verify(plugin).commandGuide(p, null);
+        verify(plugin).commandHub(p);
         run(p, "customtrees", "guide");
         run(p, "customtrees", "web");
-        verify(plugin, times(3)).commandGuide(p, null);
+        verify(plugin, times(2)).commandGuide(p, null);
         run(p, "customtrees", "guide", "species");
         run(p, "customtrees", "WEB", "Species");
         verify(plugin, times(2)).commandGuide(p, "species");
@@ -145,6 +147,8 @@ class CustomTreesCommandsTest {
         verify(plugin).commandHerbarium(p, "Steve");
         run(p, "customtrees", "status");
         verify(plugin).commandStatus(p);
+        run(p, "customtrees", "status", "details");
+        verify(plugin).commandDiagnostics(p);
         run(p, "customtrees", "reload");
         verify(plugin).commandReload(p);
     }
@@ -197,8 +201,18 @@ class CustomTreesCommandsTest {
         run(player(Locale.GERMANY, "customtrees.plant"), "baumgarten", "hilfe");
         String all = String.join("\n", chat);
         assertTrue(all.contains("/baumgarten ratgeber [ratgeber|arten|admin] – Baum-Ratgeber öffnen"), all);
-        assertTrue(all.contains("/baumgarten pflanzen [2x2|3x3|5x5|10x10|hedge4..hedge32|aus] – Pflanzhilfe"), all);
+        assertTrue(all.contains("/baumgarten pflanzen [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|aus|status] – Pflanzhilfe"), all);
         assertFalse(all.contains("neuladen"), all);
+    }
+
+    @Test void savedCollectorNamesCompleteEvenWhenOffline() {
+        var feature = mock(HerbariumFeature.class);
+        var data = new Herbarium();
+        data.giantGrown(UUID.randomUUID(), "OfflineForester");
+        when(plugin.herbarium()).thenReturn(feature);
+        when(feature.data()).thenReturn(data);
+        assertEquals(List.of("OfflineForester"), registration().suggest(player(Locale.US, "customtrees.herbarium"),
+                "customtrees", new String[]{"herbarium", "Off"}));
     }
 
     @Test
@@ -206,7 +220,7 @@ class CustomTreesCommandsTest {
         Lang lang = registration().lang();
         assertEquals("baumgarten", lang.raw("de", "commands.customtrees.aliases"));
         assertEquals("自定义树木", lang.raw("zh_cn", "commands.customtrees.aliases"));
-        assertEquals(List.of(), registration().fixedAliases());
+        assertEquals(List.of("vtrees"), registration().fixedAliases());
     }
 
     @Test

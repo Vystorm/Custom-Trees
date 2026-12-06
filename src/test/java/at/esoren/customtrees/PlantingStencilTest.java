@@ -100,6 +100,10 @@ class PlantingStencilTest {
         }
         assertEquals("Planting helper: you need 3 more of this plant for the 5×5 square.",
                 LangFilesTest.bundle().plain("en", "planting.missing", "missing", 3, "size", 5));
-        assertEquals(List.of("2x2", "3x3", "5x5", "10x10", "hedge4", "hedge8", "hedge16", "off"), PlantingHelper.sizeNames());
+        var player = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
+        org.mockito.Mockito.when(player.hasPermission("customtrees.plant")).thenReturn(true);
+        var helper = new PlantingHelper(TestCore.plugin(), null);
+        helper.apply(new PlantingStencil.Options(true, 3, false, 30000, 5));
+        assertEquals(List.of("2x2", "3x3", "hedge4", "hedge5"), helper.sizeNames(player));
     }
 }

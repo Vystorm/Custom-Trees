@@ -85,7 +85,7 @@ class PoplarTest {
         for (TreeForm form : forms.variants("poplar")) for (long seed = 1; seed <= 30; seed++) {
             BlockPlan plan = FormGeneratorTest.built(form, seed * 131, 1);
             String what = form.id() + " seed " + seed;
-            java.util.Set<StructurePos> wood = new java.util.HashSet<>();
+            java.util.Set<FormPos> wood = new java.util.HashSet<>();
             int leaves = 0, maxY = 64;
             for (var c : plan.cells.entrySet()) {
                 if (c.getValue().wood()) wood.add(c.getKey());
@@ -99,14 +99,14 @@ class PoplarTest {
             // a broad crown like the dappled forest's poplars: at least 7 wide and 6 high
             int[] box = FormGeneratorTest.crownBox(plan);
             assertTrue(box[0] >= 7 && box[1] >= 6, what + " crown " + box[0] + "x" + box[1]);
-            java.util.ArrayDeque<StructurePos> q = new java.util.ArrayDeque<>();
-            java.util.Set<StructurePos> seen = new java.util.HashSet<>();
-            StructurePos start = wood.iterator().next();
+            java.util.ArrayDeque<FormPos> q = new java.util.ArrayDeque<>();
+            java.util.Set<FormPos> seen = new java.util.HashSet<>();
+            FormPos start = wood.iterator().next();
             q.add(start); seen.add(start);
             while (!q.isEmpty()) {
-                StructurePos p = q.poll();
+                FormPos p = q.poll();
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                    StructurePos nb = p.add(dx, dy, dz);
+                    FormPos nb = p.add(dx, dy, dz);
                     if (wood.contains(nb) && seen.add(nb)) q.add(nb);
                 }
             }

@@ -22,7 +22,11 @@ final class GrowthSapling {
     static final NamespacedKey CROWN_KEY = new NamespacedKey("customtrees", "growth_sapling_crown");
     static final NamespacedKey CLASS_KEY = new NamespacedKey("customtrees", "growth_sapling_class");
 
-    enum GrowthClass { NORMAL, MEDIUM, GIANT, COLOSSAL }
+    enum GrowthClass {
+        NORMAL(1), MEDIUM(2), GIANT(3), COLOSSAL(5);
+        final int side;
+        GrowthClass(int side) { this.side = side; }
+    }
     enum CrownForm { RANDOM, OPEN_GROWN, FOREST, WINDSWEPT, ANCIENT;
         static CrownForm parseCommand(String value) {
             return valueOf(value.replace('-', '_').toUpperCase(Locale.ROOT));
@@ -71,7 +75,9 @@ final class GrowthSapling {
                 lang.component(language, "growth-sapling.form",
                         "form", lang.plain(language, crownKey)),
                 lang.component(language, "growth-sapling.size",
-                        "growthClass", lang.plain(language, classKey)));
+                        "growthClass", lang.plain(language, classKey)),
+                lang.component(language, "growth.footprint", "side", spec.growthClass().side,
+                        "fillers", spec.growthClass().side * spec.growthClass().side - 1));
         platform.displayName(meta, name);
         platform.lore(meta, lore);
         item.setItemMeta(meta);

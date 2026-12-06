@@ -53,7 +53,7 @@ final class HerbariumFeature {
     private final Lang lang;
     private final Path file;
     private Herbarium data = new Herbarium();
-    /** herbarium.yml was unreadable at start: read-only, never saved until restart. */
+    /** Remains read-only until a restored file is loaded. */
     private boolean broken;
     private volatile Herbarium.Options options = Herbarium.Options.read(new YamlConfiguration());
     private TaskGroup tasks;
@@ -66,8 +66,26 @@ final class HerbariumFeature {
 
     void start() {
         load();
-        tasks = plugin.core().tasks().of(plugin, "herbarium");
+        try {
+            plugin.core().settings().register(plugin.owner(), Vystorm.vystorm_core._uiMethods.settings.SettingsSection.player(
+                    "herbarium-notices", lang.ref("herbarium.menu-title"), lang.ref("herbarium.menu-description"),
+                    List.of(noticeSetting("personal-notices"), noticeSetting("server-notices"))));
+        } catch (RuntimeException unavailable) { DebugMessages.mid("[CustomTrees] Herbarium preferences unavailable: " + unavailable); }
+        tasks = plugin.core().tasks().of(plugin.owner(), "herbarium");
         tasks.timer(1200L, 1200L, this::save);
+    }
+
+    private Vystorm.vystorm_core._uiMethods.settings.Setting noticeSetting(String key) {
+        String label = lang.ref("herbarium." + key);
+        return Vystorm.vystorm_core._uiMethods.settings.Setting.toggle(key, label, label,
+                player -> notices(player, key), (player, value) -> {
+                    plugin.core().settings().prefs().setBool(plugin.owner(), player, key, value);
+                    return null;
+                });
+    }
+
+    private boolean notices(Player player, String key) {
+        return plugin.core().settings().prefs().bool(plugin.owner(), player, key, true);
     }
 
     void stop() {
@@ -75,8 +93,11 @@ final class HerbariumFeature {
         save();
     }
 
+    void recover() { if (broken && Files.isRegularFile(file)) load(); }
+
     void apply(Herbarium.Options options) { this.options = options; }
     Herbarium.Options options() { return options; }
+    boolean healthy() { return !broken; }
     boolean enabled() { return options.enabled(); }
     Herbarium data() { return data; }
 
@@ -92,7 +113,18 @@ final class HerbariumFeature {
      * so the collection is never overwritten with an empty one, even when the move fails.
      */
     static Herbarium read(Path file, java.util.logging.Logger logger) {
-        if (!Files.isRegularFile(file)) return new Herbarium();
+        if (Files.notExists(file)) {
+            Path folder = file.toAbsolutePath().getParent();
+            if (Files.notExists(folder)) return new Herbarium();
+            try (var backups = Files.newDirectoryStream(folder, file.getFileName() + ".broken-*")) {
+                if (!backups.iterator().hasNext()) return new Herbarium();
+                logger.severe("The Herbarium is paused. Restore herbarium.yml from its backup and reload CustomTrees.");
+            } catch (IOException | java.nio.file.DirectoryIteratorException unreadable) {
+                logger.severe("Cannot check the Herbarium recovery files: " + unreadable);
+            }
+            return null;
+        }
+        if (!Files.isRegularFile(file)) { logger.severe("Cannot open herbarium.yml as a regular file. Restore it and reload."); return null; }
         try {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(Files.readString(file, StandardCharsets.UTF_8));
@@ -103,8 +135,7 @@ final class HerbariumFeature {
             String kept = file.getFileName().toString();
             try { Files.move(file, aside); kept = aside.getFileName().toString(); } catch (IOException ignored) { /* stays in place */ }
             logger.severe(file.getFileName() + " could not be read (" + broken + "). It was kept as " + kept
-                    + "; the herbarium is not saved until the next restart. Fix that file, rename it back to "
-                    + file.getFileName() + " and restart, otherwise the herbarium starts empty next time.");
+                    + ". Restore " + file.getFileName() + " and reload CustomTrees to resume awards.");
             return null;
         }
     }
@@ -124,15 +155,25 @@ final class HerbariumFeature {
     /** A sapling formation grew for {@code player}; {@code luminous} also records the luminous form. */
     void grown(Player player, Herbarium.Plant plant, Herbarium.Stage stage, boolean luminous) {
         if (player == null || plant == null || stage == null) return;
-        record(player, plant, stage);
-        if (luminous) record(player, plant, Herbarium.Stage.LUMINOUS);
+        if (broken) { lang.send(player, "herbarium.storage-paused"); return; }
+        record(player, plant, luminous ? List.of(stage, Herbarium.Stage.LUMINOUS) : List.of(stage));
+    }
+
+    void offlineGrowth(UUID owner, String name, Herbarium.Plant plant, Herbarium.Stage stage) {
+        if (!broken && options.enabled()) data.record(owner, name, plant, stage);
+    }
+
+    void offlineMaster(UUID owner, String name, String species) {
+        if (!broken && options.enabled()) data.recordMaster(owner, name, species);
     }
 
     /** A world tree or fungus of {@code width} grew (completely or partly) for {@code player}. */
     void worldGrown(Player player, Material plantMaterial, int width) {
         Herbarium.Plant plant = Herbarium.Plant.of(plantMaterial);
         if (player == null || plant == null) return;
-        record(player, plant, plant.fungus() ? Herbarium.Stage.fungus(width) : width == 10 ? Herbarium.Stage.WORLD : null);
+        if (broken) { lang.send(player, "herbarium.storage-paused"); return; }
+        var stage = plant.fungus() ? Herbarium.Stage.fungus(width) : width == 10 ? Herbarium.Stage.WORLD : null;
+        if (stage != null) record(player, plant, List.of(stage));
     }
 
     /**
@@ -140,13 +181,14 @@ final class HerbariumFeature {
      * ranking trees:giants (1.48.0), whatever the herbarium switch says; saved with herbarium.yml.
      */
     void giantGrown(Player player) {
-        if (player == null) return;
+        if (player == null || broken) return;
         data.giantGrown(player.getUniqueId(), player.getName());
     }
 
     /** A master tree grew for an admin (1.53.0): an entry only admins see; it does not count for forms or ranks. */
     void masterGrown(Player player, String species) {
         if (player == null || !options.enabled() || !player.hasPermission("customtrees.herbarium") || !player.hasPermission(MasterTrees.PERMISSION)) return;
+        if (broken) { lang.send(player, "herbarium.storage-paused"); return; }
         if (data.recordMaster(player.getUniqueId(), player.getName(), species))
             lang.send(player, "master.herbarium-entry", "species", lang.plain(player, "master.species." + species));
     }
@@ -157,22 +199,32 @@ final class HerbariumFeature {
                 && (stage == Herbarium.Stage.GIANT || stage == Herbarium.Stage.COLOSSAL || stage == Herbarium.Stage.WORLD);
     }
 
-    private void record(Player player, Herbarium.Plant plant, Herbarium.Stage stage) {
+    private void record(Player player, Herbarium.Plant plant, List<Herbarium.Stage> stages) {
         Herbarium.Options current = options;
-        if (!current.enabled() || stage == null || !player.hasPermission("customtrees.herbarium")) return;
-        Herbarium.Recorded recorded = data.record(player.getUniqueId(), player.getName(), plant, stage);
-        if (!recorded.added()) return;
-        plugin.core().compat().platform().sendMessage(player, lang.component(player, "herbarium.new-entry", "plant", plantName(player, plant),
-                        "stage", stageName(player, stage), "count", recorded.found(), "total", Herbarium.TOTAL)
-                .append(Component.text(" ")).append(lang.component(player, "herbarium.open")
-                        .clickEvent(ClickEvent.runCommand("/customtrees herbarium"))));
-        Herbarium.Rank rank = recorded.rankUp();
+        if (!current.enabled() || !player.hasPermission("customtrees.herbarium")) return;
+        List<String> discoveries = new ArrayList<>();
+        Herbarium.Rank rank = null;
+        for (var stage : stages) {
+            var recorded = data.record(player.getUniqueId(), player.getName(), plant, stage);
+            if (!recorded.added()) continue;
+            discoveries.add(stageName(player, stage));
+            if (recorded.rankUp() != null) rank = recorded.rankUp();
+        }
+        if (discoveries.isEmpty()) return;
+        if (notices(player, "personal-notices")) {
+            plugin.core().compat().platform().sendMessage(player, lang.component(player, "herbarium.new-entry", "plant", plantName(player, plant),
+                    "stage", String.join(", ", discoveries), "count", data.found(player.getUniqueId()), "total", Herbarium.TOTAL)
+                    .append(Component.space()).append(lang.component(player, "herbarium.open")
+                            .clickEvent(ClickEvent.runCommand("/customtrees herbarium"))));
+            if (rank != null) {
+                lang.send(player, "herbarium.rank-up", "rank", rankName(player, rank));
+                player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
+            }
+        }
         if (rank == null) return;
-        lang.send(player, "herbarium.rank-up", "rank", rankName(player, rank));
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.2f);
         if (current.announceRanks()) {
             for (Player other : Bukkit.getOnlinePlayers()) {
-                if (other != player) lang.send(other, "herbarium.rank-broadcast", "player", player.getName(), "rank", rankName(other, rank));
+                if (other != player && notices(other, "server-notices")) lang.send(other, "herbarium.rank-broadcast", "player", player.getName(), "rank", rankName(other, rank));
             }
         }
         for (String command : current.rankCommands().getOrDefault(rank, List.of())) {
@@ -215,6 +267,10 @@ final class HerbariumFeature {
     }
 
     void sendTop(CommandSender sender) {
+        if (sender instanceof Player p) {
+            TreeMenus.collectors(plugin, p, null, 0, () -> open(p, p.getUniqueId(), p.getName()));
+            return;
+        }
         List<Herbarium.Standing> top = data.top(10);
         if (top.isEmpty()) { lang.send(sender, "herbarium.top-empty"); return; }
         lang.send(sender, "herbarium.top-header", "total", Herbarium.TOTAL);
@@ -234,8 +290,23 @@ final class HerbariumFeature {
                 if (candidate.id().equalsIgnoreCase(input)) plant = candidate;
             if (plant == null) { lang.send(player, "herbarium.next-unknown", "plant", input); return; }
         }
-        Herbarium.Suggestion next = data.next(player.getUniqueId(), plant);
-        if (next == null) { lang.send(player, "herbarium.next-complete"); return; }
+        boolean singles = CustomTreesPlugin.enabled(plugin, Feature.CUSTOM_GROWTH);
+        boolean worlds = CustomTreesPlugin.enabled(plugin, Feature.WORLD_TREES);
+        Herbarium.Suggestion next = data.next(player.getUniqueId(), plant, (species, stage) -> switch (stage) {
+            case SINGLE -> singles && (species != Herbarium.Plant.AZALEA || plugin.hasWildForm(species));
+            case MEDIUM -> singles;
+            case LUMINOUS -> singles && CustomTreesPlugin.enabled(plugin, Feature.GLOWSTONE);
+            case GIANT -> CustomTreesPlugin.enabled(plugin, Feature.GIANT_BONEMEAL);
+            case COLOSSAL -> CustomTreesPlugin.enabled(plugin, Feature.COLOSSAL_BONEMEAL);
+            case HEDGE -> singles && CustomTreesPlugin.enabled(plugin, Feature.SHRUBS_HEDGES);
+            case FUNGUS_1 -> worlds || singles && plugin.hasWildForm(species);
+            case WORLD, FUNGUS_2, FUNGUS_3, FUNGUS_5, FUNGUS_10 -> worlds;
+        });
+        if (next == null) {
+            lang.send(player, data.next(player.getUniqueId(), plant) == null
+                    ? "herbarium.next-complete" : "herbarium.next-unavailable");
+            return;
+        }
         lang.send(player, "herbarium.next-form", "plant", plantName(player, next.plant()),
                 "stage", stageName(player, next.stage()));
         lang.send(player, "herbarium.recipe." + next.recipe(), "count", next.plants(), "width", next.width());
@@ -253,7 +324,7 @@ final class HerbariumFeature {
     void openChest(Player viewer, UUID target, String targetName) {
         if (!usable(viewer)) { lang.send(viewer, enabled() ? "command.no-permission" : "feature-off"); return; }
         String name = targetName == null ? viewer.getName() : targetName;
-        Inventory inventory = plugin.core().gui().createInventory(plugin, null, viewer.getUniqueId(), 54,
+        Inventory inventory = plugin.core().gui().createInventory(plugin.owner(), null, viewer.getUniqueId(), 54,
                 lang.text(viewer, "herbarium.title", "player", name), new GuiCallbacks() {
                     @Override public void click(InventoryClickEvent event) {
                         event.setCancelled(true);
@@ -263,12 +334,13 @@ final class HerbariumFeature {
                         for (int i = 0; i < slots.length; i++) {
                             if (slot != slots[i]) continue;
                             String plant = Herbarium.Plant.available()[i].id();
-                            Bukkit.getScheduler().runTask(plugin, () -> { viewer.closeInventory(); suggest(viewer, plant); });
+                            Bukkit.getScheduler().runTask(plugin.owner(), () -> { viewer.closeInventory(); suggest(viewer, plant); });
                             return;
                         }
-                        if (slot == TOP_SLOT) Bukkit.getScheduler().runTask(plugin, () -> { viewer.closeInventory(); sendTop(viewer); });
+                        if (slot == 49) Bukkit.getScheduler().runTask(plugin.owner(), () -> plugin.commandHub(viewer));
+                        if (slot == TOP_SLOT) Bukkit.getScheduler().runTask(plugin.owner(), () -> TreeMenus.collectors(plugin, viewer, null, 0, () -> openChest(viewer, target, targetName)));
                         else if (slot == PLANTING_SLOT && plugin.planting() != null && plugin.planting().usable(viewer))
-                            Bukkit.getScheduler().runTask(plugin, () -> plugin.planting().openMenu(viewer));
+                            Bukkit.getScheduler().runTask(plugin.owner(), () -> plugin.planting().openChest(viewer, () -> openChest(viewer, target, targetName)));
                     }
                 });
         int found = data.found(target);
@@ -278,6 +350,7 @@ final class HerbariumFeature {
         Herbarium.Rank next = rank.next();
         summary.add(next == null ? line(viewer, "herbarium.summary-max")
                 : line(viewer, "herbarium.summary-next", "rank", rankName(viewer, next), "needed", next.needed()));
+        TreeMenus.tile(plugin, viewer, inventory, 49, Material.COMPASS, "qol.hub");
         inventory.setItem(SUMMARY_SLOT, item(plugin.core().compat().platform(), Material.BOOK, lang.component(viewer, "herbarium.summary", "player", name,
                 "rank", rankName(viewer, rank)), summary, rank == Herbarium.Rank.KEEPER));
         Herbarium.Plant[] plants = Herbarium.Plant.available();

@@ -63,6 +63,35 @@ class CoreIntegrationTest {
     }
 
     @Test
+    void glowstoneStillQuotesTheDustWhenExperienceIsFree() {
+        try (Fixture f = new Fixture()) {
+            f.config.set("settings.glowstone-xp-cost", 0);
+            f.settings.set(TreeSettings.load(f.config));
+            var data = mock(org.bukkit.persistence.PersistentDataContainer.class);
+            when(f.player.getPersistentDataContainer()).thenReturn(data);
+            when(data.getOrDefault(any(), eq(org.bukkit.persistence.PersistentDataType.INTEGER), anyInt())).thenReturn(-1);
+            f.stages.fire(f.click(Material.GLOWSTONE_DUST));
+            verify(f.plugin).message(f.player, "growth.glow-quote", "xp", 0);
+            verify(f.catalyst, never()).setAmount(anyInt());
+        }
+    }
+
+    @Test
+    void glowstonePriceIsQuotedBeforePaymentAndAcceptedOnRepeat() {
+        try (Fixture f = new Fixture()) {
+            var data = mock(org.bukkit.persistence.PersistentDataContainer.class);
+            when(f.player.getPersistentDataContainer()).thenReturn(data);
+            when(data.getOrDefault(any(), eq(org.bukkit.persistence.PersistentDataType.INTEGER), anyInt())).thenAnswer(call -> call.getArgument(2));
+            when(data.getOrDefault(any(), eq(org.bukkit.persistence.PersistentDataType.LONG), anyLong())).thenAnswer(call -> call.getArgument(2));
+            f.stages.fire(f.click(Material.GLOWSTONE_DUST));
+            verify(f.plugin).message(f.player, "growth.glow-quote", "xp", 100);
+            verifyNoInteractions(f.players);
+            f.stages.fire(f.click(Material.GLOWSTONE_DUST));
+            verify(f.players).withdrawExperience(f.player, 100);
+        }
+    }
+
+    @Test
     void insufficientCoreXpConsumesNoItemAndSchedulesNothing() {
         try (Fixture f = new Fixture()) {
             f.stages.fire(f.click(Material.GLOWSTONE_DUST));
@@ -83,6 +112,27 @@ class CoreIntegrationTest {
             verify(f.catalyst, never()).setAmount(anyInt());
             verifyNoInteractions(f.inventoryEvents);
             assertNotNull(f.scheduled.get());
+        }
+    }
+
+    @Test
+    void boneBlockGrowthUsesThePlayersProtectedGrowEventAndRefundsOnCancellation() {
+        try (Fixture f = new Fixture()) {
+            f.builds(smallTree());
+            when(f.plugin.lang()).thenReturn(mock(Vystorm.vystorm_core.lang.Lang.class));
+            when(f.plugin.getLogger()).thenReturn(mock(java.util.logging.Logger.class));
+            f.protection = event -> event.setCancelled(true);
+
+            f.stages.fire(f.click(Material.BONE_BLOCK));
+            f.runTasks();
+
+            assertEquals(1, f.growEvents.size());
+            var event = f.growEvents.getFirst();
+            assertSame(f.player, event.getPlayer());
+            assertFalse(event.isFromBonemeal());
+            verify(f.catalyst).setAmount(1);
+            f.assertRefunded(0);
+            assertTrue(f.updated.isEmpty());
         }
     }
 
@@ -451,7 +501,7 @@ class CoreIntegrationTest {
     }
 
     @Test
-    void sneakingWithBothHandsEmptyPreviewsWithoutGrowingOrCharging() {
+    void sneakingWithShieldInOffhandPreviewsWithoutGrowingOrCharging() {
         try (Fixture f = new Fixture(); MockedStatic<RegionService> regions = mockStatic(RegionService.class)) {
             RegionService service = mock(RegionService.class);
             regions.when(RegionService::get).thenReturn(service);
@@ -460,7 +510,9 @@ class CoreIntegrationTest {
             when(emptyHand.getType()).thenReturn(Material.AIR);
             when(emptyHand.getAmount()).thenReturn(1);
             when(f.player.isSneaking()).thenReturn(true);
-            when(f.inventory.getItemInOffHand()).thenReturn(emptyHand);
+            ItemStack shield = mock(ItemStack.class);
+            when(shield.getType()).thenReturn(Material.SHIELD);
+            when(f.inventory.getItemInOffHand()).thenReturn(shield);
             PlayerInteractEvent event = new PlayerInteractEvent(f.player, Action.RIGHT_CLICK_BLOCK, emptyHand,
                     f.block(0, 64, 0), BlockFace.UP, EquipmentSlot.HAND);
 
@@ -659,6 +711,29 @@ class CoreIntegrationTest {
     }
 
     @Test
+    void cherryGiantsKeepTheUsualShapesByDefaultWhileCherryColossiGrowTheWorldForm() {
+        for (int width : new int[]{3, 5}) {
+            try (Fixture f = new Fixture()) {
+                f.config.set("settings.giant-world-form-percent", 100);
+                f.config.set("settings.colossal-world-form-percent", 100);
+                f.smallTrees();
+                int origin = -(width / 2);
+                for (int dx = 0; dx < width; dx++) for (int dz = 0; dz < width; dz++)
+                    f.types.put(at(origin + dx, 64, origin + dz), Material.CHERRY_SAPLING);
+                f.stages.fire(f.click(Material.BONE_MEAL));
+                f.runTasks();
+                if (width == 3) {
+                    verify(f.builder).buildGiant(eq(at(origin, 64, origin)), anyInt(), anyInt(), anyInt());
+                } else {
+                    verify(f.builder, never()).buildColossal(any(), anyInt(), anyInt(), anyInt());
+                    assertEquals(1, f.growEvents.size());
+                    assertEquals(Material.CHERRY_LOG, f.updated.get(at(0, 64, 0)), "the world form's trunk");
+                }
+            }
+        }
+    }
+
+    @Test
     void theWorldFormIsChosenByPlaceAndAlwaysTheSameThere() {
         Map<StructurePos, Material> first = null;
         for (int round = 0; round < 2; round++) {
@@ -695,7 +770,7 @@ class CoreIntegrationTest {
             f.builds(smallTree());
             f.stages.fire(f.click(Material.GLOWSTONE_DUST));
             f.runTasks();
-            verify(f.scheduler).runTaskLater(eq(f.plugin), any(Runnable.class),
+            verify(f.scheduler).runTaskLater(eq(f.owner), any(Runnable.class),
                     eq(GiantSaplingListener.COREPROTECT_LOG_DELAY_TICKS));
             assertTrue(GiantSaplingListener.COREPROTECT_LOG_DELAY_TICKS > 5);
         }
@@ -827,6 +902,7 @@ class CoreIntegrationTest {
 
     private static final class Fixture implements AutoCloseable {
         final CustomTreesPlugin plugin = TestCore.plugin();
+        final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
         final API api = TestCore.api();
         final PlayerHandlerInterface players = mock(PlayerHandlerInterface.class);
         final InventoryEventInterface inventoryEvents = mock(InventoryEventInterface.class);
@@ -912,7 +988,7 @@ class CoreIntegrationTest {
                 }
                 return null;
             }).when(pluginManager).callEvent(any());
-            when(scheduler.runTask(eq(plugin), any(Runnable.class))).thenAnswer(call -> {
+            when(scheduler.runTask(eq(owner), any(Runnable.class))).thenAnswer(call -> {
                 scheduled.set(call.getArgument(1));
                 tasks.add(call.getArgument(1));
                 return null;

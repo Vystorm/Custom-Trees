@@ -169,6 +169,19 @@ class BlockStagesTest {
             verify(real, never()).place(any());
             assertEquals(List.of(), calls);
 
+            when(world.isChunkLoaded(anyInt(), anyInt())).thenReturn(true);
+            var chunk = mock(org.bukkit.Chunk.class);
+            var tags = mock(org.bukkit.persistence.PersistentDataContainer.class);
+            when(block.getChunk()).thenReturn(chunk);
+            when(chunk.getPersistentDataContainer()).thenReturn(tags);
+            when(tags.has(GrowthPlanting.KEY)).thenReturn(true);
+            String owner = java.util.UUID.randomUUID().toString();
+            StringBuilder rows = new StringBuilder("1\n");
+            for (int i = 0; i < 256; i++) rows.append(i).append(';').append(owner).append(";OAK;RANDOM;NORMAL\n");
+            when(tags.get(GrowthPlanting.KEY, org.bukkit.persistence.PersistentDataType.STRING)).thenReturn(rows.toString());
+            assertTrue(harness.fire(placing(sapling)).isCancelled());
+            verify(plugin).message(player, "garden.chunk-full");
+
             // an ordinary block in the same chunk is not this plugin's business
             ItemStack stone = mock(ItemStack.class);
             when(stone.getType()).thenReturn(Material.STONE);

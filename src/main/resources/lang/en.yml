@@ -25,6 +25,12 @@ compat:
   missing-poplar: "This server has poplar (Minecraft 26.3), but Vystorm Core is older than 0.74.0: poplar is not offered until Core is updated."
 
 growth:
+  crown-scale-unavailable: "This Core version cannot enlarge crowns. Bone-block trees will grow with their usual crown size."
+  denied-refund: "Growth was denied. Returned {amount} catalyst item(s) and {xp} XP."
+  limit-day: "{catalyst}: daily quota used. Resets in {seconds} s (UTC)."
+  limit-wait: "{catalyst}: cooldown, {seconds} s remaining."
+  footprint: "{side}×{side}, plus {fillers} matching plain saplings"
+  glow-quote: "Cost: 1 glowstone dust and {xp} XP. Click again to accept this price."
   not-allowed: "<red>CustomTrees: This tree may not grow here."
   no-room: "<red>CustomTrees: There is not enough room directly above the trunk."
   refunded: "<yellow>CustomTrees: Growth cancelled, costs refunded."
@@ -96,21 +102,25 @@ action:
   web-guide: "<aqua><u>[Tree guide]</u>"
 
 command:
+  storage-paused: "Storage paused. Restore: {files}."
+  health: "CustomTrees {version} · Worlds: {worlds} · /customtrees status details"
   reloaded: "CustomTrees configuration reloaded."
   reload-failed: "<red>CustomTrees reload failed; the previous settings remain active: {error}"
   all-worlds: "all normal worlds"
   no-permission: "<red>You do not have permission for this."
-  usage: "<gray>Usage: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off], herbarium [player|top] – admins also: status, reload"
+  usage: "<gray>Usage: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – admins also: status, reload"
   players-only: "Only players can open the tree guide."
   guide-unavailable: "<red>The tree guide is not available right now."
 
 validation:
+  crown-scale: "Crown scale must be between {min} and {max}."
   replacement-chance: "replacement-chance must be between {min} and {max}."
   giant-heights: "Giant heights must satisfy {min} <= min <= max <= {max}."
   giant-canopy-radius: "giant-canopy-radius must be between {min} and {max}."
   colossal-heights: "Colossal heights must satisfy {min} <= min <= max <= {max}."
   colossal-canopy-radius: "colossal-canopy-radius must be between {min} and {max}."
   world-form-percent: "{setting} must be between {min} and {max}."
+  world-form-species: "{setting}: unknown species or size. Species: {species}. Sizes: {sizes}."
   glowstone-xp-cost: "glowstone-xp-cost must be between {min} and {max}."
   generated-tree-scan-depth: "generated-tree-scan-depth must be between {min} and {max}."
   glowstone-leaves-per-block: "glowstone-leaves-per-block must be between {min} and {max}."
@@ -137,6 +147,9 @@ validation:
   biome-profiles-core: "Non-empty biome-profiles require Vystorm Core 0.26.5 or newer with TREE_GROWTH_PROFILES."
 
 settings:
+  share-growth-worlds:
+    label: "Share growth worlds"
+    description: "Use the growth world list for timber, regrowth, fruit and shaking unless the feature lists its own worlds."
   spruce-ground:
     label: "Spruce forest floor"
     description: "Podzol and coarse dirt around large planted and newly generated spruces."
@@ -170,6 +183,9 @@ settings:
   applied: "<green>CustomTrees settings applied."
   rejected: "<red>Invalid combination: {error} – the previous values were restored."
   section-description: "Tree growth, world generation, catalyst costs, fire markers and garden regrowth. World selection (enabled-worlds) only in config.yml."
+  crown-scale:
+    label: "Bone-block crown size"
+    description: "Scales crown radius and height when a bone block grows a sapling tree (1 = normal size)."
   custom-player-grown-trees:
     label: "Custom trees from saplings"
     description: "Replaces the growth of 1×1 and 2×2 saplings with custom tree shapes"
@@ -233,6 +249,11 @@ settings:
   colossal-world-form-percent:
     label: "Colossus: world form share"
     description: "Percent of 5x5 colossi that grow as a small world tree (0 to 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Cherry giant: world form share"
+        description: "Percent of 3x3 cherry giants that grow as a small world tree (0 to 100). Other species follow the giant share."
   glowstone-growth:
     label: "Luminous trees (glowstone dust)"
     description: "Right-clicking with glowstone dust grows a protected luminous tree"
@@ -454,16 +475,22 @@ web:
       "off": "off"
 
 garden:
+  inventory-full: "Make room for the profile sapling in your inventory."
+  registry-full: "The garden registry is full. Your sapling will stay planted."
+  chunk-full: "This chunk already holds 256 profile saplings. Plant in another chunk."
   unavailable: 'This garden action is unavailable; check permissions, Core version or storage health.'
   no-tree: 'Look at leaves of your planted profile tree within six blocks.'
   denied: 'No matching crown leaves could be pruned with your current building permissions.'
   pruned: 'Pruned {count} crown leaves. Regrowth starts no earlier than {seconds} seconds, while you are online and the space remains empty.'
   sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Requires Core 0.26.5 and customtrees.grow.'
-  single-sapling: 'Hold exactly one unmodified sapling in your main hand.'
+  single-sapling: "Hold plain saplings in your main hand."
   sapling-ready: 'Growth profile saved. Plant the sapling in the matching size pattern; normal costs and protection rules still apply.'
   pattern-mismatch: 'The saved profile requires its matching size pattern. Tagged saplings in one pattern must share the profile and owner.'
 
 world-tree:
+  queued: "Growth queued. Stay nearby with bone meal in your main hand."
+  obstructed: "{percent}% of the plan is blocked. Use bone meal again within two minutes to grow this partial tree."
+  keep-meal: "Keep bone meal in your main hand until growth starts."
   invalid-setting: 'World-tree setting {setting} must be an integer from {min} to {max}.'
   preview: '{size}x{size} formation: height {height}, crown radius {radius}. Right-click with bone meal. Obstacles are grown around; buildings are preserved.'
   bonemeal: 'Use bone meal for this formation. Coal, glowstone and tagged profile plants are not supported for this size.'
@@ -563,6 +590,7 @@ world-trees:
         label: '5x5 nether radius'
         description: 'Size for this fungus formation. Height includes the cap; radius is measured from the centre.'
 shaking:
+  rest-seconds: "Try again in {seconds} s."
   resting: "<gray>This tree was shaken a moment ago. Try again in {minutes} min."
   no-crown: "<gray>This trunk has no crown to shake."
   nothing: "<gray>Only a few leaves fall down."
@@ -590,6 +618,10 @@ panel:
   active: "Active"
   selected: "Selected: {pattern}"
 herbarium:
+  next-unavailable: "The remaining forms in this selection have no enabled planting recipe."
+  server-notices: "Other collectors’ rank announcements"
+  personal-notices: "My discoveries and ranks"
+  storage-paused: "Collection progress is paused. An admin can restore herbarium.yml and reload CustomTrees."
   next-unknown: "<red>Unknown plant: {plant}. Use tab completion for plant IDs."
   next-complete: "<green>You have collected every form in this selection!"
   next-form: "<gold>Your next herbarium form: {plant} — {stage}"
@@ -669,6 +701,8 @@ herbarium:
     label: "Announce ranks"
     description: "Tell everyone online when a player reaches a new herbarium rank."
 planting:
+  repeat-choice: "Toggle repeat"
+  retry: "Retry this corner"
   status-none: "No planting pattern selected."
   status-selection: "Selected: {pattern}; {count} plants in total; {seconds} seconds left; {mode}."
   status-repeat: "stays active after use"
@@ -702,7 +736,7 @@ planting:
   tagged: "<yellow>Planting helper: tagged saplings are planted one by one."
   done: "<green>Planting helper: {size}×{size} square planted ({count} placed). Use bone meal on any of them."
   disabled: "<red>The planting helper is switched off on this server."
-  usage: "<gray>Usage: /customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]"
+  usage: "<gray>Usage: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
   sapling-tab: "Sapling"
   sapling-title: "Sapling profile"
   sapling-how: "Hold one plain sapling in your main hand, choose crown form and growth size, then press Make sapling. Plant it in the matching square."
@@ -729,6 +763,12 @@ planting-helper:
     label: "Switch-off time (seconds)"
     description: "An unused helper switches itself off after this time."
 timber:
+  single-log: "Sneak to chop one log."
+  first-use: "Use /customtrees timber on to fell whole trees with an axe."
+  soil: "This trunk is not rooted in suitable soil."
+  built: "Nearby building blocks prevented whole-tree felling."
+  inventory-saplings-help: "Use matching plain saplings from your inventory when tree drops are insufficient to replant."
+  inventory-saplings: "Use inventory saplings"
   progress: "<gray>Trunk <white>{chopped}/{required}</white> chopped"
   busy: "<gray>Many trees are falling right now, so this one comes straight down."
   busy-player: "<gray>Several of your trees are still falling, so this one comes straight down."
@@ -929,7 +969,7 @@ commands:
         aliases: []
         description: "Planting helper: squares and hedge rows (menu, size, hedgeN or off)"
         args:
-          size: "2x2|3x3|5x5|10x10|hedge4..hedge32|off"
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
       herbarium:
         name: herbarium
         aliases: []
@@ -992,11 +1032,15 @@ breeding:
   cancelled: "Breeding cancelled; no parent was consumed."
   success: "Generation {generation} created! Its crown and size are inherited, with a small mutation chance. Plant it normally."
 regrowth:
+  cancelled: "Regrowth cancelled at this stump."
+  cancel: "Keep this stump clear"
   queued: "<green>🌱 This forest will grow back."
 fruit:
+  conflict: "These saplings carry different fruits. Grow them separately."
+  capacity: "The orchard is full. Keep your fruit."
   already: "<gray>This sapling already bears that fruit."
-  marked: "<green>🍎 Fruit sapling! The tree that grows here will bear fruit."
-  unripe: "<gray>Nothing is ripe yet."
+  marked: "<green>🍎 Fruit sapling marked. Pick fruit at its trunk with an empty hand."
+  unripe: "Next fruit in {seconds} s."
   harvested: "<green>🍎 You picked {amount} fruit."
 feature-off: "<red>This feature is switched off on this server."
 feature-needs: "<red>This needs “{name}” ({switch}), which is switched off on this server."
@@ -1085,7 +1129,7 @@ switches:
   preview: "Growth preview with particles"
   guide: "Tree guide command and web page"
   rankings: "Rankings trees:herbarium and trees:giants for boards and placeholders (needs Vystorm Core 0.67.0)"
-  tutorial: "Tutorial in the main menu (needs a restart)"
+  tutorial: "Tutorial in the main menu"
 placeholder:
   herbarium_found: "Forms the player found in the herbarium"
   herbarium_total: "All herbarium forms"
@@ -1195,6 +1239,7 @@ ground-cover:
 
 # Master trees (1.53.0)
 master:
+  restore-journal: "<red>Master tree {id} is paused. Restore masters/{id}.orig from backup before retrying."
   invalid-setting: "<red>master-trees.{setting} must be a whole number from {min} to {max}."
   square-found: "<green>Master tree square found: {species} at {x} {y} {z}. Choose the runes in the menu, then grow it."
   preview: "{species} - runes: {runes} - rings: {rings} - veins: {veins} - first rune faces {face} - about {blocks} blocks, about {seconds} s"
@@ -1362,3 +1407,24 @@ master:
     othala:
       name: "Othala"
       meaning: "heritage, home"
+
+qol:
+  dismiss: "Dismiss hints"
+  "hub": "Tree hub"
+  "back": "Back"
+  "previous": "Previous page"
+  "next": "Next page"
+  "search": "Find a collector"
+  "filter": "Player name (blank for all)"
+  "registry": "Master tree registry"
+  "world": "World: {world}"
+  "plant": "Plant {count} saplings"
+  "limit": "Limited by {setting}."
+  "parents": "Main hand: {main}. Off hand: {off}. Consume both parents for one offspring?"
+  "changed": "Your parents changed. Review them again."
+  "main": "Hold one profiled sapling in your main hand."
+  "off": "Hold one profiled sapling of the same species in your off hand."
+  "world-scan": "{world}: {floating} floating snow, {gaps} trunk gaps, {displays} leftover displays."
+  "repair": "Apply loaded-world repairs?"
+  "rescan": "Run a new repair scan."
+  apply-scan: "To apply this scan within two minutes, run /customtrees repair loaded apply."

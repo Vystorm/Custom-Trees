@@ -195,13 +195,15 @@ record TimberOptions(boolean enabled, Mode mode, Trigger trigger, int trunkPerce
     static TimberOptions read(ConfigurationSection root) {
         TimberOptions d = DEFAULTS;
         ConfigurationSection c = root == null ? null : root.getConfigurationSection("timber");
-        if (c == null) return d;
+        if (c == null) {
+            if (root == null || !root.getBoolean("settings.share-growth-worlds")) return d;
+            c = new org.bukkit.configuration.file.YamlConfiguration();
+        }
         Map<SizeClass, TypeMode> types = new EnumMap<>(SizeClass.class);
         for (SizeClass size : SizeClass.values()) {
             types.put(size, TypeMode.parse(c.getString("tree-types." + size.id()), TypeMode.SERVER_MODE));
         }
-        List<String> worlds = new ArrayList<>();
-        for (String world : c.getStringList("worlds")) if (world != null && !world.isBlank()) worlds.add(world.trim());
+        List<String> worlds = WorldScope.worlds(root, "timber");
         List<String> kinds = new ArrayList<>();
         if (c.isList("protected-region-kinds")) {
             for (String kind : c.getStringList("protected-region-kinds"))

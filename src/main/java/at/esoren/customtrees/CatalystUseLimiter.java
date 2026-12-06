@@ -95,6 +95,21 @@ final class CatalystUseLimiter {
         return Optional.of(reservation);
     }
 
+    record Denial(boolean daily, long seconds) {}
+
+    Denial denial(Player player, Catalyst catalyst, TreeSettings settings) {
+        long now = clock.millis();
+        State state = read(player.getPersistentDataContainer(), catalyst, utcDay(now));
+        var active = pending.getOrDefault(new Key(player.getUniqueId(), catalyst), List.of());
+        int cooldown = catalyst.cooldown(settings);
+        long wait = cooldown == 0 ? 0 : Math.max(0, state.nextAllowedMillis() - now) + active.size() * (long) cooldown * 1000L;
+        long untilReset = (state.utcDay() + 1) * 86_400_000L - now;
+        if (untilReset >= wait && catalyst.dailyLimit(settings) > 0 && state.dailyCount()
+                + active.stream().filter(r -> r.utcDay() == state.utcDay()).count() >= catalyst.dailyLimit(settings))
+            return new Denial(true, (untilReset + 999) / 1000);
+        return new Denial(false, Math.max(1, (wait + 999) / 1000));
+    }
+
     /** Rechecks against settings that may have changed while the growth was queued. */
     boolean canContinue(Player player, Reservation reservation, TreeSettings current) {
         if (!reservation.player().equals(player.getUniqueId())) return false;

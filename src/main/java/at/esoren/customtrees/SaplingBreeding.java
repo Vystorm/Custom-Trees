@@ -32,16 +32,48 @@ final class SaplingBreeding {
         if(generation!=null && (generation<0||generation>=1000000))throw new IllegalArgumentException("Invalid breeding generation");
         return generation==null?0:generation;
     }
-    void breed(Player player) {
-        if(!CustomTreesPlugin.enabled(plugin, Feature.BREEDING)) {plugin.message(player,"feature-off");return;}
-        if(!player.hasPermission("customtrees.breed")) {plugin.message(player,"breeding.unavailable");return;}
-        if(player.getGameMode()!=GameMode.SURVIVAL && player.getGameMode()!=GameMode.ADVENTURE){plugin.message(player,"breeding.survival");return;}
+    record Parents(ItemStack main, ItemStack off) {
+        static Parents held(Player player) {
+            var inventory = player.getInventory();
+            return new Parents(inventory.getItemInMainHand().clone(), inventory.getItemInOffHand().clone());
+        }
+
+        boolean matches(Player player) {
+            var inventory = player.getInventory();
+            return main.equals(inventory.getItemInMainHand()) && off.equals(inventory.getItemInOffHand());
+        }
+
+        String description(CustomTreesPlugin plugin, Player player) {
+            return plugin.lang().plain(player, "qol.parents", "main", describe(plugin, player, main), "off", describe(plugin, player, off));
+        }
+
+        static String describe(CustomTreesPlugin plugin, Player player, ItemStack stack) {
+            var spec = GrowthSapling.read(stack);
+            if (spec.isEmpty()) return stack.getAmount() + " × " + stack.getType().getKey().getKey();
+            var lang = plugin.lang();
+            var sapling = spec.get();
+            return String.join(" / ", lang.plain(player, "growth-sapling.species." + sapling.species().name().toLowerCase(Locale.ROOT)),
+                    lang.plain(player, "growth-sapling.crown." + sapling.crownForm().name().toLowerCase(Locale.ROOT)),
+                    lang.plain(player, "growth-sapling.class." + sapling.growthClass().name().toLowerCase(Locale.ROOT)),
+                    lang.plain(player, "breeding.generation", "generation", stack.getItemMeta().getPersistentDataContainer().getOrDefault(GENERATION, PersistentDataType.INTEGER, 0)));
+        }
+    }
+
+    void breed(Player player) { breed(player, null).send(plugin, player); }
+
+    SaplingResult breed(Player player, Parents expected) {
+        if (expected != null && !expected.matches(player)) return new SaplingResult(false, "qol.changed");
+        if(!CustomTreesPlugin.enabled(plugin, Feature.BREEDING)) return new SaplingResult(false, "feature-off");
+        if(!player.hasPermission("customtrees.breed")) return new SaplingResult(false, "breeding.unavailable");
+        if(player.getGameMode()!=GameMode.SURVIVAL && player.getGameMode()!=GameMode.ADVENTURE)return new SaplingResult(false, "breeding.survival");
         long now=System.currentTimeMillis();
         long ready=player.getPersistentDataContainer().getOrDefault(COOLDOWN,PersistentDataType.LONG,0L);
-        if(now<ready){plugin.message(player,"breeding.cooldown","seconds",(ready-now+999)/1000);return;}
+        if(now<ready)return new SaplingResult(false, "breeding.cooldown","seconds",(ready-now+999)/1000);
         ItemStack main=player.getInventory().getItemInMainHand().clone(),off=player.getInventory().getItemInOffHand().clone();
         var first=GrowthSapling.read(main);var second=GrowthSapling.read(off);
-        if(main.getAmount()!=1 || off.getAmount()!=1 || first.isEmpty() || second.isEmpty() || first.get().species()!=second.get().species()) {plugin.message(player,"breeding.parents");return;}
+        if (main.getAmount() != 1 || first.isEmpty()) return new SaplingResult(false, "qol.main");
+        if (off.getAmount() != 1 || second.isEmpty()) return new SaplingResult(false, "qol.off");
+        if (first.get().species() != second.get().species()) return new SaplingResult(false, "breeding.parents");
         try {
             int generation=Math.max(generation(main),generation(off))+1;
             double chance=plugin.getConfig().getDouble("breeding.mutation-chance",0.1);
@@ -53,11 +85,11 @@ final class SaplingBreeding {
             var lore=new ArrayList<>(Optional.ofNullable(plugin.core().compat().platform().lore(meta)).orElse(List.of()));
             lore.add(lang.component(player,"breeding.generation","generation",generation));plugin.core().compat().platform().lore(meta,lore);item.setItemMeta(meta);
             SaplingBreedEvent event=new SaplingBreedEvent(player,main,off,item);Bukkit.getPluginManager().callEvent(event);
-            if(event.isCancelled()){plugin.message(player,"breeding.cancelled");return;}
+            if(event.isCancelled())return new SaplingResult(false, "breeding.cancelled");
             // An event listener may have changed hands, permissions or the player lifecycle.
             if(!player.isOnline() || player.isDead() || !player.hasPermission("customtrees.breed")
                     || (player.getGameMode()!=GameMode.SURVIVAL && player.getGameMode()!=GameMode.ADVENTURE)
-                    || !main.equals(player.getInventory().getItemInMainHand()) || !off.equals(player.getInventory().getItemInOffHand())) {plugin.message(player,"breeding.cancelled");return;}
+                    || !main.equals(player.getInventory().getItemInMainHand()) || !off.equals(player.getInventory().getItemInOffHand())) return new SaplingResult(false, "breeding.cancelled");
             long until=now+Math.clamp(plugin.getConfig().getLong("breeding.cooldown-seconds",30),0,3600)*1000;
             try {
                 player.getInventory().setItemInMainHand(item);player.getInventory().setItemInOffHand(new ItemStack(Material.AIR));
@@ -66,7 +98,7 @@ final class SaplingBreeding {
                 player.getInventory().setItemInMainHand(main);player.getInventory().setItemInOffHand(off);
                 player.getPersistentDataContainer().set(COOLDOWN,PersistentDataType.LONG,ready);throw failure;
             }
-            plugin.message(player,"breeding.success","generation",generation);
-        }catch(RuntimeException failure){plugin.message(player,"breeding.unavailable");plugin.getLogger().warning("Sapling breeding refused safely: "+failure.getMessage());}
+            return new SaplingResult(true, "breeding.success", "generation", generation);
+        }catch(RuntimeException failure){plugin.getLogger().warning("Sapling breeding refused safely: "+failure.getMessage()); return new SaplingResult(false, "breeding.unavailable");}
     }
 }

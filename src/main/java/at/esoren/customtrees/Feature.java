@@ -61,7 +61,6 @@ enum Feature {
     GUIDE("guide.enabled", true, null),
     /** The rankings trees:herbarium and trees:giants in Core's placeholders (1.48.0; needs Core 0.67.0, otherwise nothing is offered). */
     RANKINGS("rankings.enabled", true, null),
-    /** Read once when the plugin starts. */
     TUTORIAL("tutorial.enabled", true, null);
 
     final String path;
@@ -82,8 +81,6 @@ enum Feature {
     /** Language key of the readable name in {@code /vadmin features} and in "This needs ..." (1.47.1). */
     String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-    /** Applies only after a server restart. */
-    boolean needsRestart() { return this == TUTORIAL; }
 
     /** The switches as read from a config; a missing key keeps its default. */
     static final class Switches {

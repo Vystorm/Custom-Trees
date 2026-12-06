@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -48,19 +47,19 @@ final class BlockPlan {
         boolean wood() { return kind == Kind.LOG || kind == Kind.WOOD; }
     }
 
-    final Map<StructurePos, Cell> cells = new LinkedHashMap<>();
+    final Map<FormPos, Cell> cells = new LinkedHashMap<>();
 
-    void log(int x, int y, int z, Axis axis) { cells.put(new StructurePos(x, y, z), Cell.log(axis)); }
+    void log(int x, int y, int z, Axis axis) { cells.put(new FormPos(x, y, z), Cell.log(axis)); }
 
     /** A cell of a structural kind (wood, root) that replaces leaves and vines but no wood. */
     void solid(int x, int y, int z, Cell cell) {
-        StructurePos pos = new StructurePos(x, y, z);
+        FormPos pos = new FormPos(x, y, z);
         Cell old = cells.get(pos);
         if (old == null || !(old.wood() || old.kind() == Kind.ROOT)) cells.put(pos, cell);
     }
 
     /** An attachment (hanging block, bee nest) only into an empty cell. */
-    void extra(int x, int y, int z, Cell cell) { cells.putIfAbsent(new StructurePos(x, y, z), cell); }
+    void extra(int x, int y, int z, Cell cell) { cells.putIfAbsent(new FormPos(x, y, z), cell); }
 
     int wood() {
         int n = 0;
@@ -72,19 +71,19 @@ final class BlockPlan {
     void leaf(int x, int y, int z) { leaf(x, y, z, false); }
 
     void leaf(int x, int y, int z, boolean flowering) {
-        StructurePos pos = new StructurePos(x, y, z);
+        FormPos pos = new FormPos(x, y, z);
         Cell old = cells.get(pos);
         if (old == null || old.kind() == Kind.VINE) cells.put(pos, flowering ? Cell.FLOWERING : Cell.LEAF);
     }
 
     /** A cap block where nothing but a vine is planned yet. */
     void cap(int x, int y, int z) {
-        StructurePos pos = new StructurePos(x, y, z);
+        FormPos pos = new FormPos(x, y, z);
         Cell old = cells.get(pos);
         if (old == null || old.kind() == Kind.VINE) cells.put(pos, Cell.CAP);
     }
 
-    void vine(int x, int y, int z, BlockFace face) { cells.putIfAbsent(new StructurePos(x, y, z), Cell.vine(face)); }
+    void vine(int x, int y, int z, BlockFace face) { cells.putIfAbsent(new FormPos(x, y, z), Cell.vine(face)); }
 
     int count(Kind kind) {
         int n = 0;
@@ -103,12 +102,12 @@ final class BlockPlan {
      * every leaf's distance through leaves from the nearest own log and drops leaves farther than
      * {@link #MAX_LEAF_DISTANCE} and vines whose leaf or log is gone.
      */
-    boolean finish(Predicate<StructurePos> placeable) {
+    boolean finish(Predicate<FormPos> placeable) {
         return finish(placeable, placeable);
     }
 
     /** As {@link #finish(Predicate)}, with an own test for the logs (a trunk may take cells a leaf may not). */
-    boolean finish(Predicate<StructurePos> logPlaceable, Predicate<StructurePos> placeable) {
+    boolean finish(Predicate<FormPos> logPlaceable, Predicate<FormPos> placeable) {
         return finish(logPlaceable, (pos, kind) -> placeable.test(pos));
     }
 
@@ -116,21 +115,21 @@ final class BlockPlan {
      * As {@link #finish(Predicate, Predicate)} with a test per kind for everything that is no wood (roots may go into
      * water, for example). Roots that cannot be placed are left out; a root arch cut short simply ends there.
      */
-    boolean finish(Predicate<StructurePos> logPlaceable, java.util.function.BiPredicate<StructurePos, Kind> placeable) {
-        for (Map.Entry<StructurePos, Cell> e : cells.entrySet())
+    boolean finish(Predicate<FormPos> logPlaceable, java.util.function.BiPredicate<FormPos, Kind> placeable) {
+        for (Map.Entry<FormPos, Cell> e : cells.entrySet())
             if (e.getValue().wood() && !logPlaceable.test(e.getKey())) return false;
         cells.entrySet().removeIf(e -> !e.getValue().wood() && !placeable.test(e.getKey(), e.getValue().kind()));
-        Map<StructurePos, Integer> distance = new HashMap<>();
-        ArrayDeque<StructurePos> pending = new ArrayDeque<>();
-        for (Map.Entry<StructurePos, Cell> e : cells.entrySet()) {
+        Map<FormPos, Integer> distance = new HashMap<>();
+        ArrayDeque<FormPos> pending = new ArrayDeque<>();
+        for (Map.Entry<FormPos, Cell> e : cells.entrySet()) {
             if (e.getValue().wood()) { distance.put(e.getKey(), 0); pending.add(e.getKey()); }
         }
         while (!pending.isEmpty()) {
-            StructurePos p = pending.removeFirst();
+            FormPos p = pending.removeFirst();
             int d = distance.get(p) + 1;
             if (d > MAX_LEAF_DISTANCE) continue;
             for (BlockFace face : FACES) {
-                StructurePos n = p.add(face.getModX(), face.getModY(), face.getModZ());
+                FormPos n = p.add(face.getModX(), face.getModY(), face.getModZ());
                 Cell cell = cells.get(n);
                 if (cell == null || !cell.leaves() || distance.containsKey(n)) continue;
                 distance.put(n, d);
@@ -154,13 +153,13 @@ final class BlockPlan {
     }
 
     private void dropLooseRoots() {
-        java.util.Set<StructurePos> reached = new java.util.HashSet<>();
-        ArrayDeque<StructurePos> queue = new ArrayDeque<>();
-        for (Map.Entry<StructurePos, Cell> e : cells.entrySet()) if (e.getValue().wood()) { reached.add(e.getKey()); queue.add(e.getKey()); }
+        java.util.Set<FormPos> reached = new java.util.HashSet<>();
+        ArrayDeque<FormPos> queue = new ArrayDeque<>();
+        for (Map.Entry<FormPos, Cell> e : cells.entrySet()) if (e.getValue().wood()) { reached.add(e.getKey()); queue.add(e.getKey()); }
         while (!queue.isEmpty()) {
-            StructurePos p = queue.poll();
+            FormPos p = queue.poll();
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                StructurePos n = p.add(dx, dy, dz);
+                FormPos n = p.add(dx, dy, dz);
                 Cell c = cells.get(n);
                 if (c != null && c.kind() == Kind.ROOT && reached.add(n)) queue.add(n);
             }
@@ -168,8 +167,8 @@ final class BlockPlan {
         cells.entrySet().removeIf(e -> e.getValue().kind() == Kind.ROOT && !reached.contains(e.getKey()));
     }
 
-    private boolean held(StructurePos pos, Kind column, int step) {
-        StructurePos p = pos.add(0, step, 0);
+    private boolean held(FormPos pos, Kind column, int step) {
+        FormPos p = pos.add(0, step, 0);
         for (int k = 0; k < 16; k++, p = p.add(0, step, 0)) {
             Cell c = cells.get(p);
             if (c == null) return false;
@@ -183,13 +182,13 @@ final class BlockPlan {
     private void dropLoose(Kind... kinds) {
         java.util.Set<Kind> set = java.util.EnumSet.noneOf(Kind.class);
         java.util.Collections.addAll(set, kinds);
-        java.util.Set<StructurePos> reached = new java.util.HashSet<>();
-        ArrayDeque<StructurePos> queue = new ArrayDeque<>();
-        for (Map.Entry<StructurePos, Cell> e : cells.entrySet()) if (e.getValue().wood()) { reached.add(e.getKey()); queue.add(e.getKey()); }
+        java.util.Set<FormPos> reached = new java.util.HashSet<>();
+        ArrayDeque<FormPos> queue = new ArrayDeque<>();
+        for (Map.Entry<FormPos, Cell> e : cells.entrySet()) if (e.getValue().wood()) { reached.add(e.getKey()); queue.add(e.getKey()); }
         while (!queue.isEmpty()) {
-            StructurePos p = queue.poll();
+            FormPos p = queue.poll();
             for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                StructurePos n = p.add(dx, dy, dz);
+                FormPos n = p.add(dx, dy, dz);
                 Cell c = cells.get(n);
                 if (c != null && set.contains(c.kind()) && reached.add(n)) queue.add(n);
             }
@@ -197,13 +196,13 @@ final class BlockPlan {
         cells.entrySet().removeIf(e -> set.contains(e.getValue().kind()) && !reached.contains(e.getKey()));
     }
 
-    private boolean woodBeside(StructurePos pos) {
+    private boolean woodBeside(FormPos pos) {
         for (BlockFace f : SIDES) { Cell c = cells.get(pos.add(f.getModX(), 0, f.getModZ())); if (c != null && c.wood()) return true; }
         return false;
     }
 
     /** A vine on {@code face} of its cell needs a log or leaf there (it may also hang under another vine). */
-    private boolean carried(StructurePos pos, BlockFace face) {
+    private boolean carried(FormPos pos, BlockFace face) {
         Cell side = cells.get(pos.add(face.getModX(), face.getModY(), face.getModZ()));
         if (side != null && side.kind() != Kind.VINE) return true;
         Cell above = cells.get(pos.add(0, 1, 0));

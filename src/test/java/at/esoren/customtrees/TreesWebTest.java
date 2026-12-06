@@ -118,7 +118,7 @@ class TreesWebTest {
             assertTrue(reload.mutating());
             assertEquals(6, reload.ratePerMinute());
             assertTrue(reload.maxBodyBytes() <= 256);
-            f.web.verify(() -> WebServices.publishData(eq(f.plugin), eq("trees"), eq("guide"), any(JsonElement.class)));
+            f.web.verify(() -> WebServices.publishData(eq(f.owner), eq("trees"), eq("guide"), any(JsonElement.class)));
 
             JsonObject body = f.call(guide);
             assertEquals(9, body.getAsJsonArray("species").size());
@@ -172,6 +172,7 @@ class TreesWebTest {
 
     private static final class Fixture implements AutoCloseable {
         final CustomTreesPlugin plugin = TestCore.plugin();
+        final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
         final MockedStatic<WebServices> web = mockStatic(WebServices.class);
         final MockedStatic<Bukkit> bukkit = mockStatic(Bukkit.class);
         final UUID adminId = UUID.randomUUID();
@@ -188,7 +189,7 @@ class TreesWebTest {
             when(admin.hasPermission("customtrees.admin")).thenReturn(true);
             when(player.getUniqueId()).thenReturn(playerId);
             BukkitScheduler scheduler = mock(BukkitScheduler.class);
-            when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), anyLong(), anyLong())).thenAnswer(call -> {
+            when(scheduler.runTaskTimer(eq(owner), any(Runnable.class), anyLong(), anyLong())).thenAnswer(call -> {
                 timer.set(call.getArgument(1));
                 return mock(BukkitTask.class);
             });
@@ -197,7 +198,7 @@ class TreesWebTest {
             bukkit.when(Bukkit::getOnlinePlayers).thenAnswer(call -> List.of(admin, player));
             new TreesWeb(plugin, LangFilesTest.bundle(), () -> settings).register();
             ArgumentCaptor<WebModule> captor = ArgumentCaptor.forClass(WebModule.class);
-            web.verify(() -> WebServices.register(eq(plugin), captor.capture()));
+            web.verify(() -> WebServices.register(eq(owner), captor.capture()));
             module = captor.getValue();
         }
 

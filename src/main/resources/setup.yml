@@ -285,6 +285,52 @@
           }
         }
       ]
+    },
+    {
+      "id": "planted-hearts",
+      "text": {
+        "en": "Allow creaking hearts in pale oaks grown from saplings?",
+        "de": "Knarrherzen in gepflanzten Blasseichen erlauben?",
+        "fr": "Autoriser les cœurs de grinceur dans les chênes pâles plantés ?",
+        "it": "Consentire cuori di scricchiolante nelle querce pallide piantate?",
+        "pt_br": "Permitir corações de rangente em carvalhos pálidos plantados?",
+        "ru": "Разрешить скрипцевины в бледных дубах из саженцев?",
+        "zh_cn": "允许种植的苍白橡树生成嘎枝之心吗？"
+      },
+      "type": "choice",
+      "recommended": "off",
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "en": "On",
+            "de": "An",
+            "fr": "Activé",
+            "it": "Attivo",
+            "pt_br": "Ligado",
+            "ru": "Вкл.",
+            "zh_cn": "开启"
+          },
+          "set": {
+            "config.yml:settings.pale-oak-hearts-in-planted-trees": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:settings.pale-oak-hearts-in-planted-trees": false
+          }
+        }
+      ]
     }
   ]
 }

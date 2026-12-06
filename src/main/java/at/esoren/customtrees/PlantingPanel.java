@@ -42,7 +42,12 @@ final class PlantingPanel {
         /** Runs {@code /customtrees sapling <form> <size>} with the remembered choice on the held sapling. */
         Result makeSapling(Player player);
         /** Runs {@code /customtrees breed} on the saplings in both hands. */
-        Result breed(Player player);
+        SaplingBreeding.Parents parents(Player player);
+        String description(Player player, SaplingBreeding.Parents parents);
+        Result breed(Player player, SaplingBreeding.Parents parents);
+        String status(Player player);
+        int hedgeLength(Player player);
+        Result hedgeLength(Player player, int length);
     }
 
     private final PlantingHelper helper;
@@ -63,10 +68,17 @@ final class PlantingPanel {
 
     Panel render(PanelContext ctx) {
         Player player = ctx.player();
-        return panel(ctx, new Overview(helper.menuPatterns(), helper.activePattern(player), herbarium.usable(player),
+        return panel(ctx, overview(player), actions, masterActions);
+    }
+
+    Panel saplings(PanelContext ctx) {
+        return Panel.page(ctx.text("planting.sapling-tab")).child(saplingTab(ctx, overview(ctx.player()), actions));
+    }
+
+    private Overview overview(Player player) {
+        return new Overview(helper.menuPatterns(), helper.activePattern(player), herbarium.usable(player),
                 helper.saplingUsable(player) ? helper.saplingChoice(player) : null, helper.breedUsable(player),
-                Vystorm.vystorm_core.CoreApi.has("panel-list-layout"), masters != null && masters.usable(player) ? MasterPanel.view(masters, player) : null),
-                actions, masterActions);
+                Vystorm.vystorm_core.CoreApi.has("panel-list-layout"), masters != null && masters.usable(player) ? MasterPanel.view(masters, player) : null);
     }
 
     /** Tab "Sapling": crown form and growth size for the held sapling, the make button and the breed button. */
@@ -90,8 +102,12 @@ final class PlantingPanel {
                 .child(Ui.button("sapling-make").label(ctx.text("planting.sapling-make")).tooltip(ctx.text("planting.sapling-how"))
                         .icon(Ui.item(Material.OAK_SAPLING)).primary().onClick(a -> actions.makeSapling(a.player())));
         }
-        if (o.breed()) rows.child(Ui.button("breed").label(ctx.text("planting.breed")).tooltip(ctx.text("planting.breed-how"))
-                .icon(Ui.item(Material.FLOWERING_AZALEA)).onClick(a -> actions.breed(a.player())));
+        if (o.breed()) {
+            var parents = actions.parents(ctx.player());
+            rows.child(Ui.button("breed").label(ctx.text("planting.breed")).tooltip(ctx.text("planting.breed-how"))
+                .icon(Ui.item(Material.FLOWERING_AZALEA)).confirm(ctx.text("planting.breed"), actions.description(ctx.player(), parents))
+                .onClick(a -> actions.breed(a.player(), parents)));
+        }
         return Ui.col().gap(8).child(Ui.text(ctx.text(choice != null ? "planting.sapling-how" : "planting.breed-how"))).child(rows);
     }
 
@@ -111,6 +127,13 @@ final class PlantingPanel {
             if (patterns.isEmpty()) continue;
             Ui.Box choices = Ui.col().gap(8);
             choices.child(Ui.text(ctx.text(hedge ? "planting.hedge-how" : "planting.how")));
+            if (hedge && patterns.size() > 1) {
+                int selected = actions.hedgeLength(ctx.player());
+                var selector = Ui.select("hedge-length", ctx.text("panel.hedges")).value(String.valueOf(selected));
+                for (var length : patterns) selector.option(String.valueOf(length.size()), String.valueOf(length.size()));
+                choices.child(selector.onChange((a, value) -> refreshed(a, actions.hedgeLength(a.player(), Integer.parseInt(value)))));
+                patterns = List.of(new PlantingStencil.Pattern(selected, true));
+            }
             for (var pattern : patterns) {
                 String id = key(pattern);
                 Ui.Box choice = Ui.row().gap(8).id("choice-" + id);
@@ -134,8 +157,7 @@ final class PlantingPanel {
         if (o.active() != null && o.patterns().contains(o.active())) tabs.select(o.active().hedge() ? "hedges" : "squares");
         Panel panel = Panel.page(ctx.text("planting.title")).subtitle(ctx.text("planting.menu-description"))
                 .icon(Ui.item(Material.DARK_OAK_SAPLING)).size(Panel.Size.MEDIUM)
-                .children(Ui.text(o.active() == null ? ctx.text("planting.status-none")
-                        : ctx.text("panel.selected", "pattern", ctx.text(o.active().key("size"), "size", o.active().size()))).id("selection"), tabs)
+                .children(Ui.text(o.active() == null ? ctx.text("planting.status-none") : actions.status(ctx.player())).id("selection"), tabs)
                 .footer(Ui.button("off").label(ctx.text("planting.off")).icon(Ui.item(Material.BARRIER)).ghost().onClick(a -> {
                     Result result = actions.disarm(a.player());
                     if (result.success()) a.refresh();

@@ -138,8 +138,6 @@ class WorldTreeGrowthTest {
         var low=WorldTreeGrowth.fit(formation(world,-54),160,44);
         assertTrue(low.shrunk() && low.height()<160,low.toString());
         assertTrue(WorldTreePlan.depth(Material.OAK_SAPLING,low.height(),low.radius())<=10,low.toString());
-        var bottom=WorldTreeGrowth.fit(formation(world,-62),160,44);
-        assertEquals(32,bottom.height(),"roots below the world bottom are left out instead of refusing");
         // Nether roof below the build limit.
         when(world.getEnvironment()).thenReturn(World.Environment.NETHER);when(world.getMaxHeight()).thenReturn(256);
         when(world.getMinHeight()).thenReturn(0);when(world.getLogicalHeight()).thenReturn(128);
@@ -149,6 +147,34 @@ class WorldTreeGrowthTest {
         assertEquals(28,WorldTreeGrowth.topLimit(world,100)-100);
         assertEquals(256,WorldTreeGrowth.topLimit(world,130));
     }
+    @Test void shallowFlatWorldKeepsTheCrownWhenEvenTheSmallestRootsNeedClipping() {
+        World world = fixture(Material.DARK_OAK_SAPLING);
+        when(world.getMinHeight()).thenReturn(-64);
+        when(world.getMaxHeight()).thenReturn(320);
+        for (int y : new int[]{-60, -62, -64}) {
+            var square = new WorldTreeGrowth.Formation(world, new StructurePos(-17, y, -1), Material.DARK_OAK_SAPLING);
+            assertEquals(new WorldTreeGrowth.Size(160, 44, false), WorldTreeGrowth.fit(square, 160, 44));
+        }
+        when(world.getMaxHeight()).thenReturn(60);
+        var square = new WorldTreeGrowth.Formation(world, new StructurePos(-17, -60, -1), Material.DARK_OAK_SAPLING);
+        assertEquals(new WorldTreeGrowth.Size(120, 33, true), WorldTreeGrowth.fit(square, 160, 44));
+    }
+
+    @Test void darkOakWorldTreeKeepsEveryAboveGroundBlockAcrossTheOrigin() {
+        World world = fixture(Material.DARK_OAK_SAPLING);
+        when(world.getMinHeight()).thenReturn(-64);
+        when(world.getMaxHeight()).thenReturn(320);
+        StructurePos above = new StructurePos(32, 64, 32);
+        StructurePos below = new StructurePos(-17, -60, -1);
+        Material sapling = Material.DARK_OAK_SAPLING;
+        var size = WorldTreeGrowth.fit(new WorldTreeGrowth.Formation(world, below, sapling), 160, 44);
+        var reference = WorldTreePlan.generate(sapling, above, 42, 160, 44);
+        var actual = WorldTreePlan.generate(sapling, below, 42, size.height(), size.radius());
+        assertEquals(reference.size(), actual.size());
+        reference.forEach((p, material) -> assertEquals(material,
+                actual.get(p.add(below.x() - above.x(), below.y() - above.y(), below.z() - above.z()))));
+    }
+
     @Test void footprintChunksCoverThePlanAndStayBelowTheCap() {
         World world=fixture(Material.OAK_SAPLING);
         var chunks=WorldTreeGrowth.footprintChunks(formation(world,64),160,44);

@@ -1,6 +1,9 @@
 package at.esoren.customtrees;
 
 import Vystorm.vystorm_core.lang.Lang;
+import Vystorm.vystorm_core.panel.Panel;
+import Vystorm.vystorm_core.panel.PanelContext;
+import Vystorm.vystorm_core.panel.Ui;
 import Vystorm.vystorm_core.panel.PanelOpenResult;
 import Vystorm.vystorm_core.panel.PanelSpec;
 import Vystorm.vystorm_core.panel.Panels;
@@ -22,19 +25,29 @@ final class TreesPanels {
 
     TreesPanels(CustomTreesPlugin plugin) {
         this.plugin = plugin;
-        panels = plugin.core().gui().panels().of(plugin);
-        herbariumPanel = new HerbariumPanel(plugin.herbarium(), plugin.planting(), herbariumActions(plugin));
+        panels = plugin.core().gui().panels().of(plugin.owner());
+        herbariumPanel = new HerbariumPanel(plugin.herbarium(), plugin.planting(), herbariumActions(plugin, p -> {
+            var target = target(p);
+            TreeMenus.collectors(plugin, p, null, 0, () -> plugin.herbarium().open(p, target.id(), target.name()));
+        }));
         plantingPanel = new PlantingPanel(plugin.planting(), plugin.herbarium(), plantingActions(plugin), plugin.masters(), MasterPanel.actions(plugin));
     }
 
     void register() {
         Lang lang = plugin.lang();
         // Keep the existing /vmenu registrations: their openers reset the target to self and handle open failures.
+        panels.register("hub", PanelSpec.builder(lang.ref("qol.hub")).access(p -> plugin.isEnabled())
+                .render(ctx -> TreeMenus.hubButtons(plugin, ctx.player()).panel(ctx))
+                .dialogFallback(true).fallback(p -> TreeMenus.hub(plugin, p)).build());
+        panels.register("saplings", PanelSpec.builder(lang.ref("planting.sapling-tab"))
+                .access(p -> plugin.isEnabled() && (plugin.planting().saplingUsable(p) || plugin.planting().breedUsable(p)))
+                .render(ctx -> withHub(plantingPanel.saplings(ctx), ctx)).dialogFallback(true)
+                .fallback(plugin.planting()::openSaplings).build());
         panels.register(HerbariumPanel.NAME, PanelSpec.builder(lang.ref("herbarium.menu-title"))
                 .access(p -> plugin.isEnabled() && plugin.herbarium().usable(p))
                 .render(ctx -> {
                     Target target = target(ctx.player());
-                    return herbariumPanel.render(ctx, target.id(), target.name());
+                    return withHub(herbariumPanel.render(ctx, target.id(), target.name()), ctx);
                 })
                 .fallback(p -> {
                     Target target = target(p);
@@ -42,7 +55,7 @@ final class TreesPanels {
                 }).build());
         panels.register(PlantingPanel.NAME, PanelSpec.builder(lang.ref("planting.menu-title"))
                 .access(p -> plugin.isEnabled() && plugin.planting().usable(p))
-                .render(plantingPanel::render).fallback(plugin.planting()::openChest).build());
+                .render(ctx -> withHub(plantingPanel.render(ctx), ctx)).fallback(plugin.planting()::openChest).build());
         // master trees (1.53.0): the same page as the planting menu's master tab, opened by bone meal on a square
         MasterPanel.Actions master = MasterPanel.actions(plugin);
         panels.register(MasterPanel.NAME, PanelSpec.builder(lang.ref("master.menu-title"))
@@ -62,6 +75,16 @@ final class TreesPanels {
 
     boolean openPlanting(Player player) { return panels.open(player, PlantingPanel.NAME) != PanelOpenResult.NONE; }
 
+    private Panel withHub(Panel panel, PanelContext ctx) {
+        return panel.footer(Ui.button("hub").label(ctx.text("qol.hub")).onClick(a -> {
+            a.closeAndThen(plugin::commandHub);
+            return Result.ok();
+        }));
+    }
+
+    boolean openHub(Player player) { return panels.open(player, "hub") != PanelOpenResult.NONE; }
+    boolean openSaplings(Player player) { return panels.open(player, "saplings") != PanelOpenResult.NONE; }
+
     boolean openMaster(Player player) { return panels.open(player, MasterPanel.NAME) != PanelOpenResult.NONE; }
 
     void forget(UUID player) {
@@ -70,7 +93,7 @@ final class TreesPanels {
     }
 
     void close() {
-        plugin.core().gui().panels().release(plugin);
+        plugin.core().gui().panels().release(plugin.owner());
         targets.clear();
     }
 
@@ -90,23 +113,26 @@ final class TreesPanels {
         return Result.ok();
     }
 
-    /** The planting menu is open and the sapling switch and permission of {@code /customtrees sapling} hold. */
+    /** Sapling editing is available independently of formation planting. */
     private static Result saplingCheck(CustomTreesPlugin plugin, Player player) {
-        Result check = plantingCheck(plugin, player);
-        if (!check.success()) return check;
+        if (!plugin.isEnabled() || !player.isOnline()) return Result.error(plugin.lang().plain(player, "feature-off"));
         if (!CustomTreesPlugin.enabled(plugin, Feature.CROWN_CHOICE)) return Result.error(plugin.lang().plain(player, "feature-off"));
         if (!player.hasPermission("customtrees.grow")) return Result.error(plugin.lang().plain(player, "command.no-permission"));
         return Result.ok();
     }
 
     static HerbariumPanel.Actions herbariumActions(CustomTreesPlugin plugin) {
+        return herbariumActions(plugin, p -> plugin.herbarium().sendTop(p));
+    }
+
+    private static HerbariumPanel.Actions herbariumActions(CustomTreesPlugin plugin, java.util.function.Consumer<Player> standings) {
         return new HerbariumPanel.Actions() {
             public Result check(Player player) { return herbariumCheck(plugin, player); }
             public void suggest(Player player, String plant) {
                 if (check(player).success()) plugin.herbarium().suggest(player, plant);
             }
             public void top(Player player) {
-                if (check(player).success()) plugin.herbarium().sendTop(player);
+                if (check(player).success()) standings.accept(player);
             }
             public void planting(Player player) {
                 if (check(player).success() && plantingCheck(plugin, player).success()) plugin.planting().openMenu(player);
@@ -150,14 +176,21 @@ final class TreesPanels {
             public Result makeSapling(Player player) {
                 Result check = saplingCheck(plugin, player);
                 if (!check.success()) return check;
-                plugin.planting().makeSapling(player);   // the command's own code; its answer goes to chat
-                return Result.ok();
+                return plugin.planting().makeSapling(player).panel(plugin, player);
             }
-            public Result breed(Player player) {
+            public SaplingBreeding.Parents parents(Player player) { return SaplingBreeding.Parents.held(player); }
+            public String description(Player player, SaplingBreeding.Parents parents) { return parents.description(plugin, player); }
+            public Result breed(Player player, SaplingBreeding.Parents parents) {
+                if (!plugin.isEnabled() || !player.isOnline() || !plugin.planting().breedUsable(player))
+                    return Result.error(plugin.lang().plain(player, "breeding.unavailable"));
+                return plugin.planting().breed(player, parents).panel(plugin, player);
+            }
+            public String status(Player player) { return plugin.planting().selectionStatus(player); }
+            public int hedgeLength(Player player) { return plugin.planting().hedgeLength(player); }
+            public Result hedgeLength(Player player, int length) {
                 Result check = check(player);
                 if (!check.success()) return check;
-                if (!plugin.planting().breedUsable(player)) return Result.error(plugin.lang().plain(player, "breeding.unavailable"));
-                plugin.planting().breed(player);          // the command's own code; its answer goes to chat
+                plugin.planting().hedgeLength(player, length);
                 return Result.ok();
             }
         };

@@ -79,7 +79,7 @@ pages:
       Plant 100 identical ordinary saplings, red/brown mushrooms or crimson/warped fungi in a complete 10x10 square at one height.
       Right-click any member with bone meal. The tree is planned first and grows in stages after protection plugins approve it. It consumes one bone meal, no XP; coal, glowstone and profile saplings are not supported for this size.
       Default heights: trees 160 (crown radius 44, roots up to ~30 blocks out, about 110x110 blocks of loaded area), mushrooms 80, Nether fungi 48 blocks. Obstacles never stop the growth: plants, snow, leaves and soft ground (dirt, grass, sand, gravel, clay, mud) are replaced, roots dig into the ground and through water, buildings and other blocks are simply left out. Missing chunks are loaded automatically; a tree that is too tall for the spot is shrunk to fit. Nether fungi need matching nylium under all 100 plants.
-      Sneak-right-click with an empty main hand to see the configured dimensions. Complete 10x10 squares do not grow naturally or fall back to 5x5. A server stop can leave a partially grown tree.
+      Sneak-right-click with an empty main hand to see the dimensions that fit at this height. Complete 10x10 squares do not grow naturally or fall back to 5x5. A server stop can leave a partially grown tree.
       Admins: world-trees settings in config.yml or /vadmin config CustomTrees. Changes take effect for new growth jobs.
   - title: 'Mushrooms and Nether fungi: all sizes'
     text: |

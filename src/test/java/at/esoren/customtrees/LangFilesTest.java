@@ -24,7 +24,7 @@ class LangFilesTest {
             "validation.generated-tree-scan-depth", "validation.glowstone-leaves-per-block",
             "validation.glowstone-max-blocks", "validation.glowstone-dark-light-level",
             "validation.new-chunk-post-process-delay-ticks", "validation.catalyst-cooldown",
-            "validation.catalyst-daily-limit");
+            "validation.catalyst-daily-limit", "validation.world-form-percent", "validation.world-form-species");
     /** Keys passed to lang.send/component/actionBar/ref/plain in the sources ("..." literal arguments). */
     private static final Pattern USED_KEY = Pattern.compile(
             "(?:send|component|actionBar|ref|plain)\\((?:[a-zA-Z]+, )?\"([a-z0-9.-]+)\"");

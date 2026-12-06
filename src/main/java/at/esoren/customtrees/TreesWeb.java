@@ -49,7 +49,7 @@ final class TreesWeb {
 
     /** Registers the module, publishes the guide and starts the status pushes. Server thread. */
     void register() {
-        plugin.core().web().register(plugin, WebModule.builder(MODULE, lang.ref("web.module.title"))
+        plugin.core().web().register(plugin.owner(), WebModule.builder(MODULE, lang.ref("web.module.title"))
                 .description(lang.ref("web.module.description"))
                 .route(WebRoute.get("/guide", this::guide).rateLimit(60).build())
                 .route(WebRoute.get("/admin/status", this::status).permission(ADMIN).rateLimit(60).build())
@@ -58,7 +58,7 @@ final class TreesWeb {
                 .build());
         registered = true;
         publishGuide();
-        statusTask = Bukkit.getScheduler().runTaskTimer(plugin, (Runnable) this::tickStatus, STATUS_PERIOD_TICKS, STATUS_PERIOD_TICKS);
+        statusTask = Bukkit.getScheduler().runTaskTimer(plugin.owner(), (Runnable) this::tickStatus, STATUS_PERIOD_TICKS, STATUS_PERIOD_TICKS);
     }
 
     void unregister() {
@@ -66,7 +66,7 @@ final class TreesWeb {
         statusTask = null;
         if (registered) {
             try {
-                plugin.core().web().unregister(plugin, MODULE);
+                plugin.core().web().unregister(plugin.owner(), MODULE);
             } catch (RuntimeException ignored) {
                 // Core cleans up modules of disabled plugins anyway.
             }
@@ -85,7 +85,7 @@ final class TreesWeb {
         TreeSettings current = settings.get();
         if (!registered || current == null) return;
         try {
-            plugin.core().web().publishData(plugin, MODULE, "guide", TreesGuide.build(current));
+            plugin.core().web().publishData(plugin.owner(), MODULE, "guide", TreesGuide.build(current));
         } catch (RuntimeException failure) {
             DebugMessages.mid("[CustomTrees web] guide data not published: " + failure);
         }

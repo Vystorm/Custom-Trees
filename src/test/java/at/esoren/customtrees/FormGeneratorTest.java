@@ -2,7 +2,6 @@ package at.esoren.customtrees;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
@@ -36,10 +35,10 @@ class FormGeneratorTest {
         for (var e : TreeForms.builtIn().all().entrySet()) for (TreeForm form : e.getValue()) for (int width = 1; width <= 2; width++) for (long seed = 1; seed <= 40; seed++) {
             BlockPlan plan = built(form, seed * 7919, width);
             String what = form.species() + "/" + form.id() + " w" + width + " seed " + seed;
-            Set<StructurePos> wood = new HashSet<>();
+            Set<FormPos> wood = new HashSet<>();
             int roots = 0, leaves = 0, minX = 0, maxX = 0, minZ = 0, maxZ = 0, maxY = 64;
-            for (Map.Entry<StructurePos, BlockPlan.Cell> c : plan.cells.entrySet()) {
-                StructurePos p = c.getKey();
+            for (Map.Entry<FormPos, BlockPlan.Cell> c : plan.cells.entrySet()) {
+                FormPos p = c.getKey();
                 if (c.getValue().wood()) wood.add(p);
                 if (c.getValue().kind() == BlockPlan.Kind.ROOT) roots++;
                 if (c.getValue().leaves()) assertTrue(c.getValue().distance() >= 1 && c.getValue().distance() <= 6, what + " leaf distance");
@@ -52,38 +51,38 @@ class FormGeneratorTest {
             assertTrue(leaves >= 8, what + " has a crown (" + leaves + ")");
             assertTrue(wood.size() >= 3, what + " is a tree for timber");
             // one wood group (26-neighbourhood), as timber and the tree pass see a tree
-            ArrayDeque<StructurePos> q = new ArrayDeque<>();
-            Set<StructurePos> seen = new HashSet<>();
-            StructurePos start = wood.iterator().next();
+            ArrayDeque<FormPos> q = new ArrayDeque<>();
+            Set<FormPos> seen = new HashSet<>();
+            FormPos start = wood.iterator().next();
             q.add(start); seen.add(start);
             while (!q.isEmpty()) {
-                StructurePos p = q.poll();
+                FormPos p = q.poll();
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                    StructurePos n = p.add(dx, dy, dz);
+                    FormPos n = p.add(dx, dy, dz);
                     if (wood.contains(n) && seen.add(n)) q.add(n);
                 }
             }
             assertEquals(wood.size(), seen.size(), what + " wood is not one piece");
             // roots hang together with the wood (no lonely root pieces in the swamp)
-            Set<StructurePos> all = new HashSet<>(wood);
+            Set<FormPos> all = new HashSet<>(wood);
             for (var c : plan.cells.entrySet()) if (c.getValue().kind() == BlockPlan.Kind.ROOT) all.add(c.getKey());
-            q.add(start); Set<StructurePos> reach = new HashSet<>(Set.of(start));
+            q.add(start); Set<FormPos> reach = new HashSet<>(Set.of(start));
             while (!q.isEmpty()) {
-                StructurePos p = q.poll();
+                FormPos p = q.poll();
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                    StructurePos n = p.add(dx, dy, dz);
+                    FormPos n = p.add(dx, dy, dz);
                     if (all.contains(n) && reach.add(n)) q.add(n);
                 }
             }
             assertEquals(all.size(), reach.size(), what + " roots are not attached");
             // cap blocks and shroomlights (no decay) touch the stem through other cap blocks
-            Set<StructurePos> capped = new HashSet<>(wood);
+            Set<FormPos> capped = new HashSet<>(wood);
             for (var c : plan.cells.entrySet()) if (c.getValue().kind() == BlockPlan.Kind.CAP || c.getValue().kind() == BlockPlan.Kind.LIGHT) capped.add(c.getKey());
-            q.add(start); Set<StructurePos> held = new HashSet<>(Set.of(start));
+            q.add(start); Set<FormPos> held = new HashSet<>(Set.of(start));
             while (!q.isEmpty()) {
-                StructurePos p = q.poll();
+                FormPos p = q.poll();
                 for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) for (int dz = -1; dz <= 1; dz++) {
-                    StructurePos n = p.add(dx, dy, dz);
+                    FormPos n = p.add(dx, dy, dz);
                     if (capped.contains(n) && held.add(n)) q.add(n);
                 }
             }
@@ -93,7 +92,7 @@ class FormGeneratorTest {
                 BlockPlan.Kind k = c.getValue().kind();
                 if (k != BlockPlan.Kind.HANGING && k != BlockPlan.Kind.RISING) continue;
                 int step = k == BlockPlan.Kind.HANGING ? 1 : -1;
-                StructurePos p = c.getKey().add(0, step, 0);
+                FormPos p = c.getKey().add(0, step, 0);
                 while (plan.cells.containsKey(p) && plan.cells.get(p).kind() == k) p = p.add(0, step, 0);
                 assertTrue(plan.cells.containsKey(p) && plan.cells.get(p).crown(), what + " " + k + " without crown at " + c.getKey());
             }
@@ -131,7 +130,7 @@ class FormGeneratorTest {
         int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, minZ = Integer.MAX_VALUE, maxZ = Integer.MIN_VALUE, minY = Integer.MAX_VALUE, maxY = Integer.MIN_VALUE;
         for (var c : plan.cells.entrySet()) {
             if (!c.getValue().crown()) continue;
-            StructurePos p = c.getKey();
+            FormPos p = c.getKey();
             minX = Math.min(minX, p.x()); maxX = Math.max(maxX, p.x()); minZ = Math.min(minZ, p.z()); maxZ = Math.max(maxZ, p.z());
             minY = Math.min(minY, p.y()); maxY = Math.max(maxY, p.y());
         }
@@ -141,7 +140,7 @@ class FormGeneratorTest {
     @Test void theSameSeedGivesTheSameTreeAndOtherSeedsDiffer() {
         TreeForm oak = TreeForms.builtIn().variant("oak", "broad-old-oak");
         assertEquals(built(oak, 42, 1).cells, built(oak, 42, 1).cells);
-        Set<Map<StructurePos, BlockPlan.Cell>> shapes = new HashSet<>();
+        Set<Map<FormPos, BlockPlan.Cell>> shapes = new HashSet<>();
         for (long seed = 0; seed < 20; seed++) shapes.add(built(oak, seed, 1).cells);
         assertTrue(shapes.size() >= 15, "only " + shapes.size() + " different oaks");
     }
@@ -165,7 +164,7 @@ class FormGeneratorTest {
         // a red cap closes over the stem: the cell above the stem's top is a cap block
         for (TreeForm form : forms.variants("red_mushroom")) for (long seed = 1; seed <= 10; seed++) {
             BlockPlan plan = built(form, seed, 1);
-            StructurePos top = null;
+            FormPos top = null;
             for (var c : plan.cells.entrySet()) if (c.getValue().wood() && (top == null || c.getKey().y() > top.y())) top = c.getKey();
             BlockPlan.Cell above = plan.cells.get(top.add(0, 1, 0));
             assertTrue(above != null && above.kind() == BlockPlan.Kind.CAP, form.id() + " seed " + seed);
@@ -197,7 +196,7 @@ class FormGeneratorTest {
         for (long seed = 0; seed < 20; seed++) {
             BlockPlan plan = built(huge, seed, 1);
             assertTrue(plan.wood() <= 25);
-            for (StructurePos p : plan.cells.keySet()) assertTrue(Math.abs(p.x()) <= 5 && Math.abs(p.z()) <= 5, "radius " + p);
+            for (FormPos p : plan.cells.keySet()) assertTrue(Math.abs(p.x()) <= 5 && Math.abs(p.z()) <= 5, "radius " + p);
         }
     }
 

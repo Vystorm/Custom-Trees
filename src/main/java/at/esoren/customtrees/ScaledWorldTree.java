@@ -574,7 +574,9 @@ final class ScaledWorldTree {
     /** Pipe model (da Vinci, exponent 2.4) thickness, branch voxels and clumped leaf pads with crown shyness. */
     private void finishSkeleton(double limbR, double leaf, double flat, double holes, boolean drawSeeds) {
         limbR = limbR * kl / kt; // limbs thin out more slowly than the trunk, so small crowns keep visible limbs
-        if (width != 10) leaf *= Math.max(1, .8 / Math.sqrt(rs)); // pads stay big enough to read as foliage
+        // Leaf pads scale with the crown and have no floor: a floor merged neighbouring pads, whose spacing does not grow.
+        // Side pads sit only on twigs, measured against the limb scale: an absolute 1.0 clothes whole small limbs.
+        double twig = width == 10 ? 1.0 : tr * kl / kt;
         double e = 2.4;
         double[] acc = new double[nodes];
         for (int i = nodes - 1; i >= 0; i--) {
@@ -607,7 +609,7 @@ final class ScaledWorldTree {
             if (nchild[i] == 0) {
                 double r = leaf * (.8 + .4 * hash(i, 0, 0, 60));
                 cluster(nx[i], ny[i] + r * flat * .3, nz[i], r, flat, own);
-            } else if (nr[i] < 1.0 && hash(i, 0, 0, 61) < .3) cluster(nx[i], ny[i] + 1, nz[i], leaf * .7, flat, own);
+            } else if (nr[i] < twig && hash(i, 0, 0, 61) < .3)cluster(nx[i], ny[i] + 1, nz[i], leaf * .7, flat, own);
         }
     }
 

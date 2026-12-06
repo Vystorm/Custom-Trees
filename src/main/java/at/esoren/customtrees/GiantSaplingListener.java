@@ -64,6 +64,7 @@ final class GiantSaplingListener implements Listener {
     private final CoreProtectBridge coreProtect;
     private final GlowstoneGuard glowstoneGuard = new GlowstoneGuard();
     private final CatalystUseLimiter catalystUseLimiter = new CatalystUseLimiter();
+    private final CatalystCrown catalystCrown = CatalystCrown.detect();
     private final Map<UUID, CoalQuote> coalQuotes = new HashMap<>();
     private record CoalQuote(TreeKey key, TreeSpecies species, CoalGrowthCosts.GrowthClass growthClass, int amount, long expiresNanos) {}
     private final Set<TreeKey> pending = new HashSet<>();
@@ -128,7 +129,7 @@ final class GiantSaplingListener implements Listener {
         Player player = event.getPlayer();
         if (settings != null && CustomTreesPlugin.enabled(plugin, Feature.PREVIEW) && event.getAction() == Action.RIGHT_CLICK_BLOCK && clicked != null
                 && event.getHand() == EquipmentSlot.HAND && player.isSneaking()
-                && isEmpty(item) && isEmpty(player.getInventory().getItemInOffHand())) {
+                && isEmpty(item)) {
             TreeSpecies previewSpecies = TreeSpecies.fromSapling(clicked.getType());
             if (previewSpecies != null && player.hasPermission("customtrees.grow")) {
                 if (!CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_GARDEN, player, clicked.getLocation())) return;
@@ -149,6 +150,12 @@ final class GiantSaplingListener implements Listener {
         TreeSpecies species = TreeSpecies.fromSapling(clicked.getType());
         if (species == null
                 || !settings.enables(clicked.getWorld().getName(), clicked.getWorld().getEnvironment())) {
+            return;
+        }
+        if (method == GrowthMethod.BONE_BLOCK && plugin.worldTrees() != null
+                && plugin.worldTrees().interceptNatural(clicked)) {
+            cancelCatalyst(event);
+            plugin.message(player, "world-tree.bonemeal");
             return;
         }
         if ((method == GrowthMethod.GLOWSTONE && !settings.glowstoneGrowth())
@@ -197,6 +204,7 @@ final class GiantSaplingListener implements Listener {
             ConnectedPlan connected = settings.connectedShrubsAndHedges()
                     ? findConnectedPlan(clicked, species, settings.mixedHedges()) : null;
             if (connected != null) {
+                if (method == GrowthMethod.BONE_BLOCK) return;
                 if (!canFit(connected)) {
                     rejectNoRoom(event, player);
                     return;
@@ -249,7 +257,7 @@ final class GiantSaplingListener implements Listener {
         showPreviewParticles(player, plan);
         String speciesName = plugin.localized(player, "web.ui.species."
                 + species.name().toLowerCase(Locale.ROOT));
-        plugin.message(player, "growth.preview",
+        plugin.actionBar(player, "growth.preview",
                 "certainty", plugin.localized(player, previewPatternUnverified
                         ? "growth.preview-confidence-unverified" : "growth.preview-confidence-detected"),
                 "formation", plugin.localized(player,
@@ -262,7 +270,7 @@ final class GiantSaplingListener implements Listener {
                 }),
                 "protection", plugin.localized(player,
                         protectedArea ? "growth.preview-protected" : "growth.preview-unprotected"));
-        plugin.message(player, "growth.preview-note");
+
     }
 
     private PreviewPlan previewPlan(Block clicked, TreeSpecies species, TreeSettings settings) {
@@ -720,6 +728,8 @@ final class GiantSaplingListener implements Listener {
         };
     }
 
+    private final Map<java.util.UUID, Integer> glowQuotes = new java.util.HashMap<>();
+
     private void startPlayerGrowth(PlayerInteractEvent event, Player player, GrowthMethod method,
             TreeSettings settings, Growth growth) {
         if (pending.contains(growth.key())) {
@@ -740,6 +750,20 @@ final class GiantSaplingListener implements Listener {
                 return;
             }
         } else coalQuotes.remove(player.getUniqueId());
+        if (method == GrowthMethod.GLOWSTONE && player.getGameMode() != GameMode.CREATIVE) {
+            var key = new org.bukkit.NamespacedKey("customtrees", "accepted_glow_price");
+            var data = player.getPersistentDataContainer();
+            int xp = settings.glowstoneXpCost();
+            if (data != null && data.getOrDefault(key, org.bukkit.persistence.PersistentDataType.INTEGER, -1) != xp) {
+                cancelCatalyst(event);
+                if (!Integer.valueOf(xp).equals(glowQuotes.put(player.getUniqueId(), xp))) {
+                    plugin.message(player, "growth.glow-quote", "xp", xp);
+                    return;
+                }
+                glowQuotes.remove(player.getUniqueId());
+                data.set(key, org.bukkit.persistence.PersistentDataType.INTEGER, xp);
+            }
+        }
         CatalystUseLimiter.Reservation reservation = null;
         CatalystUseLimiter.Catalyst catalyst = switch (method) {
             case GLOWSTONE -> CatalystUseLimiter.Catalyst.GLOWSTONE;
@@ -750,7 +774,10 @@ final class GiantSaplingListener implements Listener {
             var reserved = catalystUseLimiter.reserve(player, catalyst, settings);
             if (reserved.isEmpty()) {
                 cancelCatalyst(event);
-                plugin.actionBar(player, "growth.catalyst-limited");
+                var denial = catalystUseLimiter.denial(player, catalyst, settings);
+                plugin.actionBar(player, denial.daily() ? "growth.limit-day" : "growth.limit-wait",
+                        "seconds", denial.seconds(), "catalyst", plugin.localized(player,
+                                "web.ui.trigger." + catalyst.name().toLowerCase(Locale.ROOT)));
                 return;
             }
             reservation = reserved.get();
@@ -776,7 +803,7 @@ final class GiantSaplingListener implements Listener {
         }
         PendingPlayerGrowth attempt = new PendingPlayerGrowth(player, reservation, refund);
         pendingPlayerGrowths.put(growth.key(), attempt);
-        Bukkit.getScheduler().runTask(plugin, () -> {
+        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
             pending.remove(growth.key());
             pendingPlayerGrowths.remove(growth.key());
             ActiveTreeSettings active = currentActive();
@@ -788,15 +815,16 @@ final class GiantSaplingListener implements Listener {
                         && (reservation == null || catalystUseLimiter.canContinue(player, reservation, current))
                         && (method != GrowthMethod.COAL || refund.item() == null
                             || current.coalGrowthCosts().cost(growth.growthClass()) == refund.amount())
+                        && growth.saplings().stream().allMatch(p -> growth.world().isChunkLoaded(p.x() >> 4, p.z() >> 4))
                         && growth.stillValid().test(current)
-                        && grow(growth, method, player, bonemeal, active);
+                        && grow(growth, method, player, bonemeal, active, attempt);
                 if (grown && reservation != null) {
                     catalystUseLimiter.commit(player, reservation, current);
                 }
             } finally {
                 if (!grown) {
                     if (reservation != null) catalystUseLimiter.release(reservation);
-                    if (!attempt.refunded) refund(refund);
+                    if (!attempt.refunded) refund(refund, attempt.denied);
                 }
             }
         });
@@ -808,6 +836,10 @@ final class GiantSaplingListener implements Listener {
      * left. Returns false when nothing was grown.
      */
     private boolean grow(Growth growth, GrowthMethod method, Player player, boolean bonemeal, ActiveTreeSettings active) {
+        return grow(growth, method, player, bonemeal, active, null);
+    }
+
+    private boolean grow(Growth growth, GrowthMethod method, Player player, boolean bonemeal, ActiveTreeSettings active, PendingPlayerGrowth attempt) {
         TreeSettings current = active.settings();
         World world = growth.world();
         GrowthPlanting.Planted selected = null;
@@ -817,8 +849,13 @@ final class GiantSaplingListener implements Listener {
             if (tag == null) continue;
             if (tag.spec().species() != growth.species()
                     || !tag.spec().growthClass().name().equals(growth.growthClass().name())
-                    || (selected != null && !selected.equals(tag))) {
-                if (player != null) plugin.message(player, "garden.pattern-mismatch");
+                    || (selected != null && (!selected.owner().equals(tag.owner()) || !selected.spec().equals(tag.spec())))) {
+                int side = tag.spec().growthClass().side;
+                if (player != null) plugin.message(player, "growth.footprint", "side", side, "fillers", side * side - 1);
+                return false;
+            }
+            if (plugin.gardens() != null && plugin.gardens().full()) {
+                plugin.message(player, "garden.registry-full");
                 return false;
             }
             selected = tag;
@@ -849,6 +886,13 @@ final class GiantSaplingListener implements Listener {
                     ? plugin.core().structureGenerator().tree(plan, random, growth.species())
                     : CoreTreeProfiles.tree(plugin.core(), plan, random, growth.species(), profile);
             growth.build().build(plan, builder, current);
+        }
+        double crownScale = method.crownScale(current);
+        if (growth.profiled() && crownScale != 1.0) {
+            int width = (int) Math.sqrt(growth.saplings().size());
+            catalystCrown.expand(plugin.core().structureGenerator(), plan, growth.key().x(), growth.key().z(),
+                    width, crownScale, () -> plugin.getLogger().info(
+                            plugin.lang().plain(Bukkit.getConsoleSender(), "growth.crown-scale-unavailable")));
         }
 
         if (growth.species() == TreeSpecies.SPRUCE
@@ -893,9 +937,8 @@ final class GiantSaplingListener implements Listener {
             firingOwnGrowEvent = false;
         }
         if (event.isCancelled() || event.getBlocks().isEmpty()) {
-            if (player != null) {
-                plugin.actionBar(player, "growth.not-allowed");
-            }
+            if (attempt != null && (attempt.refund.item() != null || attempt.refund.experience() > 0)) attempt.denied = true;
+            else if (player != null) plugin.actionBar(player, "growth.not-allowed");
             return false;
         }
 
@@ -944,6 +987,13 @@ final class GiantSaplingListener implements Listener {
         if (selected != null && plugin.gardens() != null) plugin.gardens().register(selected.owner(), committedTreeBlocks);
         growth.counter().run();
         speciesTreesGrown.get(growth.species()).increment();
+        if (player == null && selected != null && plugin.herbarium() != null) {
+            Player planter = Bukkit.getPlayer(selected.owner());
+            if (planter == null && selected.collector())
+                plugin.herbarium().offlineGrowth(selected.owner(), null, Herbarium.Plant.of(growth.species().sapling), Herbarium.Stage.of(growth.growthClass()));
+            else if (planter != null) plugin.herbarium().grown(planter, Herbarium.Plant.of(growth.species().sapling),
+                    Herbarium.Stage.of(growth.growthClass()), false);
+        }
         if (player != null && plugin.herbarium() != null) {
             try {
                 Herbarium.Plant plant = Herbarium.Plant.of(growth.species().sapling);
@@ -964,13 +1014,13 @@ final class GiantSaplingListener implements Listener {
 
     /**
      * Width of the world form this growth takes (3 or 5), or 0 for the existing forms: only giants and colossi, only at
-     * the configured share, decided by the square's place, and never when a biome profile or a tagged sapling fixes
+     * the configured share (per species where {@link WorldFormShares} sets one), decided by the square's place, and never when a biome profile or a tagged sapling fixes
      * the crown form.
      */
     static int worldFormWidth(Growth growth, TreeSettings settings, long worldSeed, BiomeGrowthProfiles.Profile profile) {
         int percent = switch (growth.growthClass()) {
-            case GIANT -> settings.giantWorldFormPercent();
-            case COLOSSAL -> settings.colossalWorldFormPercent();
+            case GIANT -> settings.worldFormPercent(growth.species(), true);
+            case COLOSSAL -> settings.worldFormPercent(growth.species(), false);
             default -> 0;
         };
         if (percent <= 0 || profile != null && profile.crownForm() != BiomeGrowthProfiles.CrownForm.RANDOM) return 0;
@@ -1152,6 +1202,7 @@ final class GiantSaplingListener implements Listener {
 
     /** Cancels scheduled player growth when the player disconnects before its next-tick commit. */
     void onPlayerQuit(Player player) {
+        glowQuotes.remove(player.getUniqueId());
         UUID playerId = player.getUniqueId();
         coalQuotes.remove(playerId);
         for (PendingPlayerGrowth attempt : pendingPlayerGrowths.values()) {
@@ -1193,7 +1244,7 @@ final class GiantSaplingListener implements Listener {
             }
         }
         if (!toLog.isEmpty()) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> coreProtect.logPlacements(world, toLog),
+            Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> coreProtect.logPlacements(world, toLog),
                     COREPROTECT_LOG_DELAY_TICKS);
         }
     }
@@ -1237,13 +1288,24 @@ final class GiantSaplingListener implements Listener {
     private static boolean matches(SaplingPlan plan) {
         for (int dx = 0; dx < plan.width(); dx++) {
             for (int dz = 0; dz < plan.width(); dz++) {
-                if (plan.world().getBlockAt(plan.x() + dx, plan.y(), plan.z() + dz).getType()
-                        != plan.species().sapling) {
+                if (!saplingAt(plan.world(), plan.x() + dx, plan.y(), plan.z() + dz, plan.species())) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    private static boolean saplingAt(World world, int x, int y, int z, TreeSpecies species) {
+        return world.isChunkLoaded(x >> 4, z >> 4) && world.getBlockAt(x, y, z).getType() == species.sapling;
+    }
+
+    /** The clicked block's own chunk is already loaded. Probe neighbouring chunks before reading them. */
+    private static boolean saplingNear(Block member, int x, int y, int z, TreeSpecies species) {
+        World world = member.getWorld();
+        if ((x >> 4) == (member.getX() >> 4) && (z >> 4) == (member.getZ() >> 4))
+            return world.getBlockAt(x, y, z).getType() == species.sapling;
+        return saplingAt(world, x, y, z, species);
     }
 
     static ConnectedPlan findConnectedPlan(Block member, TreeSpecies species) {
@@ -1351,7 +1413,7 @@ final class GiantSaplingListener implements Listener {
                 boolean matches = true;
                 for (int dx = 0; dx < 3 && matches; dx++) {
                     for (int dz = 0; dz < 3; dz++) {
-                        if (world.getBlockAt(originX + dx, y, originZ + dz).getType() != species.sapling) {
+                        if (!saplingNear(member, originX + dx, y, originZ + dz, species)) {
                             matches = false;
                             break;
                         }
@@ -1375,8 +1437,7 @@ final class GiantSaplingListener implements Listener {
                 boolean matches = true;
                 for (int dx = 0; dx < 5 && matches; dx++) {
                     for (int dz = 0; dz < 5; dz++) {
-                        if (world.getBlockAt(originX + dx, y, originZ + dz).getType()
-                                != species.sapling) {
+                        if (!saplingNear(member, originX + dx, y, originZ + dz, species)) {
                             matches = false;
                             break;
                         }
@@ -1492,7 +1553,9 @@ final class GiantSaplingListener implements Listener {
     }
 
     /** Gives back catalyst and XP of an aborted growth. */
-    private void refund(Refund refund) {
+    private void refund(Refund refund) { refund(refund, false); }
+
+    private void refund(Refund refund, boolean denied) {
         Player player = refund.player();
         if (player == null || (refund.item() == null && refund.experience() <= 0) || !player.isOnline()) {
             return;
@@ -1512,7 +1575,8 @@ final class GiantSaplingListener implements Listener {
         if (refund.experience() > 0) {
             plugin.core().player().depositExperience(player, refund.experience());
         }
-        plugin.actionBar(player, "growth.refunded");
+        plugin.actionBar(player, denied ? "growth.denied-refund" : "growth.refunded",
+                "amount", refund.item() == null ? 0 : refund.amount(), "xp", refund.experience());
     }
 
     private static void cancelCatalyst(PlayerInteractEvent event) {
@@ -1572,6 +1636,7 @@ final class GiantSaplingListener implements Listener {
     }
 
     private static final class PendingPlayerGrowth {
+        boolean denied;
         private final Player player;
         private final CatalystUseLimiter.Reservation reservation;
         private final Refund refund;
@@ -1585,15 +1650,21 @@ final class GiantSaplingListener implements Listener {
         }
     }
 
-    private enum GrowthMethod {
+    enum GrowthMethod {
         DEFAULT,
         BONEMEAL,
+        BONE_BLOCK,
         GLOWSTONE,
         COAL;
 
-        private static GrowthMethod from(Material material) {
+        double crownScale(TreeSettings settings) {
+            return this == BONE_BLOCK ? settings.crownScale() : 1.0;
+        }
+
+        static GrowthMethod from(Material material) {
             return switch (material) {
                 case BONE_MEAL -> BONEMEAL;
+                case BONE_BLOCK -> BONE_BLOCK;
                 case GLOWSTONE_DUST -> GLOWSTONE;
                 case COAL -> COAL;
                 default -> null;

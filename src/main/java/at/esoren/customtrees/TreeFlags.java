@@ -32,7 +32,7 @@ interface TreeFlags {
             var registry = plugin.core().area().flags();
             for (Key key : Key.values()) {
                 String label = "area-flag." + key.id();
-                flags.put(key, registry.register(plugin, key.id(), key.playerAction ? AreaFlag.Kind.PLAYER : AreaFlag.Kind.WORLD,
+                flags.put(key, registry.register(plugin.owner(), key.id(), key.playerAction ? AreaFlag.Kind.PLAYER : AreaFlag.Kind.WORLD,
                         plugin.lang().ref(label), plugin.lang().ref(label + "-desc")));
             }
         }

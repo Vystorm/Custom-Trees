@@ -91,7 +91,13 @@ final class MasterTrees {
     private volatile MasterRecipes recipes = MasterRecipes.EMPTY;
     private final Map<UUID, Choices> choices = new HashMap<>();
     private final Map<UUID, Formation> pending = new HashMap<>();
-    private final Map<UUID, Long> removeConfirm = new HashMap<>();
+    record Removal(String id, UUID world, long asked) {
+        boolean matches(String target, UUID dimension, long now) {
+            return id.equals(target) && world.equals(dimension) && now - asked <= 30_000;
+        }
+    }
+
+    private final Map<UUID, Removal> removeConfirm = new HashMap<>();
     private final ArrayDeque<MasterRegistry.Entry> resumeQueue = new ArrayDeque<>();
     private Job job;
     private boolean planning;
@@ -122,9 +128,9 @@ final class MasterTrees {
         coreProtect = new CoreProtectBridge(plugin);
         registry.load();
         if (plugin.fireRegions() != null) for (MasterRegistry.Entry e : registry.all()) plugin.fireRegions().master(e);
-        // worlds are loaded on the first tick: interrupted growths and removals continue from their records then
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            for (MasterRegistry.Entry e : registry.growing()) resumeQueue.add(e);
+        List<MasterRegistry.Entry> interrupted = registry.growing();
+        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+            resumeQueue.addAll(interrupted);
             nextResume();
         }, 40);
     }
@@ -232,14 +238,14 @@ final class MasterTrees {
         if (block == null || event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND) return false;
         Player player = event.getPlayer();
         if (!usable(player) || event.getItem() == null || event.getItem().getType() != Material.BONE_MEAL) return false;
-        if (recipes.forPlant(block.getType()) == null) return false;
+        if (plugin.worldExcluded("master-trees", block.getWorld().getName()) || recipes.forPlant(block.getType()) == null) return false;
         Formation f = find(block);
         if (f == null) return false;
         if (!CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, block.getLocation())) return true;
         event.setCancelled(true); event.setUseItemInHand(Event.Result.DENY); event.setUseInteractedBlock(Event.Result.DENY);
         pending.put(player.getUniqueId(), f);
         lang.send(player, "master.square-found", "species", speciesName(player, f.recipe().key()), "x", f.cx(), "y", f.origin().y(), "z", f.cz());
-        Bukkit.getScheduler().runTask(plugin, () -> openMenu(player));
+        Bukkit.getScheduler().runTask(plugin.owner(), () -> openMenu(player));
         return true;
     }
 
@@ -296,6 +302,7 @@ final class MasterTrees {
     String start(CommandSender actor, Formation f, Choices c, double facing) {
         if (!usable(actor)) return lang.plain(actor, "command.no-permission");
         if (busy()) return lang.plain(actor, "master.busy");
+        if (plugin.worldExcluded("master-trees", f.world().getName())) return lang.plain(actor, "feature-off");
         if (!complete(f)) return lang.plain(actor, "master.no-square");
         if (!soil(f)) return lang.plain(actor, "master.refused-soil");
         World world = f.world();
@@ -310,7 +317,7 @@ final class MasterTrees {
         holdSquare(f, true);
         lang.send(actor, "master.planning", "species", speciesName(actor, recipe.key()));
         long t0 = System.nanoTime();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
             MasterPlan.Outcome outcome;
             try { outcome = MasterPlan.plan(recipe, seed, room, depth, burn, limits); }
             catch (RuntimeException | OutOfMemoryError failure) {
@@ -320,7 +327,7 @@ final class MasterTrees {
             MasterPlan.Outcome done = outcome;
             // the placement order (a sort of every block) is made here, off the server thread
             MasterPlan.Order order = done.plan() == null ? null : done.plan().ordered(f.cx(), f.cz());
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> planned(actor, f, burn, seed, room, depth, done, order, (System.nanoTime() - t0) / 1_000_000));
+            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> planned(actor, f, burn, seed, room, depth, done, order, (System.nanoTime() - t0) / 1_000_000));
         });
         return null;
     }
@@ -360,6 +367,8 @@ final class MasterTrees {
         MasterRegistry.Entry e = new MasterRegistry.Entry(id, world.getUID(), world.getName(), f.recipe().key(), f.recipe().source(), cx, f.origin().y(), cz,
                 room, depth, seed, burn.facing(), burn.runes(), burn.rings(), burn.ringStyle().id(), burn.veins(), actor.getName());
         e.minX = minX; e.maxX = maxX; e.minY = minY; e.maxY = maxY; e.minZ = minZ; e.maxZ = maxZ;
+        if (actor instanceof Player p && p.hasPermission("customtrees.herbarium")) e.collector = p.getUniqueId();
+        e.originalRows = 0;
         e.status = MasterRegistry.Status.GROWING; e.created = System.currentTimeMillis();
         for (long b : plan.blocks) if (MasterGrid.decoration((byte) MasterPlan.kind(b)))
             e.decoration.add(MasterRegistry.pos(cx + MasterPlan.x(b), f.origin().y() + MasterPlan.y(b), cz + MasterPlan.z(b)));
@@ -399,7 +408,7 @@ final class MasterTrees {
     private void holdSquare(Formation f, boolean hold) {
         for (int cx = f.origin().x() >> 4; cx <= (f.origin().x() + SIZE - 1) >> 4; cx++)
             for (int cz = f.origin().z() >> 4; cz <= (f.origin().z() + SIZE - 1) >> 4; cz++) {
-                try { if (hold) f.world().addPluginChunkTicket(cx, cz, plugin); else f.world().removePluginChunkTicket(cx, cz, plugin); }
+                try { if (hold) f.world().addPluginChunkTicket(cx, cz, plugin.owner()); else f.world().removePluginChunkTicket(cx, cz, plugin.owner()); }
                 catch (RuntimeException ignored) { /* world unloaded */ }
             }
     }
@@ -430,18 +439,40 @@ final class MasterTrees {
     // ------------------------------------------------------------------ removing
     /** {@code /customtrees master remove [confirm]} at the tree. */
     void remove(Player player, boolean confirm) {
-        if (!usable(player)) { lang.send(player, "command.no-permission"); return; }
+        remove(player, confirm, null, false);
+    }
+
+    MasterRegistry.Entry nearby(Player player) {
         Location l = player.getLocation();
-        MasterRegistry.Entry e = registry.near(player.getWorld().getUID(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), 8);
-        if (e == null) { lang.send(player, "master.remove-none"); return; }
+        return registry.near(player.getWorld().getUID(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), 8);
+    }
+
+    void reviewRemoval(Player player, MasterRegistry.Entry selected) {
+        if (nearby(player) != selected) { lang.send(player, "master.remove-none"); return; }
+        remove(player, false, null, true);
+    }
+
+    private void remove(Player player, boolean confirm, Removal button, boolean dialog) {
+        if (!usable(player)) { lang.send(player, "command.no-permission"); return; }
+        MasterRegistry.Entry e = nearby(player);
+        if (e == null) { removeConfirm.remove(player.getUniqueId()); lang.send(player, "master.remove-none"); return; }
         if (busy()) { lang.send(player, "master.busy"); return; }
-        Long asked = removeConfirm.get(player.getUniqueId());
-        if (!confirm || asked == null || System.currentTimeMillis() - asked > 30_000) {
-            removeConfirm.put(player.getUniqueId(), System.currentTimeMillis());
-            plugin.core().compat().platform().sendMessage(player, lang.component(player, "master.remove-confirm", "species", speciesName(player, e.species),
-                    "x", e.cx, "z", e.cz, "blocks", String.format(Locale.ROOT, "%,d", e.placed)).append(net.kyori.adventure.text.Component.text(" "))
+        Removal asked = removeConfirm.get(player.getUniqueId());
+        long now = System.currentTimeMillis();
+        if (!confirm || asked == null || !asked.matches(e.id, e.world, now) || (button != null && button != asked)) {
+            Removal preview = new Removal(e.id, e.world, now);
+            removeConfirm.put(player.getUniqueId(), preview);
+            Object[] details = {"species", speciesName(player, e.species), "x", e.cx, "z", e.cz,
+                    "blocks", String.format(Locale.ROOT, "%,d", e.placed)};
+            if (dialog) {
+                TreeMenus.confirm(plugin, player, lang.plain(player, "master.remove-button"),
+                        lang.plain(player, "master.remove-confirm", details), () -> remove(player, true, preview, true),
+                        () -> removeConfirm.remove(player.getUniqueId(), preview), this::usable);
+                return;
+            }
+            plugin.core().compat().platform().sendMessage(player, lang.component(player, "master.remove-confirm", details).append(net.kyori.adventure.text.Component.text(" "))
                     .append(plugin.core().message().chat().button(lang.ref("master.remove-button"), lang.ref("master.remove-button-hint"),
-                            PERMISSION, p -> remove(p, true))));
+                            PERMISSION, p -> remove(p, true, preview, false))));
             return;
         }
         removeConfirm.remove(player.getUniqueId());
@@ -463,25 +494,53 @@ final class MasterTrees {
     /** Plans a recorded tree again (resume or removal): same recipe copy, seed and choices give the same blocks. */
     private void replan(CommandSender actor, MasterRegistry.Entry e, World world, boolean removing) {
         planning = true;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
             MasterPlan plan = null; MasterPlan.Order order = null; String error = null;
-            Map<Long, String> originals = removing ? registry.originals(e) : null;
+            Map<Long, String> restored = null;
+            int counted = e.originalRows;
+            boolean journalReady = false;
             try {
+                if (removing) {
+                    restored = registry.originals(e);
+                    if (restored == null) throw new IllegalStateException("Restore masters/" + e.id + ".orig from backup and retry removal.");
+                }
+                if (!removing) counted = registry.resumeRows(e);
+                journalReady = true;
                 MasterRecipe recipe = MasterRecipe.fromSource(e.species, e.recipeYaml);
                 var o = MasterPlan.plan(recipe, e.seed, e.room, e.depth, e.burn(), new MasterPlan.Limits(Integer.MAX_VALUE, Integer.MAX_VALUE, 1));
                 plan = o.plan();
                 if (plan == null) error = o.refusal().key();
                 else { order = plan.ordered(e.cx, e.cz); if (removing) order = reversed(order); }
             } catch (Exception | OutOfMemoryError failure) { error = String.valueOf(failure.getMessage()); }
+            Set<String> restoredStates = new HashSet<>();
+            if (restored != null) restoredStates.addAll(restored.values());
+            int journalCount = counted;
+            boolean validJournal = journalReady;
+            Map<Long, String> originals = restored;
             MasterPlan done = plan; MasterPlan.Order ordered = order; String err = error;
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, () -> {
+            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
                 planning = false;
-                if (done == null) {
+                if (!validJournal) {
+                    reportJournalProblem(actor, e);
+                    nextResume();
+                    return;
+                }
+                if (done == null || ordered == null) {
                     plugin.getLogger().warning("Master tree " + e.id + " could not be planned again (" + err + "); it stays as it is.");
                     lang.send(actor, "master.refused-error", "error", err);
                     nextResume();
                     return;
                 }
+                if (removing) {
+                    try {
+                        for (String state : restoredStates) Bukkit.createBlockData(state);
+                    } catch (IllegalArgumentException invalid) {
+                        reportJournalProblem(actor, e);
+                        nextResume();
+                        return;
+                    }
+                }
+                e.originalRows = journalCount;
                 job = new Job(e, world, done, ordered, actor, removing);
                 job.originals = originals;
                 job.begin();
@@ -489,15 +548,22 @@ final class MasterTrees {
         });
     }
 
-    private void nextResume() {
+    private void reportJournalProblem(CommandSender actor, MasterRegistry.Entry tree) {
+        plugin.getLogger().warning("Master tree " + tree.id + " paused. Restore masters/" + tree.id + ".orig from backup.");
+        lang.send(actor, "master.restore-journal", "id", tree.id);
+    }
+
+    void nextResume() {
         if (busy()) return;
-        while (!resumeQueue.isEmpty()) {
+        for (int remaining = resumeQueue.size(); remaining > 0; remaining--) {
             MasterRegistry.Entry e = resumeQueue.poll();
-            if (registry.get(e.id) == null) continue;
+            if (registry.get(e.id) != e || e.status == MasterRegistry.Status.GROWN) continue;
             World world = Bukkit.getWorld(e.world);
-            if (world == null) { plugin.getLogger().warning("Master tree " + e.id + ": world " + e.worldName + " is not loaded; it continues once it is."); continue; }
-            plugin.getLogger().info("Master tree " + e.id + ": " + (e.status == MasterRegistry.Status.REMOVING ? "removal" : "growth") + " continues at block " + e.index + ".");
-            replan(Bukkit.getConsoleSender(), e, world, e.status == MasterRegistry.Status.REMOVING);
+            if (world == null) { resumeQueue.addLast(e); continue; }
+            boolean removing = e.status == MasterRegistry.Status.REMOVING;
+            plugin.getLogger().info("Master tree " + e.id + ": " + (removing ? "removal" : "growth")
+                    + " continues at block " + (removing ? e.removalIndex : e.index) + ".");
+            replan(Bukkit.getConsoleSender(), e, world, removing);
             return;
         }
     }
@@ -524,13 +590,13 @@ final class MasterTrees {
             this.entry = entry; this.world = world; this.plan = plan; this.actor = actor; this.removing = removing;
             this.order = order;
             this.palette = MasterPalette.materials(plan.recipe);
-            this.index = removing ? 0 : Math.min(entry.index, order.blocks().length);
+            this.index = Math.clamp(removing ? entry.removalIndex : entry.index, 0, order.blocks().length);
             this.logged = entry.logged;
         }
 
         void begin() {
             startNanos = System.nanoTime(); lastSave = System.currentTimeMillis();
-            task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1, 1);
+            task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 1, 1);
         }
 
         private void tick() {
@@ -538,8 +604,7 @@ final class MasterTrees {
             try { step(t0); }
             catch (RuntimeException failure) {
                 plugin.getLogger().log(Level.WARNING, "Master tree " + entry.id + " stopped", failure);
-                pause();
-                job = null;
+                try { pause(); } finally { job = null; nextResume(); }
                 return;
             }
             long spent = System.nanoTime() - t0;
@@ -555,8 +620,16 @@ final class MasterTrees {
                 int c = order.chunkOf(index);
                 if (c != chunk) { if (chunk >= 0) leaveChunk(chunk); chunk = c; }
                 long key = order.chunks()[c];
-                if (!ready(key)) { request(c, s.chunksAhead()); return; }
+                if (!ready(key)) {
+                    if (held.remove(key)) {
+                        chunkFailed(key, MasterPlan.chunkX(key), MasterPlan.chunkZ(key));
+                        if (job != this) return;
+                    }
+                    request(c, s.chunksAhead());
+                    return;
+                }
                 request(c, s.chunksAhead());
+                if (job != this) return;
                 long b = blocks[index];
                 int kind = MasterPlan.kind(b);
                 if (!removing && MasterGrid.leaves((byte) kind)) { if (leaves >= s.leavesPerTick()) break; leaves++; }
@@ -564,7 +637,7 @@ final class MasterTrees {
                 index++;
                 if (++done >= s.blocksPerTick() || (done & 7) == 0 && System.nanoTime() - t0 > budget) break;
             }
-            if (!removing) entry.index = index;
+            if (removing) entry.removalIndex = index; else entry.index = index;
             if (index >= blocks.length) { finish(); return; }
             if (System.currentTimeMillis() - lastSave > s.saveSeconds() * 1000L) save();
         }
@@ -574,33 +647,44 @@ final class MasterTrees {
         }
 
         /** Loads the current chunk and the next {@code ahead} asynchronously, each held by a plugin ticket until done. */
+        private final Map<Long, Integer> chunkFailures = new HashMap<>();
+
         private void request(int from, int ahead) {
             for (int i = from; i < Math.min(order.chunks().length, from + ahead + 1); i++) {
                 long key = order.chunks()[i];
+                if (job != this) return;
                 if (!requested.add(key)) continue;
                 int x = MasterPlan.chunkX(key), z = MasterPlan.chunkZ(key);
                 CompletableFuture<org.bukkit.Chunk> f;
                 try { f = plugin.core().compat().platform().getChunkAtAsync(world, x, z, true); }
-                catch (RuntimeException failure) { f = CompletableFuture.failedFuture(failure); }
+                catch (RuntimeException | LinkageError failure) { f = CompletableFuture.failedFuture(failure); }
                 if (f == null) f = CompletableFuture.failedFuture(new IllegalStateException("no chunk future"));
-                f.whenComplete((chunk, failure) -> {
+                f.orTimeout(60, java.util.concurrent.TimeUnit.SECONDS).whenComplete((chunk, failure) -> {
                     Runnable hold = () -> {
                         if (job != this) return;
-                        if (failure != null) { requested.remove(key); return; }
-                        world.addPluginChunkTicket(x, z, plugin);
+                        if (failure != null || chunk == null) { chunkFailed(key, x, z); return; }
+                        try { world.addPluginChunkTicket(x, z, plugin.owner()); }
+                        catch (RuntimeException unavailable) { chunkFailed(key, x, z); return; }
                         held.add(key);
                         peakChunks = Math.max(peakChunks, held.size());
                     };
-                    if (Bukkit.isPrimaryThread()) hold.run(); else if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin, hold);
+                    if (Bukkit.isPrimaryThread()) hold.run(); else if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), hold);
                 });
             }
+        }
+
+        private void chunkFailed(long key, int x, int z) {
+            requested.remove(key);
+            if (chunkFailures.merge(key, 1, Integer::sum) < 3) return;
+            plugin.getLogger().warning("Master tree " + entry.id + " paused at chunk " + x + ", " + z + " in " + entry.worldName);
+            try { pause(); } finally { job = null; nextResume(); }
         }
 
         private void leaveChunk(int c) {
             long key = order.chunks()[c];
             logWood();
             if (held.remove(key)) {
-                try { world.removePluginChunkTicket(MasterPlan.chunkX(key), MasterPlan.chunkZ(key), plugin); }
+                try { world.removePluginChunkTicket(MasterPlan.chunkX(key), MasterPlan.chunkZ(key), plugin.owner()); }
                 catch (RuntimeException ignored) { /* world gone */ }
             }
             requested.remove(key);
@@ -622,7 +706,7 @@ final class MasterTrees {
             Block block = world.getBlockAt(x, y, z);
             Material planned = kind == MasterGrid.EMPTY ? Material.AIR : palette[kind];
             Material old = block.getType();
-            if (old == planned && planned != Material.AIR) { entry.placed++; return; } // placed before a restart
+            if (old == planned && planned != Material.AIR) { entry.skipped++; return; } // Existing wood or a write replayed after a restart.
             boolean member = MasterPlan.y(b) == 0 && Math.abs(MasterPlan.x(b)) <= HALF && Math.abs(MasterPlan.z(b)) <= HALF;
             BlockData current = block.getBlockData();
             boolean waterlogged = current instanceof Waterlogged w && w.isWaterlogged();
@@ -633,8 +717,11 @@ final class MasterTrees {
             }
             BlockData data = data(planned, kind, MasterPlan.extra(b));
             if (data == null) { entry.skipped++; return; }
-            if (old != Material.AIR && old != Material.CAVE_AIR && old != Material.VOID_AIR) registry.original(entry, x, y, z, current.getAsString());
+            if (current.equals(data)) return;
+            block.getChunk().getPersistentDataContainer().remove(editKey(block, entry));
+            if (entry.originalRows >= 0 || !old.isAir()) registry.original(entry, x, y, z, current.getAsString());
             block.setBlockData(data, false);
+            if (plantHere && plugin.fruitTrees() != null) plugin.fruitTrees().returnMark(block);
             entry.placed++;
             if (WorldTreeGrowth.woodLike(planned)) woodBatch.add(new StructurePos(x, y, z));
         }
@@ -666,10 +753,14 @@ final class MasterTrees {
             boolean ours = now == planned || planned.name().endsWith("_VINES_PLANT") && now.name().endsWith("_VINES")
                     || planned == Material.CAVE_VINES && now == Material.CAVE_VINES_PLANT;
             String original = originals == null ? null : originals.get(MasterRegistry.pos(x, y, z));
+            if (entry.originalRows >= 0 && original == null) { kept++; return; }
+            var tags = block.getChunk().getPersistentDataContainer();
+            var edit = editKey(block, entry);
+            if (tags.has(edit)) { kept++; return; }
             if (!ours && !(planned == Material.AIR && now == Material.AIR && original != null)) { kept++; return; }
             BlockData back;
             try { back = original == null ? Material.AIR.createBlockData() : Bukkit.createBlockData(original); }
-            catch (IllegalArgumentException unknown) { back = Material.AIR.createBlockData(); }
+            catch (IllegalArgumentException unknown) { throw new IllegalStateException("Restore masters/" + entry.id + ".orig from backup.", unknown); }
             block.setBlockData(back, false);
             removed++;
         }
@@ -684,14 +775,14 @@ final class MasterTrees {
         /** Server stop or error: progress is kept, tickets go; the next start continues from the record. */
         void pause() {
             if (task != null) task.cancel();
-            if (!removing) save(); else registry.save(entry);
-            releaseAll();
+            if (removing) entry.removalIndex = index; else entry.index = index;
+            try { save(); } finally { releaseAll(); }
         }
 
         private void releaseAll() {
             logWood();
             for (long key : held) {
-                try { world.removePluginChunkTicket(MasterPlan.chunkX(key), MasterPlan.chunkZ(key), plugin); }
+                try { world.removePluginChunkTicket(MasterPlan.chunkX(key), MasterPlan.chunkZ(key), plugin.owner()); }
                 catch (RuntimeException ignored) { }
             }
             held.clear(); requested.clear();
@@ -718,6 +809,8 @@ final class MasterTrees {
                 save();
                 lang.send(actor, "master.grown", "species", speciesName(actor, entry.species), "blocks", String.format(Locale.ROOT, "%,d", entry.placed),
                         "skipped", entry.skipped, "seconds", Math.round(seconds));
+                if (entry.collector != null && (!(actor instanceof Player player) || !player.isOnline()) && plugin.herbarium() != null)
+                    plugin.herbarium().offlineMaster(entry.collector, entry.planter, entry.species);
                 if (actor instanceof Player p && p.isOnline() && plugin.herbarium() != null) {
                     try { plugin.herbarium().masterGrown(p, entry.species); }
                     catch (RuntimeException failure) { plugin.getLogger().fine("Herbarium master entry failed: " + failure); }
@@ -766,7 +859,38 @@ final class MasterTrees {
         });
     }
 
+    private org.bukkit.NamespacedKey editKey(Block block, MasterRegistry.Entry tree) {
+        return new org.bukkit.NamespacedKey(plugin.owner(), "master_edit/" + tree.id + "/" +
+                TreeFireGuard.pack(block.getX(), block.getY(), block.getZ()));
+    }
+
+    private static final org.bukkit.NamespacedKey EDITS_PRESENT = new org.bukkit.NamespacedKey("customtrees", "master_edits_present");
+
+    void cleanArchivedMarkers(org.bukkit.Chunk chunk) {
+        var tags = chunk.getPersistentDataContainer();
+        if (!tags.has(EDITS_PRESENT)) return;
+        Map<String, Boolean> archived = new HashMap<>();
+        for (var key : tags.getKeys()) {
+            if (!key.getNamespace().equals("customtrees") || !key.getKey().startsWith("master_edit/")) continue;
+            String[] parts = key.getKey().split("/");
+            if (parts.length == 3 && archived.computeIfAbsent(parts[1], registry::archived)) tags.remove(key);
+        }
+        if (!archived.containsValue(false)) tags.remove(EDITS_PRESENT);
+    }
+
+    private void playerPlaced(Block block) {
+        for (var tree : registry.all()) {
+            if (tree.contains(block.getWorld().getUID(), block.getX(), block.getY(), block.getZ())) {
+                var tags = block.getChunk().getPersistentDataContainer();
+                tags.set(EDITS_PRESENT, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+                tags.set(editKey(block, tree), org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
+            }
+        }
+    }
+
     void handleEvents(org.bukkit.plugin.Plugin owner, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages) {
+        stages.handle(owner, org.bukkit.event.block.BlockPlaceEvent.class,
+                Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, event -> playerPlaced(event.getBlock()));
         var adjust = Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.ADJUST;
         stages.handle(owner, BlockBreakEvent.class, adjust, this::onBreak);
         stages.handle(owner, EntityExplodeEvent.class, adjust, e -> onExplode(e.blockList()));
@@ -779,6 +903,7 @@ final class MasterTrees {
     /** {@code /customtrees master list}. */
     void list(CommandSender sender) {
         if (!usable(sender)) { lang.send(sender, "command.no-permission"); return; }
+        if (sender instanceof Player p) { TreeMenus.registry(plugin, p, null, 0); return; }
         if (registry.all().isEmpty()) { lang.send(sender, "master.list-empty"); return; }
         for (MasterRegistry.Entry e : registry.all())
             lang.send(sender, "master.list-line", "id", e.id, "species", speciesName(sender, e.species), "world", e.worldName, "x", e.cx, "y", e.y, "z", e.cz,

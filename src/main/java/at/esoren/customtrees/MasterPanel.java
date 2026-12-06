@@ -33,6 +33,7 @@ final class MasterPanel {
         Result find(Player player);
         Result arm(Player player);
         Result grow(Player player);
+        void list(Player player);
     }
 
     private MasterPanel() {}
@@ -93,6 +94,10 @@ final class MasterPanel {
                 .onClick(x -> { Result r = a.grow(x.player()); if (r.success()) x.closeAndThen(p -> { }); return r; });
         if (v.species() == null || v.busy()) grow.disabled(true);
         box.child(grow);
+        box.child(Ui.button("registry").label(ctx.text("qol.registry")).onClick(x -> {
+            x.closeAndThen(a::list);
+            return Result.ok();
+        }));
         return box;
     }
 
@@ -142,6 +147,7 @@ final class MasterPanel {
                 plugin.planting().arm(p, new PlantingStencil.Pattern(MasterTrees.SIZE, false));
                 return Result.ok();
             }
+            public void list(Player p) { t().list(p); }
             public Result grow(Player p) {
                 Result no = check(p); if (no != null) return no;
                 String refusal = t().grow(p);

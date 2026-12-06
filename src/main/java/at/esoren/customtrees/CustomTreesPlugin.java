@@ -30,9 +30,17 @@ import org.bukkit.World;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 
-public final class CustomTreesPlugin extends JavaPlugin implements Listener {
-    /** Oldest supported Vystorm Core release (placeholders through api.placeholders()). */
-    static final String MIN_CORE_VERSION = "0.65.0";
+/** Full-mode services. Bukkit registrations belong to the server-created bootstrap plugin. */
+public final class CustomTreesPlugin implements Listener {
+    private final JavaPlugin owner;
+
+    CustomTreesPlugin(JavaPlugin owner) { this.owner = owner; }
+    JavaPlugin owner() { return owner; }
+    org.bukkit.configuration.file.FileConfiguration getConfig() { return owner.getConfig(); }
+    java.io.File getDataFolder() { return owner.getDataFolder(); }
+    java.util.logging.Logger getLogger() { return owner.getLogger(); }
+    boolean isEnabled() { return owner.isEnabled(); }
+    String getName() { return owner.getName(); }
     private WorldTreeGrowth worldTrees;
     private WorldTreeSettings worldTreeSettings;
     private volatile TreeShaking.Options shakingOptions;
@@ -57,6 +65,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     TreeFireRegions fireRegions() { return fireRegions; }
     TreeShaking.Options shakingOptions() { return shakingOptions; }
     WorldTreeGrowth worldTrees() { return worldTrees; }
+    FruitTrees fruitTrees() { return fruitTrees; }
     WorldTreeSettings worldTreeSettings() { return worldTreeSettings; }
     TreeSettings treeSettings() { return currentSettings(); }
     private API core;
@@ -97,7 +106,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     private volatile Feature.Switches switches;
     /** The switches online players last got their command list for (null before the first registration). */
     private Feature.Switches commandSwitches;
-    /** Whether the tutorial was registered at start (tutorial.enabled). */
+    /** Whether Core currently has the tutorial menu registered. */
     private boolean tutorialRegistered;
 
     /** Whether a feature (and trees.enabled) is on; static so classes holding a mocked plugin read the real field. */
@@ -138,22 +147,27 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         return copy;
     }
 
-    @Override
     public void onEnable() {
-        if (!CoreApi.atLeast(MIN_CORE_VERSION)) {
-            getLogger().severe("CustomTrees requires Vystorm Core " + MIN_CORE_VERSION
-                    + " or newer; startup aborted. Please update Vystorm Core.");
-            Bukkit.getPluginManager().disablePlugin(this);
+        core = CoreApi.api().orElseThrow();
+        DebugMessages.mid("[CustomTreesPlugin 40] Vystorm Core structure generator and inventory-use API connected");
+        owner.saveDefaultConfig();
+        String configProblem = YamlCheck.readConfig(owner, false);
+        if (configProblem == null && ConfigUpdate.apply(getDataFolder().toPath(), owner.getResource("config.yml"), getLogger()))
+            configProblem = YamlCheck.readConfig(owner, false);
+        if (configProblem != null) {
+            // No listeners, timers or persistent jobs start with fallback settings.
+            new org.bukkit.scheduler.BukkitRunnable() {
+                public void run() {
+                    var file = new java.io.File(getDataFolder(), "config.yml");
+                    if (!file.isFile() || YamlCheck.problem(file) != null) return;
+                    cancel();
+                    onEnable();
+                }
+            }.runTaskTimer(owner, 100, 100);
             return;
         }
-        core = CoreApi.api().orElseThrow();
-        core.admin().updates().spigot(this, 139850);
-        DebugMessages.mid("[CustomTreesPlugin 40] Vystorm Core structure generator and inventory-use API connected");
-        saveDefaultConfig();
-        String configProblem = YamlCheck.readConfig(this, false);   // a broken config.yml: reported with line and column, jar defaults, never saved over
-        // 1.51.0: an older config.yml gets the forest-mix and ground-cover sections appended (old file kept aside once)
-        if (configProblem == null && ConfigUpdate.apply(getDataFolder().toPath(), getResource("config.yml"), getLogger())) YamlCheck.readConfig(this, false);
-        lang = core.lang().register(this);
+        core.admin().updates().spigot(owner, 139850);
+        lang = core.lang().register(owner);
         treeFlags = TreeFlags.create(this, CoreApi.has(CoreApi.Capability.AREA_FLAGS));
         applyLanguage();
         if (PaperCompat.material("PALE_OAK_SAPLING") == null)
@@ -165,73 +179,68 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         herbarium = new HerbariumFeature(this, lang);
         planting = new PlantingHelper(this, lang);
         masters = new MasterTrees(this, lang);
-        fireRegions = new TreeFireRegions(getDataFolder(), getLogger()::warning, this);
+        fireRegions = new TreeFireRegions(getDataFolder(), getLogger()::warning, owner);
         try { fireRegions.regions(core.area().regions()); }
         catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees] Core regions unavailable; big trees keep fire out without them: " + failure); }
         fireRegions.load();
         timber = new TimberFeature(this, lang);
         regrowth = new ForestRegrowth(this);
         fruitTrees = new FruitTrees(this);
-        // tutorial.enabled is read once: Core lists tutorials when a plugin starts
-        tutorialRegistered = getConfig().getBoolean(Feature.TUTORIAL.path, true);
-        if (tutorialRegistered) core.registerTutorial(this);
         settingsEditor = new TreeSettingsEditor(this::getConfig, this::saveCheckedConfig, this::applySettings, lang,
                 (player, message) -> core.compat().platform().sendMessage(player, message.append(Component.text(" "))
                         .append(core.message().chat().settings(lang.ref("action.settings"), SETTINGS_SECTION))));
         String startupError = settingsEditor.load();
         if (startupError != null) {
             DebugMessages.high("[CustomTreesPlugin 40] CustomTrees cannot start: " + startupError);
-            Bukkit.getPluginManager().disablePlugin(this);
+            Bukkit.getPluginManager().disablePlugin(owner);
             return;
         }
 
-        fireGuard = new TreeFireGuard(this, () -> currentSettings().fireProtectTrunks(), () -> currentSettings().fireProtectCrowns());
+        fireGuard = new TreeFireGuard(owner, () -> currentSettings().fireProtectTrunks(), () -> currentSettings().fireProtectCrowns());
         plantings = new GrowthPlanting(this);
         gardens = new GardenTrees(this);
         worldTrees = new WorldTreeGrowth(this);
         shaking = new TreeShaking(this);
-        TreeShaking.registerLoot(core.loot(), this);
+        TreeShaking.registerLoot(core.loot(), owner);
         herbarium.start();
         // Core orders the handlers of the shared events; inside one stage they keep the order of these lines
         var stages = core.priority().stages();
-        Bukkit.getPluginManager().registerEvents(planting, this);
-        planting.handleBlockEvents(this, stages);
+        Bukkit.getPluginManager().registerEvents(planting, owner);
+        planting.handleBlockEvents(owner, stages);
         registerPlayerMenus();
-        Bukkit.getPluginManager().registerEvents(fireGuard, this);
-        fireGuard.handleBlockEvents(this, stages);
-        fireGuard.handleWorldEvents(this, stages);
-        plantings.handleBlockEvents(this, stages);
-        plantings.handleWorldEvents(this, stages);
-        Bukkit.getPluginManager().registerEvents(gardens, this);
-        gardens.handleBlockEvents(this, stages);
-        gardens.handleWorldEvents(this, stages);
+        Bukkit.getPluginManager().registerEvents(fireGuard, owner);
+        fireGuard.handleBlockEvents(owner, stages);
+        fireGuard.handleWorldEvents(owner, stages);
+        plantings.handleBlockEvents(owner, stages);
+        plantings.handleWorldEvents(owner, stages);
+        Bukkit.getPluginManager().registerEvents(gardens, owner);
+        gardens.handleBlockEvents(owner, stages);
+        gardens.handleWorldEvents(owner, stages);
         generatedTreeListener = GeneratedTreeListener.withActiveSettings(this, () -> activeSettings);
         saplingListener = GiantSaplingListener.withActiveSettings(this, () -> activeSettings);
-        Bukkit.getPluginManager().registerEvents(generatedTreeListener, this);
-        generatedTreeListener.handleBlockEvents(this, stages);
-        Bukkit.getPluginManager().registerEvents(saplingListener, this);
+        Bukkit.getPluginManager().registerEvents(generatedTreeListener, owner);
+        generatedTreeListener.handleBlockEvents(owner, stages);
+        Bukkit.getPluginManager().registerEvents(saplingListener, owner);
         // second 1.52.0 run: bone-meal growth of huge mushrooms, fungi and azalea bushes uses the wild forms
         wildGrowth = new WildGrowth(this, () -> activeSettings);
-        Bukkit.getPluginManager().registerEvents(wildGrowth, this);
-        saplingListener.glowstoneGuard().handleBlockEvents(this, stages);
-        saplingListener.glowstoneGuard().handleWorldEvents(this, stages);
+        Bukkit.getPluginManager().registerEvents(wildGrowth, owner);
+        saplingListener.glowstoneGuard().handleBlockEvents(owner, stages);
+        saplingListener.glowstoneGuard().handleWorldEvents(owner, stages);
         timber.start();
-        timber.handleBlockEvents(this, stages);
-        masters.handleEvents(this, stages);
-        fireRegions.handleEvents(this, stages);
+        timber.handleBlockEvents(owner, stages);
+        masters.handleEvents(owner, stages);
+        fireRegions.handleEvents(owner, stages);
         masters.start();
         regrowth.start();
         fruitTrees.start();
-        Bukkit.getPluginManager().registerEvents(fruitTrees, this);
-        // clicks: shaking, fruit marking and picking, then the growth catalyst, as their priorities ordered them before
-        shaking.handleInteract(this, stages);
-        fruitTrees.handleInteract(this, stages);
-        saplingListener.handleInteract(this, stages);
-        Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getPluginManager().registerEvents(fruitTrees, owner);
+        fruitTrees.handleBlocks(owner, stages);
+        registerGrowthClicks(owner, stages, fruitTrees, shaking, saplingListener);
+        Bukkit.getPluginManager().registerEvents(this, owner);
         // Worlds are not loaded yet at STARTUP; check the names on the first tick.
-        Bukkit.getScheduler().runTask(this, this::warnUnknownWorlds);
+        Bukkit.getScheduler().runTask(owner, this::warnUnknownWorlds);
         try {
-            core.settings().register(this, settingsEditor.section());
+            core.settings().register(owner, settingsEditor.section());
         } catch (RuntimeException failure) {
             DebugMessages.mid("[CustomTreesPlugin 58] Core settings menu unavailable: " + failure);
         }
@@ -241,7 +250,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         applyRankings();
         registerCommands();
         try {
-            TreesConfigEditor.register(core.settings().config(), this, lang, this::applyEditedConfig);
+            TreesConfigEditor.register(core.settings().config(), owner, lang, this::applyEditedConfig);
             declareSwitches();
         } catch (RuntimeException failure) {
             DebugMessages.high("[CustomTreesPlugin] Config editor registration failed: " + failure);
@@ -251,21 +260,29 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         DebugMessages.mid("[CustomTreesPlugin 49] Custom trees, four architecture variants, shrubs, hedges, glowstone/coal growth, protected 3x3/5x5 trees and one-time Iris chunk post-processing are ready.");
     }
 
+    static void registerGrowthClicks(org.bukkit.plugin.Plugin owner,
+            Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages,
+            FruitTrees orchard, TreeShaking shaking, GiantSaplingListener growth) {
+        orchard.handleInteract(owner, stages);
+        shaking.handleInteract(owner, stages);
+        growth.handleInteract(owner, stages);
+    }
+
     /** Herbarium and planting helper in /vmenu; the herbarium also in Core's player menu. */
     private void registerPlayerMenus() {
         registerPanels();
         try {
-            core.gui().registerMenu(this, "herbarium", lang.ref("herbarium.menu-title"), Material.OAK_SAPLING,
+            core.gui().registerMenu(owner, "herbarium", lang.ref("herbarium.menu-title"), Material.OAK_SAPLING,
                     p -> herbarium.enabled() && p.hasPermission("customtrees.herbarium"),
                     p -> herbarium.open(p, p.getUniqueId(), p.getName()),
                     MenuCategory.CHARACTER.group(), lang.ref("herbarium.menu-description"));
-            core.gui().registerMenu(this, "planting", lang.ref("planting.menu-title"), Material.DARK_OAK_SAPLING,
+            core.gui().registerMenu(owner, "planting", lang.ref("planting.menu-title"), Material.DARK_OAK_SAPLING,
                     planting::usable, planting::openMenu, MenuCategory.BUILDING.group(), lang.ref("planting.menu-description"));
         } catch (RuntimeException failure) {
             DebugMessages.mid("[CustomTreesPlugin] Menu entries unavailable: " + failure);
         }
         try {
-            HerbariumPlayerMenu.register(core.gui().playerMenu(), core.compat().platform(), this, herbarium, lang);
+            HerbariumPlayerMenu.register(core.gui().playerMenu(), core.compat().platform(), owner, herbarium, lang);
         } catch (RuntimeException failure) {
             // No player menu entry; /customtrees herbarium <player> still works.
         }
@@ -306,6 +323,11 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         return false;
     }
 
+    private Map<String, List<String>> featureWorlds = Map.of();
+    boolean worldExcluded(String feature, String world) {
+        return !WorldScope.allows(featureWorlds.getOrDefault(feature, List.of()), world);
+    }
+
     private List<String> lastMasterProblems = List.of();
 
     /** masters.yml (1.53.0): read on start and reload; poplar only with Core's poplar, pale oak only where it exists. */
@@ -335,6 +357,9 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         TreeSettings settings = config == getConfig() ? loaded : TreeSettings.load(config);
         WorldTreeSettings worldSettings = WorldTreeSettings.load(config);
         worldTreeSettings = worldSettings;
+        featureWorlds = Map.of("shaking", WorldScope.worlds(config, "shaking"),
+                "garden", WorldScope.worlds(config, "garden"), "planting-helper", WorldScope.worlds(config, "planting-helper"),
+                "master-trees", WorldScope.worlds(config, "master-trees"));
         shakingOptions = TreeShaking.Options.read(config);
         if (herbarium != null) herbarium.apply(Herbarium.Options.read(config));
         if (planting != null) planting.apply(PlantingStencil.Options.read(config));
@@ -373,6 +398,15 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
             try { core.command().refresh(); }
             catch (RuntimeException failure) { DebugMessages.high("[CustomTrees] command lists could not be sent again: " + failure); }
         }
+        if (tutorialRegistered != on(Feature.TUTORIAL)) {
+            if (on(Feature.TUTORIAL)) {
+                core.registerTutorial(owner);
+                tutorialRegistered = true;
+            } else {
+                try { core.gui().unregisterMenu(owner, "tutorial"); tutorialRegistered = false; }
+                catch (NoSuchMethodError olderCore) { getLogger().fine("Core requires a restart to hide this tutorial."); }
+            }
+        }
         if (rankingsReady) applyRankings();   // rankings.enabled and herbarium.enabled apply without a restart
         if (commandSwitches == null) return; // still starting: onEnable registers the web page itself
         if (on(Feature.GUIDE) && web == null) startWeb();
@@ -382,7 +416,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     /** Registers /customtrees once; the subcommands of switched-off features are hidden from help and tab completion. */
     private void registerCommands() {
         commandSwitches = switches == null ? Feature.Switches.read(null) : switches;
-        core.command().register(this, lang, commandSpec(this));
+        core.command().register(owner, lang, commandSpec(this));
     }
 
     /** Optional web page; if it cannot be registered CustomTrees runs without it. */
@@ -405,7 +439,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     /** Offers or removes the rankings after the switches were read; nothing at all on a Core older than 0.67.0. */
     private void applyRankings() {
         if (core == null) return;
-        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), this, core::placeholders,
+        Throwable refused = rankings(CoreApi.has("placeholder-rankings"), owner, core::placeholders,
                 on(Feature.RANKINGS) && on(Feature.HERBARIUM), on(Feature.RANKINGS),
                 () -> herbarium == null ? null : herbarium.data(), key -> lang == null ? key : lang.ref(key));
         if (refused != null && !rankingsRefused) {
@@ -433,7 +467,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
 
     /** The namespace {@code trees}: herbarium, breeding cooldown and grown counters (empty while switched off). */
     void registerPlaceholders(Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface registry) {
-        TreesPlaceholders.register(registry, this, new TreesPlaceholders.Source() {
+        TreesPlaceholders.register(registry, owner, new TreesPlaceholders.Source() {
             @Override public boolean on(Feature feature) { return CustomTreesPlugin.this.on(feature); }
             @Override public Herbarium herbarium() { return herbarium == null ? null : herbarium.data(); }
             @Override public String rankName(Player viewer, Herbarium.Rank rank) { return herbarium.rankName(viewer, rank); }
@@ -450,15 +484,18 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     }
 
     /** Every switch in /vadmin features with its one-line description in the admin's language. */
-    private void declareSwitches() { declareSwitches(core.settings().config(), this, lang); }
+    private void declareSwitches() { declareSwitches(core.settings().config(), owner, lang); }
 
     /** What Core receives for {@code /vadmin features}, after {@link TreesConfigEditor#register} (FeatureLabelsTest runs both). */
     static void declareSwitches(Vystorm.vystorm_core._uiMethods.settings.ConfigEditorInterface config, org.bukkit.plugin.Plugin plugin, Vystorm.vystorm_core.lang.Lang lang) {
         for (Feature feature : Feature.values()) {
             // A null label would also drop the label TreesConfigEditor set: every switch gets its own name (1.47.1).
             config.feature(plugin, feature.path, lang.ref(feature.label()), lang.ref(feature.description()));
-            if (feature.needsRestart()) config.activation(plugin, feature.path, Vystorm.vystorm_core._uiMethods.settings.SettingPolicy.Activation.RESTART);
         }
+    }
+
+    boolean hasWildForm(Herbarium.Plant plant) {
+        return activeSettings != null && activeSettings.forms().has(plant.id());
     }
 
     private TreeSettings currentSettings() {
@@ -487,7 +524,6 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         return Objects.requireNonNull(core, "Vystorm Core API is not bound");
     }
 
-    @Override
     public void onDisable() {
         if (panels != null) {
             try { panels.close(); }
@@ -497,15 +533,23 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
         repair.stop();
         if (timber != null) timber.stop();
         if (regrowth != null) regrowth.stop();
-        if (fruitTrees != null) fruitTrees.stop();
         if (masters != null) masters.stop();
         if (worldTrees != null) worldTrees.close();
+        if (fruitTrees != null) fruitTrees.stop();
         if (herbarium != null) herbarium.stop();
         if (saplingListener != null) saplingListener.clearPendingReservations();
         if (web != null) { web.unregister(); web = null; }
-        if (core != null) { core.gui().unregisterMenus(this); core.dialogs().removeAll(this); }
+        if (core != null) { core.gui().unregisterMenus(owner); core.dialogs().removeAll(owner); }
         if (core != null) DebugMessages.mid("[CustomTreesPlugin 58] CustomTrees stopped");
     }
+
+    @EventHandler
+    public void onChunkUnload(org.bukkit.event.world.ChunkUnloadEvent event) {
+        if (masters != null) masters.cleanArchivedMarkers(event.getChunk());
+    }
+
+    @EventHandler
+    public void onWorldLoad(org.bukkit.event.world.WorldLoadEvent event) { if (masters != null) masters.nextResume(); }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
@@ -533,13 +577,17 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
 
     /** Throttled chat hint to the tutorial after a failed growth attempt (the action bar keeps the reason). */
     void tutorialHint(Player player) {
-        if (!tutorialRegistered) return; // tutorial.enabled was off at start
+        if (!tutorialRegistered) return;
         if (!player.hasPermission("customtrees.grow")) return;
         long now = System.currentTimeMillis();
         Long last = tutorialHints.get(player.getUniqueId());
         if (last != null && now - last < TUTORIAL_HINT_COOLDOWN_MS) return;
         tutorialHints.put(player.getUniqueId(), now);
+        var dismissed = new org.bukkit.NamespacedKey(owner, "tutorial_hint_dismissed");
+        if (player.getPersistentDataContainer().has(dismissed)) return;
         Component hint = lang.component(player, "tutorial-hint")
+                .append(Component.text(" ")).append(core.message().chat().button(lang.ref("qol.dismiss"), lang.ref("qol.dismiss"),
+                        "customtrees.grow", p -> p.getPersistentDataContainer().set(dismissed, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1)))
                 .append(core.message().chat().menu(lang.ref("action.tutorial"), TUTORIAL_MENU));
         if (web != null && web.available()) hint = hint.append(Component.text(" ")).append(guideButton(player, ""));
         core.compat().platform().sendMessage(player, hint);
@@ -552,7 +600,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
             var other = Bukkit.getPluginManager().getPlugin(name);
             if (other != null && other.isEnabled()) integrations.add(name);
         }
-        return new TreesStatus(getDescription().getVersion(), currentSettings(),
+        return new TreesStatus(owner.getDescription().getVersion(), currentSettings(),
                 saplingListener.regularTreesGrown(), saplingListener.giantTreesGrown(),
                 saplingListener.colossalTreesGrown(), saplingListener.shrubsGrown(), saplingListener.hedgesGrown(),
                 saplingListener.glowstoneTreesGrown(), saplingListener.coalTreesGrown(),
@@ -575,7 +623,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
      */
     void saveCheckedConfig() {
         String problem = YamlCheck.problem(new java.io.File(getDataFolder(), "config.yml"));
-        if (problem == null) { saveConfig(); return; }
+        if (problem == null) { owner.saveConfig(); return; }
         getLogger().severe("config.yml has a YAML error at " + problem + "; the change was not saved. Fix the file and reload.");
     }
 
@@ -587,10 +635,11 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
 
     String reload(String language) {
         // A config.yml with a YAML error is left as it is; the previous settings stay active (reported with line and column).
-        String problem = YamlCheck.readConfig(this, true);
+        String problem = YamlCheck.readConfig(owner, true);
         if (problem != null) return lang == null ? "config.yml: " + problem : lang.plain(language == null ? lang.language(null) : language, "config-error", "problem", problem);
         applyLanguage();
         lang.reload();
+        if (herbarium != null) herbarium.recover();
         String error = settingsEditor.load(language == null ? lang.language(null) : language);
         if (error == null) {
             DebugMessages.mid("[CustomTreesPlugin 69] Configuration reloaded");
@@ -623,8 +672,8 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     }
 
     static CommandSpec commandSpec(CustomTreesPlugin p) {
-        return CommandSpec.command("customtrees")
-                .executes(ctx -> { if (!p.off(ctx.sender(), Feature.GUIDE)) p.commandGuide(ctx.sender(), null); })
+        return CommandSpec.command("customtrees").aliases("vtrees")
+                .executes(ctx -> { if (ctx.sender() instanceof Player player) p.commandHub(player); else p.commandGuide(ctx.sender(), null); })
                 .sub("guide", s -> gate(s, p, Feature.GUIDE).aliases("web")
                         .arg(Arg.word("page").optional().suggests((ctx, prefix) -> {
                             List<String> pages = new ArrayList<>();
@@ -640,6 +689,7 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
                 .sub("sapling", s -> gate(s, p, Feature.CROWN_CHOICE).permission("customtrees.grow").playerOnly()
                         .arg(Arg.word("form").optional().suggests((ctx, prefix) -> {
                             List<String> forms = new ArrayList<>();
+                            forms.add("inspect");
                             for (var form : GrowthSapling.CrownForm.values()) forms.add(form.name().toLowerCase(Locale.ROOT));
                             return forms;
                         }))
@@ -654,7 +704,10 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
                 .sub("plant", s -> gate(s, p, Feature.PLANTING).permission("customtrees.plant")
                         .arg(Arg.word("size").optional().suggests((ctx, prefix) -> {
                             List<String> sizes = new ArrayList<>();
-                            for (String size : PlantingHelper.sizeNames()) sizes.add(size.equals("off") ? ctx.valueName("off") : size);
+                            if (ctx.sender() instanceof Player player && p.planting() != null) sizes.addAll(p.planting().sizeNames(player));
+                            sizes.add("repeat");
+                            sizes.add("retry");
+                            sizes.add(ctx.valueName("off"));
                             sizes.add(ctx.valueName("status"));
                             return sizes;
                         }))
@@ -667,6 +720,8 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
                         .arg(Arg.word("player").optional().suggests((ctx, prefix) -> {
                             List<String> options = new ArrayList<>(List.of(ctx.valueName("top")));
                             if (Bukkit.getServer() != null) for (Player online : Bukkit.getOnlinePlayers()) options.add(online.getName());
+                            if (p.herbarium() != null) for (var row : p.herbarium().data().savedPlayers())
+                                if (!options.contains(row.name())) options.add(row.name());
                             return options;
                         }))
                         .executes(ctx -> {
@@ -682,13 +737,24 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
                         .executes(ctx -> { if (!p.off(ctx.player(), Feature.TIMBER) && p.timber() != null) p.timber().personalCommand(ctx.player(), ctx.get("choice")); }))
                 .sub("master", s -> s.permission(MasterTrees.PERMISSION).visibleWhen(() -> p == null || p.masters() == null || p.masters().settings().enabled())
                         .arg(Arg.word("action").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("remove"), ctx.valueName("list"))))
-                        .arg(Arg.word("confirm").optional().suggests((ctx, prefix) -> List.of(ctx.valueName("confirm"))))
+                        .arg(Arg.word("confirm").optional().suggests((ctx, prefix) -> ctx.keyword(ctx.get("action"), "remove") != null ? List.of(ctx.valueName("confirm")) : List.of()))
                         .executes(ctx -> {
                             String action = ctx.get("action"), confirm = ctx.get("confirm");
                             String word = action == null ? null : ctx.keyword(action, "remove", "list");
+                            if (confirm != null && (!"remove".equals(word) || ctx.keyword(confirm, "confirm") == null)) {
+                                p.lang().send(ctx.sender(), "master.usage");
+                                return;
+                            }
                             p.commandMaster(ctx.sender(), action == null ? "" : word == null ? "?" : word, confirm != null && ctx.keyword(confirm, "confirm") != null);
                         }))
-                .sub("status", s -> s.permission(TreeSettingsEditor.PERMISSION).executes(ctx -> p.commandStatus(ctx.sender())))
+                .sub("status", s -> s.permission(TreeSettingsEditor.PERMISSION)
+                        .arg(Arg.word("view").optional().suggests((ctx, prefix) -> List.of("details")))
+                        .executes(ctx -> {
+                            // console and RCON keep the full status lines (released output, scripts and monitoring read them)
+                            if ("details".equalsIgnoreCase(ctx.get("view")) || !(ctx.sender() instanceof org.bukkit.entity.Player))
+                                p.commandDiagnostics(ctx.sender());
+                            else p.commandStatus(ctx.sender());
+                        }))
                 .sub("reload", s -> s.permission(TreeSettingsEditor.PERMISSION).executes(ctx -> p.commandReload(ctx.sender())))
                 .sub("repair", s -> s.permission(TreeSettingsEditor.PERMISSION)
                         .arg(Arg.word("scope").optional().suggests((ctx, prefix) -> List.of("64", "128", ctx.valueName("loaded"))))
@@ -705,8 +771,21 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     }
 
     /** {@code /customtrees [guide|web] [page]}; {@code page} is an English page key, {@code null} or unknown input. */
+    void commandHub(Player player) {
+        try { if (panels != null && panels.openHub(player)) return; }
+        catch (RuntimeException failure) { DebugMessages.high("[CustomTrees] Hub panel could not open: " + failure); }
+        TreeMenus.hub(this, player);
+    }
+
+    void openSaplings(Player player) {
+        try { if (panels != null && panels.openSaplings(player)) return; }
+        catch (RuntimeException failure) { DebugMessages.high("[CustomTrees] Sapling panel could not open: " + failure); }
+        planting.openSaplings(player);
+    }
+
     void commandGuide(CommandSender sender, String page) {
         String key = page == null ? "" : page.toLowerCase(Locale.ROOT);
+        if ("preview".equals(key)) { lang.send(sender, "growth.preview-note"); return; }
         if (!key.isEmpty() && !GUIDE_PAGES.contains(key)) { lang.send(sender, "command.usage"); return; }
         if (!(sender instanceof Player player)) { lang.send(sender, "command.players-only"); return; }
         openGuide(player, key.equals("guide") ? "" : key);
@@ -714,18 +793,35 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
 
     /** {@code /customtrees sapling <form> <size>}: turns the single held vanilla sapling into a tagged one. */
     void commandSapling(Player player, String form, String size) {
-        if (form == null || size == null) { message(player, "garden.sapling-usage"); return; }
+        if ("inspect".equalsIgnoreCase(form) && size == null) {
+            var held = player.getInventory().getItemInMainHand();
+            if (GrowthSapling.read(held).isEmpty()) lang.send(player, "garden.sapling-usage");
+            else core.compat().platform().sendMessage(player, SaplingBreeding.Parents.describe(this, player, held));
+            return;
+        }
+        makeSapling(player, form, size).send(this, player);
+    }
+
+    SaplingResult makeSapling(Player player, String form, String size) {
+        if (!enabled(this, Feature.CROWN_CHOICE)) return new SaplingResult(false, "feature-off");
+        if (!player.hasPermission("customtrees.grow")) return new SaplingResult(false, "command.no-permission");
+        if (form == null || size == null) return new SaplingResult(false, "garden.sapling-usage");
         ItemStack held = player.getInventory().getItemInMainHand();
         var species = Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies.fromSapling(held.getType());
-        if (species == null || held.getAmount() != 1 || held.hasItemMeta()) { message(player, "garden.single-sapling"); return; }
+        if (species == null || held.hasItemMeta()) return new SaplingResult(false, "garden.single-sapling");
         try {
             var crown = GrowthSapling.CrownForm.parseCommand(form);
             var growth = GrowthSapling.GrowthClass.valueOf(size.toUpperCase(Locale.ROOT));
-            // Transform the existing single vanilla sapling: no inventory insertion or free item grant.
+            // Build the profile before consuming the single input.
             ItemStack tagged = GrowthSapling.create(core.compat().platform(), lang, lang.language(player), species, crown, growth);
-            player.getInventory().setItemInMainHand(tagged);
-            message(player, "garden.sapling-ready");
-        } catch (IllegalArgumentException bad) { message(player, "garden.sapling-usage"); }
+            if (held.getAmount() == 1) player.getInventory().setItemInMainHand(tagged);
+            else {
+                if (!player.getInventory().addItem(tagged).isEmpty()) return new SaplingResult(false, "garden.inventory-full");
+                held.setAmount(held.getAmount() - 1);
+                player.getInventory().setItemInMainHand(held);
+            }
+            return new SaplingResult(true, "garden.sapling-ready");
+        } catch (IllegalArgumentException bad) { return new SaplingResult(false, "garden.sapling-usage"); }
     }
 
     /** {@code /customtrees master [remove [confirm]|list]}: the menu, taking a master tree down, or the list. */
@@ -769,6 +865,18 @@ public final class CustomTreesPlugin extends JavaPlugin implements Listener {
     }
 
     void commandStatus(CommandSender sender) {
+        TreeSettings current = currentSettings();
+        String worlds = current.enabledWorlds().isEmpty()
+                ? lang.plain(sender, "command.all-worlds") : String.join(", ", current.enabledWorlds());
+        List<String> paused = new ArrayList<>();
+        if (regrowth != null && !regrowth.healthy()) paused.add("regrowth.yml");
+        if (fruitTrees != null && !fruitTrees.healthy()) paused.add("fruittrees.yml");
+        if (herbarium != null && !herbarium.healthy()) paused.add("herbarium.yml");
+        lang.send(sender, "command.health", "version", owner.getDescription().getVersion(), "worlds", worlds);
+        if (!paused.isEmpty()) lang.send(sender, "command.storage-paused", "files", String.join(", ", paused));
+    }
+
+    void commandDiagnostics(CommandSender sender) {
         TreeSettings current = currentSettings();
         String worlds = current.enabledWorlds().isEmpty()
                 ? lang.plain(sender, "command.all-worlds") : String.join(", ", current.enabledWorlds());

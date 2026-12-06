@@ -22,6 +22,12 @@ compat:
     disponibles.
   missing-poplar: "Ce serveur a le peuplier (Minecraft 26.3), mais Vystorm Core est plus ancien que 0.74.0 : le peuplier n'est proposé qu'après la mise à jour de Core."
 growth:
+  crown-scale-unavailable: "Cette version de Core conserve la taille habituelle du feuillage pour les blocs d’os."
+  denied-refund: "Croissance refusée. {amount} catalyseur(s) et {xp} XP rendus."
+  limit-day: "{catalyst} : quota quotidien atteint. Réinitialisation dans {seconds} s (UTC)."
+  limit-wait: "{catalyst} : délai de récupération, encore {seconds} s."
+  footprint: "{side}×{side}, plus {fillers} pousses ordinaires identiques"
+  glow-quote: "Coût : 1 poudre lumineuse et {xp} XP. Cliquez à nouveau pour accepter ce prix."
   not-allowed: '<red>CustomTrees: Cet arbre peut ne pas pousser ici.'
   no-room: '<red>CustomTrees: Il n''y a pas assez de place directement au-dessus du coffre.'
   refunded: '<yellow>CustomTrees: croissance annulée, frais remboursés.'
@@ -95,21 +101,25 @@ action:
   tutorial: Tutoriel
   web-guide: <aqua><u>[Tree guide]</u>
 command:
+  storage-paused: "Stockage suspendu. À restaurer : {files}."
+  health: "CustomTrees {version} · Mondes : {worlds} · /customtrees status details"
   reloaded: CustomTrees configuration rechargée.
   reload-failed: '<red>CustomTrees recharge a échoué; les réglages précédents restent actifs: {error}'
   all-worlds: tous les mondes normaux
   no-permission: <red>Vous n'avez pas la permission pour ça.
-  usage: '<gray>Utilisation: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off], herbarium
+  usage: '<gray>Utilisation: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium
     [player|top] – admins aussi: statut, recharger'
   players-only: Seuls les joueurs peuvent ouvrir le guide de l'arbre.
   guide-unavailable: <red>Le guide des arbres n'est pas disponible en ce moment.
 validation:
+  crown-scale: "Le facteur de taille du feuillage doit être compris entre {min} et {max}."
   replacement-chance: La chance de remplacement doit être comprise entre {min} et {max}.
   giant-heights: Les hauteurs géantes doivent satisfaire {min} <= min <= max <= {max}.
   giant-canopy-radius: Le rayonnement de la canopie géante doit être compris entre {min} et {max}.
   colossal-heights: Les hauteurs colossales doivent satisfaire à {min} <= min <= max <= {max}.
   colossal-canopy-radius: Le rayonnement colossal doit être compris entre {min} et {max}.
   world-form-percent: "{setting} doit être compris entre {min} et {max}."
+  world-form-species: "{setting} : essence ou taille inconnue. Essences : {species}. Tailles : {sizes}."
   glowstone-xp-cost: Le coût de la pierre-xp doit être compris entre {min} et {max}.
   generated-tree-scan-depth: la profondeur des arbres doit être comprise entre {min} et {max}.
   glowstone-leaves-per-block: Les feuilles de pierre brillante par bloc doivent être comprises entre {min} et {max}.
@@ -135,6 +145,9 @@ validation:
   biome-profile-duplicate-biome: Le biome {biome} est attribué à plus d'un profil.
   biome-profiles-core: Les profils biomé non vides nécessitent Vystorm Core 0.26.5 ou plus récent avec TREE_GROWTH_PROFILES.
 settings:
+  share-growth-worlds:
+    label: "Partager les mondes de croissance"
+    description: "Appliquer la liste des mondes à la coupe, à la repousse, aux fruits et au secouage sauf liste propre."
   spruce-ground:
     label: Sol forestier de l'épinette
     description: Podzol et la saleté grossière autour de grandes épinettes plantées et nouvellement produites.
@@ -169,6 +182,9 @@ settings:
   rejected: '<red>Combinaison non valide : {error} – les valeurs précédentes ont été restaurées.'
   section-description: Croissance des arbres, génération mondiale, coûts des catalyseurs, marqueurs de feu et repousse des
     jardins. La sélection mondiale (mondes compatibles) n'a lieu qu'en config.yml.
+  crown-scale:
+    label: "Taille du houppier avec un bloc d’os"
+    description: "Multiplie le rayon et la hauteur du feuillage des arbres poussés avec un bloc d’os (1 = taille normale)."
   custom-player-grown-trees:
     label: Arbres personnalisés des jeunes arbres
     description: Remplace la croissance de 1×1 et 2×2 jeunes arbres avec des formes d'arbres personnalisées
@@ -233,6 +249,11 @@ settings:
   colossal-world-form-percent:
     label: "Colosse : part de la forme arbre du monde"
     description: "Pourcentage des colosses 5x5 qui poussent en petit arbre du monde (0 à 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Géant cerisier : part de la forme arbre du monde"
+        description: "Pourcentage des géants 3x3 de cerisier qui poussent en petit arbre du monde (0 à 100). Les autres essences suivent la part des géants."
   glowstone-growth:
     label: Arbres lumineux (poussières de pierre)
     description: Le clic droit avec la poussière de pierre brillante pousse un arbre lumineux protégé
@@ -463,6 +484,9 @@ web:
       'on': activé
       'off': désactivé
 garden:
+  inventory-full: "Libérez une place pour la pousse personnalisée."
+  registry-full: "Le registre des jardins est plein. Votre pousse reste en place."
+  chunk-full: "Ce chunk contient déjà 256 pousses personnalisées. Plantez dans un autre chunk."
   unavailable: Cette action de jardin n'est pas disponible; vérifier les autorisations, la version Core ou la santé de stockage.
   no-tree: Regardez les feuilles de votre arbre de profil planté dans six blocs.
   denied: Aucune feuille de couronne correspondante ne peut être taillée avec vos permissions de construction actuelles.
@@ -470,12 +494,15 @@ garden:
     vous êtes en ligne et que l'espace reste vide.
   sapling-usage: /customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Nécessite
     un noyau 0.26.5 et customtrees.grow.
-  single-sapling: Tenez exactement un arbre non modifié dans votre main principale.
+  single-sapling: "Tenez des pousses ordinaires en main principale."
   sapling-ready: Profil de croissance sauvé. Plantez l'arbre dans le modèle de taille correspondant; les coûts normaux et
     les règles de protection s'appliquent toujours.
   pattern-mismatch: Le profil sauvegardé nécessite son modèle de taille correspondant. Tagged jeunes arbres en un seul motif
     doit partager le profil et le propriétaire.
 world-tree:
+  queued: "Croissance en attente. Restez à proximité avec la poudre d’os en main."
+  obstructed: "{percent}% de l’arbre est bloqué. Réutilisez la poudre d’os dans les deux minutes pour le faire pousser ainsi."
+  keep-meal: "Gardez la poudre d’os dans votre main principale jusqu’à la croissance."
   invalid-setting: Les arbres du monde entier {setting} doivent être entiers de {min} à {max}.
   preview: '{size}x{size} formation: hauteur {height}, rayon de la couronne {radius}. Faites un clic droit avec le repas osseux.
     Les obstacles sont cultivés autour; les bâtiments sont conservés.'
@@ -604,6 +631,7 @@ world-trees:
         description: Taille pour cette formation de champignons. La hauteur comprend le culot; le rayon est mesuré à partir
           du centre.
 shaking:
+  rest-seconds: "Réessayez dans {seconds} s."
   resting: <gray>Cet arbre a été secoué il y a un moment. Réessayez en {minutes} min.
   no-crown: <gray>Ce coffre n'a pas de couronne à secouer.
   nothing: <gray>Seules quelques feuilles tombent.
@@ -633,6 +661,10 @@ panel:
   active: "Actif"
   selected: "Sélection : {pattern}"
 herbarium:
+  next-unavailable: "Aucune recette de plantation n’est activée pour les formes restantes de cette sélection."
+  server-notices: "Rangs des autres collectionneurs"
+  personal-notices: "Mes découvertes et rangs"
+  storage-paused: "La collection est en pause. Un administrateur peut restaurer herbarium.yml et recharger CustomTrees."
   next-unknown: '<red>Plante inconnue: {plant}. Utilisez la fin de l''onglet pour les identifiants d''usine.'
   next-complete: <green>Vous avez recueilli toutes les formes de cette sélection !
   next-form: '<gold>Votre prochain formulaire d''herbier: {plant} — {stage}'
@@ -715,6 +747,8 @@ herbarium:
     label: Annoncez les grades
     description: Dites à tout le monde en ligne quand un joueur atteint un nouveau rang d'herbier.
 planting:
+  repeat-choice: "Basculer la répétition"
+  retry: "Réessayer depuis ce coin"
   status-none: Aucun schéma de plantation sélectionné.
   status-selection: 'Sélectionné : {pattern}; {count} plants au total; {seconds} secondes à gauche; {mode}.'
   status-repeat: reste actif après utilisation
@@ -752,7 +786,7 @@ planting:
   done: '<green>Aide à la plantation: {size}×{size} carrés plantés ({count} placés). Utilisez la farine osseuse sur l''un
     d''eux.'
   disabled: <red>L'assistant de plantation est désactivé sur ce serveur.
-  usage: '<gray>Utilisation: /customtrees plant [2x2|3x3|5x5|10x10|hedge4..hedge32|off]'
+  usage: '<gray>Utilisation: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]'
   sapling-tab: "Pousse"
   sapling-title: "Profil de pousse"
   sapling-how: "Tenez une pousse normale en main principale, choisissez la forme de couronne et la taille, puis appuyez sur Marquer pousse. Plantez-la dans le carré correspondant."
@@ -780,6 +814,12 @@ planting-helper:
     label: Temps d'arrêt (secondes)
     description: Un assistant non utilisé s'éteint après cette période.
 timber:
+  single-log: "Accroupissez-vous pour couper une seule bûche."
+  first-use: "Utilisez /customtrees timber on pour abattre des arbres entiers à la hache."
+  soil: "Ce tronc ne repose pas sur un sol adapté."
+  built: "Des blocs de construction proches empêchent l’abattage complet."
+  inventory-saplings-help: "Utilise des pousses ordinaires de votre inventaire si les butins ne suffisent pas."
+  inventory-saplings: "Utiliser les pousses de l’inventaire"
   progress: <gray>Coffre <white>{chopped}/{required}</white> haché
   busy: "<gray>Beaucoup d'arbres tombent en ce moment, celui-ci descend donc tout droit."
   busy-player: "<gray>Plusieurs de tes arbres tombent encore, celui-ci descend donc tout droit."
@@ -986,7 +1026,7 @@ commands:
         aliases: []
         description: 'Aide à la plantation: carrés et haies (menu, taille, haieN ou off)'
         args:
-          size: 2x2.3x3.5x5.10x10.hedge4..hedge32
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|état"
       herbarium:
         name: herbarium
         aliases: []
@@ -1049,11 +1089,15 @@ breeding:
   cancelled: "Croisement annulé ; aucun parent consommé."
   success: "Génération {generation} obtenue ! Couronne et taille héritées, avec une faible chance de mutation. Plantez-la normalement."
 regrowth:
+  cancelled: "Repousse annulée pour cette souche."
+  cancel: "Garder cette souche dégagée"
   queued: "<green>🌱 Cette forêt va repousser."
 fruit:
+  conflict: "Ces pousses portent des fruits différents. Faites-les pousser séparément."
+  capacity: "Le verger est plein. Gardez votre fruit."
   already: "<gray>Ce jeune arbre porte déjà ce fruit."
-  marked: "<green>🍎 Jeune arbre fruitier ! L’arbre qui pousse ici portera des fruits."
-  unripe: "<gray>Rien n’est encore mûr."
+  marked: "<green>🍎 Pousse fruitière marquée. Cueillez les fruits sur le tronc à main vide."
+  unripe: "Prochain fruit dans {seconds} s."
   harvested: "<green>🍎 Tu as cueilli {amount} fruit(s)."
 feature-off: "<red>Cette fonctionnalité est désactivée sur ce serveur."
 feature-needs: "<red>Cela nécessite « {name} » ({switch}), qui est désactivé sur ce serveur."
@@ -1142,7 +1186,7 @@ switches:
   preview: "Aperçu de croissance en particules"
   guide: "Guide des arbres en commande et page web"
   rankings: "Classements trees:herbarium et trees:giants pour les panneaux et les placeholders (nécessite Vystorm Core 0.67.0)"
-  tutorial: "Tutoriel dans le menu principal (redémarrage nécessaire)"
+  tutorial: "Tutoriel dans le menu principal"
 placeholder:
   herbarium_found: "Formes trouvées par le joueur dans l'herbier"
   herbarium_total: "Toutes les formes de l'herbier"
@@ -1252,6 +1296,7 @@ ground-cover:
 
 # Master trees (1.53.0)
 master:
+  restore-journal: "<red>L’arbre maître {id} est en pause. Restaurez masters/{id}.orig depuis une sauvegarde avant de réessayer."
   invalid-setting: "<red>master-trees.{setting} doit être un nombre entier de {min} à {max}."
   square-found: "<green>Carré d'arbre maître trouvé : {species} en {x} {y} {z}. Choisis les runes dans le menu, puis fais-le pousser."
   preview: "{species} - runes : {runes} - anneaux : {rings} - veines : {veins} - première rune vers le {face} - environ {blocks} blocs, environ {seconds} s"
@@ -1419,3 +1464,24 @@ master:
     othala:
       name: "Othala"
       meaning: "héritage, foyer"
+
+qol:
+  dismiss: "Masquer les conseils"
+  "hub": "Menu des arbres"
+  "back": "Retour"
+  "previous": "Page précédente"
+  "next": "Page suivante"
+  "search": "Chercher un collectionneur"
+  "filter": "Nom du joueur (vide pour tous)"
+  "registry": "Registre des arbres maîtres"
+  "world": "Monde : {world}"
+  "plant": "Planter {count} pousses"
+  "limit": "Limité par {setting}."
+  "parents": "Main principale : {main}. Autre main : {off}. Consommer les deux parents pour une pousse ?"
+  "changed": "Les parents ont changé. Vérifiez-les à nouveau."
+  "main": "Tenez une pousse à profil dans la main principale."
+  "off": "Tenez une pousse à profil de la même espèce dans l’autre main."
+  "world-scan": "{world} : {floating} neiges suspendues, {gaps} trous de tronc, {displays} affichages résiduels."
+  "repair": "Réparer les mondes chargés ?"
+  "rescan": "Relancez une analyse des réparations."
+  apply-scan: "Pour appliquer cette analyse dans les deux minutes, lancez /customtrees repair loaded apply."

@@ -91,8 +91,8 @@ final class FormGenerator {
 
     /** Places wood; false (nothing placed) past a limit. */
     private boolean wood(int x, int y, int z, Axis axis, boolean bark) {
-        StructureKey key = new StructureKey(x, y, z);
-        BlockPlan.Cell old = plan.cells.get(key.pos());
+        FormPos key = new FormPos(x, y, z);
+        BlockPlan.Cell old = plan.cells.get(key);
         if (old != null && old.wood()) return true;
         if (!inside(x, y, z) || wood >= form.limits().maxLogs() || !space.wood(x, y, z)) return false;
         if (bark && form.palette().wood() != form.palette().log()) plan.solid(x, y, z, BlockPlan.Cell.WOOD);
@@ -112,11 +112,6 @@ final class FormGenerator {
         plan.leaf(x, y, z, flowering);
     }
 
-    private record StructureKey(int x, int y, int z) {
-        Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos pos() {
-            return new Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos(x, y, z);
-        }
-    }
 
     // ------------------------------------------------------------------------------------------------ wood
 
@@ -259,7 +254,7 @@ final class FormGenerator {
 
     private boolean root(int x, int y, int z) {
         if (!inside(x, y, z) || wood >= form.limits().maxLogs() || !space.wood(x, y, z)) return false;
-        BlockPlan.Cell old = plan.cells.get(new StructureKey(x, y, z).pos());
+        BlockPlan.Cell old = plan.cells.get(new FormPos(x, y, z));
         if (old != null && (old.wood() || old.kind() == BlockPlan.Kind.ROOT)) return true;
         plan.solid(x, y, z, BlockPlan.Cell.ROOT);
         wood++;
@@ -467,7 +462,7 @@ final class FormGenerator {
                 if (e.crownVines() > 0 && random.nextDouble() < e.crownVines()) {
                     BlockFace side = BlockPlan.SIDES[random.nextInt(4)];
                     int x = u[0] + side.getModX(), z = u[2] + side.getModZ();
-                    if (plan.cells.containsKey(new StructureKey(x, u[1], z).pos())) continue;
+                    if (plan.cells.containsKey(new FormPos(x, u[1], z))) continue;
                     int len = 1 + random.nextInt(3);
                     for (int k = 0; k < len; k++) plan.vine(x, u[1] - k, z, side.getOppositeFace());
                 }

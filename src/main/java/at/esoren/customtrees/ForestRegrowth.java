@@ -40,9 +40,9 @@ final class ForestRegrowth {
     record Options(boolean enabled, long delayMillis, double chance, List<String> worlds, boolean smallTrees) {
         static Options read(FileConfiguration config) {
             ConfigurationSection s = config.getConfigurationSection("regrowth");
-            if (s == null) return new Options(true, 20 * 60_000L, 1.0, List.of(), true);
+            if (s == null) return new Options(true, 20 * 60_000L, 1.0, WorldScope.worlds(config, "regrowth"), true);
             int minutes = Math.clamp(s.getInt("delay-minutes", 20), 1, 7 * 24 * 60);
-            List<String> worlds = s.getStringList("worlds").stream().map(w -> w.toLowerCase(Locale.ROOT)).toList();
+            List<String> worlds = WorldScope.worlds(config, "regrowth");
             return new Options(s.getBoolean("enabled", true), minutes * 60_000L, Math.clamp(s.getDouble("chance", 1.0), 0.0, 1.0),
                     worlds, s.getBoolean("small-trees", true));
         }
@@ -57,15 +57,18 @@ final class ForestRegrowth {
     private Options options;
     private BukkitTask task;
     private long planted;
+    private final boolean healthy;
 
     ForestRegrowth(CustomTreesPlugin plugin) {
         this.plugin = plugin;
         this.file = plugin.getDataFolder().toPath().resolve("regrowth.yml");
         this.options = Options.read(plugin.getConfig());
-        pending.addAll(load(file));
+        var yaml = YamlCheck.loadData(file, plugin.getLogger());
+        healthy = yaml != null;
+        if (healthy) pending.addAll(parse(yaml));
     }
 
-    void start() { task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 200L, 200L); }
+    void start() { task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 200L, 200L); }
 
     void stop() {
         if (task != null) task.cancel();
@@ -73,7 +76,29 @@ final class ForestRegrowth {
         save();
     }
 
+    void offerCancel(org.bukkit.entity.Player player) {
+        if (pending.isEmpty()) return;
+        Pending stump = pending.getLast();
+        var lang = plugin.lang();
+        plugin.core().compat().platform().sendMessage(player, lang.component(player, "regrowth.queued")
+                .append(net.kyori.adventure.text.Component.space()).append(plugin.core().message().chat().button(
+                        lang.ref("regrowth.cancel"), lang.ref("regrowth.cancel"), "customtrees.timber", p -> {
+                            if (!p.getUniqueId().equals(player.getUniqueId()) || !p.getWorld().getUID().equals(stump.world())
+                                    || !pending.contains(stump)) return;
+                            for (long spot : stump.spots()) {
+                                var at = new org.bukkit.Location(p.getWorld(), TimberScanner.x(spot), TimberScanner.y(spot), TimberScanner.z(spot));
+                                if (!at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)
+                                        || plugin.gardens() != null && !plugin.gardens().may(p, at.getBlock(), "BUILD")
+                                        || !CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TREE_REGROWTH, p, at)
+                                        || !CustomTreesPlugin.flags(plugin).allowedOrTell(TreeFlags.Key.TIMBER, p, at)) return;
+                            }
+                            if (pending.remove(stump)) { saveLater(); lang.send(p, "regrowth.cancelled"); }
+                        })));
+    }
+
     void apply(FileConfiguration config) { options = Options.read(config); }
+
+    boolean healthy() { return healthy; }
 
     String status() { return "regrowth: enabled=" + options.enabled() + ", pending=" + pending.size() + ", planted=" + planted; }
 
@@ -82,7 +107,7 @@ final class ForestRegrowth {
      * {@code log} its wood. Returns true when a planting was queued.
      */
     boolean felled(World world, TimberOptions.SizeClass size, Collection<Long> logs, Material log, boolean replantedByPlayer) {
-        if (replantedByPlayer || world == null || !options.allows(world)) return false;
+        if (!healthy || replantedByPlayer || world == null || !options.allows(world)) return false;
         if (size == TimberOptions.SizeClass.SMALL && !options.smallTrees()) return false;
         Material sapling = TimberReplant.sapling(log);
         List<Long> spots = spots(logs);
@@ -198,7 +223,7 @@ final class ForestRegrowth {
             Pending p = it.next();
             if (p.due() > now) continue;
             World world = Bukkit.getWorld(p.world());
-            if (world == null) continue; // world not loaded right now: keep it
+            if (world == null || !options.allows(world)) continue; // world not loaded right now: keep it
             Result result = plant(world, p);
             if (result == Result.WAIT) continue;
             it.remove();
@@ -235,9 +260,12 @@ final class ForestRegrowth {
     // ------------------------------------------------------------------ storage
 
     static List<Pending> load(Path file) {
-        List<Pending> out = new ArrayList<>();
-        if (!Files.exists(file)) return out;
         YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("CustomTrees"));
+        return yaml == null ? List.of() : parse(yaml);
+    }
+
+    private static List<Pending> parse(YamlConfiguration yaml) {
+        List<Pending> out = new ArrayList<>();
         for (Object raw : yaml.getList("pending", List.of())) {
             if (!(raw instanceof java.util.Map<?, ?> map)) continue;
             try {
@@ -286,13 +314,13 @@ final class ForestRegrowth {
         List<Pending> copy = List.copyOf(pending);
         long number = queued.incrementAndGet();
         Runnable job = () -> writeCopy(copy, number);
-        try { Bukkit.getScheduler().runTaskAsynchronously(plugin, job); }
+        try { Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), job); }
         catch (RuntimeException | LinkageError noScheduler) { job.run(); }
     }
 
     private void writeCopy(List<Pending> copy, long number) {
         synchronized (writeLock) {
-            if (number <= written) return;
+            if (!healthy || number <= written) return;
             try { write(plugin.core().data().files(), file, copy); written = number; }
             catch (IOException | RuntimeException failure) { DebugMessages.high("[CustomTrees/Regrowth] regrowth.yml not saved: " + failure); }
         }

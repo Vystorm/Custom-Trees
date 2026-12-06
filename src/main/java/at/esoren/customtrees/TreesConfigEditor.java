@@ -20,13 +20,14 @@ final class TreesConfigEditor {
     private static final List<String> TREE_TYPE_CHOICES = List.of("server-mode", "fall", "drop", "disabled");
 
     static final List<Entry> ENTRIES = List.of(
-            label("spruce-ground"), label("spruce-snow"), label("spruce-snow-cold-only"),
+            label("share-growth-worlds"), label("spruce-ground"), label("spruce-snow"), label("spruce-snow-cold-only"),
             label("pale-oak-hearts"), label("pale-oak-hearts-in-planted-trees"),
             range("pale-oak-heart-planted-percent", 0.0, 100.0, 0.1),
             range("pale-oak-heart-generated-percent", 0.0, 100.0, 0.1),
             label("jungle-cocoa"), range("jungle-cocoa-percent", 0.0, 100.0, 0.1),
             range("jungle-cocoa-max-per-width", 1, TreeExtras.MAX_COCOA_PER_WIDTH, 1),
             label("custom-player-grown-trees"),
+            range("crown-scale", 1, 2, 0.01),
             label("connected-shrubs-and-hedges"),
             label("replace-generated-trees"),
             range("replacement-chance", 0.0, 1.0, 0.01),
@@ -47,6 +48,7 @@ final class TreesConfigEditor {
             range("colossal-max-height", 32, 120, 1),
             range("colossal-canopy-radius", 10, 28, 1),
             range("colossal-world-form-percent", 0, 100, 1),
+            range("world-form-percent-by-species.cherry.giant", 0, 100, 1),
             label("glowstone-growth"),
             range("glowstone-xp-cost", 0, TreeSettings.MAX_GLOWSTONE_XP_COST, 1),
             range("glowstone-leaves-per-block", 16, 1024, 1),

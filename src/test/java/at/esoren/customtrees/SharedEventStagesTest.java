@@ -186,9 +186,7 @@ class SharedEventStagesTest {
         doNothing().when(fruit).harvest(any());
         doNothing().when(saplings).onGrowthCatalyst(any());
         EventStageTesting harness = EventStageTesting.detached();
-        shaking.handleInteract(trees, harness.stages());
-        fruit.handleInteract(trees, harness.stages());
-        saplings.handleInteract(trees, harness.stages());
+        CustomTreesPlugin.registerGrowthClicks(trees, harness.stages(), fruit, shaking, saplings);
         return harness;
     }
 
@@ -197,7 +195,7 @@ class SharedEventStagesTest {
     }
 
     @Test
-    void givenAllowedClick_whenFired_thenTheFeaturesActInTheOldOrderAfterProtection() {
+    void givenAllowedClick_whenFired_thenTheOrchardClaimsTheClickBeforeShaking() {
         EventStageTesting harness = clickHandlers();
         harness.handle(other, PlayerInteractEvent.class, EventStage.PROTECT, event -> calls.add("protect"));
         doAnswer(call -> { calls.add("shake"); return null; }).when(shaking).shake(any());
@@ -206,10 +204,19 @@ class SharedEventStagesTest {
 
         assertEquals(List.of("protect", "shake"), calls);
         InOrder order = inOrder(shaking, fruit, saplings);
-        order.verify(shaking).shake(click);
         order.verify(fruit).mark(click);
         order.verify(fruit).harvest(click);
+        order.verify(shaking).shake(click);
         order.verify(saplings).onGrowthCatalyst(click);
+    }
+
+    @Test
+    void orchardHarvestConsumesTheTrunkClickBeforeAnyShake() {
+        EventStageTesting harness = clickHandlers();
+        doAnswer(call -> { call.getArgument(0, PlayerInteractEvent.class).setCancelled(true); return null; })
+                .when(fruit).harvest(any());
+        harness.fire(click());
+        verify(shaking, never()).shake(any());
     }
 
     @Test
