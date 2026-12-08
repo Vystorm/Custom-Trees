@@ -356,8 +356,10 @@ shaking:
 # /customtrees herbarium (also in /vmenu and Core's player menu). Ranks for the number of forms; data in herbarium.yml.
 herbarium:
   enabled: true
-  # Tell everyone online when a player reaches a new rank.
+  # Show other players when a player reaches a new rank: green sparks and a chime at him.
   announce-ranks: true
+  # Also tell everyone online in chat (needs announce-ranks).
+  announce-ranks-in-chat: false
   # Optional console commands per rank (sprout, gardener, forester, arborist, warden, elder, keeper); {player} = name.
   # Example: forester: ["give {player} bone_meal 16"]
   rank-commands: {}

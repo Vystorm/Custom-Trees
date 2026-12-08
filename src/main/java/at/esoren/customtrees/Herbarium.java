@@ -131,7 +131,7 @@ final class Herbarium {
     /**
      * {@code herbarium.*} in config.yml. {@code rankCommands} are console commands per rank id ({player} = name).
      */
-    record Options(boolean enabled, boolean announceRanks, Map<Rank, List<String>> rankCommands) {
+    record Options(boolean enabled, boolean announceRanks, Map<Rank, List<String>> rankCommands, boolean announceRanksInChat) {
         Options {
             rankCommands = Collections.unmodifiableMap(new LinkedHashMap<>(rankCommands));
         }
@@ -148,7 +148,8 @@ final class Herbarium {
                 if (!lines.isEmpty()) commands.put(rank, lines);
             }
             return new Options(config.getBoolean("herbarium.enabled", true),
-                    config.getBoolean("herbarium.announce-ranks", true), commands);
+                    config.getBoolean("herbarium.announce-ranks", true), commands,
+                    config.getBoolean("herbarium.announce-ranks-in-chat", false));
         }
     }
 

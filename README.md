@@ -70,7 +70,7 @@ Build with JDK 25; all source sets emit Java 21 bytecode. `check` includes `comp
 
 ## Installation
 
-Custom tree growth and the other gameplay features require **Vystorm Core 0.65.0 or newer**. Without a compatible Core, CustomTrees starts in Lite mode and shows an installation notice in the console and to server operators when they join. The optional client mod has separate version requirements.
+This release requires **Vystorm Core 0.65.0 or newer** (placeholders), including its compatibility helpers. The optional client mod has separate version requirements.
 
 
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. **Java 21 or newer**, subject to the Java requirement of your server version. See [compatibility checks](COMPATIBILITY.md).

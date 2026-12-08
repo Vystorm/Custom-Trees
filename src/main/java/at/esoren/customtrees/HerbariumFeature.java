@@ -222,7 +222,8 @@ final class HerbariumFeature {
             }
         }
         if (rank == null) return;
-        if (current.announceRanks()) {
+        if (current.announceRanks() && !current.announceRanksInChat()) rankCue(player);
+        else if (current.announceRanks()) {
             for (Player other : Bukkit.getOnlinePlayers()) {
                 if (other != player && notices(other, "server-notices")) lang.send(other, "herbarium.rank-broadcast", "player", player.getName(), "rank", rankName(other, rank));
             }
@@ -234,6 +235,18 @@ final class HerbariumFeature {
                 DebugMessages.high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
             }
         }
+    }
+
+    /**
+     * A new herbarium rank shows itself in the world (T-326): green sparks and a vanilla chime at the player for
+     * everyone nearby, no chat line to other players unless herbarium.announce-ranks-in-chat is on.
+     */
+    private static void rankCue(Player player) {
+        org.bukkit.Location at = player.getLocation().add(0, 1.0, 0);
+        try { player.getWorld().spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, at, 30, 0.5, 0.7, 0.5, 0.0); }
+        catch (RuntimeException | LinkageError ignored) { }
+        try { player.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.2f); }
+        catch (RuntimeException | LinkageError ignored) { }
     }
 
     String plantName(CommandSender viewer, Herbarium.Plant plant) { return lang.plain(viewer, "herbarium.plant." + plant.id()); }

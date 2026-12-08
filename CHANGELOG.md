@@ -1,3 +1,8 @@
+## 1.57.1-26.2 — 2026-12-07
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+- A new herbarium rank no longer posts a chat line to everyone online. Players nearby see it at the player instead: green sparks and an amethyst chime. Set `herbarium.announce-ranks-in-chat: true` to get the chat line back (it still needs `herbarium.announce-ranks`).
+
 ## 1.57.0-26.2 — 2026-12-06
 
 - Use a bone block on a sapling tree to grow a crown 35% wider and taller with the same trunk. Adjust the multiplier with `settings.crown-scale`. Core versions without crown expansion grow the usual shape.

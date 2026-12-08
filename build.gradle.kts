@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.esoren"
-version = "1.57.0-26.2"
+version = "1.57.1-26.2"
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
 
@@ -75,7 +75,6 @@ val test1206 by tasks.registering(Test::class) {
         }
     filter {
         includeTestsMatching("*PaperCompatTest")
-        includeTestsMatching("*StandaloneStartupTest")
         includeTestsMatching("*HerbariumPanelTest")
         includeTestsMatching("*PlantingPanelTest")
         includeTestsMatching("*TreesPanelsTest")
