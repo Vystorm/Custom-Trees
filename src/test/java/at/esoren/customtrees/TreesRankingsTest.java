@@ -154,7 +154,7 @@ class TreesRankingsTest {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         assertTrue(config.getBoolean("rankings.enabled", false), "on by default");
-        assertEquals("0.65.0", CustomTreesBootstrap.MIN_CORE_VERSION, "the minimum Core version stays");
+        assertEquals("0.84.0", CustomTreesBootstrap.MIN_CORE_VERSION, "the minimum Core version stays");
     }
 
     /** Only TreesRankings may name Core's ranking types: on an older Core a class that does fails to load. */

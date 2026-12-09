@@ -332,5 +332,252 @@
         }
       ]
     }
-  ]
+  ],
+  "gameplay": {
+    "groups": [
+      {
+        "id": "generation",
+        "label": {
+          "en": "Trees in new chunks",
+          "de": "Bäume in neuen Chunks",
+          "fr": "Arbres dans les nouveaux chunks",
+          "it": "Alberi nei nuovi chunk",
+          "pt_br": "Árvores em novos chunks",
+          "ru": "Деревья в новых чанках",
+          "zh_cn": "新区块中的树木"
+        },
+        "description": {
+          "en": "World generation: trees get custom shapes, forests mix vanilla and custom trees, ground cover and hedges are added. Only chunks generated after switching on are affected.",
+          "de": "Weltgenerierung: Bäume bekommen eigene Formen, Wälder mischen Vanilla- und eigene Bäume, Bodenbewuchs und Hecken kommen dazu. Nur Chunks, die nach dem Einschalten erzeugt werden, sind betroffen.",
+          "fr": "Génération du monde : les arbres prennent des formes personnalisées, les forêts mélangent arbres vanilla et personnalisés, couvre-sol et haies sont ajoutés. Seuls les chunks générés après l’activation sont concernés.",
+          "it": "Generazione del mondo: gli alberi ricevono forme personalizzate, le foreste mescolano alberi vanilla e personalizzati, vengono aggiunti sottobosco e siepi. Solo i chunk generati dopo l’attivazione ne sono interessati.",
+          "pt_br": "Geração do mundo: árvores ganham formas próprias, florestas misturam árvores vanilla e personalizadas, cobertura do solo e sebes são adicionadas. Apenas chunks gerados depois de ativar são afetados.",
+          "ru": "Генерация мира: деревья получают свои формы, леса смешивают ванильные и новые деревья, добавляются подлесок и живые изгороди. Затрагиваются только чанки, созданные после включения.",
+          "zh_cn": "世界生成：树木获得自定义形状，森林混合原版与自定义树木，并添加地被植物和树篱。只影响开启后生成的区块。"
+        },
+        "recommended": true,
+        "switches": [
+          "settings.replace-generated-trees",
+          "forest-mix.enabled",
+          "ground-cover.enabled",
+          "ground-cover.hedges"
+        ]
+      },
+      {
+        "id": "growth",
+        "label": {
+          "en": "Custom sapling growth",
+          "de": "Eigenes Setzlingswachstum",
+          "fr": "Croissance personnalisée des pousses",
+          "it": "Crescita personalizzata degli arboscelli",
+          "pt_br": "Crescimento personalizado de mudas",
+          "ru": "Особый рост саженцев",
+          "zh_cn": "自定义树苗生长"
+        },
+        "description": {
+          "en": "Saplings grow custom trees: 3x3 giants, 5x5 colossi, 10x10 world trees, master trees, shrubs and hedges, coal and glowstone growth.",
+          "de": "Setzlinge wachsen zu eigenen Bäumen: 3x3-Riesen, 5x5-Kolosse, 10x10-Weltbäume, Meisterbäume, Sträucher und Hecken, Kohle- und Glowstone-Wachstum.",
+          "fr": "Les pousses donnent des arbres personnalisés : géants 3x3, colosses 5x5, arbres-mondes 10x10, arbres maîtres, arbustes et haies, croissance au charbon et à la pierre lumineuse.",
+          "it": "Gli arboscelli crescono in alberi personalizzati: giganti 3x3, colossi 5x5, alberi del mondo 10x10, alberi maestri, arbusti e siepi, crescita con carbone e pietra luminosa.",
+          "pt_br": "Mudas crescem como árvores próprias: gigantes 3x3, colossos 5x5, árvores-mundo 10x10, árvores-mestras, arbustos e sebes, crescimento com carvão e pedra luminosa.",
+          "ru": "Саженцы вырастают в особые деревья: гиганты 3x3, колоссы 5x5, мировые деревья 10x10, деревья-мастера, кусты и изгороди, рост с углём и светокамнем.",
+          "zh_cn": "树苗会长成自定义树木：3x3 巨树、5x5 巨型树、10x10 世界树、大师树、灌木和树篱，以及煤炭和荧石催生。"
+        },
+        "recommended": true,
+        "switches": [
+          "settings.custom-player-grown-trees",
+          "settings.giant-3x3-saplings",
+          "settings.natural-3x3-growth",
+          "settings.bonemeal-3x3-growth",
+          "settings.colossal-5x5-saplings",
+          "settings.natural-5x5-growth",
+          "settings.bonemeal-5x5-growth",
+          "settings.connected-shrubs-and-hedges",
+          "settings.mixed-hedges",
+          "settings.coal-growth",
+          "settings.glowstone-growth",
+          "world-trees.enabled",
+          "master-trees.enabled"
+        ]
+      },
+      {
+        "id": "details",
+        "label": {
+          "en": "Tree details",
+          "de": "Baumdetails",
+          "fr": "Détails des arbres",
+          "it": "Dettagli degli alberi",
+          "pt_br": "Detalhes das árvores",
+          "ru": "Детали деревьев",
+          "zh_cn": "树木细节"
+        },
+        "description": {
+          "en": "Biome profiles, ground and snow patches around large spruces, cocoa on jungle trees and creaking hearts in pale oaks. Trees that already stand stay as they are.",
+          "de": "Biomprofile, Boden- und Schneeflecken um große Fichten, Kakao an Tropenbäumen und Knarzherzen in Blasseichen. Bereits stehende Bäume bleiben, wie sie sind.",
+          "fr": "Profils de biome, plaques de sol et de neige autour des grands épicéas, cacao sur les arbres de la jungle et cœurs de grinceur dans les chênes pâles. Les arbres déjà présents restent tels quels.",
+          "it": "Profili di bioma, chiazze di terreno e neve attorno ai grandi abeti, cacao sugli alberi della giungla e cuori di scricchiolante nelle querce pallide. Gli alberi già presenti restano come sono.",
+          "pt_br": "Perfis de bioma, manchas de solo e neve ao redor de grandes pinheiros, cacau nas árvores da selva e corações de rangedor nos carvalhos-pálidos. Árvores que já existem ficam como estão.",
+          "ru": "Профили биомов, пятна почвы и снега вокруг больших елей, какао на тропических деревьях и сердца скрипунов в бледных дубах. Уже растущие деревья не меняются.",
+          "zh_cn": "生物群系配置、大型云杉周围的地面与积雪斑块、丛林树上的可可豆以及苍白橡树中的嘎枝之心。已有的树木保持不变。"
+        },
+        "recommended": true,
+        "switches": [
+          "settings.biome-profiles",
+          "settings.spruce-ground",
+          "settings.spruce-snow",
+          "settings.jungle-cocoa",
+          "settings.pale-oak-hearts",
+          "settings.pale-oak-hearts-in-planted-trees"
+        ]
+      },
+      {
+        "id": "fire",
+        "label": {
+          "en": "Fire protection for trees",
+          "de": "Brandschutz für Bäume",
+          "fr": "Protection des arbres contre le feu",
+          "it": "Protezione degli alberi dal fuoco",
+          "pt_br": "Proteção das árvores contra fogo",
+          "ru": "Защита деревьев от огня",
+          "zh_cn": "树木防火"
+        },
+        "description": {
+          "en": "Fire does not spread into big CustomTrees trees (optionally also trunks and crowns of new trees).",
+          "de": "Feuer breitet sich nicht in große CustomTrees-Bäume aus (wahlweise auch Stämme und Kronen neuer Bäume).",
+          "fr": "Le feu ne se propage pas dans les grands arbres CustomTrees (en option aussi les troncs et cimes des nouveaux arbres).",
+          "it": "Il fuoco non si propaga nei grandi alberi CustomTrees (a scelta anche tronchi e chiome dei nuovi alberi).",
+          "pt_br": "O fogo não se espalha para grandes árvores do CustomTrees (opcionalmente também troncos e copas de árvores novas).",
+          "ru": "Огонь не распространяется на большие деревья CustomTrees (по желанию также на стволы и кроны новых деревьев).",
+          "zh_cn": "火不会蔓延到 CustomTrees 的大型树木（可选也保护新树的树干和树冠）。"
+        },
+        "recommended": true,
+        "switches": [
+          "settings.fire-protect-big-trees",
+          "settings.fire-protect-trunks",
+          "settings.fire-protect-crowns"
+        ]
+      },
+      {
+        "id": "timber",
+        "label": {
+          "en": "Timber and regrowth",
+          "de": "Baumfällen und Nachwachsen",
+          "fr": "Abattage et repousse",
+          "it": "Abbattimento e ricrescita",
+          "pt_br": "Derrubada e rebrota",
+          "ru": "Рубка и восстановление леса",
+          "zh_cn": "伐木与再生"
+        },
+        "description": {
+          "en": "Chopping one log fells the whole tree, small trees are replanted, and felled wild trees grow back after a while.",
+          "de": "Ein geschlagener Stamm fällt den ganzen Baum, kleine Bäume werden nachgepflanzt, und gefällte wilde Bäume wachsen nach einer Weile nach.",
+          "fr": "Couper une bûche abat tout l’arbre, les petits arbres sont replantés et les arbres sauvages abattus repoussent après un moment.",
+          "it": "Tagliare un tronco abbatte l’intero albero, gli alberi piccoli vengono ripiantati e gli alberi selvatici abbattuti ricrescono dopo un po’.",
+          "pt_br": "Cortar um tronco derruba a árvore inteira, árvores pequenas são replantadas e árvores selvagens derrubadas voltam a crescer depois de um tempo.",
+          "ru": "Удар по одному бревну валит всё дерево, маленькие деревья пересаживаются, а срубленные дикие деревья со временем вырастают снова.",
+          "zh_cn": "砍一根原木即可伐倒整棵树，小树会被补种，被砍伐的野生树木一段时间后会重新长出。"
+        },
+        "recommended": true,
+        "switches": [
+          "timber.enabled",
+          "timber.replant",
+          "timber.player-choice",
+          "regrowth.enabled",
+          "regrowth.small-trees"
+        ]
+      },
+      {
+        "id": "harvest",
+        "label": {
+          "en": "Shaking and fruit trees",
+          "de": "Schütteln und Obstbäume",
+          "fr": "Secouer les arbres et arbres fruitiers",
+          "it": "Scuotere gli alberi e alberi da frutto",
+          "pt_br": "Sacudir árvores e árvores frutíferas",
+          "ru": "Встряхивание и плодовые деревья",
+          "zh_cn": "摇树与果树"
+        },
+        "description": {
+          "en": "Shaking a trunk drops apples, sticks or saplings (rarely a golden apple); fruit saplings grow trees that bear fruit.",
+          "de": "Ein geschüttelter Stamm lässt Äpfel, Stöcke oder Setzlinge fallen (selten einen goldenen Apfel); Obstsetzlinge wachsen zu Bäumen, die Früchte tragen.",
+          "fr": "Secouer un tronc fait tomber pommes, bâtons ou pousses (rarement une pomme dorée) ; les pousses fruitières donnent des arbres qui portent des fruits.",
+          "it": "Scuotere un tronco fa cadere mele, bastoni o arboscelli (raramente una mela d’oro); gli arboscelli da frutto crescono in alberi che danno frutti.",
+          "pt_br": "Sacudir um tronco derruba maçãs, gravetos ou mudas (raramente uma maçã dourada); mudas frutíferas viram árvores que dão frutos.",
+          "ru": "Встряхнутый ствол роняет яблоки, палки или саженцы (изредка золотое яблоко); плодовые саженцы вырастают в деревья с плодами.",
+          "zh_cn": "摇动树干会掉落苹果、木棍或树苗（偶尔掉落金苹果）；果树树苗会长成结果的树。"
+        },
+        "recommended": true,
+        "switches": [
+          "shaking.enabled",
+          "shaking.golden-apples",
+          "fruit-trees.enabled"
+        ]
+      },
+      {
+        "id": "saplings",
+        "label": {
+          "en": "Sapling breeding and gardens",
+          "de": "Setzlingszucht und Gärten",
+          "fr": "Croisement des pousses et jardins",
+          "it": "Incrocio degli arboscelli e giardini",
+          "pt_br": "Cruzamento de mudas e jardins",
+          "ru": "Скрещивание саженцев и сады",
+          "zh_cn": "树苗培育与花园"
+        },
+        "description": {
+          "en": "Players breed tagged saplings, choose crown form and size, and prune garden trees that grow back.",
+          "de": "Spieler züchten markierte Setzlinge, wählen Kronenform und Größe und stutzen Gartenbäume, die nachwachsen.",
+          "fr": "Les joueurs croisent des pousses marquées, choisissent forme et taille de la cime et taillent des arbres de jardin qui repoussent.",
+          "it": "I giocatori incrociano arboscelli marcati, scelgono forma e dimensione della chioma e potano alberi da giardino che ricrescono.",
+          "pt_br": "Os jogadores cruzam mudas marcadas, escolhem forma e tamanho da copa e podam árvores de jardim que voltam a crescer.",
+          "ru": "Игроки скрещивают помеченные саженцы, выбирают форму и размер кроны и подстригают садовые деревья, которые отрастают снова.",
+          "zh_cn": "玩家可培育带标记的树苗、选择树冠形状和大小，并修剪会重新长出的花园树木。"
+        },
+        "recommended": true,
+        "switches": [
+          "breeding.enabled",
+          "crown-choice.enabled",
+          "garden.enabled"
+        ]
+      }
+    ],
+    "inert": {
+      "config.yml:trees.enabled": false
+    },
+    "presets": [
+      {
+        "id": "look",
+        "label": {
+          "en": "Only the look (trees in new chunks)",
+          "de": "Nur die Optik (Bäume in neuen Chunks)",
+          "fr": "Seulement l’apparence (arbres dans les nouveaux chunks)",
+          "it": "Solo l’aspetto (alberi nei nuovi chunk)",
+          "pt_br": "Apenas o visual (árvores em novos chunks)",
+          "ru": "Только внешний вид (деревья в новых чанках)",
+          "zh_cn": "仅外观（新区块中的树木）"
+        },
+        "groups": [
+          "generation",
+          "details"
+        ]
+      },
+      {
+        "id": "trees",
+        "label": {
+          "en": "Only the trees (no timber, shaking or fruit)",
+          "de": "Nur die Bäume (kein Baumfällen, Schütteln oder Obst)",
+          "fr": "Seulement les arbres (sans abattage, secouage ni fruits)",
+          "it": "Solo gli alberi (niente abbattimento, scuotimento o frutti)",
+          "pt_br": "Apenas as árvores (sem derrubada, sacudir ou frutas)",
+          "ru": "Только деревья (без рубки, встряхивания и плодов)",
+          "zh_cn": "仅树木（无伐木、摇树或水果）"
+        },
+        "groups": [
+          "generation",
+          "growth",
+          "details"
+        ]
+      }
+    ]
+  }
 }
