@@ -254,4 +254,23 @@ class CustomTreesCommandsTest {
         for (String key : yaml.getConfigurationSection("commands").getKeys(true)) keys.add(key);
         return keys;
     }
+
+    /** The herbarium leaderboard word is a real word in every language; the older words still route to the list. */
+    @Test void herbariumLeaderboardWordIsLocalizedAndOldWordsStillWork() {
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("CustomTrees");
+        java.util.Map<String, String> files = new java.util.HashMap<>();
+        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+            files.put(code, LangFilesTest.resource("lang/" + code + ".yml"));
+        CommandRegistration r = CommandTesting.detached(owner, Lang.create("CustomTrees", files), CustomTreesPlugin.commandSpec(plugin));
+        assertEquals(List.of("classement"), r.suggest(player(Locale.FRANCE, "customtrees.herbarium"), "customtrees", new String[]{"herbarium", "cl"}));
+        assertEquals(List.of("рейтинг"), r.suggest(player(Locale.forLanguageTag("ru-RU"), "customtrees.herbarium"), "customtrees", new String[]{"herbarium", "рей"}));
+        Player french = player(Locale.FRANCE, "customtrees.herbarium");
+        for (String word : List.of("classement", "haut", "top", "classifica", "superiore", "ranking", "topo", "рейтинг", "вершина"))
+            r.execute(french, "customtrees", new String[]{"herbarium", word});
+        verify(plugin, times(9)).commandHerbarium(french, "top");
+        r.execute(french, "customtrees", new String[]{"herbarium", "Steve"});
+        verify(plugin).commandHerbarium(french, "Steve");
+    }
 }

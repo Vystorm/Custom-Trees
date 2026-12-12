@@ -670,8 +670,8 @@ herbarium:
   plant-progress: <gray>{count}/{total} formulários
   found: <green>✔ {stage}
   missing: <dark_gray>✘ {stage}
-  top-button: <yellow>Top Foresters
-  top-header: '<gold>Top Foresters (de {total} formas):'
+  top-button: "<yellow>Melhores silvicultores"
+  top-header: '<gold>Melhores silvicultores (de {total} formas):'
   top-line: <gray>{place}. <white>{player}</white> – {count} ({rank})
   top-empty: <gray>Ninguém cresceu uma árvore ainda.
   planting-button: <green>Ajudante de plantação
@@ -1009,9 +1009,9 @@ commands:
       herbarium:
         name: herbarium
         aliases: []
-        description: Seu herbário, o herbário de outro jogador ou a lista de topo
+        description: "Seu herbário, o de outro jogador ou o ranking"
         args:
-          player: PLAYER o top
+          player: "JOGADOR|ranking"
       next:
         name: next
         aliases: []
@@ -1054,7 +1054,7 @@ commands:
       guide: guia
       species: espécie
       admin: administrador
-      top: Topo
+      top: "ranking, topo"
       loaded: loaded
       apply: apply
 

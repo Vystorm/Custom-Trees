@@ -675,7 +675,7 @@ herbarium:
   found: <green>✔ {stage}
   missing: <dark_gray>✘ {stage}
   top-button: <yellow>I migliori forestali
-  top-header: '<gold>Top Foresters (di {total} forme):'
+  top-header: '<gold>I migliori forestali (di {total} forme):'
   top-line: <gray>{place}. <white>{player}</white> – {count} ({rank})
   top-empty: <gray>Nessuno è ancora cresciuto un albero.
   planting-button: <green>Impianto helper
@@ -1017,9 +1017,9 @@ commands:
       herbarium:
         name: herbarium
         aliases: []
-        description: Il tuo erbario, l'erbario di un altro giocatore o la lista superiore
+        description: "Il tuo erbario, quello di un altro giocatore o la classifica"
         args:
-          player: PLAYER
+          player: "GIOCATORE|classifica"
       next:
         name: next
         aliases: []
@@ -1062,7 +1062,7 @@ commands:
       guide: guida
       species: specie
       admin: admin
-      top: superiore
+      top: "classifica, superiore"
       loaded: loaded
       apply: apply
 

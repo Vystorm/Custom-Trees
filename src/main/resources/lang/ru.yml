@@ -1004,9 +1004,9 @@ commands:
       herbarium:
         name: herbarium
         aliases: []
-        description: Ваш гербарий, гербарий другого игрока или верхний список
+        description: "Твой гербарий, гербарий другого игрока или рейтинг"
         args:
-          player: PLAYER |top
+          player: "ИГРОК|рейтинг"
       next:
         name: next
         aliases: []
@@ -1049,7 +1049,7 @@ commands:
       guide: руководство
       species: виды
       admin: админ
-      top: вершина
+      top: "рейтинг, вершина"
       loaded: loaded
       apply: apply
 

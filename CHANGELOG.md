@@ -1,3 +1,8 @@
+## 1.58.1-26.2 — 2026-12-12
+
+- French, Italian, Brazilian Portuguese and Russian: the herbarium leaderboard now has a proper name in command help and tab completion (`classement`, `classifica`, `ranking`, `рейтинг`) instead of a word-for-word "top". The old words and `top` still work.
+- Brazilian Portuguese and Italian: the "Top foresters" list title is translated.
+
 ## 1.58.0-26.2 — 2026-12-09
 
 - New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup CustomTrees` (from the console `/vadmin setup CustomTrees all`). Existing servers keep their current settings.

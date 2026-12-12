@@ -145,4 +145,30 @@ class LangFilesTest {
             assertEquals(de.getMapList("pages").get(i).get("permission"), en.getMapList("pages").get(i).get("permission"));
         }
     }
+
+    /**
+     * The herbarium help hint names the leaderboard word the command takes in that language ({@code PLAYER|top},
+     * {@code SPIELER|bestenliste}); earlier machine-translated words ("haut", "superiore", "Topo", "вершина") stay
+     * accepted so typed commands keep working.
+     */
+    @Test
+    void herbariumLeaderboardWordMatchesHelpHintInEveryLanguage() {
+        Map<String, String> earlier = Map.of("fr", "haut", "it", "superiore", "pt_br", "topo", "ru", "вершина");
+        for (String code : java.util.List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            YamlConfiguration lang = yaml("lang/" + code + ".yml");
+            String values = lang.getString("commands.customtrees.values.top");
+            String hint = lang.getString("commands.customtrees.sub.herbarium.args.player");
+            assertNotNull(values, code);
+            assertNotNull(hint, code);
+            java.util.List<String> words = Stream.of(values.split(",")).map(String::trim).toList();
+            String shown = words.get(0);
+            assertEquals(shown.toLowerCase(java.util.Locale.ROOT), shown, code + " leaderboard word is lower case");
+            String[] hintParts = hint.split("\\|");
+            assertEquals(2, hintParts.length, code + " hint is PLAYER|word: " + hint);
+            if (!code.equals("en")) assertNotEquals("PLAYER", hintParts[0], code + " player placeholder is translated");
+            else assertEquals("PLAYER", hintParts[0]);
+            assertEquals(shown, hintParts[1], code + " hint shows the accepted word");
+            if (earlier.containsKey(code)) assertTrue(words.contains(earlier.get(code)), code + " keeps the earlier word");
+        }
+    }
 }

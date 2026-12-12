@@ -1030,9 +1030,9 @@ commands:
       herbarium:
         name: herbarium
         aliases: []
-        description: Votre herbier, l'herbier d'un autre joueur ou la liste supérieure
+        description: "Votre herbier, celui d'un autre joueur ou le classement"
         args:
-          player: 'PLAYER: dessus'
+          player: "JOUEUR|classement"
       next:
         name: next
         aliases: []
@@ -1075,7 +1075,7 @@ commands:
       guide: guide
       species: espèce
       admin: administrateur
-      top: haut
+      top: "classement, haut"
       loaded: loaded
       apply: apply
 
