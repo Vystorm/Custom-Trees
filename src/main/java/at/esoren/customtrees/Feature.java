@@ -53,6 +53,8 @@ enum Feature {
     TIMBER_REPLANT("timber.replant", true, TIMBER),
     TIMBER_PLAYER_CHOICE("timber.player-choice", true, TIMBER),
     REGROWTH("regrowth.enabled", true, TIMBER),
+    /** Wave 3 wish: saplings that fell from leaves by themselves and lie until they despawn take root now and then. */
+    FOREST_SPREAD("forest-spread.enabled", true, null),
     FRUIT("fruit-trees.enabled", true, null),
     BREEDING("breeding.enabled", true, null),
     CROWN_CHOICE("crown-choice.enabled", true, null),

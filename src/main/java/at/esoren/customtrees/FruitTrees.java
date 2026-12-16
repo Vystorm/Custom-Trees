@@ -55,10 +55,13 @@ final class FruitTrees implements Listener {
 
     private final CustomTreesPlugin plugin;
     private final Path file;
-    private final Map<UUID, Map<Long, Material>> markedWorlds = new HashMap<>();
-    private final List<Tree> trees = new ArrayList<>();
+    // Written from block events of several regions (Folia) and from the timer: concurrent collections.
+    private final Map<UUID, Map<Long, Material>> markedWorlds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final List<Tree> trees = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Trees handed to their region's thread by the timer and not done yet (Folia). */
+    private final Set<Tree> inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private record OrchardBlock(UUID world, long position) {}
-    private final Map<OrchardBlock, Tree> byLeaf = new HashMap<>();
+    private final Map<OrchardBlock, Tree> byLeaf = new java.util.concurrent.ConcurrentHashMap<>();
     private Options options;
     private List<String> worlds;
     private BukkitTask task;
@@ -73,15 +76,17 @@ final class FruitTrees implements Listener {
     }
 
     void start() {
-        task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), () -> {
+        task = CustomTreesPlugin.tasks(plugin).timer(100L, 200L, () -> {
             tick();
             if (dirty) persist(false);
-        }, 100L, 200L);
+        });
     }
 
     void stop() {
         if (task != null) task.cancel();
-        for (Tree t : trees) removeDisplays(t);
+        // Folia: the displays are not saved with the chunk (not persistent), and the regions no longer tick here.
+        if (CustomTreesPlugin.folia()) for (Tree t : trees) t.displays.clear();
+        else for (Tree t : trees) removeDisplays(t);
         persist(true);
     }
 
@@ -90,7 +95,10 @@ final class FruitTrees implements Listener {
         worlds = WorldScope.worlds(config, "fruit-trees");
         for (Tree tree : trees) {
             World world = Bukkit.getWorld(tree.world);
-            if (!options.enabled() || world != null && !WorldScope.allows(worlds, world.getName())) removeDisplays(tree);
+            if (!options.enabled() || world != null && !WorldScope.allows(worlds, world.getName())) {
+                if (world == null) removeDisplays(tree);
+                else CustomTreesPlugin.at(plugin, new Location(world, tree.x, tree.y, tree.z), () -> removeDisplays(tree));
+            }
         }
     }
 
@@ -100,7 +108,7 @@ final class FruitTrees implements Listener {
 
     static long key(int x, int y, int z) { return TimberScanner.pack(x, y, z); }
 
-    private Map<Long, Material> marks(UUID world) { return markedWorlds.computeIfAbsent(world, w -> new HashMap<>()); }
+    private Map<Long, Material> marks(UUID world) { return markedWorlds.computeIfAbsent(world, w -> new java.util.concurrent.ConcurrentHashMap<>()); }
 
     boolean marked(Block block) {
         var marks = markedWorlds.get(block.getWorld().getUID());
@@ -172,7 +180,7 @@ final class FruitTrees implements Listener {
     }
 
     private static final NamespacedKey FRUIT_ITEM = new NamespacedKey("customtrees", "orchard_fruit");
-    private final Map<Location, Material> harvestedMarks = new HashMap<>();
+    private final Map<Location, Material> harvestedMarks = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Material itemFruit(ItemStack stack) {
         if (!stack.hasItemMeta()) return null;
@@ -212,7 +220,7 @@ final class FruitTrees implements Listener {
             if (!event.isDropItems() || event.getPlayer().getGameMode() == GameMode.CREATIVE) return;
             var at = block.getLocation();
             harvestedMarks.put(at, fruit);
-            Bukkit.getScheduler().runTask(owner, () -> harvestedMarks.remove(at, fruit));
+            CustomTreesPlugin.tasks(plugin).region(at, () -> harvestedMarks.remove(at, fruit));
         });
         stages.handle(owner, org.bukkit.event.block.BlockDropItemEvent.class, adjust, event -> {
             Material fruit = harvestedMarks.remove(event.getBlock().getLocation());
@@ -236,7 +244,7 @@ final class FruitTrees implements Listener {
         if (plugin.masters() != null && plugin.masters().ownsEvent()
                 || plugin.worldTrees() != null && plugin.worldTrees().ownsEvent()) return;
         Runnable commit = afterGrowth(event);
-        if (commit != null) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+        if (commit != null) CustomTreesPlugin.tasks(plugin).region(event.getLocation(), () -> {
             if (!event.isCancelled()) commit.run();
         });
     }
@@ -309,30 +317,41 @@ final class FruitTrees implements Listener {
     private void tick() {
         if (!options.enabled() || trees.isEmpty()) return;
         long now = System.currentTimeMillis();
-        boolean changed = false;
-        for (Iterator<Tree> it = trees.iterator(); it.hasNext(); ) {
-            Tree t = it.next();
+        boolean folia = CustomTreesPlugin.folia();
+        for (Tree t : trees) {
             World world = Bukkit.getWorld(t.world);
-            if (world == null || !world.isChunkLoaded(t.x >> 4, t.z >> 4)) { removeDisplays(t); continue; }
-            if (!WorldScope.allows(worlds, world.getName())) continue;
-            Block root = world.getBlockAt(t.x, t.y, t.z);
-            if (!root.getType().name().endsWith("_LOG") && !root.getType().name().endsWith("_WOOD") && !root.getType().name().endsWith("_STEM")) {
-                removeDisplays(t);
-                byLeaf.remove(new OrchardBlock(t.world, key(t.x, t.y, t.z)), t);
-                for (long l : t.leaves) byLeaf.remove(new OrchardBlock(t.world, l), t);
-                it.remove();
-                changed = true;
+            if (world == null || !world.isChunkLoaded(t.x >> 4, t.z >> 4)) {
+                // Folia: the displays went with the chunk (not persistent); nobody may touch that chunk from here.
+                if (folia) t.displays.clear();
+                else removeDisplays(t);
                 continue;
             }
-            int grown = ripen(t.ripe, t.nextGrowth, now, options.growMillis(), options.maxFruit());
-            if (grown != t.ripe) {
-                t.nextGrowth += Math.max(0, grown - t.ripe) * options.growMillis();
-                t.ripe = grown;
-                changed = true;
-            }
-            showDisplays(world, t);
+            if (!WorldScope.allows(worlds, world.getName())) continue;
+            if (!inFlight.add(t)) continue;
+            // The tree's blocks and displays belong to its region: ripen there (Paper: at once on the main thread).
+            try { CustomTreesPlugin.at(plugin, new Location(world, t.x, t.y, t.z), () -> { try { ripenTree(world, t, now); } finally { inFlight.remove(t); } }); }
+            catch (RuntimeException closed) { inFlight.remove(t); return; }
         }
-        if (changed) save();
+    }
+
+    private void ripenTree(World world, Tree t, long now) {
+        if (!trees.contains(t)) return;
+        Block root = world.getBlockAt(t.x, t.y, t.z);
+        if (!root.getType().name().endsWith("_LOG") && !root.getType().name().endsWith("_WOOD") && !root.getType().name().endsWith("_STEM")) {
+            removeDisplays(t);
+            byLeaf.remove(new OrchardBlock(t.world, key(t.x, t.y, t.z)), t);
+            for (long l : t.leaves) byLeaf.remove(new OrchardBlock(t.world, l), t);
+            trees.remove(t);
+            save();
+            return;
+        }
+        int grown = ripen(t.ripe, t.nextGrowth, now, options.growMillis(), options.maxFruit());
+        if (grown != t.ripe) {
+            t.nextGrowth += Math.max(0, grown - t.ripe) * options.growMillis();
+            t.ripe = grown;
+            save();
+        }
+        showDisplays(world, t);
     }
 
     /** Counts all elapsed ripening intervals up to the configured cap. */
@@ -446,7 +465,7 @@ final class FruitTrees implements Listener {
         return yaml;
     }
 
-    private boolean dirty;
+    private volatile boolean dirty;
     private long revision;
     private long written;
     private final Object writeLock = new Object();
@@ -469,11 +488,11 @@ final class FruitTrees implements Listener {
                     written = number;
                 } catch (IOException | RuntimeException failure) {
                     DebugMessages.high("[CustomTrees/Fruit] fruittrees.yml not saved: " + failure);
-                    if (!synchronous && plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), this::save);
+                    if (!synchronous && plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).now(this::save);
                 }
             }
         };
         if (synchronous) write.run();
-        else Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), write);
+        else CustomTreesPlugin.tasks(plugin).async(write);
     }
 }

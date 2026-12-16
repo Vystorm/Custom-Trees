@@ -12,6 +12,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.Location;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -53,10 +54,13 @@ final class ForestRegrowth {
 
     private final CustomTreesPlugin plugin;
     private final Path file;
-    private final List<Pending> pending = new ArrayList<>();
+    /** Written by timber fells (region threads), the cancel button (player thread) and the timer (global thread). */
+    private final List<Pending> pending = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /** Plantings handed to their region's thread and not answered yet (Folia; on Paper they run at once). */
+    private final Set<Pending> inFlight = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private Options options;
     private BukkitTask task;
-    private long planted;
+    private final java.util.concurrent.atomic.AtomicLong planted = new java.util.concurrent.atomic.AtomicLong();
     private final boolean healthy;
 
     ForestRegrowth(CustomTreesPlugin plugin) {
@@ -68,7 +72,7 @@ final class ForestRegrowth {
         if (healthy) pending.addAll(parse(yaml));
     }
 
-    void start() { task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 200L, 200L); }
+    void start() { task = CustomTreesPlugin.tasks(plugin).timer(200L, 200L, this::tick); }
 
     void stop() {
         if (task != null) task.cancel();
@@ -78,7 +82,8 @@ final class ForestRegrowth {
 
     void offerCancel(org.bukkit.entity.Player player) {
         if (pending.isEmpty()) return;
-        Pending stump = pending.getLast();
+        Pending stump;
+        try { stump = pending.getLast(); } catch (java.util.NoSuchElementException gone) { return; }
         var lang = plugin.lang();
         plugin.core().compat().platform().sendMessage(player, lang.component(player, "regrowth.queued")
                 .append(net.kyori.adventure.text.Component.space()).append(plugin.core().message().chat().button(
@@ -100,7 +105,7 @@ final class ForestRegrowth {
 
     boolean healthy() { return healthy; }
 
-    String status() { return "regrowth: enabled=" + options.enabled() + ", pending=" + pending.size() + ", planted=" + planted; }
+    String status() { return "regrowth: enabled=" + options.enabled() + ", pending=" + pending.size() + ", planted=" + planted.get(); }
 
     /**
      * Remembers a felled tree. {@code size} is the size class, {@code logs} the packed log positions of the tree,
@@ -218,19 +223,25 @@ final class ForestRegrowth {
     private void tick() {
         if (pending.isEmpty() || !options.enabled()) return; // regrowth.enabled off: pending plantings wait
         long now = System.currentTimeMillis();
-        boolean changed = false;
-        for (Iterator<Pending> it = pending.iterator(); it.hasNext(); ) {
-            Pending p = it.next();
-            if (p.due() > now) continue;
+        for (Pending p : pending) {
+            if (p.due() > now || p.spots().isEmpty() || inFlight.contains(p)) continue;
             World world = Bukkit.getWorld(p.world());
             if (world == null || !options.allows(world)) continue; // world not loaded right now: keep it
-            Result result = plant(world, p);
-            if (result == Result.WAIT) continue;
-            it.remove();
-            changed = true;
-            if (result == Result.PLANTED) planted++;
+            long first = p.spots().getFirst();
+            Location place = new Location(world, TimberScanner.x(first), TimberScanner.y(first), TimberScanner.z(first));
+            // The blocks belong to the region of the stump: plant there (Paper: at once on the main thread).
+            inFlight.add(p);
+            try {
+                CustomTreesPlugin.at(plugin, place, () -> {
+                    try {
+                        Result result = plant(world, p);
+                        if (result == Result.WAIT || !pending.remove(p)) return;
+                        if (result == Result.PLANTED) planted.incrementAndGet();
+                        saveLater();
+                    } finally { inFlight.remove(p); }
+                });
+            } catch (RuntimeException closed) { inFlight.remove(p); throw closed; }
         }
-        if (changed) saveLater();
     }
 
     enum Result { PLANTED, BLOCKED, WAIT }
@@ -314,7 +325,7 @@ final class ForestRegrowth {
         List<Pending> copy = List.copyOf(pending);
         long number = queued.incrementAndGet();
         Runnable job = () -> writeCopy(copy, number);
-        try { Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), job); }
+        try { CustomTreesPlugin.tasks(plugin).async(job); }
         catch (RuntimeException | LinkageError noScheduler) { job.run(); }
     }
 

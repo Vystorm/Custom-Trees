@@ -61,7 +61,7 @@ final class TreeMenus {
                     if (event.getClickedInventory() != event.getInventory() || slot < 0 || slot >= entries.size()) return;
                     Button selected = entries.get(slot);
                     if (selected.action == null) return;
-                    Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                    CustomTreesPlugin.tasks(plugin).entity(viewer, () -> {
                         if (viewer.isOnline() && plugin.core().compat().inventory().top(viewer.getOpenInventory()) == event.getInventory()) {
                             viewer.closeInventory();
                             selected.action.run();

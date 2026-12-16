@@ -75,8 +75,9 @@ final class TimberFeature implements Listener {
     private final TimberGuards.Limits limits = new TimberGuards.Limits();
     private final TimberClaims claims = new TimberClaims();
     private final TimberCoreProtect coreProtect = new TimberCoreProtect();
-    private final List<Scan> scans = new ArrayList<>();
-    private final List<Fell> fells = new ArrayList<>();
+    // Chops of players in different regions arrive on their own threads (Folia): copy-on-write lists.
+    private final List<Scan> scans = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<Fell> fells = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final TimberCost cost = new TimberCost();
     private volatile String conflict;
     private String reportedConflict = "";
@@ -101,19 +102,26 @@ final class TimberFeature implements Listener {
     /** Registers listener, ticker and the personal settings; removes displays a crash may have left behind. */
     void start() {
         Bukkit.getPluginManager().registerEvents(this, plugin.owner());
-        ticker = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 1, 1);
+        ticker = CustomTreesPlugin.tasks(plugin).timer(1, 1, this::tick);
         int removed = 0;
-        for (World world : Bukkit.getWorlds()) removed += TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
+        // Folia: no world-wide entity scan from here; the chunk-load cleanup below removes leftovers.
+        if (!CustomTreesPlugin.folia())
+            for (World world : Bukkit.getWorlds()) removed += TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
         leftoversRemoved += removed;
         if (removed > 0) plugin.getLogger().info("Removed " + removed + " leftover timber displays");
         // Other plugins enable after CustomTrees (load: STARTUP): look for a second timber once everything is up.
-        Bukkit.getScheduler().runTask(plugin.owner(), this::checkConflicts);
+        CustomTreesPlugin.tasks(plugin).now(this::checkConflicts);
         registerSettings();
     }
 
     /** Finishes every running fell at once (drops land, displays go), then stops. */
     void stop() {
-        for (Fell fell : new ArrayList<>(fells)) finishNow(fell);
+        boolean folia = CustomTreesPlugin.folia();
+        for (Fell fell : new ArrayList<>(fells)) {
+            // Folia stops the regions before the plugins: what cannot be finished stays (the displays are not saved).
+            try { finishNow(fell); }
+            catch (RuntimeException notOwned) { if (!folia) throw notOwned; }
+        }
         fells.clear();
         scans.clear();
         clearIdleAxeMarks();
@@ -121,7 +129,7 @@ final class TimberFeature implements Listener {
         limits.clear();
         claims.clear();
         if (ticker != null) { ticker.cancel(); ticker = null; }
-        for (World world : Bukkit.getWorlds()) TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
+        if (!folia) for (World world : Bukkit.getWorlds()) TimberGuards.cleanup(world.getEntitiesByClass(BlockDisplay.class));
     }
 
     // ---- personal settings (/vsettings) ----
@@ -176,14 +184,14 @@ final class TimberFeature implements Listener {
     }
 
     private static final org.bukkit.NamespacedKey AXE_ID = new org.bukkit.NamespacedKey("customtrees", "timber_axe");
-    private final Map<UUID, Long> refusalTimes = new HashMap<>();
+    private final Map<UUID, Long> refusalTimes = new java.util.concurrent.ConcurrentHashMap<>();
 
     private static String axeId(ItemStack tool) {
         if (tool == null || !tool.hasItemMeta()) return null;
         return tool.getItemMeta().getPersistentDataContainer().get(AXE_ID, org.bukkit.persistence.PersistentDataType.STRING);
     }
 
-    private final Map<String, UUID> markedAxes = new HashMap<>();
+    private final Map<String, UUID> markedAxes = new java.util.concurrent.ConcurrentHashMap<>();
     private int markerTicks;
 
     private void identifyAxe(Player player, ItemStack tool) {
@@ -207,8 +215,10 @@ final class TimberFeature implements Listener {
         markedAxes.entrySet().removeIf(entry -> {
             if (active.contains(entry.getKey())) return false;
             Player player = Bukkit.getPlayer(entry.getValue());
-            if (player != null) {
-                int slot = axeSlot(player, entry.getKey());
+            String axe = entry.getKey();
+            // The inventory belongs to the player's thread (Folia); at once on Paper's main thread.
+            if (player != null) CustomTreesPlugin.forPlayer(plugin, player, () -> {
+                int slot = axeSlot(player, axe);
                 if (slot >= 0) {
                     ItemStack stack = player.getInventory().getItem(slot);
                     var meta = stack.getItemMeta();
@@ -216,7 +226,7 @@ final class TimberFeature implements Listener {
                     stack.setItemMeta(meta);
                     player.getInventory().setItem(slot, stack);
                 }
-            }
+            });
             return true;
         });
     }
@@ -400,7 +410,9 @@ final class TimberFeature implements Listener {
             }
         }
         // No per-player lock: every chop gets its own scan and fell, so a quick player fells several trees at once.
-        scans.add(new Scan(player, world, block, tool.clone(), o.trigger(), Math.min(SMALL_RADIUS, o.maxRadius())));
+        Scan scan = new Scan(player, world, block, tool.clone(), o.trigger(), Math.min(SMALL_RADIUS, o.maxRadius()));
+        scans.add(scan);
+        regionTick(scan, block.getLocation());
     }
 
     @EventHandler
@@ -509,23 +521,59 @@ final class TimberFeature implements Listener {
     /** Cost of the last fells (newest last), as in {@code /customtrees status}. */
     List<String> costLines() { return cost.lines(); }
 
-    /** End of this tick's time budget for the timber ({@code performance.max-ms-per-tick}), System.nanoTime(). */
-    private long deadline = Long.MAX_VALUE;
+    /**
+     * End of this tick's time budget for the timber ({@code performance.max-ms-per-tick}), System.nanoTime(). Per thread:
+     * on Folia every region ticks its own fells at the same time.
+     */
+    private final ThreadLocal<long[]> deadline = ThreadLocal.withInitial(() -> new long[] {Long.MAX_VALUE});
 
     /** Whether this tick's timber time budget is used up (every loop still makes a little progress per tick). */
-    private boolean overTime() { return System.nanoTime() > deadline; }
+    private boolean overTime() { return System.nanoTime() > deadline.get()[0]; }
 
     private void tick() {
         if (++markerTicks == 20) { markerTicks = 0; clearIdleAxeMarks(); }
+        // Folia: every scan and fell has its own timer on the thread of its tree's region (see regionTick).
+        if (CustomTreesPlugin.folia()) return;
         long tickStart = System.nanoTime();
-        deadline = tickStart + options.tickBudgetMillis() * 1_000_000L;
+        deadline.get()[0] = tickStart + options.tickBudgetMillis() * 1_000_000L;
         try {
-            int snapshotBudget = SNAPSHOTS_PER_TICK;
-            for (Scan scan : new ArrayList<>(scans)) {
-                if (scan.async) continue;
-                if (!scan.player.isOnline()) { scans.remove(scan); continue; }
+            int[] snapshotBudget = {SNAPSHOTS_PER_TICK};
+            for (Scan scan : new ArrayList<>(scans)) tickScan(scan, snapshotBudget);
+            int[] budgets = {options.checksPerTick(), options.blocksPerTick(), options.displaysPerTick()};
+            for (Fell fell : new ArrayList<>(fells)) tickFell(fell, budgets);
+        } catch (RuntimeException failure) {
+            DebugMessages.high("[CustomTrees/Timber] Tick failed: " + failure);
+        }
+        if (!fells.isEmpty() || !scans.isEmpty()) cost.tick(System.nanoTime() - tickStart);
+    }
+
+    /**
+     * Folia: one timer per scan or fell on the thread of its tree's region, each with a whole tick's budget. It stops
+     * when the scan or fell is gone. Paper keeps the one shared timer above.
+     */
+    private void regionTick(Object work, Location at) {
+        if (!CustomTreesPlugin.folia()) return;
+        BukkitTask[] self = new BukkitTask[1];
+        self[0] = CustomTreesPlugin.tasks(plugin).regionTimer(at, 1, 1, () -> {
+            boolean alive = work instanceof Scan scan ? scans.contains(scan) : fells.contains((Fell) work);
+            if (!alive) { if (self[0] != null) self[0].cancel(); return; }
+            long tickStart = System.nanoTime();
+            deadline.get()[0] = tickStart + options.tickBudgetMillis() * 1_000_000L;
+            try {
+                if (work instanceof Scan scan) tickScan(scan, new int[] {SNAPSHOTS_PER_TICK});
+                else tickFell((Fell) work, new int[] {options.checksPerTick(), options.blocksPerTick(), options.displaysPerTick()});
+            } catch (RuntimeException failure) {
+                DebugMessages.high("[CustomTrees/Timber] Tick failed: " + failure);
+            }
+            cost.tick(System.nanoTime() - tickStart);
+        });
+    }
+
+    private void tickScan(Scan scan, int[] snapshotBudget) {
+                if (scan.async) return;
+                if (!scan.player.isOnline()) { scans.remove(scan); return; }
                 long scanStart = System.nanoTime();
-                while (!scan.pending.isEmpty() && snapshotBudget > 0 && (snapshotBudget == SNAPSHOTS_PER_TICK || !overTime())) {
+                while (!scan.pending.isEmpty() && snapshotBudget[0] > 0 && (snapshotBudget[0] == SNAPSHOTS_PER_TICK || !overTime())) {
                     long[] chunk = scan.pending.removeLast();
                     int cx = (int) chunk[0], cz = (int) chunk[1];
                     if (!scan.world.isChunkLoaded(cx, cz)) continue;
@@ -537,17 +585,16 @@ final class TimberFeature implements Listener {
                     GlowstoneGuard glow = plugin.glowstoneGuard();
                     if (glow != null) marked.addAll(glow.trackedPositions(loaded));
                     if (!marked.isEmpty()) scan.marks.put(key, marked);
-                    snapshotBudget--;
+                    snapshotBudget[0]--;
                 }
                 long scanSpent = System.nanoTime() - scanStart;
                 scan.mainNanos += scanSpent;
                 scan.mainPeakNanos = Math.max(scan.mainPeakNanos, scanSpent);
                 scan.mainTicks++;
                 if (scan.pending.isEmpty()) launch(scan);
-            }
-            int checks = options.checksPerTick(), blocks = options.blocksPerTick(), shown = options.displaysPerTick();
-            for (Fell fell : new ArrayList<>(fells)) {
-                int[] budgets = {checks, blocks, shown};
+    }
+
+    private void tickFell(Fell fell, int[] budgets) {
                 Phase before = fell.phase;
                 fell.tickUpdates = 0;
                 fell.landing = 0;
@@ -557,19 +604,11 @@ final class TimberFeature implements Listener {
                     // One broken fell must neither freeze (its displays would hang in the air) nor stop the others.
                     DebugMessages.high("[CustomTrees/Timber] Fell failed, finishing it at once: " + failure);
                     endBroken(fell);
-                    continue;
+                    return;
                 }
                 long spent = System.nanoTime() - start - fell.landing;
                 if (before == Phase.ANIMATE) fell.stats.anim(spent, fell.tickUpdates);
                 else if (before != Phase.DONE) fell.stats.chop(before.ordinal(), spent);
-                checks = budgets[0];
-                blocks = budgets[1];
-                shown = budgets[2];
-            }
-        } catch (RuntimeException failure) {
-            DebugMessages.high("[CustomTrees/Timber] Tick failed: " + failure);
-        }
-        if (!fells.isEmpty() || !scans.isEmpty()) cost.tick(System.nanoTime() - tickStart);
     }
 
     private void launch(Scan scan) {
@@ -579,7 +618,7 @@ final class TimberFeature implements Listener {
         SnapshotView view = new SnapshotView(Map.copyOf(scan.snapshots), Map.copyOf(scan.marks),
                 TimberScanner.pack(scan.ox, scan.oy, scan.oz), scan.origin, scan.world.getMinHeight(), scan.world.getMaxHeight());
         boolean lookup = o.coreProtectCheck() || o.onlyGeneratedTrees();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).async(() -> {
             TimberScanner.Result result;
             TimberGuards.History history = TimberGuards.History.UNKNOWN;
             try {
@@ -596,7 +635,7 @@ final class TimberFeature implements Listener {
             TimberScanner.Result done = result;
             TimberGuards.History known = history;
             if (!plugin.isEnabled()) return;
-            Bukkit.getScheduler().runTask(plugin.owner(), () -> scanned(scan, done, known));
+            CustomTreesPlugin.tasks(plugin).region(new Location(scan.world, scan.ox, scan.oy, scan.oz), () -> scanned(scan, done, known));
         });
     }
 
@@ -715,6 +754,7 @@ final class TimberFeature implements Listener {
         fell.units = units;
         claims.claim(fell, worldId, fell.order);
         fells.add(fell);
+        regionTick(fell, fell.at());
         return fell;
     }
 
@@ -784,6 +824,9 @@ final class TimberFeature implements Listener {
         List<Player> viewers = List.of();
         /** The worker is making the fall plan; the fell waits in SPAWN. */
         boolean planning;
+
+        /** Where the tree stands: its fell runs on this region's thread (Folia). */
+        Location at() { return new Location(world, plan.pivotX(), plan.cutY(), plan.pivotZ()); }
 
         Fell(Player player, ItemStack tool, World world, TimberScanner.Result plan, List<Long> crown, List<Long> attachments,
                 TimberOptions.Mode mode, boolean slot, boolean creative, TimberOptions o) {
@@ -937,9 +980,9 @@ final class TimberFeature implements Listener {
                 FallPlan done = made;
                 long spent = System.nanoTime() - start;
                 if (!plugin.isEnabled()) return;
-                Bukkit.getScheduler().runTask(plugin.owner(), () -> planned(done, spent));
+                CustomTreesPlugin.tasks(plugin).region(at(), () -> planned(done, spent));
             };
-            try { Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), work); }
+            try { CustomTreesPlugin.tasks(plugin).async(work); }
             catch (RuntimeException | LinkageError noScheduler) { work.run(); }
         }
 

@@ -37,7 +37,7 @@ final class TimberGuards {
         private int total;
 
         /** Takes a slot when the player, the world and the server all have room; the player's own limit is checked first. */
-        Slot acquire(UUID world, UUID player, int perWorld, int perPlayer, int server) {
+        synchronized Slot acquire(UUID world, UUID player, int perWorld, int perPlayer, int server) {
             return acquire(world, player, perWorld, perPlayer, server, 1);
         }
 
@@ -46,7 +46,7 @@ final class TimberGuards {
          * server's room. A limit that is still empty always admits one tree, however big, so a giant can still fall
          * with animation when it alone costs more than the limit.
          */
-        Slot acquire(UUID world, UUID player, int perWorld, int perPlayer, int server, int units) {
+        synchronized Slot acquire(UUID world, UUID player, int perWorld, int perPlayer, int server, int units) {
             int cost = Math.max(1, units);
             int mine = players.getOrDefault(player, 0), inWorld = worlds.getOrDefault(world, 0);
             if (perPlayer > 0 && mine > 0 && mine + cost > perPlayer) return Slot.PLAYER_FULL;
@@ -62,10 +62,10 @@ final class TimberGuards {
             return acquire(world, player, perWorld, perPlayer, server) == Slot.GRANTED;
         }
 
-        void release(UUID world, UUID player) { release(world, player, 1); }
+        synchronized void release(UUID world, UUID player) { release(world, player, 1); }
 
         /** Gives back the units a tree took (never below zero). */
-        void release(UUID world, UUID player, int units) {
+        synchronized void release(UUID world, UUID player, int units) {
             int cost = Math.max(1, units);
             worlds.computeIfPresent(world, (key, count) -> count <= cost ? null : count - cost);
             players.computeIfPresent(player, (key, count) -> count <= cost ? null : count - cost);
@@ -76,12 +76,12 @@ final class TimberGuards {
          * A wanted fall takes a slot under the player's limit {@code perPlayer} (then GRANTED, and the caller must
          * release it); without one the tree comes down straight (DROP) instead of being refused. Other modes need no slot.
          */
-        Slot admit(TimberOptions.Mode wanted, UUID world, UUID player, int perPlayer, TimberOptions o) {
+        synchronized Slot admit(TimberOptions.Mode wanted, UUID world, UUID player, int perPlayer, TimberOptions o) {
             return admit(wanted, world, player, perPlayer, o, 1);
         }
 
         /** As {@link #admit(TimberOptions.Mode, UUID, UUID, int, TimberOptions)} for a tree costing {@code units}. */
-        Slot admit(TimberOptions.Mode wanted, UUID world, UUID player, int perPlayer, TimberOptions o, int units) {
+        synchronized Slot admit(TimberOptions.Mode wanted, UUID world, UUID player, int perPlayer, TimberOptions o, int units) {
             if (wanted != TimberOptions.Mode.FALL) return null;
             return acquire(world, player, o.fallsPerWorld(), perPlayer, o.maxFallingTrees(), units);
         }
@@ -100,7 +100,7 @@ final class TimberGuards {
         /** Players with animated falls in progress and their counts (a copy). */
         Map<UUID, Integer> perPlayer() { return Map.copyOf(players); }
 
-        void clear() { worlds.clear(); players.clear(); total = 0; }
+        synchronized void clear() { worlds.clear(); players.clear(); total = 0; }
     }
 
     /**

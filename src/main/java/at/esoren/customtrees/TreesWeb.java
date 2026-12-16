@@ -58,7 +58,7 @@ final class TreesWeb {
                 .build());
         registered = true;
         publishGuide();
-        statusTask = Bukkit.getScheduler().runTaskTimer(plugin.owner(), (Runnable) this::tickStatus, STATUS_PERIOD_TICKS, STATUS_PERIOD_TICKS);
+        statusTask = CustomTreesPlugin.tasks(plugin).timer(STATUS_PERIOD_TICKS, STATUS_PERIOD_TICKS, this::tickStatus);
     }
 
     void unregister() {

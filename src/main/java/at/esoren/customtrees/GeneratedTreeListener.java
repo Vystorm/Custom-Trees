@@ -67,9 +67,12 @@ final class GeneratedTreeListener implements Listener {
 
     private final CustomTreesPlugin plugin;
     private final Supplier<ActiveTreeSettings> activeSupplier;
-    private final Set<ChunkKey> pending = new HashSet<>();
+    // Chunk events and jobs run on the threads of their regions on Folia: concurrent state.
+    private final Set<ChunkKey> pending = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final FreshChunks fresh = new FreshChunks();
-    private final ArrayDeque<Job> queue = new ArrayDeque<>();
+    private final java.util.concurrent.ConcurrentLinkedDeque<Job> queue = new java.util.concurrent.ConcurrentLinkedDeque<>();
+    /** Folia: jobs handed to their regions per tick (the time budget cannot be measured from the global thread). */
+    static final int FOLIA_JOBS_PER_TICK = 8;
     private final LongAdder inspectedChunks = new LongAdder();
     private final LongAdder replacedTrees = new LongAdder();
     private final LongAdder keptVanilla = new LongAdder();
@@ -84,8 +87,8 @@ final class GeneratedTreeListener implements Listener {
         try { if (THREADS.isCurrentThreadCpuTimeSupported()) return THREADS.getCurrentThreadCpuTime(); } catch (RuntimeException | Error ignored) { }
         return System.nanoTime();
     }
-    private long mainNanos, coverNanos;
-    private final Map<String, Long> coverPlaced = new TreeMap<>();
+    private volatile long mainNanos, coverNanos;
+    private final Map<String, Long> coverPlaced = java.util.Collections.synchronizedMap(new TreeMap<>());
     private final Map<ChunkKey, List<int[]>> replacedSpots = new LinkedHashMap<>(256, 0.75f, true) {
         @Override protected boolean removeEldestEntry(Map.Entry<ChunkKey, List<int[]>> eldest) {
             return size() > SPACING_MEMORY_CHUNKS;
@@ -144,7 +147,7 @@ final class GeneratedTreeListener implements Listener {
         if (!pending.add(key)) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> process(key), active.settings().postProcessDelayTicks());
+        CustomTreesPlugin.tasks(plugin).regionLater(new org.bukkit.Location(world, chunkX << 4, 0, chunkZ << 4), active.settings().postProcessDelayTicks(), () -> process(key));
     }
 
     /**
@@ -252,7 +255,7 @@ final class GeneratedTreeListener implements Listener {
         int startZ = key.chunkZ() << 4;
         mainNanos += System.nanoTime() - started;
         boolean nether = netherPass(active, world);
-        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).async(() -> {
             long workStart = workerTime();
             SnapshotReader reader = new SnapshotReader(snapshot);
             List<Decision> trees = settings.replaceGeneratedTrees()
@@ -266,7 +269,7 @@ final class GeneratedTreeListener implements Listener {
             if ((trees.isEmpty() && cover.isEmpty()) || !plugin.isEnabled()) {
                 return;
             }
-            Bukkit.getScheduler().runTask(plugin.owner(), () -> enqueue(key, seed, trees, cover));
+            CustomTreesPlugin.tasks(plugin).region(world, key.chunkX(), key.chunkZ(), () -> enqueue(key, seed, trees, cover));
         });
     }
 
@@ -310,7 +313,7 @@ final class GeneratedTreeListener implements Listener {
                 new org.bukkit.Location(world, pos.x(), pos.y(), pos.z()));
     }
 
-    private void enqueue(ChunkKey key, long worldSeed, List<Decision> decisions, List<GroundCover.Placement> cover) {
+    private synchronized void enqueue(ChunkKey key, long worldSeed, List<Decision> decisions, List<GroundCover.Placement> cover) {
         long started = System.nanoTime();
         long chunkSeed = worldSeed
                 ^ ((long) key.chunkX() * 341873128712L)
@@ -343,12 +346,13 @@ final class GeneratedTreeListener implements Listener {
             queue.removeFirst();
         }
         if (drainTask == null) {
-            drainTask = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::drain, 1L, 1L);
+            drainTask = CustomTreesPlugin.tasks(plugin).timer(1L, 1L, this::drain);
         }
         mainNanos += System.nanoTime() - started;
     }
 
     private void drain() {
+        if (CustomTreesPlugin.folia()) { drainToRegions(); return; }
         long start = System.nanoTime();
         do {
             Job job = queue.pollFirst();
@@ -365,10 +369,36 @@ final class GeneratedTreeListener implements Listener {
             long spent = System.nanoTime() - jobStart;
             if (job instanceof CoverJob) coverNanos += spent; else mainNanos += spent;
         } while (System.nanoTime() - start < TICK_BUDGET_NANOS);
+        stopDrainWhenEmpty();
+    }
+
+    private synchronized void stopDrainWhenEmpty() {
         if (queue.isEmpty() && drainTask != null) {
             drainTask.cancel();
             drainTask = null;
         }
+    }
+
+    /** Folia: the global thread hands a few jobs per tick to the thread of their chunk's region. */
+    private void drainToRegions() {
+        for (int n = 0; n < FOLIA_JOBS_PER_TICK; n++) {
+            Job job = queue.pollFirst();
+            if (job == null) break;
+            World world = Bukkit.getWorld(job.chunk().worldId());
+            if (world == null) continue;
+            CustomTreesPlugin.tasks(plugin).region(world, job.chunk().chunkX(), job.chunk().chunkZ(), () -> {
+                long jobStart = System.nanoTime();
+                try {
+                    if (job instanceof TreeJob tree) replace(tree);
+                    else if (job instanceof CoverJob coverJob) cover(coverJob);
+                } catch (RuntimeException failure) {
+                    DebugMessages.mid("[CustomTrees/GeneratedTreeListener] " + job + " failed: " + failure);
+                }
+                long spent = System.nanoTime() - jobStart;
+                if (job instanceof CoverJob) coverNanos += spent; else mainNanos += spent;
+            });
+        }
+        stopDrainWhenEmpty();
     }
 
     private void replace(TreeJob job) {
@@ -667,6 +697,7 @@ final class GeneratedTreeListener implements Listener {
     }
 
     private interface Job {
+        ChunkKey chunk();
     }
 
     private record TreeJob(ChunkKey chunk, TreeBase base, long seed, String biome) implements Job {

@@ -508,6 +508,16 @@ regrowth:
   # Also small trees (single and 2x2 trunks) that the player did not replant.
   small-trees: true
 
+# Forest spreading: a sapling that dropped from leaves by itself (not one a player threw) and lies on grass, dirt, moss
+# or podzol until it despawns takes root there now and then (mangrove propagules on mud and clay too). Never in caves,
+# on paths or farmland, next to another sapling or trunk, or where the area flag tree-regrowth is denied.
+forest-spread:
+  enabled: true
+  # Chance that such a sapling takes root (0.0-1.0).
+  chance: 0.25
+  # Worlds with spreading; empty = all worlds (or the growth worlds with settings.share-growth-worlds).
+  worlds: []
+
 # Sapling breeding (/customtrees breed): two tagged saplings give one offspring with inherited or mutated traits.
 # Off: the command is switched off.
 breeding:

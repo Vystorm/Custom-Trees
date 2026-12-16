@@ -67,7 +67,7 @@ final class CatalystUseLimiter {
     }
 
     /** Reserves capacity while a one-tick growth task is pending; the PDC is untouched. */
-    Optional<Reservation> reserve(Player player, Catalyst catalyst, TreeSettings settings) {
+    synchronized Optional<Reservation> reserve(Player player, Catalyst catalyst, TreeSettings settings) {
         long now = clock.millis();
         long day = utcDay(now);
         Key key = new Key(player.getUniqueId(), catalyst);
@@ -97,7 +97,7 @@ final class CatalystUseLimiter {
 
     record Denial(boolean daily, long seconds) {}
 
-    Denial denial(Player player, Catalyst catalyst, TreeSettings settings) {
+    synchronized Denial denial(Player player, Catalyst catalyst, TreeSettings settings) {
         long now = clock.millis();
         State state = read(player.getPersistentDataContainer(), catalyst, utcDay(now));
         var active = pending.getOrDefault(new Key(player.getUniqueId(), catalyst), List.of());
@@ -111,7 +111,7 @@ final class CatalystUseLimiter {
     }
 
     /** Rechecks against settings that may have changed while the growth was queued. */
-    boolean canContinue(Player player, Reservation reservation, TreeSettings current) {
+    synchronized boolean canContinue(Player player, Reservation reservation, TreeSettings current) {
         if (!reservation.player().equals(player.getUniqueId())) return false;
         Key reservationKey = new Key(reservation.player(), reservation.catalyst());
         if (!pending.getOrDefault(reservationKey, List.of()).contains(reservation)) return false;
@@ -130,7 +130,7 @@ final class CatalystUseLimiter {
     }
 
     /** Removes a reservation and persists this successful use using the current (possibly reloaded) policy. */
-    void commit(Player player, Reservation reservation, TreeSettings current) {
+    synchronized void commit(Player player, Reservation reservation, TreeSettings current) {
         release(reservation);
         if (reservation.catalyst().cooldown(current) == 0 && reservation.catalyst().dailyLimit(current) == 0) return;
         long now = clock.millis();
@@ -149,7 +149,7 @@ final class CatalystUseLimiter {
         }
     }
 
-    void release(Reservation reservation) {
+    synchronized void release(Reservation reservation) {
         Key key = new Key(reservation.player(), reservation.catalyst());
         List<Reservation> reservations = pending.get(key);
         if (reservations == null) return;
@@ -157,7 +157,7 @@ final class CatalystUseLimiter {
         cleanup(key, reservations);
     }
 
-    void clearPending() {
+    synchronized void clearPending() {
         pending.clear();
     }
 

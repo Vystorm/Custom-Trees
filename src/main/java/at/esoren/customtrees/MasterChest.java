@@ -41,7 +41,7 @@ final class MasterChest {
                 int slot = event.getRawSlot();
                 boolean back = event.isRightClick();
                 Inventory top = event.getInventory();
-                Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                CustomTreesPlugin.tasks(plugin).entity(player, () -> {
                     MasterTrees.Choices c = trees.choices(player);
                     if (slot == 46) { previous.run(); return; }
                     if (slot == 47) { trees.list(player); return; }

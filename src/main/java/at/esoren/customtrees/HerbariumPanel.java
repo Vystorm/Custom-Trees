@@ -30,7 +30,7 @@ final class HerbariumPanel {
     private final HerbariumFeature feature;
     private final PlantingHelper planting;
     private final Actions actions;
-    private final Map<UUID, String> selected = new HashMap<>();
+    private final Map<UUID, String> selected = new java.util.concurrent.ConcurrentHashMap<>();
 
     HerbariumPanel(HerbariumFeature feature, PlantingHelper planting, Actions actions) {
         this.feature = feature;

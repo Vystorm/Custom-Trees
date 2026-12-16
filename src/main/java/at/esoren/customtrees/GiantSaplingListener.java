@@ -65,10 +65,11 @@ final class GiantSaplingListener implements Listener {
     private final GlowstoneGuard glowstoneGuard = new GlowstoneGuard();
     private final CatalystUseLimiter catalystUseLimiter = new CatalystUseLimiter();
     private final CatalystCrown catalystCrown = CatalystCrown.detect();
-    private final Map<UUID, CoalQuote> coalQuotes = new HashMap<>();
+    private final Map<UUID, CoalQuote> coalQuotes = new java.util.concurrent.ConcurrentHashMap<>();
     private record CoalQuote(TreeKey key, TreeSpecies species, CoalGrowthCosts.GrowthClass growthClass, int amount, long expiresNanos) {}
-    private final Set<TreeKey> pending = new HashSet<>();
-    private final Map<TreeKey, PendingPlayerGrowth> pendingPlayerGrowths = new HashMap<>();
+    // Players in different regions grow trees at the same time on Folia: concurrent state.
+    private final Set<TreeKey> pending = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private final Map<TreeKey, PendingPlayerGrowth> pendingPlayerGrowths = new java.util.concurrent.ConcurrentHashMap<>();
     private final LongAdder regularTreesGrown = new LongAdder();
     private final LongAdder giantTreesGrown = new LongAdder();
     private final LongAdder colossalTreesGrown = new LongAdder();
@@ -803,7 +804,8 @@ final class GiantSaplingListener implements Listener {
         }
         PendingPlayerGrowth attempt = new PendingPlayerGrowth(player, reservation, refund);
         pendingPlayerGrowths.put(growth.key(), attempt);
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+        var first = growth.saplings().getFirst();
+        CustomTreesPlugin.tasks(plugin).region(new org.bukkit.Location(growth.world(), first.x(), first.y(), first.z()), () -> {
             pending.remove(growth.key());
             pendingPlayerGrowths.remove(growth.key());
             ActiveTreeSettings active = currentActive();
@@ -1244,8 +1246,9 @@ final class GiantSaplingListener implements Listener {
             }
         }
         if (!toLog.isEmpty()) {
-            Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> coreProtect.logPlacements(world, toLog),
-                    COREPROTECT_LOG_DELAY_TICKS);
+            StructurePos first = toLog.getFirst();
+            CustomTreesPlugin.tasks(plugin).regionLater(new org.bukkit.Location(world, first.x(), first.y(), first.z()), COREPROTECT_LOG_DELAY_TICKS,
+                    () -> coreProtect.logPlacements(world, toLog));
         }
     }
 

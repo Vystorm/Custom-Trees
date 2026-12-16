@@ -1078,6 +1078,7 @@ switch-names:
   timber-replant: "Nachpflanzen beim Fällen"
   timber-player-choice: "Fällmodus je Spieler"
   regrowth: "Wald-Nachwuchs"
+  forest-spread: "Waldausbreitung"
   fruit: "Obstbäume"
   breeding: "Setzlingszucht"
   crown-choice: "Kronenwahl"
@@ -1121,6 +1122,7 @@ switches:
   timber-replant: "Gefällte kleine Bäume werden neu gepflanzt"
   timber-player-choice: "Spieler wählen den Fällmodus in ihren Einstellungen"
   regrowth: "Gefällte wilde Bäume wachsen nach"
+  forest-spread: "Herabgefallene Setzlinge schlagen ab und zu Wurzeln"
   fruit: "Obstbäume mit Früchten zum Pflücken"
   breeding: "Setzlingszucht"
   crown-choice: "Kronenform und Größe für einen gehaltenen Setzling"
@@ -1156,6 +1158,7 @@ rankings:
 repair:
   usage: "<gray>Nutzung: /customtrees reparieren [radius|loaded] [apply] – ohne apply wird nur gezählt. Radius 1 bis 1024 um dich (Standard 64); loaded = alle geladenen Chunks (Konsole)."
   console: "<gray>In der Konsole: /customtrees reparieren loaded [apply]"
+  folia: "<gray>Die Reparatur gibt es auf Folia nicht: sie liest viele Chunks aus einem Tick."
   busy: "<red>Eine Reparatur läuft schon; warte auf ihr Ergebnis."
   started: "<gray>Prüfe {chunks} geladene Chunks..."
   result: "<gold>Gefunden: {floating} Schneeschichten in der Luft, {gaps} Schneeschichten in Baumstämmen, {displays} übrig gebliebene Fall-Anzeigen ({chunks} Chunks geprüft)."

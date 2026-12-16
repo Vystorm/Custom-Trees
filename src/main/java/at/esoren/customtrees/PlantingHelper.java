@@ -46,7 +46,7 @@ final class PlantingHelper implements Listener {
     private static final int MASTER_SLOT = 35;
     /** Fifth chest row (1.50.0), only while the sapling or breeding tiles are shown: form, size, make, breed. */
     private static final int FORM_SLOT = 37, GROWTH_SLOT = 39, MAKE_SLOT = 41, BREED_SLOT = 43;
-    private final Map<UUID, Integer> hedgeLengths = new HashMap<>();
+    private final Map<UUID, Integer> hedgeLengths = new java.util.concurrent.ConcurrentHashMap<>();
 
     private record Armed(PlantingStencil.Pattern pattern, long expiresMillis) {}
 
@@ -70,8 +70,8 @@ final class PlantingHelper implements Listener {
 
     private final CustomTreesPlugin plugin;
     private final Lang lang;
-    private final Map<UUID, Armed> armed = new HashMap<>();
-    private final Map<UUID, SaplingChoice> saplingChoices = new HashMap<>();
+    private final Map<UUID, Armed> armed = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, SaplingChoice> saplingChoices = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile PlantingStencil.Options options = PlantingStencil.Options.read(new org.bukkit.configuration.file.YamlConfiguration());
     private boolean firing;
     private long squares, plants;
@@ -104,7 +104,7 @@ final class PlantingHelper implements Listener {
     }
 
     record Anchor(UUID world, StructurePos position, Material plant, BlockFace facing, Armed selection) {}
-    private final Map<UUID, Anchor> anchors = new java.util.HashMap<>();
+    private final Map<UUID, Anchor> anchors = new java.util.concurrent.ConcurrentHashMap<>();
     private boolean repeats(Player player) {
         var key = new org.bukkit.NamespacedKey("customtrees", "repeat_planting");
         var data = player.getPersistentDataContainer();
@@ -290,7 +290,7 @@ final class PlantingHelper implements Listener {
                         if (sapling && (slot == FORM_SLOT || slot == GROWTH_SLOT)) {
                             int step = event.isRightClick() ? -1 : 1;
                             Inventory top = event.getInventory();
-                            Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                            CustomTreesPlugin.tasks(plugin).entity(player, () -> {
                                 SaplingChoice choice = saplingChoice(player);
                                 saplingChoice(player, slot == FORM_SLOT ? choice.nextForm(step) : choice.nextSize(step));
                                 saplingTiles(player, top);
@@ -301,7 +301,7 @@ final class PlantingHelper implements Listener {
                         if (breeding && slot == BREED_SLOT) action = () -> confirmBreed(player, () -> openChest(player, back));
                         if (action == null) return;
                         Runnable chosen = action;
-                        Bukkit.getScheduler().runTask(plugin.owner(), () -> { player.closeInventory(); chosen.run(); });
+                        CustomTreesPlugin.tasks(plugin).entity(player, () -> { player.closeInventory(); chosen.run(); });
                     }
                 });
         Armed active = selection(player);
@@ -401,7 +401,7 @@ final class PlantingHelper implements Listener {
         StructurePos origin = new StructurePos(block.getX(), block.getY(), block.getZ());
         World world = block.getWorld();
         // Next tick: the placed plant is final and the hand item already used up.
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).entity(player, () -> {
             if (player.isOnline() && player.getWorld().equals(world) && selection(player) == selected && usable(player) && allowed(player, selected.pattern())
                     && world.isChunkLoaded(origin.x() >> 4, origin.z() >> 4)
                     && world.getBlockAt(origin.x(), origin.y(), origin.z()).getType() == plant) {

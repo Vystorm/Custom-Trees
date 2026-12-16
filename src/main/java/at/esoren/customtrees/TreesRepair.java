@@ -97,6 +97,12 @@ final class TreesRepair {
     void command(CommandSender sender, String scope, boolean apply) {
         var lang = plugin.lang();
         if (task != null) { lang.send(sender, "repair.busy"); return; }
+        // Folia: the repair reads and changes many chunks of all regions from one thread; it is off there.
+        if (CustomTreesPlugin.folia()) {
+            plugin.core().tasks().unsupported(plugin.owner(), Vystorm.vystorm_core.schedule.TaskGroup.ServerFeature.MAIN_THREAD, "The tree repair (/customtrees repair)");
+            lang.send(sender, "repair.folia");
+            return;
+        }
         boolean loaded = scope != null && scope.equalsIgnoreCase("loaded");
         int radius = DEFAULT_RADIUS;
         if (scope != null && !loaded) {
@@ -140,7 +146,7 @@ final class TreesRepair {
         lang.send(sender, "repair.started", "chunks", total);
         List<Snapshot> snapshots = new ArrayList<>(total);
         int[] index = {0};
-        task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), () -> {
+        task = CustomTreesPlugin.tasks(plugin).timer(1, 1, () -> {
             for (int n = 0; n < SNAPSHOTS_PER_TICK && !chunks.isEmpty(); n++) {
                 Chunk chunk = chunks.poll();
                 Area area = chunkAreas.get(index[0]++);
@@ -149,7 +155,7 @@ final class TreesRepair {
             }
             if (!chunks.isEmpty()) return;
             task.cancel();
-            task = Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+            task = CustomTreesPlugin.tasks(plugin).async(() -> {
                 List<Result> results = new ArrayList<>();
                 for (Snapshot s : snapshots) {
                     World world = s.area.world;
@@ -158,7 +164,7 @@ final class TreesRepair {
                     if (!found.floating().isEmpty() || !found.gaps().isEmpty()) results.add(new Result(world, found));
                 }
                 if (!plugin.isEnabled()) return;
-                Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                CustomTreesPlugin.tasks(plugin).now(() -> {
                     task = null;
                     if (loaded) {
                         showLoadedPreview(sender, new Preview(sender, areas, results, displayIds, System.currentTimeMillis() + 120_000),
@@ -169,15 +175,15 @@ final class TreesRepair {
                     }
                 });
             });
-        }, 1, 1);
+        });
     }
 
     private void showLoadedPreview(CommandSender sender, Preview scan, int chunks, int displays, boolean requestedApply) {
         preview = scan;
         long expires = scan.expires();
-        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).later(2400L, () -> {
             if (preview != null && preview.expires() == expires) preview = null;
-        }, 2400L);
+        });
         for (Area area : scan.areas()) {
             var results = scan.results().stream().filter(r -> r.world == area.world).toList();
             report(sender, "qol.world-scan", "world", area.world.getName(), "floating", floating(results),
@@ -234,7 +240,7 @@ final class TreesRepair {
             for (SnowStack stack : r.found.floating()) work.add(() -> done[0] += removeFloating(r.world, stack));
             for (long p : r.found.gaps()) work.add(() -> done[1] += fillGap(r.world, p));
         }
-        task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), () -> {
+        task = CustomTreesPlugin.tasks(plugin).timer(1, 1, () -> {
             for (int n = 0; n < CHANGES_PER_TICK && !work.isEmpty(); n++) {
                 try { work.poll().run(); }
                 catch (RuntimeException failure) { DebugMessages.mid("[CustomTrees/Repair] Cell skipped: " + failure); }
@@ -245,7 +251,7 @@ final class TreesRepair {
             plugin.getLogger().info(String.format(Locale.ROOT, "Repair: %d floating snow layers removed, %d trunk gaps filled, %d leftover displays removed",
                     done[0], done[1], displays));
             report(sender, "repair.done", "floating", done[0], "gaps", done[1], "displays", displays);
-        }, 1, 1);
+        });
     }
 
     /**

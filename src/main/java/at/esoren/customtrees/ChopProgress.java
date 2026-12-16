@@ -39,14 +39,14 @@ final class ChopProgress {
     private final Map<Cut, Boolean> records = new LinkedHashMap<>();
 
     /** The record whose cross-section contains this log, or null. Expired records are dropped first. */
-    Cut find(UUID world, long position, long now) {
+    synchronized Cut find(UUID world, long position, long now) {
         expire(now);
         Cut cut = byPosition.get(position);
         return cut != null && cut.world.equals(world) ? cut : null;
     }
 
     /** Counts one chopped log of a known cross-section; returns the record (ready or not). */
-    Cut chop(Cut cut, long position, long now, long lifetimeMillis) {
+    synchronized Cut chop(Cut cut, long position, long now, long lifetimeMillis) {
         cut.chopped.add(position);
         cut.expires = now + lifetimeMillis;
         if (cut.ready()) forget(cut);
@@ -54,7 +54,7 @@ final class ChopProgress {
     }
 
     /** Starts a record for a freshly scanned tree with the first chopped log. */
-    Cut start(UUID world, TimberScanner.Result plan, long firstLog, int percent, long now, long lifetimeMillis) {
+    synchronized Cut start(UUID world, TimberScanner.Result plan, long firstLog, int percent, long now, long lifetimeMillis) {
         int required = TimberOptions.requiredCuts(plan.slice().size(), percent);
         Cut cut = new Cut(world, plan, required, now + lifetimeMillis);
         for (long p : cut.slice) {
@@ -67,12 +67,12 @@ final class ChopProgress {
         return chop(cut, firstLog, now, lifetimeMillis);
     }
 
-    void forget(Cut cut) {
+    synchronized void forget(Cut cut) {
         if (records.remove(cut) == null) return;
         for (long p : cut.slice) byPosition.remove(p, cut);
     }
 
-    void expire(long now) {
+    synchronized void expire(long now) {
         for (Iterator<Cut> it = records.keySet().iterator(); it.hasNext(); ) {
             Cut cut = it.next();
             if (cut.expires >= now) continue;

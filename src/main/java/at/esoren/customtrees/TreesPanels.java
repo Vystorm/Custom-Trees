@@ -21,7 +21,7 @@ final class TreesPanels {
     private final Panels panels;
     private final HerbariumPanel herbariumPanel;
     private final PlantingPanel plantingPanel;
-    private final Map<UUID, Target> targets = new HashMap<>();
+    private final Map<UUID, Target> targets = new java.util.concurrent.ConcurrentHashMap<>();
 
     TreesPanels(CustomTreesPlugin plugin) {
         this.plugin = plugin;

@@ -41,6 +41,45 @@ public final class CustomTreesPlugin implements Listener {
     java.util.logging.Logger getLogger() { return owner.getLogger(); }
     boolean isEnabled() { return owner.isEnabled(); }
     String getName() { return owner.getName(); }
+
+    private volatile Vystorm.vystorm_core.schedule.TaskGroup tasks;
+
+    /**
+     * The plugin's Core task group (closed in onDisable). Global work runs on the main thread, on Folia on the global
+     * region thread; blocks go through {@link #at}, players through {@code entity(..)}/{@code runFor(..)}.
+     */
+    Vystorm.vystorm_core.schedule.TaskGroup tasks() {
+        var group = tasks;
+        if (group == null) synchronized (this) {
+            group = tasks;
+            if (group == null) {
+                var system = core == null ? null : core.tasks();
+                tasks = group = system != null ? system.of(owner, "customtrees") : Vystorm.vystorm_core.schedule.TaskGroup.of(owner, "customtrees");
+            }
+        }
+        return group;
+    }
+
+    /**
+     * The plugin's task group; static so classes holding a mocked plugin (tests) get a working group on the test
+     * scheduler instead of null.
+     */
+    static Vystorm.vystorm_core.schedule.TaskGroup tasks(CustomTreesPlugin plugin) {
+        var group = plugin.tasks();
+        return group != null ? group : Vystorm.vystorm_core.schedule.TaskGroup.of(plugin.owner(), "customtrees");
+    }
+
+    /** Runs {@code action} at once when this thread owns the place (always on the main thread of Paper), otherwise on the thread of its region. */
+    static void at(CustomTreesPlugin plugin, org.bukkit.Location place, Runnable action) {
+        if (Vystorm.vystorm_core.schedule.TaskGroup.owns(place)) action.run();
+        else tasks(plugin).region(place, action);
+    }
+
+    /** Runs {@code action} on the thread of the player (at once when this thread owns him). */
+    static void forPlayer(CustomTreesPlugin plugin, Player player, Runnable action) { tasks(plugin).runFor(player, action); }
+
+    /** True on Folia: every region of the world ticks on its own thread (Core's {@code tasks().regionThreaded()}). */
+    static boolean folia() { return Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded(); }
     private WorldTreeGrowth worldTrees;
     private WorldTreeSettings worldTreeSettings;
     private volatile TreeShaking.Options shakingOptions;
@@ -52,6 +91,7 @@ public final class CustomTreesPlugin implements Listener {
     TimberFeature timber() { return timber; }
     private final TreesRepair repair = new TreesRepair(this);
     private ForestRegrowth regrowth;
+    private ForestSpread spread;
     private FruitTrees fruitTrees;
     ForestRegrowth regrowth() { return regrowth; }
     GlowstoneGuard glowstoneGuard() { return saplingListener == null ? null : saplingListener.glowstoneGuard(); }
@@ -156,14 +196,13 @@ public final class CustomTreesPlugin implements Listener {
             configProblem = YamlCheck.readConfig(owner, false);
         if (configProblem != null) {
             // No listeners, timers or persistent jobs start with fallback settings.
-            new org.bukkit.scheduler.BukkitRunnable() {
-                public void run() {
-                    var file = new java.io.File(getDataFolder(), "config.yml");
-                    if (!file.isFile() || YamlCheck.problem(file) != null) return;
-                    cancel();
-                    onEnable();
-                }
-            }.runTaskTimer(owner, 100, 100);
+            org.bukkit.scheduler.BukkitTask[] retry = new org.bukkit.scheduler.BukkitTask[1];
+            retry[0] = tasks().timer(100, 100, () -> {
+                var file = new java.io.File(getDataFolder(), "config.yml");
+                if (!file.isFile() || YamlCheck.problem(file) != null) return;
+                if (retry[0] != null) retry[0].cancel();
+                onEnable();
+            });
             return;
         }
         core.admin().updates().spigot(owner, 139850);
@@ -180,11 +219,13 @@ public final class CustomTreesPlugin implements Listener {
         planting = new PlantingHelper(this, lang);
         masters = new MasterTrees(this, lang);
         fireRegions = new TreeFireRegions(getDataFolder(), getLogger()::warning, owner);
+        fireRegions.tasks(tasks());
         try { fireRegions.regions(core.area().regions()); }
         catch (RuntimeException | LinkageError failure) { DebugMessages.mid("[CustomTrees] Core regions unavailable; big trees keep fire out without them: " + failure); }
         fireRegions.load();
         timber = new TimberFeature(this, lang);
         regrowth = new ForestRegrowth(this);
+        spread = new ForestSpread(this);
         fruitTrees = new FruitTrees(this);
         settingsEditor = new TreeSettingsEditor(this::getConfig, this::saveCheckedConfig, this::applySettings, lang,
                 (player, message) -> core.compat().platform().sendMessage(player, message.append(Component.text(" "))
@@ -212,6 +253,8 @@ public final class CustomTreesPlugin implements Listener {
         fireGuard.handleBlockEvents(owner, stages);
         fireGuard.handleWorldEvents(owner, stages);
         plantings.handleBlockEvents(owner, stages);
+        stages.handle(owner, org.bukkit.event.entity.ItemDespawnEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE,
+                (org.bukkit.event.entity.ItemDespawnEvent event) -> { if (spread != null) spread.despawn(event); });
         plantings.handleWorldEvents(owner, stages);
         Bukkit.getPluginManager().registerEvents(gardens, owner);
         gardens.handleBlockEvents(owner, stages);
@@ -238,7 +281,7 @@ public final class CustomTreesPlugin implements Listener {
         registerGrowthClicks(owner, stages, fruitTrees, shaking, saplingListener);
         Bukkit.getPluginManager().registerEvents(this, owner);
         // Worlds are not loaded yet at STARTUP; check the names on the first tick.
-        Bukkit.getScheduler().runTask(owner, this::warnUnknownWorlds);
+        tasks().now(this::warnUnknownWorlds);
         try {
             core.settings().register(owner, settingsEditor.section());
         } catch (RuntimeException failure) {
@@ -367,6 +410,7 @@ public final class CustomTreesPlugin implements Listener {
         if (fireRegions != null) fireRegions.enabled(current.on(Feature.BIG_TREE_FIRE));
         if (timber != null) timber.apply(TimberOptions.read(config));
         if (regrowth != null) regrowth.apply(config);
+        if (spread != null) spread.apply(ForestSpread.Options.read(config));
         if (fruitTrees != null) fruitTrees.apply(config);
         ForestMix mix = ForestMix.load(config, BiomeGrowthProfiles::registeredBiome, current.on(Feature.FOREST_MIX));
         GroundCover cover = GroundCover.load(config, BiomeGrowthProfiles::registeredBiome, current.on(Feature.GROUND_COVER), current.on(Feature.GROUND_HEDGES));
@@ -540,6 +584,8 @@ public final class CustomTreesPlugin implements Listener {
         if (saplingListener != null) saplingListener.clearPendingReservations();
         if (web != null) { web.unregister(); web = null; }
         if (core != null) { core.gui().unregisterMenus(owner); core.dialogs().removeAll(owner); }
+        var group = tasks;
+        if (group != null) { group.close(); tasks = null; }
         if (core != null) DebugMessages.mid("[CustomTreesPlugin 58] CustomTrees stopped");
     }
 

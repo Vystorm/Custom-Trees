@@ -68,24 +68,24 @@ final class TimberCost {
     private final ArrayDeque<Fell> last = new ArrayDeque<>();
     private long peakTickNanos;
 
-    void finished(Fell fell) {
+    synchronized void finished(Fell fell) {
         if (last.size() >= KEEP) last.removeFirst();
         last.addLast(fell);
     }
 
-    void tick(long nanos) { peakTickNanos = Math.max(peakTickNanos, nanos); }
+    synchronized void tick(long nanos) { peakTickNanos = Math.max(peakTickNanos, nanos); }
 
-    double peakTickMs() { return peakTickNanos / 1e6; }
+    synchronized double peakTickMs() { return peakTickNanos / 1e6; }
 
     /** Newest last. */
-    List<String> lines() {
+    synchronized List<String> lines() {
         List<String> lines = new ArrayList<>(last.size());
         for (Fell fell : last) lines.add(fell.line());
         return lines;
     }
 
     /** The newest fell, or null. */
-    Fell newest() { return last.peekLast(); }
+    synchronized Fell newest() { return last.peekLast(); }
 
-    void clear() { last.clear(); peakTickNanos = 0; }
+    synchronized void clear() { last.clear(); peakTickNanos = 0; }
 }

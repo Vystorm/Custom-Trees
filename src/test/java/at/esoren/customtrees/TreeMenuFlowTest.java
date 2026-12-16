@@ -130,6 +130,7 @@ class TreeMenuFlowTest {
         var plugin = TestCore.plugin();
         var api = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);
         var viewer = mock(Player.class);
+        when(viewer.isOnline()).thenReturn(true); // menu clicks run on the player's thread (Core entity task) while he is online
         var planting = mock(PlantingHelper.class);
         var top = mock(org.bukkit.inventory.Inventory.class);
         var click = mock(org.bukkit.event.inventory.InventoryClickEvent.class);

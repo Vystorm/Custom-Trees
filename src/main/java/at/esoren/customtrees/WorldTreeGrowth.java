@@ -37,10 +37,13 @@ final class WorldTreeGrowth implements AutoCloseable {
     private final CustomTreesPlugin plugin;
     private final CoreProtectBridge coreProtect;
     private record ObstructionQuote(Formation formation, int percent, long seed, long expires) {}
-    private final Map<java.util.UUID, ObstructionQuote> quotes = new HashMap<>();
+    private final Map<java.util.UUID, ObstructionQuote> quotes = new java.util.concurrent.ConcurrentHashMap<>();
     private final LinkedHashMap<UUID, Formation> waiting = new LinkedHashMap<>();
-    private boolean stopping;
-    private Job job;
+    // Requests come from players' threads, the growth runs on the region of the tree (Folia): guarded by "waiting".
+    private volatile boolean stopping;
+    private volatile Job job;
+
+    private static Location origin(Formation f) { return new Location(f.world(), f.origin().x(), f.origin().y(), f.origin().z()); }
     private long grownTotal, partialTotal;
     /** Completed and partly placed world trees since start, for /customtrees status. */
     long grownTotal() { return grownTotal; }
@@ -92,7 +95,7 @@ final class WorldTreeGrowth implements AutoCloseable {
         }
         if (item != Material.BONE_MEAL) { plugin.message(player,"world-tree.bonemeal"); return true; }
         if (job != null) {
-            waiting.put(player.getUniqueId(), formation);
+            synchronized (waiting) { waiting.put(player.getUniqueId(), formation); }
             plugin.message(player, "world-tree.queued");
             return true;
         }
@@ -113,7 +116,11 @@ final class WorldTreeGrowth implements AutoCloseable {
         List<long[]> chunks = footprintChunks(formation, size.height(), size.radius());
         if (chunks.size() > MAX_CHUNKS) { plugin.message(player,"world-tree.too-large"); return true; }
         Job started = new Job(formation, player, settings, size);
-        job = started;
+        synchronized (waiting) {
+            // another player's growth started meanwhile (Folia): this one waits for it
+            if (job != null) { waiting.put(player.getUniqueId(), formation); plugin.message(player, "world-tree.queued"); return true; }
+            job = started;
+        }
         plugin.message(player,"world-tree.planning");
         plugin.actionBar(player, "world-tree.keep-meal");
         loadChunks(started, chunks);
@@ -147,8 +154,9 @@ final class WorldTreeGrowth implements AutoCloseable {
                     finish(started, false, false);
                 }
             };
-            if (Bukkit.isPrimaryThread()) resume.run();
-            else if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), resume);
+            Location at = origin(started.formation);
+            if (Vystorm.vystorm_core.schedule.TaskGroup.owns(at)) resume.run();
+            else if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(at, resume);
         });
     }
 
@@ -160,22 +168,23 @@ final class WorldTreeGrowth implements AutoCloseable {
                 ? quote.seed() : formation.world().getSeed() ^ formation.origin().hashCode() ^ formation.world().getGameTime();
         started.seed = seed;
         var generator = plugin.core().structureGenerator();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+        Location at = origin(formation);
+        CustomTreesPlugin.tasks(plugin).async(() -> {
             try {
                 Map<StructurePos,Material> plan = new LinkedHashMap<>(plugin.core().structureGenerator().supportsFungus(formation.plant())
                         ? generator.fungus(formation.plant(),formation.origin(),seed,formation.width(),height,radius)
                         : generator.worldTree(formation.plant(),formation.origin(),seed,height,radius));
                 members(formation).forEach(p -> plan.putIfAbsent(p,Material.AIR));
-                if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+                if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(at, () -> {
                     if (job != started) return;
                     decorateTrunk(started, plan, seed);
                     started.plan = plan;
                     started.iterator = plan.entrySet().iterator();
-                    started.task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), () -> step(started),1,1);
+                    started.task = CustomTreesPlugin.tasks(plugin).regionTimer(at, 1, 1, () -> step(started));
                 });
             } catch (RuntimeException failure) {
                 plugin.getLogger().warning("World-tree planning failed: " + failure.getMessage());
-                if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> { if(job == started) finish(started,false); });
+                if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(at, () -> { if(job == started) finish(started,false); });
             }
         });
     }
@@ -495,7 +504,7 @@ final class WorldTreeGrowth implements AutoCloseable {
             } else j.skipped++;
         }
         if(plugin.fireGuard()!=null) plugin.fireGuard().markAll(marked);
-        if(!logs.isEmpty()) Bukkit.getScheduler().runTaskLater(plugin.owner(),()->coreProtect.logPlacements(j.formation.world(),logs),GiantSaplingListener.COREPROTECT_LOG_DELAY_TICKS);
+        if(!logs.isEmpty()) CustomTreesPlugin.tasks(plugin).regionLater(origin(j.formation),GiantSaplingListener.COREPROTECT_LOG_DELAY_TICKS,()->coreProtect.logPlacements(j.formation.world(),logs));
         if(j.index>=j.accepted.size()) finish(j,true);
     }
     private boolean orchardSapling(Block block) {
@@ -568,37 +577,58 @@ final class WorldTreeGrowth implements AutoCloseable {
         }
         if (job == j) {
             job = null;
-            if (!stopping && !waiting.isEmpty()) Bukkit.getScheduler().runTask(plugin.owner(), this::next);
+            boolean more;
+            synchronized (waiting) { more = !waiting.isEmpty(); }
+            if (!stopping && more) CustomTreesPlugin.tasks(plugin).now(this::next);
         }
     }
+    /**
+     * Starts the next waiting growth. Each request is checked on its player's thread (Folia; at once on Paper), and the
+     * next one follows when it did not start a growth.
+     */
     private void next() {
-        while (!stopping && job == null && !waiting.isEmpty()) {
-            var request = waiting.pollFirstEntry();
-            Player player = Bukkit.getPlayer(request.getKey());
-            Formation f = request.getValue();
-            if (player == null) continue;
+        if (stopping || job != null) return;
+        Map.Entry<UUID, Formation> request;
+        synchronized (waiting) { request = waiting.pollFirstEntry(); }
+        if (request == null) return;
+        Player player = Bukkit.getPlayer(request.getKey());
+        if (player == null) { next(); return; }
+        CustomTreesPlugin.forPlayer(plugin, player, () -> {
+            startWaiting(player, request.getValue());
+            if (job == null) next();
+        });
+    }
+    private void startWaiting(Player player, Formation f) {
+            if (stopping || job != null) {
+                synchronized (waiting) { waiting.putFirst(player.getUniqueId(), f); }
+                return;
+            }
             var at = new Location(f.world(), f.origin().x(), f.origin().y(), f.origin().z());
             if (!player.getWorld().equals(f.world()) || player.getLocation().distanceSquared(at) > 32 * 32
                     || !player.hasPermission("customtrees.grow") || !enabled(f.world()) || !matches(f)
                     || !CustomTreesPlugin.flags(plugin).allowed(TreeFlags.Key.TREE_GROWTH, at)) {
                 plugin.message(player, "world-tree.no-room");
-                continue;
+                return;
             }
             if (player.getInventory().getItemInMainHand().getType() != Material.BONE_MEAL) {
                 plugin.message(player, "world-tree.keep-meal");
-                continue;
+                return;
             }
             WorldTreeSettings s = plugin.worldTreeSettings();
             Size size = fit(f, s.height(f.plant(), f.world().getEnvironment(), f.width()), s.radius(f.plant(), f.width()));
             if (size == null) plugin.message(player, "world-tree.too-high");
             else start(player, f, s, size);
-        }
     }
 
     @Override public void close() {
         stopping = true;
-        waiting.clear();
-        if (job != null) finish(job, false);
+        synchronized (waiting) { waiting.clear(); }
+        Job running = job;
+        // Folia stops the regions before the plugins: a growth that cannot be finished from here stays partial.
+        if (running != null) {
+            try { finish(running, false); }
+            catch (RuntimeException notOwned) { if (!CustomTreesPlugin.folia()) throw notOwned; }
+        }
     }
 
     static final class Job {

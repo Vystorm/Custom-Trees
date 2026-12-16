@@ -229,8 +229,12 @@ final class HerbariumFeature {
             }
         }
         for (String command : current.rankCommands().getOrDefault(rank, List.of())) {
+            // Console commands run on the global thread (Folia refuses them from a player's thread).
             try {
-                Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command.replace("{player}", player.getName()));
+                CustomTreesPlugin.tasks(plugin).console(command.replace("{player}", player.getName())).exceptionally(failure -> {
+                    DebugMessages.high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
+                    return false;
+                });
             } catch (RuntimeException failure) {
                 DebugMessages.high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
             }
@@ -347,13 +351,13 @@ final class HerbariumFeature {
                         for (int i = 0; i < slots.length; i++) {
                             if (slot != slots[i]) continue;
                             String plant = Herbarium.Plant.available()[i].id();
-                            Bukkit.getScheduler().runTask(plugin.owner(), () -> { viewer.closeInventory(); suggest(viewer, plant); });
+                            CustomTreesPlugin.tasks(plugin).entity(viewer, () -> { viewer.closeInventory(); suggest(viewer, plant); });
                             return;
                         }
-                        if (slot == 49) Bukkit.getScheduler().runTask(plugin.owner(), () -> plugin.commandHub(viewer));
-                        if (slot == TOP_SLOT) Bukkit.getScheduler().runTask(plugin.owner(), () -> TreeMenus.collectors(plugin, viewer, null, 0, () -> openChest(viewer, target, targetName)));
+                        if (slot == 49) CustomTreesPlugin.tasks(plugin).entity(viewer, () -> plugin.commandHub(viewer));
+                        if (slot == TOP_SLOT) CustomTreesPlugin.tasks(plugin).entity(viewer, () -> TreeMenus.collectors(plugin, viewer, null, 0, () -> openChest(viewer, target, targetName)));
                         else if (slot == PLANTING_SLOT && plugin.planting() != null && plugin.planting().usable(viewer))
-                            Bukkit.getScheduler().runTask(plugin.owner(), () -> plugin.planting().openChest(viewer, () -> openChest(viewer, target, targetName)));
+                            CustomTreesPlugin.tasks(plugin).entity(viewer, () -> plugin.planting().openChest(viewer, () -> openChest(viewer, target, targetName)));
                     }
                 });
         int found = data.found(target);

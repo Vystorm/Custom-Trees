@@ -44,20 +44,20 @@ final class TimberClaims {
     private final List<Claim> claims = new ArrayList<>();
 
     /** Whether a running fell owns this block. */
-    boolean claimed(UUID world, long position) {
+    synchronized boolean claimed(UUID world, long position) {
         for (Claim claim : claims) if (claim.contains(world, position)) return true;
         return false;
     }
 
     /** Whether any of the positions (the trunk of a newly scanned tree) belongs to a running fell. */
-    boolean anyClaimed(UUID world, Collection<Long> positions) {
+    synchronized boolean anyClaimed(UUID world, Collection<Long> positions) {
         if (claims.isEmpty()) return false;
         for (long p : positions) if (claimed(world, p)) return true;
         return false;
     }
 
     /** The positions no running fell owns, in their order. */
-    List<Long> free(UUID world, List<Long> positions) {
+    synchronized List<Long> free(UUID world, List<Long> positions) {
         if (claims.isEmpty()) return positions;
         List<Long> free = new ArrayList<>(positions.size());
         for (long p : positions) if (!claimed(world, p)) free.add(p);
@@ -65,21 +65,21 @@ final class TimberClaims {
     }
 
     /** Takes the positions for {@code owner}; callers pass only {@link #free} positions. */
-    void claim(Object owner, UUID world, Collection<Long> positions) {
+    synchronized void claim(Object owner, UUID world, Collection<Long> positions) {
         release(owner);
         claims.add(new Claim(owner, world, positions));
     }
 
     /** Keeps only {@code kept} for {@code owner} (blocks a protection refused go back to the world). */
-    void shrink(Object owner, UUID world, Collection<Long> kept) {
+    synchronized void shrink(Object owner, UUID world, Collection<Long> kept) {
         claim(owner, world, kept);
     }
 
-    void release(Object owner) {
+    synchronized void release(Object owner) {
         claims.removeIf(claim -> claim.owner == owner);
     }
 
-    int size() { return claims.size(); }
+    synchronized int size() { return claims.size(); }
 
-    void clear() { claims.clear(); }
+    synchronized void clear() { claims.clear(); }
 }

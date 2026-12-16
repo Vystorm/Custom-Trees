@@ -1079,6 +1079,7 @@ switch-names:
   timber-replant: "Timber replanting"
   timber-player-choice: "Timber mode per player"
   regrowth: "Forest regrowth"
+  forest-spread: "Forest spreading"
   fruit: "Fruit trees"
   breeding: "Sapling breeding"
   crown-choice: "Crown choice"
@@ -1122,6 +1123,7 @@ switches:
   timber-replant: "Timber replants small trees"
   timber-player-choice: "Players choose timber mode in their settings"
   regrowth: "Felled wild trees grow back"
+  forest-spread: "Fallen saplings take root now and then"
   fruit: "Fruit trees with fruit to pick"
   breeding: "Sapling breeding"
   crown-choice: "Crown form and size for a held sapling"
@@ -1157,6 +1159,7 @@ rankings:
 repair:
   usage: "<gray>Usage: /customtrees repair [radius|loaded] [apply] – without apply it only counts. Radius 1 to 1024 around you (default 64); loaded = every loaded chunk (console)."
   console: "<gray>From the console use: /customtrees repair loaded [apply]"
+  folia: "<gray>The repair is not available on Folia: it reads many chunks from one tick."
   busy: "<red>A repair is already running; wait for its result."
   started: "<gray>Checking {chunks} loaded chunks..."
   result: "<gold>Found: {floating} snow layers floating in the air, {gaps} snow layers inside tree trunks, {displays} leftover fall displays ({chunks} chunks checked)."

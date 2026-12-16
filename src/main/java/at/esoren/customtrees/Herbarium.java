@@ -183,11 +183,11 @@ final class Herbarium {
     }
 
     /** Prefer the smallest missing planting; ties follow the stable species and stage order. Read-only. */
-    Suggestion next(UUID player, Plant filter) {
+    synchronized Suggestion next(UUID player, Plant filter) {
         return next(player, filter, (plant, stage) -> true);
     }
 
-    Suggestion next(UUID player, Plant filter, java.util.function.BiPredicate<Plant, Stage> enabled) {
+    synchronized Suggestion next(UUID player, Plant filter, java.util.function.BiPredicate<Plant, Stage> enabled) {
         Suggestion best = null;
         for (Plant plant : Plant.available()) {
             if (filter != null && plant != filter) continue;
@@ -226,7 +226,7 @@ final class Herbarium {
     }
 
     /** Master trees (species keys) a player has grown. */
-    List<String> masters(UUID player) {
+    synchronized List<String> masters(UUID player) {
         Collector collector = collectors.get(player);
         if (collector == null) return List.of();
         return collector.ids.stream().filter(id -> id.endsWith(":master")).map(id -> id.substring(0, id.length() - 7)).toList();
@@ -251,7 +251,7 @@ final class Herbarium {
      * Counts one giant, colossal or world tree grown by a player (ranking trees:giants, 1.48.0). Only marks the data
      * dirty: it is written with the herbarium, at most once a minute and on shutdown.
      */
-    void giantGrown(UUID player, String name) {
+    synchronized void giantGrown(UUID player, String name) {
         if (player == null) return;
         Collector collector = collectors.computeIfAbsent(player, id -> new Collector(name));
         if (name != null && !name.equals(collector.name)) collector.name = name;
@@ -260,13 +260,13 @@ final class Herbarium {
     }
 
     /** Giant, colossal and world trees a player grew since 1.48.0. */
-    long giants(UUID player) {
+    synchronized long giants(UUID player) {
         Collector collector = collectors.get(player);
         return collector == null ? 0 : collector.giants;
     }
 
     /** Most giant trees grown first, then by name; players without one are left out. */
-    List<Standing> topGiants(int limit) {
+    synchronized List<Standing> topGiants(int limit) {
         List<Standing> standings = new ArrayList<>();
         collectors.forEach((id, collector) -> {
             if (collector.giants > 0) standings.add(new Standing(id, collector.name == null ? id.toString() : collector.name,
@@ -277,13 +277,13 @@ final class Herbarium {
         return standings.size() <= limit ? standings : List.copyOf(standings.subList(0, limit));
     }
 
-    boolean has(UUID player, Plant plant, Stage stage) {
+    synchronized boolean has(UUID player, Plant plant, Stage stage) {
         Collector collector = collectors.get(player);
         return collector != null && collector.ids.contains(entry(plant, stage));
     }
 
     /** Known forms a player has found (ids from newer versions are kept but not counted). */
-    int found(UUID player) {
+    synchronized int found(UUID player) {
         Collector collector = collectors.get(player);
         return collector == null ? 0 : found(collector);
     }
@@ -295,42 +295,42 @@ final class Herbarium {
     }
 
     /** Forms found of one plant. */
-    int found(UUID player, Plant plant) {
+    synchronized int found(UUID player, Plant plant) {
         int count = 0;
         for (Stage stage : plant.stages()) if (has(player, plant, stage)) count++;
         return count;
     }
 
-    String name(UUID player) {
+    synchronized String name(UUID player) {
         Collector collector = collectors.get(player);
         return collector == null ? null : collector.name;
     }
 
     /** Player id by stored name (case-insensitive), or null. */
-    UUID find(String name) {
+    synchronized UUID find(String name) {
         for (Map.Entry<UUID, Collector> entry : collectors.entrySet()) {
             if (entry.getValue().name != null && entry.getValue().name.equalsIgnoreCase(name)) return entry.getKey();
         }
         return null;
     }
 
-    List<Standing> savedPlayers() {
+    synchronized List<Standing> savedPlayers() {
         return collectors.entrySet().stream().filter(e -> e.getValue().name != null)
                 .map(e -> new Standing(e.getKey(), e.getValue().name, found(e.getValue())))
                 .sorted(Comparator.comparing(Standing::name, String.CASE_INSENSITIVE_ORDER).thenComparing(Standing::id)).toList();
     }
 
-    int collectors() { return collectors.size(); }
+    synchronized int collectors() { return collectors.size(); }
 
     /** Players with every form. */
-    int keepers() {
+    synchronized int keepers() {
         int count = 0;
         for (Collector collector : collectors.values()) if (found(collector) >= TOTAL) count++;
         return count;
     }
 
     /** Best collectors: most forms first, then by name. */
-    List<Standing> top(int limit) {
+    synchronized List<Standing> top(int limit) {
         List<Standing> standings = new ArrayList<>();
         collectors.forEach((id, collector) -> {
             int found = found(collector);
@@ -341,14 +341,14 @@ final class Herbarium {
         return standings.size() <= limit ? standings : List.copyOf(standings.subList(0, limit));
     }
 
-    boolean dirty() { return dirty; }
-    void saved() { dirty = false; }
+    synchronized boolean dirty() { return dirty; }
+    synchronized void saved() { dirty = false; }
 
     /**
      * The file content: {@code format}, then {@code players.<uuid>.name}, {@code .found} (list of form ids) and, since
      * 1.48.0, {@code .giants} (a number; older versions do not read it and keep working).
      */
-    YamlConfiguration toYaml() {
+    synchronized YamlConfiguration toYaml() {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("format", FORMAT);
         collectors.forEach((id, collector) -> {

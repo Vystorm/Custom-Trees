@@ -1115,6 +1115,7 @@ switch-names:
   timber-replant: "Replantio na derrubada"
   timber-player-choice: "Modo de derrubada por jogador"
   regrowth: "Rebrota da floresta"
+  forest-spread: "Expansão da floresta"
   fruit: "Árvores frutíferas"
   breeding: "Cruzamento de mudas"
   crown-choice: "Escolha da copa"
@@ -1158,6 +1159,7 @@ switches:
   timber-replant: "O corte replanta árvores pequenas"
   timber-player-choice: "Jogadores escolhem o modo de corte"
   regrowth: "Árvores selvagens cortadas voltam a crescer"
+  forest-spread: "Mudas caídas às vezes criam raízes"
   fruit: "Árvores frutíferas com frutas para colher"
   breeding: "Cruzamento de mudas"
   crown-choice: "Forma da copa e tamanho para uma muda na mão"
@@ -1193,6 +1195,7 @@ rankings:
 repair:
   usage: "<gray>Uso: /customtrees repair [raio|loaded] [apply] – sem apply só conta. Raio de 1 a 1024 ao seu redor (padrão 64); loaded = todos os chunks carregados (console)."
   console: "<gray>No console: /customtrees repair loaded [apply]"
+  folia: "<gray>O reparo não está disponível no Folia: ele lê muitos chunks em um único tick."
   busy: "<red>Um reparo já está em andamento; aguarde o resultado."
   started: "<gray>Verificando {chunks} chunks carregados..."
   result: "<gold>Encontrado: {floating} camadas de neve no ar, {gaps} camadas de neve dentro de troncos, {displays} restos de queda ({chunks} chunks verificados)."

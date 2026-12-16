@@ -34,6 +34,7 @@ class TreeFlagsTest {
     private final World world = mock(World.class);
     private final Location at = new Location(world, 7, 64, 9);
     private final Player player = mock(Player.class);
+    { when(player.getUniqueId()).thenReturn(java.util.UUID.randomUUID()); } // per-player state is concurrent (Folia): no null keys
     private final Block block = mock(Block.class);
 
     TreeFlagsTest() {

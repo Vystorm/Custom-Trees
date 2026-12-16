@@ -69,12 +69,15 @@ final class TreeFireRegions {
     }
 
     void regions(Vystorm.vystorm_core.region.RegionService service) { this.regions = service; }
+    private volatile Vystorm.vystorm_core.schedule.TaskGroup tasks;
+    /** The plugin's task group: the tick-later check of a broken base runs on the block's region thread. */
+    void tasks(Vystorm.vystorm_core.schedule.TaskGroup group) { this.tasks = group; }
     boolean enabled() { return enabled; }
-    Collection<Guard> all() { return guards.values(); }
-    Guard get(String id) { return guards.get(id); }
+    synchronized Collection<Guard> all() { return List.copyOf(guards.values()); }
+    synchronized Guard get(String id) { return guards.get(id); }
 
     /** Switch {@code settings.fire-protect-big-trees}: off unpublishes every region and stops the enforcement. */
-    void enabled(boolean on) {
+    synchronized void enabled(boolean on) {
         if (on == enabled) return;
         enabled = on;
         for (Guard g : guards.values()) { if (on) publish(g); else unpublish(g); }
@@ -82,7 +85,7 @@ final class TreeFireRegions {
 
     // ------------------------------------------------------------------ hot path
     /** Whether the block lies in a protected tree (chunk set first, then the y range). */
-    Guard at(UUID world, int x, int y, int z) {
+    synchronized Guard at(UUID world, int x, int y, int z) {
         if (!enabled) return null;
         Map<Long, List<Guard>> chunks = index.get(world);
         if (chunks == null || chunks.isEmpty()) return null;
@@ -160,7 +163,10 @@ final class TreeFireRegions {
         Block b = e.getBlock();
         if (guards.isEmpty() || baseAt(b.getWorld().getUID(), b.getX(), b.getY(), b.getZ()) == null) return;
         World w = b.getWorld();
-        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> check(w.getUID(), b.getX(), b.getZ(), p -> wood(w, p)));
+        Runnable later = () -> check(w.getUID(), b.getX(), b.getZ(), p -> wood(w, p));
+        var group = tasks;
+        if (group != null) group.region(b.getLocation(), later);
+        else later.run();
     }
 
     /** A master tree (its record decides; not saved here). */
@@ -173,7 +179,7 @@ final class TreeFireRegions {
         return g;
     }
 
-    void add(Guard g, boolean save) {
+    synchronized void add(Guard g, boolean save) {
         Guard old = guards.put(g.id(), g);
         if (old != null) unindex(old);
         Map<Long, List<Guard>> chunks = index.computeIfAbsent(g.world(), w -> new HashMap<>());
@@ -182,7 +188,7 @@ final class TreeFireRegions {
         if (save) save();
     }
 
-    void remove(String id) {
+    synchronized void remove(String id) {
         Guard g = guards.remove(id);
         if (g == null) return;
         unindex(g);
@@ -205,7 +211,7 @@ final class TreeFireRegions {
      * After a timber fell or a broken base block: trees in that chunk whose base holds no wood any more lose their
      * region. {@code wood} answers whether a packed position is still wood (loaded chunks only).
      */
-    void check(UUID world, int x, int z, java.util.function.LongPredicate wood) {
+    synchronized void check(UUID world, int x, int z, java.util.function.LongPredicate wood) {
         Map<Long, List<Guard>> chunks = index.get(world);
         if (chunks == null) return;
         List<Guard> list = chunks.get(MasterPlan.chunkKey(x, z));
@@ -219,7 +225,7 @@ final class TreeFireRegions {
     }
 
     /** The guard whose base contains this position, or null. */
-    Guard baseAt(UUID world, int x, int y, int z) {
+    synchronized Guard baseAt(UUID world, int x, int y, int z) {
         Guard g = at(world, x, y, z);
         if (g == null) return null;
         long p = MasterRegistry.pos(x, y, z);
@@ -248,7 +254,7 @@ final class TreeFireRegions {
     }
 
     // ------------------------------------------------------------------ file (5x5 and 10x10 trees)
-    void load() {
+    synchronized void load() {
         if (file == null || !file.isFile()) return;
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         var trees = y.getConfigurationSection("trees");
@@ -268,7 +274,7 @@ final class TreeFireRegions {
         }
     }
 
-    void save() {
+    synchronized void save() {
         if (file == null) return;
         YamlConfiguration y = new YamlConfiguration();
         y.options().setHeader(List.of("Big trees (5x5 and 10x10) that fire does not spread into (CustomTrees 1.53.0). Written by the plugin."));

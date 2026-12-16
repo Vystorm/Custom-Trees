@@ -166,6 +166,7 @@ class HedgePlantingTest {
         final org.mockito.MockedConstruction<ItemStack> items = mockConstruction(ItemStack.class);
         final World world = mock(World.class);
         final Player player = mock(Player.class);
+        { when(player.getUniqueId()).thenReturn(java.util.UUID.randomUUID()); } // per-player state is concurrent (Folia): no null keys
         final PlayerInventory inventory = mock(PlayerInventory.class);
         final ItemStack stock = mock(ItemStack.class);
         final PluginManager manager = mock(PluginManager.class);

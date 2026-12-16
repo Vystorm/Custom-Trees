@@ -56,7 +56,10 @@ class CoreIntegrationTest {
             when(f.api.structureGenerator()).thenReturn(replacement);
             IllegalStateException failure = new IllegalStateException("test generator failed");
             doThrow(failure).when(builder).buildNormal(any());
-            assertSame(failure, assertThrows(IllegalStateException.class, () -> f.scheduled.get().run()));
+            // The growth runs in Core's task group (Folia-safe since Core 0.88.0): it reports a failed task in the log
+            // instead of throwing it into the scheduler; the failure must still arrive there unchanged.
+            f.scheduled.get().run();
+            assertSame(failure, f.taskFailure.get());
             verify(builder).buildNormal(new StructurePos(0, 64, 0));
             verifyNoInteractions(f.particles);
         }
@@ -903,6 +906,14 @@ class CoreIntegrationTest {
     private static final class Fixture implements AutoCloseable {
         final CustomTreesPlugin plugin = TestCore.plugin();
         final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
+        /** The exception Core's task group logged for a failed task. */
+        final AtomicReference<Throwable> taskFailure = new AtomicReference<>();
+        {
+            java.util.logging.Logger log = new java.util.logging.Logger("CustomTreesTest", null) {
+                @Override public void log(java.util.logging.Level level, String message, Throwable thrown) { taskFailure.set(thrown); }
+            };
+            when(owner.getLogger()).thenReturn(log);
+        }
         final API api = TestCore.api();
         final PlayerHandlerInterface players = mock(PlayerHandlerInterface.class);
         final InventoryEventInterface inventoryEvents = mock(InventoryEventInterface.class);

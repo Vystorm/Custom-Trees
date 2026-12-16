@@ -14,7 +14,7 @@ final class GrowthPlanting {
     record Planted(UUID owner, GrowthSapling.Spec spec, int generation, boolean collector) {
         Planted(UUID owner, GrowthSapling.Spec spec) { this(owner, spec, 0, false); }
     }
-    private final Map<Location, Planted> harvests = new HashMap<>();
+    private final Map<Location, Planted> harvests = new java.util.concurrent.ConcurrentHashMap<>();
     private final CustomTreesPlugin plugin;
     GrowthPlanting(CustomTreesPlugin plugin) { this.plugin=plugin; }
     private Map<Integer,Planted> read(Block block) {
@@ -87,7 +87,7 @@ final class GrowthPlanting {
         if (planted != null && e.isDropItems() && e.getPlayer().getGameMode() != GameMode.CREATIVE) {
             Location location = block.getLocation();
             harvests.put(location, planted);
-            Bukkit.getScheduler().runTask(plugin.owner(), () -> harvests.remove(location, planted));
+            CustomTreesPlugin.tasks(plugin).region(location, () -> harvests.remove(location, planted));
         }
         remove(block);
     }

@@ -1136,6 +1136,7 @@ switch-names:
   timber-replant: "Replantation à l'abattage"
   timber-player-choice: "Mode d'abattage par joueur"
   regrowth: "Repousse de la forêt"
+  forest-spread: "Expansion de la forêt"
   fruit: "Arbres fruitiers"
   breeding: "Croisement de pousses"
   crown-choice: "Choix de la cime"
@@ -1179,6 +1180,7 @@ switches:
   timber-replant: "L'abattage replante les petits arbres"
   timber-player-choice: "Les joueurs choisissent le mode d'abattage"
   regrowth: "Les arbres sauvages abattus repoussent"
+  forest-spread: "Les pousses tombées prennent racine de temps en temps"
   fruit: "Arbres fruitiers avec fruits à cueillir"
   breeding: "Croisement de pousses"
   crown-choice: "Forme de couronne et taille d'une pousse tenue"
@@ -1214,6 +1216,7 @@ rankings:
 repair:
   usage: "<gray>Usage : /customtrees repair [rayon|loaded] [apply] – sans apply, compte seulement. Rayon 1 à 1024 autour de vous (64 par défaut) ; loaded = tous les chunks chargés (console)."
   console: "<gray>Depuis la console : /customtrees repair loaded [apply]"
+  folia: "<gray>La réparation n’est pas disponible sur Folia : elle lit de nombreux chunks en un seul tick."
   busy: "<red>Une réparation est déjà en cours ; attendez son résultat."
   started: "<gray>Vérification de {chunks} chunks chargés..."
   result: "<gold>Trouvé : {floating} couches de neige en l'air, {gaps} couches de neige dans des troncs, {displays} restes d'animation de chute ({chunks} chunks vérifiés)."

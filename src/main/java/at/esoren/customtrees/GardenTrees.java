@@ -18,7 +18,7 @@ final class GardenTrees implements Listener {
     GardenTrees(CustomTreesPlugin plugin) {
         this.plugin=plugin; store=new GardenState(plugin.getDataFolder().toPath().resolve("garden-trees.properties"));
         if (!store.healthy()) plugin.getLogger().warning("Garden tree records are invalid; pruning and regrowth are disabled, file preserved.");
-        Bukkit.getScheduler().runTaskTimer(plugin.owner(),this::tick,20,20);
+        CustomTreesPlugin.tasks(plugin).timer(20,20,this::tick);
     }
     /** {@code settings.garden-max-trees}: garden trees for the whole server (default 128, 16 to 1024). */
     int maxTrees() { return GardenState.clampMaxTrees(plugin.getConfig().getLong("settings.garden-max-trees", GardenState.MAX_TREES)); }
@@ -82,19 +82,30 @@ final class GardenTrees implements Listener {
         }
         plugin.message(player,"garden.pruned","count",count,"seconds",(due-System.currentTimeMillis())/1000);
     }
+    /** Trees whose regrowth was handed to their region's thread and has not run yet (Folia). */
+    private final Set<UUID> inFlight=java.util.concurrent.ConcurrentHashMap.newKeySet();
     private void tick() {
         if(!store.healthy() || !CustomTreesPlugin.enabled(plugin, Feature.GARDEN)) return; // garden.enabled off: pruned leaves wait
-        int budget=16; long now=System.currentTimeMillis();
+        java.util.concurrent.atomic.AtomicInteger budget=new java.util.concurrent.atomic.AtomicInteger(16); long now=System.currentTimeMillis();
         for(GardenState.Tree tree:store.trees()) {
-            if(budget<=0) break;
+            if(budget.get()<=0) break;
             if(!hasDueLeaf(tree,now)) continue; // nothing to regrow: skip the player, permission and block lookups
             World world=Bukkit.getWorld(tree.world()); Player owner=Bukkit.getPlayer(tree.owner());
-            if(world==null || plugin.worldExcluded("garden", world.getName()) || owner==null || !owner.isOnline() || !owner.hasPermission("customtrees.garden") || !rootPresent(tree,world)) continue;
+            if(world==null || plugin.worldExcluded("garden", world.getName()) || owner==null || !owner.isOnline() || !owner.hasPermission("customtrees.garden")) continue;
+            if(!inFlight.add(tree.id())) continue;
+            // The leaves belong to the region of the root: regrow there (Paper: at once on the main thread).
+            Location root=new Location(world,tree.root().x(),tree.root().y(),tree.root().z());
+            try { CustomTreesPlugin.at(plugin, root,()->{ try { regrow(tree,world,owner,now,budget); } finally { inFlight.remove(tree.id()); } }); }
+            catch(RuntimeException closed) { inFlight.remove(tree.id()); return; }
+        }
+    }
+    private void regrow(GardenState.Tree tree,World world,Player owner,long now,java.util.concurrent.atomic.AtomicInteger budget) {
+            if(!rootPresent(tree,world)) return;
             List<GardenState.Leaf> changed=new ArrayList<>(tree.leaves()); boolean dirty=false;
-            for(int index=0; index<changed.size() && budget>0; index++) {
+            for(int index=0; index<changed.size() && budget.get()>0; index++) {
                 GardenState.Leaf leaf=changed.get(index); if(leaf.dueMillis()==0 || leaf.dueMillis()>now) continue;
                 Block block=loaded(world,leaf.pos()); if(block==null) continue;
-                budget--;
+                budget.decrementAndGet();
                 // Retry denied/cancelled rows later so they cannot consume every tick's budget forever.
                 changed.set(index,new GardenState.Leaf(leaf.pos(),leaf.blockData(),now+60000)); dirty=true;
                 // Any later build permanently removes this position from regrowth.
@@ -111,8 +122,7 @@ final class GardenTrees implements Listener {
                 if(event.isCancelled() || !retained || !air(block.getType()) || !may(owner,block,"BUILD")) continue;
                 if(state.update(true,false)) { plugin.fireGuard().mark(block); changed.set(index,new GardenState.Leaf(leaf.pos(),leaf.blockData(),0)); dirty=true; }
             }
-            if(dirty) try { store.put(copy(tree,changed)); } catch(Exception failure) { report(failure); return; }
-        }
+            if(dirty) try { store.put(copy(tree,changed)); } catch(Exception failure) { report(failure); }
     }
     boolean may(Player player,Block block,String right) {
         // Core structure/spawn protection is conservative; standard claim plugins additionally receive the events.

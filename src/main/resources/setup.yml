@@ -483,7 +483,8 @@
           "timber.replant",
           "timber.player-choice",
           "regrowth.enabled",
-          "regrowth.small-trees"
+          "regrowth.small-trees",
+          "forest-spread.enabled"
         ]
       },
       {

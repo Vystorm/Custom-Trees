@@ -104,7 +104,10 @@ class BrokenFilesTest {
             when(scheduler.runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L)))
                     .thenReturn(mock(org.bukkit.scheduler.BukkitTask.class));
             plugin.onEnable();
-            verifyNoInteractions(api);
+            // the recovery timer is the only Core use: it is scheduled through Core's task group
+            verify(api, atMost(1)).tasks();
+            verifyNoMoreInteractions(api);
+            verify(scheduler).runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L));
             assertNull(plugin.masters());
             assertNull(plugin.worldTrees());
             assertEquals(BROKEN, Files.readString(folder.resolve("config.yml")));

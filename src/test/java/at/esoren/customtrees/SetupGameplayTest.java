@@ -43,6 +43,7 @@ class SetupGameplayTest {
             "timber.player-choice",
             "regrowth.enabled",
             "regrowth.small-trees",
+            "forest-spread.enabled",
             "shaking.enabled",
             "shaking.golden-apples",
             "fruit-trees.enabled",

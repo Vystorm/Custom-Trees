@@ -131,7 +131,7 @@ final class TreeShaking {
         return roll;
     }
 
-    private final Set<String> reported = new HashSet<>();
+    private final Set<String> reported = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private void report(String problem) {
         if (reported.size() < 256 && reported.add(problem)) DebugMessages.high("[CustomTrees/Shaking] " + problem);
@@ -145,8 +145,8 @@ final class TreeShaking {
 
     private static final int TRUNK_LIMIT = 512, REACH = 7, CROWN_HEIGHT = 40;
     private final CustomTreesPlugin plugin;
-    private final Map<String, Long> rested = new HashMap<>();
-    private final Map<UUID, Long> playerPause = new HashMap<>();
+    private final Map<String, Long> rested = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> playerPause = new java.util.concurrent.ConcurrentHashMap<>();
     private long shaken, items, goldenDropped;
 
     TreeShaking(CustomTreesPlugin plugin) { this.plugin = plugin; }

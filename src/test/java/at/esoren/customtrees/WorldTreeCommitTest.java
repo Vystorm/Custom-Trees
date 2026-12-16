@@ -208,7 +208,7 @@ class WorldTreeCommitTest {
     static final class Fixture {
         final CustomTreesPlugin plugin=TestCore.plugin();
         final org.bukkit.plugin.java.JavaPlugin owner = plugin.owner();
-        final World world=mock(World.class);final Player player=mock(Player.class);
+        final World world=mock(World.class);final Player player=mock(Player.class);{when(player.getUniqueId()).thenReturn(java.util.UUID.randomUUID());}
         final Block block=mock(Block.class);final BlockState state=mock(BlockState.class);final BlockData data=mock(BlockData.class);
         final WorldTreeGrowth service=new WorldTreeGrowth(plugin);
         final WorldTreeGrowth.Formation formation=new WorldTreeGrowth.Formation(world,new StructurePos(0,64,0),Material.OAK_SAPLING);

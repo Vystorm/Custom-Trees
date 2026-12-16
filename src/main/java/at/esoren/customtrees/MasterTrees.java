@@ -89,18 +89,19 @@ final class MasterTrees {
     private final MasterRegistry registry;
     private volatile MasterSettings settings = MasterSettings.DEFAULTS;
     private volatile MasterRecipes recipes = MasterRecipes.EMPTY;
-    private final Map<UUID, Choices> choices = new HashMap<>();
-    private final Map<UUID, Formation> pending = new HashMap<>();
+    private final Map<UUID, Choices> choices = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Formation> pending = new java.util.concurrent.ConcurrentHashMap<>();
     record Removal(String id, UUID world, long asked) {
         boolean matches(String target, UUID dimension, long now) {
             return id.equals(target) && world.equals(dimension) && now - asked <= 30_000;
         }
     }
 
-    private final Map<UUID, Removal> removeConfirm = new HashMap<>();
-    private final ArrayDeque<MasterRegistry.Entry> resumeQueue = new ArrayDeque<>();
-    private Job job;
-    private boolean planning;
+    private final Map<UUID, Removal> removeConfirm = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.concurrent.ConcurrentLinkedDeque<MasterRegistry.Entry> resumeQueue = new java.util.concurrent.ConcurrentLinkedDeque<>();
+    // One job at a time; on Folia it runs on the region of its current chunk, commands come from players' threads.
+    private volatile Job job;
+    private volatile boolean planning;
     private CoreProtectBridge coreProtect;
     /** Facts of the last finished job, for /customtrees master status and the proof runs. */
     private String lastReport = "";
@@ -129,10 +130,10 @@ final class MasterTrees {
         registry.load();
         if (plugin.fireRegions() != null) for (MasterRegistry.Entry e : registry.all()) plugin.fireRegions().master(e);
         List<MasterRegistry.Entry> interrupted = registry.growing();
-        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).later(40, () -> {
             resumeQueue.addAll(interrupted);
             nextResume();
-        }, 40);
+        });
     }
 
     void stop() {
@@ -245,7 +246,7 @@ final class MasterTrees {
         event.setCancelled(true); event.setUseItemInHand(Event.Result.DENY); event.setUseInteractedBlock(Event.Result.DENY);
         pending.put(player.getUniqueId(), f);
         lang.send(player, "master.square-found", "species", speciesName(player, f.recipe().key()), "x", f.cx(), "y", f.origin().y(), "z", f.cz());
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> openMenu(player));
+        CustomTreesPlugin.tasks(plugin).entity(player, () -> openMenu(player));
         return true;
     }
 
@@ -274,7 +275,7 @@ final class MasterTrees {
     }
 
     /** Rough block count of a master at full height (the last planned count of that species on this server, else the shipped figure). */
-    private final Map<String, Integer> lastCounts = new HashMap<>();
+    private final Map<String, Integer> lastCounts = new java.util.concurrent.ConcurrentHashMap<>();
     int estimate(String key) {
         Integer known = lastCounts.get(key);
         if (known != null) return known;
@@ -317,7 +318,7 @@ final class MasterTrees {
         holdSquare(f, true);
         lang.send(actor, "master.planning", "species", speciesName(actor, recipe.key()));
         long t0 = System.nanoTime();
-        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).async(() -> {
             MasterPlan.Outcome outcome;
             try { outcome = MasterPlan.plan(recipe, seed, room, depth, burn, limits); }
             catch (RuntimeException | OutOfMemoryError failure) {
@@ -327,7 +328,9 @@ final class MasterTrees {
             MasterPlan.Outcome done = outcome;
             // the placement order (a sort of every block) is made here, off the server thread
             MasterPlan.Order order = done.plan() == null ? null : done.plan().ordered(f.cx(), f.cz());
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> planned(actor, f, burn, seed, room, depth, done, order, (System.nanoTime() - t0) / 1_000_000));
+            // The square's blocks belong to its region: check and start there.
+            if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(new Location(f.world(), f.cx(), f.origin().y(), f.cz()),
+                    () -> planned(actor, f, burn, seed, room, depth, done, order, (System.nanoTime() - t0) / 1_000_000));
         });
         return null;
     }
@@ -388,7 +391,7 @@ final class MasterTrees {
     boolean ownsEvent() { return firing; }
 
     /** The square being planned (between "Grow" and the first placed block). */
-    private Formation planningSquare;
+    private volatile Formation planningSquare;
 
     /**
      * A square an admin has chosen in the menu, or that is being planned or grown, does not grow by itself: random ticks
@@ -494,7 +497,7 @@ final class MasterTrees {
     /** Plans a recorded tree again (resume or removal): same recipe copy, seed and choices give the same blocks. */
     private void replan(CommandSender actor, MasterRegistry.Entry e, World world, boolean removing) {
         planning = true;
-        Bukkit.getScheduler().runTaskAsynchronously(plugin.owner(), () -> {
+        CustomTreesPlugin.tasks(plugin).async(() -> {
             MasterPlan plan = null; MasterPlan.Order order = null; String error = null;
             Map<Long, String> restored = null;
             int counted = e.originalRows;
@@ -518,7 +521,7 @@ final class MasterTrees {
             boolean validJournal = journalReady;
             Map<Long, String> originals = restored;
             MasterPlan done = plan; MasterPlan.Order ordered = order; String err = error;
-            if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), () -> {
+            if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(new Location(world, e.cx, e.y, e.cz), () -> {
                 planning = false;
                 if (!validJournal) {
                     reportJournalProblem(actor, e);
@@ -553,7 +556,7 @@ final class MasterTrees {
         lang.send(actor, "master.restore-journal", "id", tree.id);
     }
 
-    void nextResume() {
+    synchronized void nextResume() {
         if (busy()) return;
         for (int remaining = resumeQueue.size(); remaining > 0; remaining--) {
             MasterRegistry.Entry e = resumeQueue.poll();
@@ -579,9 +582,12 @@ final class MasterTrees {
         final boolean removing;
         final Material[] palette;
         final Map<Integer, BlockData> states = new HashMap<>();
-        final Set<Long> requested = new HashSet<>(), held = new HashSet<>();
+        // The chunk loads complete on the chunks' own threads (Folia): concurrent sets.
+        final Set<Long> requested = java.util.concurrent.ConcurrentHashMap.newKeySet(), held = java.util.concurrent.ConcurrentHashMap.newKeySet();
         Map<Long, String> originals;
-        BukkitTask task;
+        volatile BukkitTask task;
+        /** Set by pause and finish: the next slice is not scheduled any more. */
+        volatile boolean stopped;
         int index, chunk = -1, peakChunks, ticks, removed, kept, logged;
         long workNanos, worstNanos, startNanos, lastSave;
         final List<StructurePos> woodBatch = new ArrayList<>();
@@ -596,7 +602,30 @@ final class MasterTrees {
 
         void begin() {
             startNanos = System.nanoTime(); lastSave = System.currentTimeMillis();
-            task = Bukkit.getScheduler().runTaskTimer(plugin.owner(), this::tick, 1, 1);
+            schedule();
+        }
+
+        /**
+         * The next slice, one tick later, on the thread of the region that owns the chunk being built (Paper: the main
+         * thread, every tick as before).
+         */
+        private void schedule() {
+            long[] blocks = order.blocks();
+            Location at;
+            if (blocks.length == 0 || order.chunks().length == 0) at = new Location(world, entry.cx, entry.y, entry.cz);
+            else {
+                long key = order.chunks()[order.chunkOf(Math.clamp(index, 0, blocks.length - 1))];
+                at = new Location(world, (MasterPlan.chunkX(key) << 4) + 8, entry.y, (MasterPlan.chunkZ(key) << 4) + 8);
+            }
+            task = CustomTreesPlugin.tasks(plugin).regionLater(at, 1, () -> {
+                if (stopped || job != this) return;
+                tick();
+                if (!stopped && job == this) schedule();
+            });
+        }
+
+        private boolean owned(long key) {
+            return Vystorm.vystorm_core.schedule.TaskGroup.owns(new Location(world, (MasterPlan.chunkX(key) << 4) + 8, entry.y, (MasterPlan.chunkZ(key) << 4) + 8));
         }
 
         private void tick() {
@@ -618,6 +647,8 @@ final class MasterTrees {
             long[] blocks = order.blocks();
             while (index < blocks.length) {
                 int c = order.chunkOf(index);
+                // Folia: a chunk of another region waits for the next slice, which runs on that region's thread.
+                if (c != chunk && chunk >= 0 && !owned(order.chunks()[c])) break;
                 if (c != chunk) { if (chunk >= 0) leaveChunk(chunk); chunk = c; }
                 long key = order.chunks()[c];
                 if (!ready(key)) {
@@ -647,7 +678,7 @@ final class MasterTrees {
         }
 
         /** Loads the current chunk and the next {@code ahead} asynchronously, each held by a plugin ticket until done. */
-        private final Map<Long, Integer> chunkFailures = new HashMap<>();
+        private final Map<Long, Integer> chunkFailures = new java.util.concurrent.ConcurrentHashMap<>();
 
         private void request(int from, int ahead) {
             for (int i = from; i < Math.min(order.chunks().length, from + ahead + 1); i++) {
@@ -668,7 +699,7 @@ final class MasterTrees {
                         held.add(key);
                         peakChunks = Math.max(peakChunks, held.size());
                     };
-                    if (Bukkit.isPrimaryThread()) hold.run(); else if (plugin.isEnabled()) Bukkit.getScheduler().runTask(plugin.owner(), hold);
+                    if (owned(key)) hold.run(); else if (plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).region(world, x, z, hold);
                 });
             }
         }
@@ -774,6 +805,7 @@ final class MasterTrees {
 
         /** Server stop or error: progress is kept, tickets go; the next start continues from the record. */
         void pause() {
+            stopped = true;
             if (task != null) task.cancel();
             if (removing) entry.removalIndex = index; else entry.index = index;
             try { save(); } finally { releaseAll(); }
@@ -789,6 +821,7 @@ final class MasterTrees {
         }
 
         private void finish() {
+            stopped = true;
             if (task != null) task.cancel();
             releaseAll();
             job = null;

@@ -83,17 +83,17 @@ final class MasterRegistry {
         this.log = log;
     }
 
-    Collection<Entry> all() { return entries.values(); }
-    Entry get(String id) { return entries.get(id); }
+    synchronized Collection<Entry> all() { return List.copyOf(entries.values()); }
+    synchronized Entry get(String id) { return entries.get(id); }
 
     /** The tree whose box holds this position, or null. */
-    Entry at(UUID world, int x, int y, int z) {
+    synchronized Entry at(UUID world, int x, int y, int z) {
         for (Entry e : entries.values()) if (e.contains(world, x, y, z)) return e;
         return null;
     }
 
     /** Nearest tree whose box (grown by {@code margin}) holds the position horizontally. */
-    Entry near(UUID world, int x, int y, int z, int margin) {
+    synchronized Entry near(UUID world, int x, int y, int z, int margin) {
         Entry best = null; double bestD = Double.MAX_VALUE;
         for (Entry e : entries.values()) {
             if (!e.world.equals(world) || x < e.minX - margin || x > e.maxX + margin || z < e.minZ - margin || z > e.maxZ + margin) continue;
@@ -103,14 +103,14 @@ final class MasterRegistry {
         return best;
     }
 
-    boolean decoration(UUID world, int x, int y, int z) {
+    synchronized boolean decoration(UUID world, int x, int y, int z) {
         long p = pos(x, y, z);
         for (Entry e : entries.values()) if (e.world.equals(world) && e.decoration.contains(p)) return true;
         return false;
     }
 
     // ------------------------------------------------------------------ files
-    void load() {
+    synchronized void load() {
         entries.clear();
         File[] files = folder.listFiles((d, n) -> n.endsWith(".yml"));
         if (files == null) return;
@@ -138,10 +138,10 @@ final class MasterRegistry {
         }
     }
 
-    void add(Entry e) { entries.put(e.id, e); save(e); }
+    synchronized void add(Entry e) { entries.put(e.id, e); save(e); }
 
     /** Writes the record (atomically: temp file, then move). */
-    void save(Entry e) {
+    synchronized void save(Entry e) {
         YamlConfiguration y = new YamlConfiguration();
         y.set("id", e.id); y.set("world", e.world.toString()); y.set("world-name", e.worldName); y.set("species", e.species);
         y.set("x", e.cx); y.set("y", e.y); y.set("z", e.cz); y.set("room", e.room); y.set("depth", e.depth); y.set("seed", e.seed);
@@ -166,7 +166,7 @@ final class MasterRegistry {
     }
 
     /** Appends one replaced block ("x y z state") to the tree's originals file. */
-    void original(Entry e, int x, int y, int z, String state) {
+    synchronized void original(Entry e, int x, int y, int z, String state) {
         try {
             BufferedWriter w = originals.get(e.id);
             if (w == null) {
@@ -183,12 +183,12 @@ final class MasterRegistry {
     }
 
     /** Flushes the originals before the progress that relies on them is saved. */
-    void flush(Entry e) {
+    synchronized void flush(Entry e) {
         BufferedWriter w = originals.get(e.id);
         if (w != null) try { w.flush(); } catch (IOException failure) { throw new java.io.UncheckedIOException(failure); }
     }
 
-    void closeFiles() {
+    synchronized void closeFiles() {
         for (BufferedWriter w : originals.values()) try { w.close(); } catch (IOException ignored) { }
         originals.clear();
     }
@@ -201,7 +201,7 @@ final class MasterRegistry {
     }
 
     /** A crash can flush additional complete journal rows before the corresponding growth cursor reaches disk. */
-    int resumeRows(Entry e) {
+    synchronized int resumeRows(Entry e) {
         if (e.originalRows < 0) return -1;
         int actual = journalRows(e, null);
         if (actual < e.originalRows) throw new IllegalStateException("Restore masters/" + e.id + ".orig from backup before resuming.");
@@ -229,10 +229,10 @@ final class MasterRegistry {
         return rows;
     }
 
-    boolean archived(String id) { return !entries.containsKey(id) && new File(new File(folder, "removed"), id + ".yml").isFile(); }
+    synchronized boolean archived(String id) { return !entries.containsKey(id) && new File(new File(folder, "removed"), id + ".yml").isFile(); }
 
     /** Removes the tree's files (after a removal); the files are moved into masters/removed/, never deleted. */
-    void forget(Entry e) {
+    synchronized void forget(Entry e) {
         BufferedWriter w = originals.remove(e.id);
         if (w != null) try { w.close(); } catch (IOException ignored) { }
         entries.remove(e.id);
@@ -245,7 +245,7 @@ final class MasterRegistry {
         }
     }
 
-    List<Entry> growing() {
+    synchronized List<Entry> growing() {
         List<Entry> out = new ArrayList<>();
         for (Entry e : entries.values()) if (e.status != Status.GROWN) out.add(e);
         return out;

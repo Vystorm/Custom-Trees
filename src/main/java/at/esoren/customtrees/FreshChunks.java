@@ -12,7 +12,7 @@ import java.util.Set;
  * chunks: everything in them is still naturally generated. A chunk stops being
  * fresh as soon as a block is placed or broken in it, when it unloads, when
  * players spent more than {@link #MAX_INHABITED_TICKS} ticks near it, or after
- * {@link #WINDOW_TICKS}. Main thread only.
+ * {@link #WINDOW_TICKS}. Synchronized: on Folia the chunk events of several regions arrive on their own threads.
  */
 final class FreshChunks {
     /** How long after generation a chunk may still be rewritten by the pass. */
@@ -23,17 +23,17 @@ final class FreshChunks {
     private final Map<ChunkKey, Long> generatedAt = new HashMap<>();
     private final Map<ChunkKey, Set<Long>> passBlocks = new HashMap<>();
 
-    void generated(ChunkKey key, long tick) {
+    synchronized void generated(ChunkKey key, long tick) {
         generatedAt.put(key, tick);
     }
 
     /** Called when a chunk unloads or anybody changes a block in it. */
-    void forget(ChunkKey key) {
+    synchronized void forget(ChunkKey key) {
         generatedAt.remove(key);
         passBlocks.remove(key);
     }
 
-    boolean isFresh(ChunkKey key, long tick, long inhabitedTicks) {
+    synchronized boolean isFresh(ChunkKey key, long tick, long inhabitedTicks) {
         Long generated = generatedAt.get(key);
         if (generated == null) {
             return false;
@@ -45,23 +45,23 @@ final class FreshChunks {
         return true;
     }
 
-    boolean isTracked(ChunkKey key) {
+    synchronized boolean isTracked(ChunkKey key) {
         return generatedAt.containsKey(key);
     }
 
     /** Remembers a block written by the pass so later passes of neighbour chunks keep it. */
-    void recordPassBlock(ChunkKey key, int x, int y, int z) {
+    synchronized void recordPassBlock(ChunkKey key, int x, int y, int z) {
         if (generatedAt.containsKey(key)) {
             passBlocks.computeIfAbsent(key, ignored -> new HashSet<>()).add(pack(x, y, z));
         }
     }
 
-    boolean isPassBlock(ChunkKey key, int x, int y, int z) {
+    synchronized boolean isPassBlock(ChunkKey key, int x, int y, int z) {
         Set<Long> blocks = passBlocks.get(key);
         return blocks != null && blocks.contains(pack(x, y, z));
     }
 
-    void expire(long tick) {
+    synchronized void expire(long tick) {
         Iterator<Map.Entry<ChunkKey, Long>> iterator = generatedAt.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<ChunkKey, Long> entry = iterator.next();
@@ -72,7 +72,7 @@ final class FreshChunks {
         }
     }
 
-    int size() {
+    synchronized int size() {
         return generatedAt.size();
     }
 

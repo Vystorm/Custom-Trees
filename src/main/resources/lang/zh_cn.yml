@@ -1078,6 +1078,7 @@ switch-names:
   timber-replant: "伐木后补种"
   timber-player-choice: "玩家自选伐木模式"
   regrowth: "森林再生"
+  forest-spread: "森林扩展"
   fruit: "果树"
   breeding: "树苗培育"
   crown-choice: "树冠选择"
@@ -1121,6 +1122,7 @@ switches:
   timber-replant: "伐木后重新种下小树"
   timber-player-choice: "玩家在设置中选择伐木方式"
   regrowth: "被砍伐的野生树木会重新长出"
+  forest-spread: "掉落的树苗有时会自行扎根"
   fruit: "可采摘果实的果树"
   breeding: "树苗杂交"
   crown-choice: "为手持树苗选择树冠形状和大小"
@@ -1156,6 +1158,7 @@ rankings:
 repair:
   usage: "<gray>用法：/customtrees repair [半径|loaded] [apply] – 不加 apply 只统计。半径 1 到 1024（默认 64）；loaded = 所有已加载区块（控制台）。"
   console: "<gray>在控制台中使用：/customtrees repair loaded [apply]"
+  folia: "<gray>修复在 Folia 上不可用：它会在一个 tick 内读取大量区块。"
   busy: "<red>修复已在进行中，请等待结果。"
   started: "<gray>正在检查 {chunks} 个已加载区块..."
   result: "<gold>发现：{floating} 层悬空的雪，{gaps} 层树干里的雪，{displays} 个残留的倒树动画（已检查 {chunks} 个区块）。"

@@ -1123,6 +1123,7 @@ switch-names:
   timber-replant: "Ripiantare all'abbattimento"
   timber-player-choice: "Modalità di abbattimento per giocatore"
   regrowth: "Ricrescita del bosco"
+  forest-spread: "Espansione del bosco"
   fruit: "Alberi da frutto"
   breeding: "Incrocio di arbusti"
   crown-choice: "Scelta della chioma"
@@ -1166,6 +1167,7 @@ switches:
   timber-replant: "L'abbattimento ripianta gli alberi piccoli"
   timber-player-choice: "I giocatori scelgono la modalità di abbattimento"
   regrowth: "Gli alberi selvatici abbattuti ricrescono"
+  forest-spread: "Gli arbusti caduti a volte mettono radici"
   fruit: "Alberi da frutto con frutta da raccogliere"
   breeding: "Incrocio di arboscelli"
   crown-choice: "Forma della chioma e misura per un arboscello in mano"
@@ -1201,6 +1203,7 @@ rankings:
 repair:
   usage: "<gray>Uso: /customtrees repair [raggio|loaded] [apply] – senza apply conta soltanto. Raggio da 1 a 1024 intorno a te (predefinito 64); loaded = tutti i chunk caricati (console)."
   console: "<gray>Dalla console: /customtrees repair loaded [apply]"
+  folia: "<gray>La riparazione non è disponibile su Folia: legge molti chunk in un solo tick."
   busy: "<red>Una riparazione è già in corso; attendi il risultato."
   started: "<gray>Controllo di {chunks} chunk caricati..."
   result: "<gold>Trovati: {floating} strati di neve sospesi, {gaps} strati di neve nei tronchi, {displays} resti di caduta ({chunks} chunk controllati)."

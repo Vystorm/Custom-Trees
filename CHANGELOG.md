@@ -1,3 +1,9 @@
+## 1.59.0-26.2 — 2026-12-16
+
+- Runs on Folia. Growth, timber, orchards, gardens, master and world trees and the new-chunk pass each run on the thread of their own region there. `/customtrees repair` is not available on Folia and says so. Paper, Purpur and Spigot work as before.
+- Needs Vystorm Core 0.88.0.
+- Forest spreading (`forest-spread.enabled`, on): a sapling that dropped from leaves by itself and lies on grass, dirt, moss or podzol until it despawns takes root there now and then (`forest-spread.chance`, default 0.25; mangrove propagules on mud and clay too). Saplings a player threw stay items. Never in caves, on paths or farmland, within two blocks of another sapling or trunk, or where the area flag tree-regrowth is denied. Also in the setup wizard group "Timber and regrowth".
+
 ## 1.58.1-26.2 — 2026-12-12
 
 - French, Italian, Brazilian Portuguese and Russian: the herbarium leaderboard now has a proper name in command help and tab completion (`classement`, `classifica`, `ranking`, `рейтинг`) instead of a word-for-word "top". The old words and `top` still work.
