@@ -1,6 +1,6 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
+import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface;
 import java.lang.reflect.Method;
 import java.util.List;
 import org.bukkit.Bukkit;
@@ -20,6 +20,10 @@ final class TimberCoreProtect {
     private Object api;
     private Method blockLookup, parseResult, actionId, user, logRemoval;
     private boolean broken;
+    private final DebugMessagesInterface debug;
+
+    /** {@code debug} is Core's debug messages part; null means the delegating default (unit tests). */
+    TimberCoreProtect(DebugMessagesInterface debug) { this.debug = debug == null ? DebugMessagesInterface.DEFAULT : debug; }
 
     private synchronized boolean resolve() {
         if (api != null) return true;
@@ -39,7 +43,7 @@ final class TimberCoreProtect {
             return true;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
             broken = true;
-            DebugMessages.mid("[CustomTrees/Timber] CoreProtect API not usable for the timber: " + failure);
+            debug.mid("[CustomTrees/Timber] CoreProtect API not usable for the timber: " + failure);
             return false;
         }
     }
@@ -69,7 +73,7 @@ final class TimberCoreProtect {
             }
             return TimberGuards.History.NATURAL;
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            DebugMessages.mid("[CustomTrees/Timber] CoreProtect lookup failed: " + failure);
+            debug.mid("[CustomTrees/Timber] CoreProtect lookup failed: " + failure);
             return TimberGuards.History.UNKNOWN;
         }
     }
@@ -80,7 +84,7 @@ final class TimberCoreProtect {
         try {
             logRemoval.invoke(api, player, block.getLocation(), data.getMaterial(), data);
         } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
-            DebugMessages.mid("[CustomTrees/Timber] CoreProtect logging failed: " + failure);
+            debug.mid("[CustomTrees/Timber] CoreProtect logging failed: " + failure);
         }
     }
 }

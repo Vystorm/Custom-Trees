@@ -35,7 +35,7 @@ class CustomTreesCommandsTest {
         when(owner.isEnabled()).thenReturn(true);
         when(owner.getName()).thenReturn("CustomTrees");
         Lang lang = LangFilesTest.bundle();
-        return CommandTesting.detached(owner, lang, CustomTreesPlugin.commandSpec(plugin));
+        return CommandTesting.detached(owner, lang, CustomTreesCommands.commandSpec(plugin));
     }
 
     private Player player(Locale locale, String... permissions) {
@@ -234,7 +234,7 @@ class CustomTreesCommandsTest {
         assertEquals(en, commandKeys("de"));
         assertEquals(en, commandKeys("zh_cn"));
         List<String> paths = new ArrayList<>();
-        collect(CustomTreesPlugin.commandSpec(null), paths);
+        collect(CustomTreesCommands.commandSpec(null), paths);
         for (String code : List.of("en", "de", "zh_cn")) {
             YamlConfiguration yaml = new YamlConfiguration();
             yaml.loadFromString(LangFilesTest.resource("lang/" + code + ".yml"));
@@ -263,7 +263,7 @@ class CustomTreesCommandsTest {
         java.util.Map<String, String> files = new java.util.HashMap<>();
         for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
             files.put(code, LangFilesTest.resource("lang/" + code + ".yml"));
-        CommandRegistration r = CommandTesting.detached(owner, Lang.create("CustomTrees", files), CustomTreesPlugin.commandSpec(plugin));
+        CommandRegistration r = CommandTesting.detached(owner, Lang.create("CustomTrees", files), CustomTreesCommands.commandSpec(plugin));
         assertEquals(List.of("classement"), r.suggest(player(Locale.FRANCE, "customtrees.herbarium"), "customtrees", new String[]{"herbarium", "cl"}));
         assertEquals(List.of("рейтинг"), r.suggest(player(Locale.forLanguageTag("ru-RU"), "customtrees.herbarium"), "customtrees", new String[]{"herbarium", "рей"}));
         Player french = player(Locale.FRANCE, "customtrees.herbarium");

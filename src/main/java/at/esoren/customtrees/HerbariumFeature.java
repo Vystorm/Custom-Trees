@@ -1,7 +1,6 @@
 package at.esoren.customtrees;
 
 import Vystorm.vystorm_core.compat.PlatformCompatInterface;
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import Vystorm.vystorm_core._uiMethods.autoGui.GuiCallbacks;
 import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.schedule.TaskGroup;
@@ -70,7 +69,7 @@ final class HerbariumFeature {
             plugin.core().settings().register(plugin.owner(), Vystorm.vystorm_core._uiMethods.settings.SettingsSection.player(
                     "herbarium-notices", lang.ref("herbarium.menu-title"), lang.ref("herbarium.menu-description"),
                     List.of(noticeSetting("personal-notices"), noticeSetting("server-notices"))));
-        } catch (RuntimeException unavailable) { DebugMessages.mid("[CustomTrees] Herbarium preferences unavailable: " + unavailable); }
+        } catch (RuntimeException unavailable) { plugin.debug().mid("[CustomTrees] Herbarium preferences unavailable: " + unavailable); }
         tasks = plugin.core().tasks().of(plugin.owner(), "herbarium");
         tasks.timer(1200L, 1200L, this::save);
     }
@@ -148,7 +147,7 @@ final class HerbariumFeature {
             plugin.core().data().files().write(file, data.toYaml().saveToString().getBytes(StandardCharsets.UTF_8));
             data.saved();
         } catch (IOException | RuntimeException failure) {
-            DebugMessages.high("[CustomTrees] herbarium.yml could not be saved: " + failure);
+            plugin.debug().high("[CustomTrees] herbarium.yml could not be saved: " + failure);
         }
     }
 
@@ -232,11 +231,11 @@ final class HerbariumFeature {
             // Console commands run on the global thread (Folia refuses them from a player's thread).
             try {
                 CustomTreesPlugin.tasks(plugin).console(command.replace("{player}", player.getName())).exceptionally(failure -> {
-                    DebugMessages.high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
+                    plugin.debug().high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
                     return false;
                 });
             } catch (RuntimeException failure) {
-                DebugMessages.high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
+                plugin.debug().high("[CustomTrees] Herbarium rank command failed (" + command + "): " + failure);
             }
         }
     }

@@ -69,6 +69,9 @@ final class TreeFireRegions {
     }
 
     void regions(Vystorm.vystorm_core.region.RegionService service) { this.regions = service; }
+    private volatile Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug = Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT;
+    /** Core's debug messages part (the plugin's hub); the delegating default until set. */
+    void debug(Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface part) { this.debug = part; }
     private volatile Vystorm.vystorm_core.schedule.TaskGroup tasks;
     /** The plugin's task group: the tick-later check of a broken base runs on the block's region thread. */
     void tasks(Vystorm.vystorm_core.schedule.TaskGroup group) { this.tasks = group; }
@@ -220,7 +223,7 @@ final class TreeFireRegions {
             if (g.type().equals("master") || g.base().isEmpty()) continue;
             boolean standing = false;
             for (long p : g.base()) if (wood.test(p)) { standing = true; break; }
-            if (!standing) { remove(g.id()); Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.low("Fire protection of the " + g.type() + " tree " + g.id() + " ended: the tree is gone."); }
+            if (!standing) { remove(g.id()); debug.low("Fire protection of the " + g.type() + " tree " + g.id() + " ended: the tree is gone."); }
         }
     }
 

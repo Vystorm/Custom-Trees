@@ -577,23 +577,23 @@ class CoreIntegrationTest {
     void formationsAreFoundFromAnyMember() {
         try (Fixture f = new Fixture()) {
             saplings(f, -1, -1, 2);
-            GiantSaplingListener.SaplingPlan square = GiantSaplingListener.findTwoByTwo(f.block(0, 64, 0), TreeSpecies.OAK);
+            GiantSaplingListener.SaplingPlan square = SaplingPatterns.findTwoByTwo(f.block(0, 64, 0), TreeSpecies.OAK);
             assertNotNull(square);
             assertEquals(2, square.width());
-            assertNull(GiantSaplingListener.findGrid(f.block(0, 64, 0), TreeSpecies.OAK));
+            assertNull(SaplingPatterns.findGrid(f.block(0, 64, 0), TreeSpecies.OAK));
 
             saplings(f, -2, -2, 3);
-            GiantSaplingListener.GiantGrid grid = GiantSaplingListener.findGrid(f.block(-1, 64, -1), TreeSpecies.OAK);
+            GiantSaplingListener.GiantGrid grid = SaplingPatterns.findGrid(f.block(-1, 64, -1), TreeSpecies.OAK);
             assertNotNull(grid);
             assertEquals(List.of(-2, -2), List.of(grid.x(), grid.z()));
-            assertNull(GiantSaplingListener.findColossalGrid(f.block(0, 64, 0), TreeSpecies.OAK));
+            assertNull(SaplingPatterns.findColossalGrid(f.block(0, 64, 0), TreeSpecies.OAK));
 
             saplings(f, -4, -4, 5);
             GiantSaplingListener.ColossalGrid colossal =
-                    GiantSaplingListener.findColossalGrid(f.block(0, 64, 0), TreeSpecies.OAK);
+                    SaplingPatterns.findColossalGrid(f.block(0, 64, 0), TreeSpecies.OAK);
             assertNotNull(colossal);
             assertEquals(List.of(-4, -4), List.of(colossal.x(), colossal.z()));
-            assertNull(GiantSaplingListener.findGrid(f.block(0, 64, 0), TreeSpecies.BIRCH));
+            assertNull(SaplingPatterns.findGrid(f.block(0, 64, 0), TreeSpecies.BIRCH));
         }
     }
 
@@ -604,15 +604,15 @@ class CoreIntegrationTest {
             for (int[] p : new int[][] {{1, 1}, {2, 1}, {2, 2}, {3, 0}}) f.types.put(at(p[0], 64, p[1]), Material.OAK_SAPLING);
             f.types.put(at(5, 64, 5), Material.OAK_SAPLING); // not connected
             GiantSaplingListener.ConnectedPlan plan =
-                    GiantSaplingListener.findConnectedPlan(f.block(0, 64, 0), TreeSpecies.OAK);
+                    SaplingPatterns.findConnectedPlan(f.block(0, 64, 0), TreeSpecies.OAK);
             assertNotNull(plan);
             assertEquals(5, plan.members().size());
             assertFalse(plan.members().contains(at(5, 64, 5)));
 
             for (int x = 10; x < 10 + 130; x++) f.types.put(at(x, 64, 20), Material.OAK_SAPLING);
-            assertNull(GiantSaplingListener.findConnectedPlan(f.block(10, 64, 20), TreeSpecies.OAK),
+            assertNull(SaplingPatterns.findConnectedPlan(f.block(10, 64, 20), TreeSpecies.OAK),
                     "more than 128 connected saplings are not a hedge");
-            assertNull(GiantSaplingListener.findConnectedPlan(f.block(5, 64, 5), TreeSpecies.OAK),
+            assertNull(SaplingPatterns.findConnectedPlan(f.block(5, 64, 5), TreeSpecies.OAK),
                     "a single sapling is no group");
         }
     }
@@ -623,10 +623,10 @@ class CoreIntegrationTest {
             for (int x = 0; x < 5; x++) {
                 f.types.put(at(x, 64, 0), x % 2 == 0 ? Material.OAK_SAPLING : Material.BIRCH_SAPLING);
             }
-            assertNull(GiantSaplingListener.findConnectedPlan(f.block(0, 64, 0), TreeSpecies.OAK),
+            assertNull(SaplingPatterns.findConnectedPlan(f.block(0, 64, 0), TreeSpecies.OAK),
                     "the legacy finder still treats another species as a hard boundary");
 
-            GiantSaplingListener.ConnectedPlan plan = GiantSaplingListener.findConnectedPlan(
+            GiantSaplingListener.ConnectedPlan plan = SaplingPatterns.findConnectedPlan(
                     f.block(0, 64, 0), TreeSpecies.OAK, true);
             assertNotNull(plan);
             assertEquals(5, plan.members().size());
@@ -636,10 +636,10 @@ class CoreIntegrationTest {
             assertEquals(java.util.Set.of(TreeSpecies.OAK, TreeSpecies.BIRCH),
                     GiantSaplingListener.mixedHedgeSegments(plan).stream()
                             .map(GiantSaplingListener.HedgeSegment::species).collect(java.util.stream.Collectors.toSet()));
-            assertTrue(GiantSaplingListener.matches(plan));
+            assertTrue(SaplingPatterns.matches(plan));
 
             f.types.put(at(1, 64, 0), Material.SPRUCE_SAPLING);
-            assertFalse(GiantSaplingListener.matches(plan),
+            assertFalse(SaplingPatterns.matches(plan),
                     "a species change after planning must abort before event or placement");
         }
     }

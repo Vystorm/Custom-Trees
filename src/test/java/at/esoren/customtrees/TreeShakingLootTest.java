@@ -35,7 +35,7 @@ class TreeShakingLootTest {
     }
 
     private void registerAll() {
-        TreeShaking.registerLoot(TestCore.LOOT, trees);
+        TreeShaking.registerLoot(TestCore.LOOT, trees, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT);
         LootTables.replace(core, Map.of(TreeShaking.CATEGORY, new LootTable(1, 1, 1.0, List.of(
                 new LootTable.Entry(LootTable.SELF, 1, 1, 0, 0)))));
     }
@@ -51,7 +51,7 @@ class TreeShakingLootTest {
                 oak.entries().stream().map(LootTable.Entry::item).toList());
         // Old weights 35/35/12/15/0.6 -> ranks with the same odds; the golden apple is rare+.
         assertEquals(List.of(0, 0, 6572, 5715, 9830), oak.entries().stream().map(LootTable.Entry::chestWeight).toList());
-        TreeShaking.registerLoot(TestCore.LOOT, trees);
+        TreeShaking.registerLoot(TestCore.LOOT, trees, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT);
         assertTrue(LootTables.exists("customtrees:shaking/birch"));
     }
 

@@ -21,6 +21,7 @@ final class TestCore {
         CustomTreesPlugin plugin = mock(CustomTreesPlugin.class);
         org.mockito.Mockito.when(plugin.owner()).thenReturn(mock(org.bukkit.plugin.java.JavaPlugin.class));
         org.mockito.Mockito.when(plugin.core()).thenReturn(api());
+        org.mockito.Mockito.when(plugin.debug()).thenReturn(Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT);
         return plugin;
     }
 

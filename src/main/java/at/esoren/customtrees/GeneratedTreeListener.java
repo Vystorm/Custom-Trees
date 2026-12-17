@@ -3,7 +3,6 @@ package at.esoren.customtrees;
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructureAccess;
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies;
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import Vystorm.vystorm_core.region.RegionShape;
 
 import at.esoren.customtrees.GeneratedTreeScanner.TreeBase;
@@ -364,7 +363,7 @@ final class GeneratedTreeListener implements Listener {
                 if (job instanceof TreeJob tree) replace(tree);
                 else if (job instanceof CoverJob coverJob) cover(coverJob);
             } catch (RuntimeException failure) {
-                DebugMessages.mid("[CustomTrees/GeneratedTreeListener] " + job + " failed: " + failure);
+                plugin.debug().mid("[CustomTrees/GeneratedTreeListener] " + job + " failed: " + failure);
             }
             long spent = System.nanoTime() - jobStart;
             if (job instanceof CoverJob) coverNanos += spent; else mainNanos += spent;
@@ -392,7 +391,7 @@ final class GeneratedTreeListener implements Listener {
                     if (job instanceof TreeJob tree) replace(tree);
                     else if (job instanceof CoverJob coverJob) cover(coverJob);
                 } catch (RuntimeException failure) {
-                    DebugMessages.mid("[CustomTrees/GeneratedTreeListener] " + job + " failed: " + failure);
+                    plugin.debug().mid("[CustomTrees/GeneratedTreeListener] " + job + " failed: " + failure);
                 }
                 long spent = System.nanoTime() - jobStart;
                 if (job instanceof CoverJob) coverNanos += spent; else mainNanos += spent;
@@ -682,7 +681,7 @@ final class GeneratedTreeListener implements Listener {
                         @Override public void clear(StructurePos pos) { access.setType(pos.x(), pos.y(), pos.z(), Material.AIR); }
                     });
         } catch (RuntimeException | LinkageError failure) {
-            DebugMessages.mid("[CustomTrees/GeneratedTreeListener] Trunk decoration skipped at " + base + ": " + failure);
+            plugin.debug().mid("[CustomTrees/GeneratedTreeListener] Trunk decoration skipped at " + base + ": " + failure);
         }
     }
 

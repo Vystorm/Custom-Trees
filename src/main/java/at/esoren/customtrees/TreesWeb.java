@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.web.WebContext;
 import Vystorm.vystorm_core.web.WebException;
@@ -87,7 +86,7 @@ final class TreesWeb {
         try {
             plugin.core().web().publishData(plugin.owner(), MODULE, "guide", TreesGuide.build(current));
         } catch (RuntimeException failure) {
-            DebugMessages.mid("[CustomTrees web] guide data not published: " + failure);
+            plugin.debug().mid("[CustomTrees web] guide data not published: " + failure);
         }
     }
 
@@ -105,7 +104,7 @@ final class TreesWeb {
             if (error != null) {
                 throw WebException.conflict(lang.plain(request.language(), "web.error.reload-failed", "error", error));
             }
-            DebugMessages.mid("[CustomTrees web] configuration reloaded by " + request.playerName());
+            plugin.debug().mid("[CustomTrees web] configuration reloaded by " + request.playerName());
             JsonObject fresh = plugin.status().toJson();
             pushStatus(fresh);
             return fresh;

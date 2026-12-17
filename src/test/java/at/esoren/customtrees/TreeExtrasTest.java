@@ -309,12 +309,12 @@ class TreeExtrasTest {
     }
 
     @Test void growthClassesMapToTrunkWidths() {
-        assertEquals(1, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.NORMAL, 1));
-        assertEquals(0, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.NORMAL, 3), "a shrub has no trunk");
-        assertEquals(2, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.MEDIUM, 4));
-        assertEquals(3, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.GIANT, 9));
-        assertEquals(5, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.COLOSSAL, 25));
-        assertEquals(0, GiantSaplingListener.trunkWidth(CoalGrowthCosts.GrowthClass.HEDGE, 6));
+        assertEquals(1, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.NORMAL, 1));
+        assertEquals(0, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.NORMAL, 3), "a shrub has no trunk");
+        assertEquals(2, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.MEDIUM, 4));
+        assertEquals(3, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.GIANT, 9));
+        assertEquals(5, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.COLOSSAL, 25));
+        assertEquals(0, GiantTrunks.trunkWidth(CoalGrowthCosts.GrowthClass.HEDGE, 6));
     }
 
     @Test void heartsAreUprightNaturalAndDormantLikeVanillasTreeHearts() {

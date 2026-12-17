@@ -1,7 +1,6 @@
 package at.esoren.customtrees;
 
 import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface;
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -69,7 +68,7 @@ final class ForestRegrowth {
         this.options = Options.read(plugin.getConfig());
         var yaml = YamlCheck.loadData(file, plugin.getLogger());
         healthy = yaml != null;
-        if (healthy) pending.addAll(parse(yaml));
+        if (healthy) pending.addAll(parse(yaml, plugin.debug()));
     }
 
     void start() { task = CustomTreesPlugin.tasks(plugin).timer(200L, 200L, this::tick); }
@@ -264,18 +263,18 @@ final class ForestRegrowth {
         }
         for (Block block : blocks) block.setBlockData(data, true);
         world.playSound(blocks.getFirst().getLocation().add(0.5, 0.5, 0.5), Sound.BLOCK_GRASS_PLACE, 0.6f, 0.9f);
-        DebugMessages.low("[CustomTrees/Regrowth] Planted " + blocks.size() + "x " + p.sapling() + " at " + blocks.getFirst().getLocation().toVector());
+        plugin.debug().low("[CustomTrees/Regrowth] Planted " + blocks.size() + "x " + p.sapling() + " at " + blocks.getFirst().getLocation().toVector());
         return Result.PLANTED;
     }
 
     // ------------------------------------------------------------------ storage
 
-    static List<Pending> load(Path file) {
+    static List<Pending> load(Path file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug) {
         YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("CustomTrees"));
-        return yaml == null ? List.of() : parse(yaml);
+        return yaml == null ? List.of() : parse(yaml, debug);
     }
 
-    private static List<Pending> parse(YamlConfiguration yaml) {
+    private static List<Pending> parse(YamlConfiguration yaml, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug) {
         List<Pending> out = new ArrayList<>();
         for (Object raw : yaml.getList("pending", List.of())) {
             if (!(raw instanceof java.util.Map<?, ?> map)) continue;
@@ -287,7 +286,7 @@ final class ForestRegrowth {
                 if (map.get("spots") instanceof List<?> list) for (Object s : list) spots.add(Long.parseLong(String.valueOf(s)));
                 if (sapling != null && !spots.isEmpty() && spots.size() <= 25) out.add(new Pending(world, List.copyOf(spots), sapling, due));
             } catch (RuntimeException skipped) {
-                DebugMessages.mid("[CustomTrees/Regrowth] Skipped a broken entry in regrowth.yml: " + skipped);
+                debug.mid("[CustomTrees/Regrowth] Skipped a broken entry in regrowth.yml: " + skipped);
             }
         }
         return out;
@@ -333,7 +332,7 @@ final class ForestRegrowth {
         synchronized (writeLock) {
             if (!healthy || number <= written) return;
             try { write(plugin.core().data().files(), file, copy); written = number; }
-            catch (IOException | RuntimeException failure) { DebugMessages.high("[CustomTrees/Regrowth] regrowth.yml not saved: " + failure); }
+            catch (IOException | RuntimeException failure) { plugin.debug().high("[CustomTrees/Regrowth] regrowth.yml not saved: " + failure); }
         }
     }
 

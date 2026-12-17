@@ -4,7 +4,6 @@ import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.Structure
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.StructurePos;
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Collection;
@@ -104,7 +103,7 @@ final class CoreProtectBridge {
             logPlacement = resolvedLogPlacement;
             if (!activationLogged) {
                 activationLogged = true;
-                DebugMessages.mid(
+                plugin.debug().mid(
                         "[CoreProtectBridge 93] CoreProtect custom-tree logging is active; SmoothTimber will ignore protected trunks.");
             }
             return true;
@@ -120,14 +119,14 @@ final class CoreProtectBridge {
         long now = System.currentTimeMillis();
         if (now - lastFailureWarning >= 60_000L) {
             lastFailureWarning = now;
-            DebugMessages.high("[CoreProtectBridge] " + message);
+            plugin.debug().high("[CoreProtectBridge] " + message);
         }
     }
 
     private void warnOnce(String message) {
         if (!warningLogged) {
             warningLogged = true;
-            DebugMessages.mid("[CoreProtectBridge 106] " + message);
+            plugin.debug().mid("[CoreProtectBridge 106] " + message);
         }
     }
 

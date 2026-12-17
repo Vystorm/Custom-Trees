@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import at.esoren.customtrees.GeneratedTreeScanner.WildKind;
 import java.util.List;
 import java.util.Random;
@@ -78,7 +77,7 @@ final class WildGrowth implements Listener {
             changed = event;
             changedKind = kind;
         } catch (RuntimeException | LinkageError failure) {
-            DebugMessages.mid("[CustomTrees/WildGrowth] " + kind.key + " at " + plant.getX() + " " + plant.getY() + " " + plant.getZ()
+            plugin.debug().mid("[CustomTrees/WildGrowth] " + kind.key + " at " + plant.getX() + " " + plant.getY() + " " + plant.getZ()
                     + " stays vanilla: " + failure);
         }
     }

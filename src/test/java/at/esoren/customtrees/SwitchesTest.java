@@ -201,7 +201,7 @@ class SwitchesTest {
 
     @Test void givenASwitchOff_whenTheCommandTreeIsAsked_thenItsSubcommandsAreHiddenAndReturnWhenItIsOnAgain() throws Exception {
         CustomTreesPlugin plugin = plugin();
-        CommandSpec spec = CustomTreesPlugin.commandSpec(plugin);
+        CommandSpec spec = CustomTreesCommands.commandSpec(plugin);
         for (CommandSpec child : spec.children().values()) assertTrue(child.visibleTo(null), child.name());
         field(plugin, "switches", Feature.Switches.without(Feature.BREEDING, Feature.HERBARIUM));
         assertFalse(spec.children().get("breed").visibleTo(null));

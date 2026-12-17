@@ -199,7 +199,7 @@ final class WorldTreeGrowth implements AutoCloseable {
         try {
             decorate(job, plan, species, plugin.treeSettings().extras(), new Random(TreeExtras.seed(seed)));
         } catch (RuntimeException | LinkageError failure) {
-            Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] World-tree trunk decoration skipped: " + failure);
+            plugin.debug().mid("[CustomTrees] World-tree trunk decoration skipped: " + failure);
         }
     }
 
@@ -564,7 +564,7 @@ final class WorldTreeGrowth implements AutoCloseable {
                             plant != null && plant.fungus() ? Herbarium.Stage.fungus(j.formation.width()) : Herbarium.Stage.WORLD);
                 }
             }
-            catch (RuntimeException failure) { Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] Herbarium update failed: " + failure); }
+            catch (RuntimeException failure) { plugin.debug().mid("[CustomTrees] Herbarium update failed: " + failure); }
         }
         // 1.53.0: a 10x10 world tree (not mushrooms and fungi) keeps fire out for as long as it stands
         if (complete && j.written > 0 && j.formation.width() == 10 && plugin.fireRegions() != null
@@ -573,7 +573,7 @@ final class WorldTreeGrowth implements AutoCloseable {
                 List<Long> base = new ArrayList<>();
                 for (StructurePos s : j.members) base.add(MasterRegistry.pos(s.x(), s.y(), s.z()));
                 plugin.fireRegions().grown("world", j.formation.world(), j.formation.plant().name().toLowerCase(Locale.ROOT).replace("_sapling", "").replace("_propagule", ""), j.chunks, j.minY, j.maxY, base);
-            } catch (RuntimeException | LinkageError failure) { Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages.mid("[CustomTrees] Fire region failed: " + failure); }
+            } catch (RuntimeException | LinkageError failure) { plugin.debug().mid("[CustomTrees] Fire region failed: " + failure); }
         }
         if (job == j) {
             job = null;

@@ -9,7 +9,7 @@ import org.bukkit.event.block.BlockBreakEvent;
  * (CityClaim, Estates, WorldGuard, ...) can refuse single blocks and loggers such as CoreProtect record the removal.
  * The timber removes the block itself afterwards; it drops nothing when a listener turned the drops off.
  */
-public final class TimberBreakEvent extends BlockBreakEvent {
+public class TimberBreakEvent extends BlockBreakEvent {
     public TimberBreakEvent(Block block, Player player) {
         super(block, player);
         setExpToDrop(0);

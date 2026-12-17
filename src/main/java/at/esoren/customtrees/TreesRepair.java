@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -243,7 +242,7 @@ final class TreesRepair {
         task = CustomTreesPlugin.tasks(plugin).timer(1, 1, () -> {
             for (int n = 0; n < CHANGES_PER_TICK && !work.isEmpty(); n++) {
                 try { work.poll().run(); }
-                catch (RuntimeException failure) { DebugMessages.mid("[CustomTrees/Repair] Cell skipped: " + failure); }
+                catch (RuntimeException failure) { plugin.debug().mid("[CustomTrees/Repair] Cell skipped: " + failure); }
             }
             if (!work.isEmpty()) return;
             task.cancel();

@@ -2,7 +2,6 @@ package at.esoren.customtrees;
 
 import Vystorm.vystorm_core._advancedMethods.structureGeneratorHandler.TreeSpecies;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -415,6 +414,7 @@ final class FruitTrees implements Listener {
             player.getWorld().dropItemNaturally(player.getLocation(), rest);
         player.playSound(player.getLocation(), "minecraft:block.sweet_berry_bush.pick_berries", 0.8f, 1.1f);
         plugin.actionBar(player, "fruit.harvested", "amount", amount);
+        if (Vystorm.vystorm_core.CoreApi.has("gather-event")) GatherLink.picked(plugin, player, t.fruit, amount);
         save();
     }
 
@@ -434,7 +434,7 @@ final class FruitTrees implements Listener {
                         num(m, "ripe"), Long.parseLong(String.valueOf(m.get("next"))));
                 trees.add(t);
                 index(t);
-            } catch (RuntimeException skipped) { DebugMessages.mid("[CustomTrees/Fruit] Skipped a broken fruit tree: " + skipped); }
+            } catch (RuntimeException skipped) { plugin.debug().mid("[CustomTrees/Fruit] Skipped a broken fruit tree: " + skipped); }
         }
         for (Map<?, ?> m : yaml.getMapList("marked")) {
             try {
@@ -487,7 +487,7 @@ final class FruitTrees implements Listener {
                     plugin.core().data().files().write(file, snapshot(copy, marked));
                     written = number;
                 } catch (IOException | RuntimeException failure) {
-                    DebugMessages.high("[CustomTrees/Fruit] fruittrees.yml not saved: " + failure);
+                    plugin.debug().high("[CustomTrees/Fruit] fruittrees.yml not saved: " + failure);
                     if (!synchronous && plugin.isEnabled()) CustomTreesPlugin.tasks(plugin).now(this::save);
                 }
             }

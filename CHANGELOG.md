@@ -1,3 +1,11 @@
+## 1.60.0-26.2 — 2026-12-17
+
+- Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features CustomTrees` or in the setup wizard (`/vadmin setup CustomTrees`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.
+- Felled trees count for Vystorm Skills and for quests (break, mine and gather objectives) once per block, when the blocks are really gone. A tree that stops falling at a claim border no longer counts. Needs Vystorm Core 0.88.2; with an older Core everything counts as before.
+- Fruit picked from a fruit tree now counts too: XP in Vystorm Skills and harvest objectives in quests, per piece.
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.59.0-26.2 — 2026-12-16
 
 - Runs on Folia. Growth, timber, orchards, gardens, master and world trees and the new-chunk pass each run on the thread of their own region there. `/customtrees repair` is not available on Folia and says so. Paper, Purpur and Spigot work as before.

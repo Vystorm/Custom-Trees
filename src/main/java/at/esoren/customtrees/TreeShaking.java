@@ -1,6 +1,5 @@
 package at.esoren.customtrees;
 
-import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
 import Vystorm.vystorm_core.loot.LootResult;
 import Vystorm.vystorm_core.loot.LootRoll;
 import Vystorm.vystorm_core.loot.LootTable;
@@ -116,9 +115,9 @@ final class TreeShaking {
     }
 
     /** Registers the own shaking tables in Core (enable). */
-    static void registerLoot(LootInterface loot, org.bukkit.plugin.Plugin plugin) {
+    static void registerLoot(LootInterface loot, org.bukkit.plugin.Plugin plugin, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug) {
         try { loot.replace(plugin, lootTables()); }
-        catch (RuntimeException failure) { DebugMessages.high("[CustomTrees/Shaking] Loot tables not registered: " + failure); }
+        catch (RuntimeException failure) { debug.high("[CustomTrees/Shaking] Loot tables not registered: " + failure); }
     }
 
     /** Table or category a shake rolls: {@code shaking.loot-table} when registered, else {@value #CATEGORY}. */
@@ -134,7 +133,7 @@ final class TreeShaking {
     private final Set<String> reported = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     private void report(String problem) {
-        if (reported.size() < 256 && reported.add(problem)) DebugMessages.high("[CustomTrees/Shaking] " + problem);
+        if (reported.size() < 256 && reported.add(problem)) plugin.debug().high("[CustomTrees/Shaking] " + problem);
     }
 
     /** The shaking line of {@code /customtrees status}: switches and what fell out of trees since the start. */

@@ -85,7 +85,7 @@ class BrokenFilesTest {
     @Test void givenBrokenRegrowthFile_whenLoaded_thenItIsCopiedAsideBeforeItCanBeWritten() throws Exception {
         Path file = folder.resolve("forest-regrowth.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        assertEquals(List.of(), ForestRegrowth.load(file));
+        assertEquals(List.of(), ForestRegrowth.load(file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT));
         try (Stream<Path> files = Files.list(folder)) {
             Path copy = files.filter(p -> p.getFileName().toString().startsWith("forest-regrowth.yml.broken-")).findFirst().orElseThrow(() -> new AssertionError("no copy"));
             assertEquals(BROKEN, Files.readString(copy, StandardCharsets.UTF_8));
@@ -96,6 +96,7 @@ class BrokenFilesTest {
         Files.writeString(folder.resolve("config.yml"), BROKEN);
         CustomTreesPlugin plugin = plugin();
         var api = mock(Vystorm.vystorm_core.API.class);
+        when(api.debug()).thenReturn(mock(Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugInterface.class, org.mockito.Mockito.CALLS_REAL_METHODS));
         var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
         try (var core = mockStatic(Vystorm.vystorm_core.CoreApi.class);
              var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
@@ -104,8 +105,9 @@ class BrokenFilesTest {
             when(scheduler.runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L)))
                     .thenReturn(mock(org.bukkit.scheduler.BukkitTask.class));
             plugin.onEnable();
-            // the recovery timer is the only Core use: it is scheduled through Core's task group
+            // the recovery timer is the only Core service used (debug messages aside): it is scheduled through Core's task group
             verify(api, atMost(1)).tasks();
+            verify(api, atLeast(0)).debug();
             verifyNoMoreInteractions(api);
             verify(scheduler).runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L));
             assertNull(plugin.masters());

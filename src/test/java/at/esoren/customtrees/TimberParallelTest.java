@@ -219,9 +219,9 @@ class TimberParallelTest {
     @Test void statusListsOnlineCountsByName() {
         UUID a = UUID.randomUUID(), b = UUID.randomUUID(), gone = UUID.randomUUID();
         Map<UUID, String> online = Map.of(a, "zoe", b, "Alex");
-        assertEquals("Alex=2 zoe=5", TimberFeature.perPlayerLine(Map.of(a, 5, b, 2, gone, 3), online::get));
-        assertEquals("none", TimberFeature.perPlayerLine(Map.of(gone, 3), online::get));
-        assertEquals("none", TimberFeature.perPlayerLine(Map.of(), online::get));
+        assertEquals("Alex=2 zoe=5", TimberStatusLine.perPlayerLine(Map.of(a, 5, b, 2, gone, 3), online::get));
+        assertEquals("none", TimberStatusLine.perPlayerLine(Map.of(gone, 3), online::get));
+        assertEquals("none", TimberStatusLine.perPlayerLine(Map.of(), online::get));
     }
 
     @Test void overTheServerCapATreeComesDownStraight() {
