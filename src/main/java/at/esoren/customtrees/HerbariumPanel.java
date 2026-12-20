@@ -86,23 +86,24 @@ final class HerbariumPanel {
             tabs.tab(group, ctx.text("panel." + group), Ui.row().gap(8).children(list, detail(ctx, chosen, actions)));
         }
         Herbarium.Rank next = o.rank().next();
+        // 1.61.0: no subtitle (title, rank and progress already say it); the planting helper, the more used action, comes first
         Panel panel = Panel.page(ctx.text("herbarium.title", "player", o.name()))
-                .subtitle(ctx.text("herbarium.menu-description")).icon(Ui.item(Material.BOOK)).size(Panel.Size.LARGE)
+                .icon(Ui.item(Material.BOOK)).size(Panel.Size.LARGE)
                 .children(Ui.badge(ctx.text("herbarium.rank." + o.rank().id())).id("rank").color("accent"),
                         Ui.progress(o.found(), o.total()).id("collection-progress")
                                 .label(ctx.text("herbarium.summary-progress", "count", o.found(), "total", o.total())),
                         Ui.text(next == null ? ctx.text("herbarium.summary-max") : ctx.text("herbarium.summary-next",
-                                "rank", ctx.text("herbarium.rank." + next.id()), "needed", next.needed())).id("next-rank"), tabs)
-                .footer(Ui.button("top").label(ctx.text("herbarium.top-button")).icon(Ui.item(Material.GOLDEN_HOE)).ghost()
-                        .onClick(a -> {
-                            Result check = actions.check(a.player());
-                            if (check.success()) a.closeAndThen(actions::top);
-                            return check;
-                        }));
-        if (o.planting()) panel.footer(Ui.button("planting").label(ctx.text("herbarium.planting-button"))
+                                "rank", ctx.text("herbarium.rank." + next.id()), "needed", next.needed())).id("next-rank"), tabs);
+        if (o.planting()) panel.footer(Ui.button("planting").label(ctx.text("planting.menu-title"))
                 .icon(Ui.item(Material.OAK_SAPLING)).onClick(a -> {
                     Result check = actions.check(a.player());
                     if (check.success()) a.closeAndThen(actions::planting);
+                    return check;
+                }));
+        panel.footer(Ui.button("top").label(ctx.text("herbarium.top-button")).icon(Ui.item(Material.GOLDEN_HOE)).ghost()
+                .onClick(a -> {
+                    Result check = actions.check(a.player());
+                    if (check.success()) a.closeAndThen(actions::top);
                     return check;
                 }));
         return panel;
@@ -112,14 +113,13 @@ final class HerbariumPanel {
         String id = row.plant().id();
         Ui.Box detail = Ui.col().gap(6).grow(3).id("detail-" + id)
                 .children(Ui.heading(ctx.text("herbarium.plant." + id)).level(2),
-                        Ui.progress(row.found().size(), row.plant().stages().size()).id("progress-" + id)
-                                .label(ctx.text("herbarium.plant-progress", "count", row.found().size(), "total", row.plant().stages().size())));
+                        // 1.61.0: no label, the list row next to it already shows "x/y forms"
+                        Ui.progress(row.found().size(), row.plant().stages().size()).id("progress-" + id));
         for (Herbarium.Stage stage : row.plant().stages()) {
             detail.child(Ui.text(ctx.text(row.found().contains(stage) ? "herbarium.found" : "herbarium.missing",
                     "stage", ctx.text("herbarium.stage." + stage.id))).id("stage-" + id + "-" + stage.id));
         }
-        return detail.child(Ui.button("next-" + id).label(ctx.text("panel.next-task"))
-                .tooltip(ctx.text("herbarium.next-click")).icon(Ui.item(Material.BONE_MEAL)).primary().onClick(a -> {
+        return detail.child(Ui.button("next-" + id).label(ctx.text("panel.next-task")).icon(Ui.item(Material.BONE_MEAL)).primary().onClick(a -> {
                     Result check = actions.check(a.player());
                     if (check.success()) a.closeAndThen(player -> actions.suggest(player, id));
                     return check;

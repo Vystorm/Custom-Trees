@@ -94,7 +94,8 @@ final class MasterPanel {
                 .onClick(x -> { Result r = a.grow(x.player()); if (r.success()) x.closeAndThen(p -> { }); return r; });
         if (v.species() == null || v.busy()) grow.disabled(true);
         box.child(grow);
-        box.child(Ui.button("registry").label(ctx.text("qol.registry")).onClick(x -> {
+        // 1.61.0: same tile style as the other secondary buttons (icon, ghost)
+        box.child(Ui.button("registry").label(ctx.text("qol.registry")).icon(Ui.item(Material.OAK_LOG)).ghost().onClick(x -> {
             x.closeAndThen(a::list);
             return Result.ok();
         }));

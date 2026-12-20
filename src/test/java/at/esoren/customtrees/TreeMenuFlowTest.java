@@ -126,6 +126,29 @@ class TreeMenuFlowTest {
         verify(timber).personalCommand(player, null);
     }
 
+    @Test void hubListsHerbariumBeforeSaplingsAndOffersMasterTreesToAdmins() {
+        var plugin = TestCore.plugin();
+        var player = mock(Player.class);
+        var planting = mock(PlantingHelper.class);
+        var herbarium = mock(HerbariumFeature.class);
+        var masters = mock(MasterTrees.class);
+        when(plugin.lang()).thenReturn(PanelTestSupport.lang());
+        when(plugin.planting()).thenReturn(planting);
+        when(plugin.herbarium()).thenReturn(herbarium);
+        when(planting.usable(player)).thenReturn(true);
+        when(planting.saplingUsable(player)).thenReturn(true);
+        when(herbarium.usable(player)).thenReturn(true);
+        var hub = TreeMenus.hubButtons(plugin, player);
+        assertEquals(3, hub.entries.size());
+        assertEquals(org.bukkit.Material.BOOK, hub.entries.get(1).icon());
+        when(plugin.masters()).thenReturn(masters);
+        when(masters.usable(player)).thenReturn(true);
+        hub = TreeMenus.hubButtons(plugin, player);
+        assertEquals(4, hub.entries.size());
+        hub.entries.getLast().action().run();
+        verify(masters).openMenu(player);
+    }
+
     @Test void chestPlantingBackRestoresTheViewedOfflineCollection() {
         var plugin = TestCore.plugin();
         var api = mock(Vystorm.vystorm_core.API.class, RETURNS_DEEP_STUBS);

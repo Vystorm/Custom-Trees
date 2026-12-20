@@ -736,7 +736,8 @@ planting:
   status-repeat: Fique ativo após o uso
   status-once: Um uso
   hedge-size: '<green>Fila: {size} mudas'
-  hedge-how: '<gray>Coloque uma muda: a fila se estende para frente no mesmo nível. Só Saplings.'
+  hedge-how: '<gray>Plante uma muda: a fileira segue para a frente no mesmo nível. Apenas mudas.'
+  hedge-length: "Comprimento"
   hedge-armed: '<green>Ajudante de sebes ({size}): coloque uma muda sem etiquetas; a fileira se estende para frente.'
   hedge-blocked: <red>{count} pontos na fila da planta {size} estão bloqueados ou sem suporte (vermelho). Nada mais foi plantado.
   hedge-missing: <red>Você precisa de mais {missing} mudas para a fila de {size} plantas.
@@ -1333,7 +1334,7 @@ master:
   menu-arm-hint: "A próxima planta que você colocar preenche um quadrado de 25x25 (625 plantas)"
   menu-runes: "Runas"
   menu-runes-chosen: "Escolhidas (uma por lado do tronco, a primeira olha para você): {runes}"
-  menu-default-rune: "Voltar à runa da espécie ({rune})"
+  menu-default-rune: "Runa da espécie ({rune})"
   menu-look: "Aparência"
   menu-rings: "Anéis"
   menu-rings-hint: "Faixas queimadas acima e abaixo das runas (ligadas sozinhas com duas ou mais runas)"

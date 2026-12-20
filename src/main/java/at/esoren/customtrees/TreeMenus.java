@@ -105,14 +105,21 @@ final class TreeMenus {
     static Buttons hubButtons(CustomTreesPlugin plugin, Player p) {
         var buttons = new Buttons(plugin, p, "qol.hub");
         if (plugin.planting().usable(p)) buttons.key(Material.DARK_OAK_SAPLING, "planting.menu-title", () -> plugin.commandPlant(p, null));
+        // 1.61.0: most-used first (planting, herbarium), then the sapling tools
+        if (plugin.herbarium().usable(p)) buttons.key(Material.BOOK, "herbarium.menu-title", () -> plugin.commandHerbarium(p, null));
         if (plugin.planting().saplingUsable(p) || plugin.planting().breedUsable(p))
             buttons.key(Material.OAK_SAPLING, "planting.sapling-tab", () -> plugin.openSaplings(p));
-        if (plugin.herbarium().usable(p)) buttons.key(Material.BOOK, "herbarium.menu-title", () -> plugin.commandHerbarium(p, null));
         if (plugin.on(Feature.TIMBER) && p.hasPermission(TimberFeature.PERMISSION)) buttons.key(Material.IRON_AXE, "switch-names.timber", () -> {
             if (!plugin.off(p, Feature.TIMBER) && p.hasPermission(TimberFeature.PERMISSION)) plugin.timber().personalCommand(p, null);
         });
         if (plugin.on(Feature.GUIDE)) buttons.key(Material.WRITTEN_BOOK, "switch-names.guide", () -> {
             if (!plugin.off(p, Feature.GUIDE)) plugin.commandGuide(p, null);
+        });
+        // 1.61.0: admins reach the master tree page from the hub, not only by command or bone meal on a square
+        MasterTrees masters = plugin.masters();
+        if (masters != null && masters.usable(p)) buttons.key(Material.BONE_MEAL, "master.tab", () -> {
+            MasterTrees current = plugin.masters();
+            if (current != null && current.usable(p)) current.openMenu(p);
         });
         return buttons;
     }

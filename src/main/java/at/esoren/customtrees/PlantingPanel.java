@@ -99,14 +99,17 @@ final class PlantingPanel {
             }
             rows.child(form.onChange((a, value) -> refreshed(a, actions.chooseForm(a.player(), GrowthSapling.CrownForm.parseCommand(value)))))
                 .child(size.onChange((a, value) -> refreshed(a, actions.chooseSize(a.player(), GrowthSapling.GrowthClass.valueOf(value.toUpperCase(Locale.ROOT))))))
-                .child(Ui.button("sapling-make").label(ctx.text("planting.sapling-make")).tooltip(ctx.text("planting.sapling-how"))
+                // 1.61.0: no tooltip, the same how-to line stands above the rows
+                .child(Ui.button("sapling-make").label(ctx.text("planting.sapling-make"))
                         .icon(Ui.item(Material.OAK_SAPLING)).primary().onClick(a -> actions.makeSapling(a.player())));
         }
         if (o.breed()) {
             var parents = actions.parents(ctx.player());
-            rows.child(Ui.button("breed").label(ctx.text("planting.breed")).tooltip(ctx.text("planting.breed-how"))
+            Ui.Button breed = Ui.button("breed").label(ctx.text("planting.breed"))
                 .icon(Ui.item(Material.FLOWERING_AZALEA)).confirm(ctx.text("planting.breed"), actions.description(ctx.player(), parents))
-                .onClick(a -> actions.breed(a.player(), parents)));
+                .onClick(a -> actions.breed(a.player(), parents));
+            // the how-to line above already explains breeding when there is no sapling profile part
+            rows.child(choice != null ? breed.tooltip(ctx.text("planting.breed-how")) : breed);
         }
         return Ui.col().gap(8).child(Ui.text(ctx.text(choice != null ? "planting.sapling-how" : "planting.breed-how"))).child(rows);
     }
@@ -129,7 +132,7 @@ final class PlantingPanel {
             choices.child(Ui.text(ctx.text(hedge ? "planting.hedge-how" : "planting.how")));
             if (hedge && patterns.size() > 1) {
                 int selected = actions.hedgeLength(ctx.player());
-                var selector = Ui.select("hedge-length", ctx.text("panel.hedges")).value(String.valueOf(selected));
+                var selector = Ui.select("hedge-length", ctx.text("planting.hedge-length")).value(String.valueOf(selected));
                 for (var length : patterns) selector.option(String.valueOf(length.size()), String.valueOf(length.size()));
                 choices.child(selector.onChange((a, value) -> refreshed(a, actions.hedgeLength(a.player(), Integer.parseInt(value)))));
                 patterns = List.of(new PlantingStencil.Pattern(selected, true));
@@ -155,10 +158,12 @@ final class PlantingPanel {
         if (o.sapling() != null || o.breed()) tabs.tab("sapling", ctx.text("planting.sapling-tab"), saplingTab(ctx, o, actions));
         if (o.master() != null && master != null) tabs.tab("master", ctx.text("master.tab"), MasterPanel.tab(ctx, o.master(), master));
         if (o.active() != null && o.patterns().contains(o.active())) tabs.select(o.active().hedge() ? "hedges" : "squares");
-        Panel panel = Panel.page(ctx.text("planting.title")).subtitle(ctx.text("planting.menu-description"))
+        // 1.61.0: no subtitle (the tabs and their how-to lines say it); "Switch off" only clickable while a pattern is active
+        Panel panel = Panel.page(ctx.text("planting.title"))
                 .icon(Ui.item(Material.DARK_OAK_SAPLING)).size(Panel.Size.MEDIUM)
                 .children(Ui.text(o.active() == null ? ctx.text("planting.status-none") : actions.status(ctx.player())).id("selection"), tabs)
-                .footer(Ui.button("off").label(ctx.text("planting.off")).icon(Ui.item(Material.BARRIER)).ghost().onClick(a -> {
+                .footer(Ui.button("off").label(ctx.text("planting.off")).icon(Ui.item(Material.BARRIER)).ghost()
+                        .disabled(o.active() == null).onClick(a -> {
                     Result result = actions.disarm(a.player());
                     if (result.success()) a.refresh();
                     return result;

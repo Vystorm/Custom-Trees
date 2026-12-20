@@ -740,7 +740,8 @@ planting:
   status-repeat: rimane attivo dopo l'uso
   status-once: un uso
   hedge-size: '<green>fila di zeppa: {size} saplings'
-  hedge-how: '<gray>Posizionare un luccichio: la fila si estende in avanti sullo stesso livello. Saplings solo.'
+  hedge-how: '<gray>Pianta un alberello: la fila prosegue in avanti sullo stesso livello. Solo alberelli.'
+  hedge-length: "Lunghezza"
   hedge-armed: '<green>Hedge helper ({size}): posizionare un luccichio non registrato; la fila si estende in avanti.'
   hedge-blocked: '<red>Hedge helper: {count} posti nella fila {size}-pianta sono bloccati o non supportati (rosso). Nient''altro
     è stato piantato.'
@@ -1341,7 +1342,7 @@ master:
   menu-arm-hint: "La prossima pianta che piazzi riempie un quadrato 25x25 (625 piante)"
   menu-runes: "Rune"
   menu-runes-chosen: "Scelte (una per lato del tronco, la prima verso di te): {runes}"
-  menu-default-rune: "Torna alla runa della specie ({rune})"
+  menu-default-rune: "Runa della specie ({rune})"
   menu-look: "Aspetto"
   menu-rings: "Anelli"
   menu-rings-hint: "Fasce bruciate sopra e sotto le rune (attive da sole con due o più rune)"

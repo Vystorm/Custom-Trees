@@ -1,3 +1,12 @@
+## 1.61.0-26.2 — 2026-12-20
+
+- Tidier menus. The tree hub (`/customtrees`) lists the planting helper and the herbarium first. Admins with `customtrees.master` get a "Master tree" button there; before, that page opened only with `/customtrees master` or bone meal on a 25x25 square.
+- Herbarium (`/customtrees herbarium`): the line under the title is gone, because the rank and progress bar already say the same. "Planting helper" now comes before "Top foresters". The plant details no longer repeat the "x/y forms" count from the list next to them, and the "next task" button no longer has a hint that repeats its own label.
+- Planting helper (`/customtrees plant`): the line under the title is gone too. The hedge length picker is now called "Length" instead of repeating the tab name "Hedge rows". "Switch off" can only be clicked while a pattern is active. On the Sapling tab, the how-to text is no longer repeated as a button hint.
+- Master tree page: "Back to the species rune" is now just "Species rune (...)", and the registry button looks like the other buttons.
+- Guide (`/customtrees guide`): shorter page titles, and some page titles in French, Italian, Brazilian Portuguese and Russian are now translated properly. Better Italian, French and Brazilian Portuguese hedge instructions.
+- Requires Vystorm Core 0.88.0 or newer, as before.
+
 ## 1.60.0-26.2 — 2026-12-17
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features CustomTrees` or in the setup wizard (`/vadmin setup CustomTrees`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

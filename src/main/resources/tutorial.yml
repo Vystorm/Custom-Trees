@@ -41,7 +41,7 @@ pages:
       4. Standardgröße: 52 bis 68 Blöcke Höhe und Kronenradius 17.
 
       Beide Auslöser und die Maße sind in der Serverkonfiguration veränderbar.
-  - title: 'Leuchtbaum mit Glühsteinstaub'
+  - title: 'Leuchtbaum'
     text: |
       Ein Rechtsklick mit Glühsteinstaub auf einen Setzling lässt eine geschützte leuchtende Variante wachsen. Der Leuchtstein wird bevorzugt in dunklem Innenlaub verteilt.
 
@@ -65,7 +65,7 @@ pages:
       2. Generierte Bäume können durch die eigenen Baumformen ersetzt werden.
       3. Bei Iris-Welten läuft nach der Chunk-Erzeugung einmalig ein kurzer Nachlauf, damit Iris-Objektbäume ebenfalls ersetzt werden können.
       4. Bereits existierende Chunks werden dadurch nicht beim erneuten Laden umgeschrieben.
-  - title: 'Admin: Einstellungen, Status und Reload'
+  - title: 'Admin: Einstellungen'
     permission: customtrees.admin
     text: |
       Die Verwaltung ist für Administratoren.
@@ -74,31 +74,31 @@ pages:
       2. Schalter und Zahlen änderst du im Vystorm-Menü unter Einstellungen → Server → CustomTrees (auch /einstellungen oder /vadmin); sie greifen sofort.
       3. Ungültige Kombinationen, etwa eine Mindesthöhe über der Maximalhöhe, werden abgelehnt und auf die vorherigen Werte zurückgesetzt.
       4. Welt-Freigaben (enabled-worlds) stehen nur in der config.yml; danach /customtrees reload ausführen. Bei ungültiger Konfiguration bleibt die zuvor aktive Einstellung erhalten.
-  - title: '10x10-Weltenbäume und Riesenpilze'
+  - title: '10x10-Weltenbäume'
     text: |
       Pflanze 100 gleiche normale Setzlinge, rote/braune Pilze oder Karmesin-/Wirrpilze als vollständiges 10x10-Quadrat auf gleicher Höhe.
       Rechtsklick auf eine Pflanze mit Knochenmehl. Erst wird geplant und der Schutz geprüft, dann wächst der Baum schrittweise. Verbrauch: ein Knochenmehl, keine XP. Kohle, Glowstone und Profilsetzlinge sind für diese Größe nicht vorgesehen.
       Standardhöhen: Bäume 160 (Kronenradius 44, Wurzeln bis etwa 30 Blöcke weit, rund 110x110 Blöcke geladene Fläche), Pilze 80, Netherpilze 48 Blöcke. Hindernisse stoppen das Wachstum nie: Pflanzen, Schnee, Laub und weicher Boden (Erde, Gras, Sand, Kies, Ton, Schlamm) werden ersetzt, Wurzeln graben sich in den Boden und durch Wasser, Bauwerke und andere Blöcke werden einfach ausgelassen. Fehlende Chunks werden automatisch geladen; ist der Platz zu niedrig, wächst der Baum passend kleiner. Netherpilze brauchen unter allen 100 Pflanzen das passende Nylium.
       Schleichen und Rechtsklick mit leerer Haupthand zeigt die eingestellten Maße. Vollständige 10x10-Felder wachsen nicht zufällig und werden nicht als 5x5 behandelt. Ein Serverstopp kann einen teilweise aufgebauten Baum hinterlassen.
       Admins: world-trees in config.yml oder /vadmin config CustomTrees. Änderungen gelten für neue Wachstumsaufträge.
-  - title: 'Pilze und Netherbäume: alle Größen'
+  - title: 'Pilze und Netherpilze'
     text: |
       Rote/braune Pilze und Karmesin-/Wirrpilze unterstützen 1x1, 2x2, 3x3, 5x5 und 10x10 mit gleichen Pflanzen. Rechtsklick mit Knochenmehl. Die größte vollständige Formation gewinnt.
       Pilzhöhen: 8, 16, 28, 44 und 80 Blöcke. Nether-Höhen: 8, 14, 24, 36 und 48. Maße unter world-trees.fungi einstellbar; 10x10 nutzt die bisherigen Weltenbaum-Werte.
       Hindernisse werden umwachsen, Bauten bleiben erhalten; Schutzprüfung vor dem Verbrauch. Kleinere normale Bäume behalten ihr bisheriges Verhalten.
-  - title: 'Pflanzhilfe: ganze Quadrate auf einmal'
+  - title: 'Pflanzhilfe'
     text: |
       Öffne die Pflanzhilfe im /vmenu (Bauen) oder mit /customtrees plant und wähle 2x2, 3x3, 5x5 oder 10x10.
       Setz dann einen Setzling, Mangroven-Keimling, Pilz oder Netherpilz. Er wird die Ecke, die dir am nächsten ist; das Quadrat wächst nach vorn und nach rechts und wird aus deinem Inventar gefüllt.
       Ist ein Feld belegt oder ohne passenden Boden, wird sonst nichts gepflanzt und die Felder werden rot markiert. Geschützte Gebiete werden beachtet.
       Die Pflanzhilfe schaltet sich nach einem Quadrat aus (oder nach 5 Minuten ohne Nutzung). /customtrees plant off schaltet sie sofort aus.
-  - title: 'Herbarium: jede Form sammeln'
+  - title: 'Herbarium'
     text: |
       Jede Baum- und Pilzform, die du selbst ziehst, wird eingetragen: neun Baumarten als Einzelbaum, 2x2, 3x3, 5x5, Hecke, Leuchtbaum und 10x10-Weltbaum, dazu vier Pilze in fünf Größen.
       Öffne dein Herbarium im /vmenu (Charakter) oder mit /customtrees herbarium. Mehr Formen bringen höhere Ränge, vom Keimling bis zum Hüter von Yggdrasil.
       Schleichen und Rechtsklick auf einen anderen Spieler zeigt sein Herbarium. /customtrees herbarium top zeigt die besten Förster.
       /customtrees next schlägt eine fehlende Form mit Pflanzanleitung vor, beginnend mit kleinen Formationen. Ergänze eine Pflanzen-ID wie cherry als Filter oder klicke eine Art im Herbarium für deine eigene nächste Aufgabe. Die Wachstumseinstellungen des Servers gelten weiterhin.
-  - title: 'Baumfällen: ganze Bäume mit der Axt'
+  - title: 'Baumfällen'
     text: |
       Baue einen Stamm mit der Axt ab (ohne zu schleichen) und der ganze Baum fällt. Das klappt bei natürlichen Bäumen und bei allen CustomTrees-Bäumen.
       Baumfall: Der Baum kippt von dir weg um seinen Stumpf und zerfällt beim Aufprall in Items. Gerade nach unten: Er zerfällt von unten nach oben.

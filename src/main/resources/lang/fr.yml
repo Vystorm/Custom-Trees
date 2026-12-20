@@ -754,7 +754,8 @@ planting:
   status-repeat: reste actif après utilisation
   status-once: une utilisation
   hedge-size: '<green>Ligne de haies : {size} jeunes arbres'
-  hedge-how: '<gray>Placer un arbre : la rangée s''étend vers l''avant au même niveau. Des saplings seulement.'
+  hedge-how: '<gray>Plante une pousse : la rangée s''étend vers l''avant au même niveau. Pousses uniquement.'
+  hedge-length: "Longueur"
   hedge-armed: '<green>Aide aux haies ({size}): placez un arbre non étiqueté; la rangée s''étend vers l''avant.'
   hedge-blocked: '<red>Aide aux haies : {count} taches dans la rangée {size}-plant sont bloquées ou non supportées (rouge).
     Rien d''autre n''a été planté.'
@@ -1354,7 +1355,7 @@ master:
   menu-arm-hint: "La prochaine plante posée remplit un carré de 25x25 (625 plantes)"
   menu-runes: "Runes"
   menu-runes-chosen: "Choisies (une par face du tronc, la première vers toi) : {runes}"
-  menu-default-rune: "Revenir à la rune de l'espèce ({rune})"
+  menu-default-rune: "Rune de l'espèce ({rune})"
   menu-look: "Aspect"
   menu-rings: "Anneaux"
   menu-rings-hint: "Bandes brûlées au-dessus et en dessous des runes (automatique à partir de deux runes)"

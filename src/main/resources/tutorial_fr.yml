@@ -32,7 +32,7 @@ pages:
     4. Taille par défaut : 36 à 48 blocs haut avec un rayon de couronne de 11.
 
     Croissance des farines naturelles et osseuses pour 3×3 peuvent être activés sur le serveur.
-- title: Colosses à partir de 5×5
+- title: Colosse de 5×5
   text: |
     A complet 5×5 champ des mêmes jeunes arbres crée un arbre colossal avec un tronc rond et une large couronne.
 
@@ -42,7 +42,7 @@ pages:
     4. Taille par défaut : 52 à 68 blocs haut avec un rayon de couronne de 17.
 
     Les deux déclencheurs et les dimensions peuvent être modifiés dans la configuration du serveur.
-- title: Arbre lumineux avec poussière de pierre brillante
+- title: Arbre lumineux
   text: |
     Le clic droit sur un arbre avec de la poussière de pierre brillante pousse une variante lumineuse protégée. La pierre brillante est placée de préférence dans un feuillage intérieur foncé.
 
@@ -50,7 +50,7 @@ pages:
     2. Assurez-vous que la forme de l'arbre a assez d'espace libre.
     3. En mode survie, on utilise une poussière de pierre brillante et 100 points réels XP.
     4. Avec CoreProtect installés, les coffres sont enregistrés comme des emplacements protégés CustomTrees. Le coût et la quantité de lumière sont configurables.
-- title: Charbonnier
+- title: Arbre à charbon
   text: |
     Avec le charbon, la même forme d'arbre se développe, mais délibérément sans la protection CoreProtect de ses troncs.
 
@@ -66,7 +66,7 @@ pages:
     2. Les arbres générés peuvent être remplacés par des arbres personnalisés.
     3. Une courte passe unique s'exécute après la création d'un morceau, de sorte que les arbres placés en retard (par exemple les objets Iris) sont remplacés aussi.
     4. Les morceaux existants ne sont jamais réécrits simplement parce qu'ils sont à nouveau chargés.
-- title: 'Admin : paramètres, état et recharge'
+- title: 'Admin : paramètres'
   permission: customtrees.admin
   text: |
     La gestion est pour les administrateurs.
@@ -75,31 +75,31 @@ pages:
     2. Changer les commutateurs et les numéros dans le menu Vystorm sous Paramètres → Serveur → CustomTrees (also /vsettings or /vadmin); ils s'appliquent immédiatement.
     3. Les combinaisons non valides, telles qu'une hauteur minimale supérieure à la hauteur maximale, sont rejetées et remises aux valeurs précédentes.
     4. Sélection mondiale (enabled-worlds) est seulement en config.yml; /customtrees reload Après. Si la configuration est invalide, les paramètres précédemment actifs restent en vigueur.
-- title: 10x10 arbres du monde et champignons géants
+- title: Arbres-mondes 10x10
   text: |
     Plante 100 appâts ordinaires identiques, red/brown champignons ou crimson/warped champignons dans un carré complet 10x10 à une hauteur.
     Faites un clic droit sur n'importe quel membre avec un repas osseux. L'arbre est prévu en premier et pousse par étapes après que les plugins de protection l'approuvent. Il consomme un seul repas d'os, non XP; le charbon, les pierres brillantes et les jeunes arbres de profil ne sont pas supportés pour cette taille.
     Hauteurs par défaut : arbres 160 (rayon de la couronne 44, racines jusqu'à ~30 blocs sortants, environ 110x110 blocs de surface chargée), champignons 80, Autres champignons 48 blocks. Les obstacles n'arrêtent jamais la croissance : les plantes, la neige, les feuilles et le sol mou (dirt, herbe, sable, gravier, argile, boue) sont remplacés, les racines creusent dans le sol et à travers l'eau, les bâtiments et autres blocs sont tout simplement laissés de côté. Les morceaux manquants sont chargés automatiquement; un arbre trop grand pour l'endroit est rétréci pour s'adapter. Les champignons nether ont besoin de nylium assorti sous tous 100 végétaux.
     Faites un clic-droit avec une main principale vide pour voir les dimensions configurées. Compléter 10x10 carrés ne croissent pas naturellement ou ne retombent pas à 5x5. A arrêt du serveur peut laisser un arbre partiellement cultivé.
     Admins: paramètres des arbres du monde en config.yml ou /vadmin config CustomTrees. Les changements prennent effet pour les nouveaux emplois en croissance.
-- title: 'Champignons et champignons Nether: toutes tailles'
+- title: Champignons
   text: |
     Les champignons rouges/bruns et les champignons cramoisi/marron supportent 1x1, 2x2, 3x3, 5x5 et 10x10 carrés de plantes identiques. Faites un clic droit avec le repas osseux. La plus grande formation complète gagne.
     Hauteurs des champignons : 8, 16, 28, 44 et 80 blocs. Hauteurs inférieures des champignons: 8, 14, 24, 36 et 48. Toutes les dimensions sont configurables sous world-trees.fungi; 10x10 utilise les valeurs existantes des arbres du monde.
     Les obstacles sont cultivés et les bâtiments sont préservés; les événements de protection se déroulent avant la consommation. Les petits arbres ordinaires gardent leur comportement existant.
-- title: 'Aide à la plantation: carrés entiers à la fois'
+- title: Aide à la plantation
   text: |
     Ouvrez l'aide à la plantation /vmenu (Building) ou avec /customtrees plant et choisir 2x2, 3x3, 5x5 ou 10x10.
     Puis placez un arbre, une propagule, un champignon ou un champignon. Il devient le coin le plus proche de vous; le carré grandit en avant et à votre droite et est rempli de votre inventaire.
     Si une tache est bloquée ou n'a pas de terrain approprié, rien d'autre n'est planté et les taches sont marquées en rouge. Les aires protégées sont respectées.
     L'aide s'éteint après un carré (or after 5 minutes unused). /customtrees plant off éteindre immédiatement.
-- title: 'Herbier: collectez chaque formulaire'
+- title: Herbier
   text: |
     Chaque forme d'arbre et de champignon que vous cultivez vous-même est enregistrée: neuf espèces comme un seul arbre, 2x2, 3x3, 5x5, haie, arbre lumineux et 10x10 arbre du monde, plus quatre champignons et champignons en cinq tailles.
     Ouvrez votre herbier /vmenu (Character) ou avec /customtrees herbarium. D'autres formes apportent des grades plus élevés, de Sprout à Keeper of Yggdrasil.
     Faites un clic droit sur un autre joueur pour regarder leur herbier. /customtrees herbarium top montre les meilleurs forestiers.
     /customtrees next suggère une forme manquante avec des instructions de plantation, en commençant par de petites formations. Ajouter une plante ID comme cerise à filtrer, ou cliquez sur une espèce dans l'herbier pour votre prochaine tâche. Les paramètres de croissance du serveur s'appliquent toujours.
-- title: 'Bois: arbres entiers à hache'
+- title: Abattage
   text: |
     Couper une bûche avec une hache (without sneaking) Et tout l'arbre descend. Cela fonctionne pour les arbres naturels et pour chaque CustomTrees arbres.
     L'arbre tombe : l'arbre s'éloigne de vous autour de sa souche et se brise en objets où il atterrit. Tout droit : il se brise du bas vers le haut.

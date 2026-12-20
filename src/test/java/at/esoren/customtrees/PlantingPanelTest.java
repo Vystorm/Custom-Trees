@@ -41,6 +41,20 @@ class PlantingPanelTest {
         assertEquals("No planting pattern selected.", PanelTesting.plain(PanelTesting.find(doc, "selection").get("text")));
     }
 
+    @Test void menuPolish_offOnlyWhileActive_noSubtitle_hedgeLengthHasOwnLabel() {
+        var idle = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
+                new PlantingPanel.Overview(List.of(square), null, false), actions));
+        assertTrue(PanelTesting.find(idle, "off").has("disabled") && PanelTesting.find(idle, "off").get("disabled").getAsBoolean());
+        assertFalse(idle.toString().contains("Plant a square or hedge row with one sapling"));
+        var hedge4 = new PlantingStencil.Pattern(4, true);
+        when(actions.hedgeLength(null)).thenReturn(8);
+        var armed = PanelTesting.render(PlantingPanel.panel(PanelTestSupport.context(null),
+                new PlantingPanel.Overview(List.of(square, hedge4, hedge), square, false), actions));
+        var off = PanelTesting.find(armed, "off");
+        assertFalse(off.has("disabled") && off.get("disabled").getAsBoolean());
+        assertEquals("Length", PanelTesting.plain(PanelTesting.find(armed, "hedge-length").get("label")));
+    }
+
     @Test void givenSelectionButton_whenActionSucceedsOrFails_thenOnlySuccessfulChangesRefresh() throws Exception {
         Player player = mock(Player.class);
         PanelAction action = mock(PanelAction.class);
