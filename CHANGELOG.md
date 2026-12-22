@@ -1,3 +1,7 @@
+## 1.61.1-26.2 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.61.0-26.2 — 2026-12-20
 
 - Tidier menus. The tree hub (`/customtrees`) lists the planting helper and the herbarium first. Admins with `customtrees.master` get a "Master tree" button there; before, that page opened only with `/customtrees master` or bone meal on a 25x25 square.
