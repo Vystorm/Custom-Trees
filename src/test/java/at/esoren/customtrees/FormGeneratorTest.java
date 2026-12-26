@@ -245,12 +245,12 @@ class FormGeneratorTest {
 
     @Test void theFileIsWrittenOnFirstStartAndAYamlErrorKeepsTheBuiltInForms(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
         List<String> log = new java.util.ArrayList<>();
-        TreeForms first = TreeForms.load(dir.toFile(), log::add);
+        TreeForms first = TreeForms.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, dir.toFile(), log::add);
         assertTrue(java.nio.file.Files.isRegularFile(dir.resolve("forms.yml")));
         assertEquals(List.of(), log);
         assertEquals(TreeForms.builtIn().count(), first.count());
         java.nio.file.Files.writeString(dir.resolve("forms.yml"), "species:\n  oak: [unclosed\n");
-        TreeForms broken = TreeForms.load(dir.toFile(), log::add);
+        TreeForms broken = TreeForms.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, dir.toFile(), log::add);
         assertEquals(1, log.size());
         assertTrue(log.getFirst().contains("YAML error at line"), log.getFirst());
         assertEquals(TreeForms.builtIn().count(), broken.count());

@@ -261,7 +261,7 @@ class CustomTreesCommandsTest {
         when(owner.isEnabled()).thenReturn(true);
         when(owner.getName()).thenReturn("CustomTrees");
         java.util.Map<String, String> files = new java.util.HashMap<>();
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             files.put(code, LangFilesTest.resource("lang/" + code + ".yml"));
         CommandRegistration r = CommandTesting.detached(owner, Lang.create("CustomTrees", files), CustomTreesCommands.commandSpec(plugin));
         assertEquals(List.of("classement"), r.suggest(player(Locale.FRANCE, "customtrees.herbarium"), "customtrees", new String[]{"herbarium", "cl"}));

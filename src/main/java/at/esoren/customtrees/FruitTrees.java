@@ -422,7 +422,7 @@ final class FruitTrees implements Listener {
 
     private void load() {
         if (Files.notExists(file)) return;
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("CustomTrees"));
+        YamlConfiguration yaml = CustomTreesPlugin.loadData(plugin.core().data().yaml(), file, java.util.logging.Logger.getLogger("CustomTrees"));
         if (yaml == null) { healthy = false; return; }
         for (Map<?, ?> m : yaml.getMapList("trees")) {
             try {

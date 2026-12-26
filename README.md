@@ -70,12 +70,12 @@ Build with JDK 25; all source sets emit Java 21 bytecode. `check` includes `comp
 
 ## Installation
 
-This release requires **Vystorm Core 0.88.0 or newer** (Folia support), including its compatibility helpers. The optional client mod has separate version requirements.
+This release requires **Vystorm Core 0.91.0 or newer** (Folia support, YAML checks), including its compatibility helpers. The optional client mod has separate version requirements.
 
 
 - Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. **Java 21 or newer**, subject to the Java requirement of your server version. See [compatibility checks](COMPATIBILITY.md).
 - Runs on Folia too. There every tree, fell and orchard works on the thread of its own region; only `/customtrees repair` is not available (it reads many chunks at once).
-- [Vystorm Core](https://github.com/Vystorm/VystormCore) 0.88.0 or newer with `giant-world-trees`.
+- [Vystorm Core](https://github.com/Vystorm/VystormCore) 0.91.0 or newer with `giant-world-trees`.
 - Optional: Iris (late-placed Iris trees get replaced too), CoreProtect (logging, rollback, trunk protection), SmoothTimber (respects protected trunks)
 
 Drop the jar into `plugins/` and start the server. Without the optional plugins everything still works except the part that needs them.

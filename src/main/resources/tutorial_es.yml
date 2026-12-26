@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Plantar árboles personalizados'
+    text: |
+      CustomTrees reemplaza el crecimiento de los brotes en los mundos normales con sus propias formas de árbol. Por defecto todos los mundos NORMAL están activados.
+
+      1. Planta brotes del mismo tipo con espacio libre encima.
+      2. Un brote suelto se convierte en un árbol personalizado con el crecimiento normal o con polvo de hueso.
+      3. Un cuadrado 2×2 completo de brotes iguales se convierte en un árbol mediano o grande.
+      4. El polvo de hueso activa al instante el tamaño configurado y usa exactamente un objeto fuera del modo creativo.
+
+      Para cultivar se necesita customtrees.grow.
+  - title: 'Arbustos y setos'
+    text: |
+      Los brotes conectados pueden crecer como pequeñas formas de paisaje.
+
+      1. Conecta dos o tres brotes del mismo tipo a la misma altura, también en diagonal, doblando esquinas o ramificados.
+      2. Espera un tick de crecimiento normal o usa polvo de hueso en uno de esos brotes.
+      3. El grupo se convierte en arbustos.
+      4. Conecta cuatro o más brotes del mismo tipo para obtener un seto continuo.
+
+      Los cuadrados 2×2, 3×3 y 5×5 completos siguen siendo tamaños de árbol y no se tratan como seto.
+  - title: 'Árbol gigante de 3×3'
+    text: |
+      Un campo 3×3 completo de brotes iguales crea un árbol enorme.
+
+      1. Planta nueve brotes del mismo tipo en un cuadrado sin huecos a una misma altura.
+      2. Deja suficiente espacio libre sobre toda la zona.
+      3. Espera el crecimiento natural o usa polvo de hueso en uno de los nueve brotes.
+      4. Tamaño por defecto: de 36 a 48 bloques de alto con un radio de copa de 11.
+
+      El crecimiento natural y con polvo de hueso para 3×3 se pueden activar por separado en el servidor.
+  - title: 'Coloso de 5×5'
+    text: |
+      Un campo 5×5 completo de brotes iguales crea un árbol colosal con tronco redondo y copa ancha.
+
+      1. Planta 25 brotes del mismo tipo en un cuadrado sin huecos a una misma altura.
+      2. Mantén libre el espacio sobre toda la base.
+      3. Espera el crecimiento natural o usa polvo de hueso en un brote del campo.
+      4. Tamaño por defecto: de 52 a 68 bloques de alto con un radio de copa de 17.
+
+      Ambos activadores y las medidas se pueden cambiar en la configuración del servidor.
+  - title: 'Árbol luminoso'
+    text: |
+      Hacer clic derecho en un brote con polvo de piedra luminosa hace crecer una variante brillante protegida. La piedra luminosa se coloca preferentemente en el follaje interior oscuro.
+
+      1. Sostén polvo de piedra luminosa y haz clic derecho en un brote válido.
+      2. Asegúrate de que la forma del árbol tenga suficiente espacio libre.
+      3. En modo supervivencia se usan un polvo de piedra luminosa y 100 puntos de XP reales.
+      4. Con CoreProtect instalado, los troncos se registran como colocaciones protegidas de CustomTrees. El coste y la cantidad de luz son configurables.
+  - title: 'Árbol de carbón'
+    text: |
+      Con carbón crece la misma forma de árbol personalizada, pero a propósito sin la protección de CoreProtect en sus troncos.
+
+      1. Sostén carbón y haz clic derecho en un brote válido.
+      2. Asegúrate de que haya espacio suficiente y el árbol crecerá al instante.
+      3. En modo supervivencia se usa un carbón.
+      4. Usa esta variante cuando los troncos no deban registrarse como colocaciones protegidas de CustomTrees.
+  - title: 'Generación natural del mundo'
+    text: |
+      Además de los árboles cultivados por jugadores, CustomTrees puede reemplazar árboles generados. Por defecto la probabilidad de reemplazo es del 100 %.
+
+      1. Explora zonas nuevas en un mundo normal activado.
+      2. Los árboles generados pueden reemplazarse por las formas de árbol personalizadas.
+      3. Tras generarse un chunk se hace una breve pasada única, así que también se reemplazan árboles colocados tarde (por ejemplo, objetos de Iris).
+      4. Los chunks existentes nunca se reescriben solo por volver a cargarse.
+  - title: 'Admin: ajustes'
+    permission: customtrees.admin
+    text: |
+      La gestión es para administradores.
+
+      1. /customtrees status muestra los mundos activos, los interruptores y los contadores de árboles, gigantes, colosos, arbustos, setos y árboles luminosos y de carbón.
+      2. Cambia interruptores y números en el menú de Vystorm en Ajustes → Servidor → CustomTrees (también /vsettings o /vadmin); se aplican al instante.
+      3. Las combinaciones no válidas, como una altura mínima por encima de la máxima, se rechazan y vuelven a los valores anteriores.
+      4. La selección de mundos (enabled-worlds) solo está en config.yml; ejecuta /customtrees reload después. Si la configuración no es válida, siguen vigentes los ajustes activos anteriores.
+  - title: 'Árboles-mundo 10x10'
+    text: |
+      Planta 100 brotes normales idénticos, champiñones rojos/marrones u hongos carmesí/distorsionados en un cuadrado 10x10 completo a una misma altura.
+      Haz clic derecho en cualquiera con polvo de hueso. El árbol se planifica primero y crece por etapas cuando los plugins de protección lo aprueban. Gasta un polvo de hueso, nada de XP; el carbón, la piedra luminosa y los brotes de perfil no sirven para este tamaño.
+      Alturas por defecto: árboles 160 (radio de copa 44, raíces hasta ~30 bloques, unos 110x110 bloques de zona cargada), champiñones 80, hongos del Nether 48 bloques. Los obstáculos nunca detienen el crecimiento: plantas, nieve, hojas y suelo blando (tierra, hierba, arena, grava, arcilla, barro) se reemplazan, las raíces se hunden en el suelo y atraviesan el agua, y las construcciones y otros bloques simplemente se omiten. Los chunks que faltan se cargan solos; un árbol demasiado alto para el sitio se reduce hasta caber. Los hongos del Nether necesitan nilio adecuado bajo las 100 plantas.
+      Haz clic derecho agachado con la mano principal vacía para ver las medidas que caben a esta altura. Los cuadrados 10x10 completos no crecen de forma natural ni pasan a 5x5. Detener el servidor puede dejar un árbol a medio crecer.
+      Admins: ajustes world-trees en config.yml o /vadmin config CustomTrees. Los cambios se aplican a los nuevos trabajos de crecimiento.
+  - title: 'Champiñones y hongos'
+    text: |
+      Los champiñones rojos/marrones y los hongos carmesí/distorsionados admiten cuadrados 1x1, 2x2, 3x3, 5x5 y 10x10 de plantas idénticas. Haz clic derecho con polvo de hueso. Gana la formación completa más grande.
+      Alturas de champiñón: 8, 16, 28, 44 y 80 bloques. Alturas de hongo del Nether: 8, 14, 24, 36 y 48. Todas las medidas se configuran en world-trees.fungi; 10x10 usa los valores de árbol-mundo existentes.
+      Se crece alrededor de los obstáculos y las construcciones se conservan; los eventos de protección se comprueban antes de gastar nada. Los árboles normales más pequeños mantienen su comportamiento.
+  - title: 'Ayuda de plantación'
+    text: |
+      Abre la ayuda de plantación en /vmenu (Construcción) o con /customtrees plant y elige 2x2, 3x3, 5x5 o 10x10.
+      Luego coloca un brote, propágulo, champiñón u hongo. Será la esquina más cercana a ti; el cuadrado crece hacia delante y a tu derecha y se rellena desde tu inventario.
+      Si un sitio está bloqueado o no tiene suelo adecuado, no se planta nada más y los sitios se marcan en rojo. Se respetan las zonas protegidas.
+      La ayuda se desactiva tras un cuadrado (o tras 5 minutos sin usarse). /customtrees plant off la desactiva al instante.
+  - title: 'Herbario'
+    text: |
+      Cada forma de árbol y hongo que haces crecer tú mismo queda registrada: nueve especies como árbol suelto, 2x2, 3x3, 5x5, seto, árbol luminoso y árbol-mundo 10x10, además de cuatro champiñones y hongos en cinco tamaños.
+      Abre tu herbario en /vmenu (Personaje) o con /customtrees herbarium. Más formas dan rangos más altos, de Retoño a Guardián de Yggdrasil.
+      Haz clic derecho agachado en otro jugador para ver su herbario. /customtrees herbarium top muestra los mejores silvicultores.
+      /customtrees next sugiere una forma que te falta con instrucciones de plantación, empezando por formaciones pequeñas. Añade un ID de planta como cherry para filtrar, o haz clic en una especie del herbario para tu propia próxima tarea. Siguen aplicándose los ajustes de crecimiento del servidor.
+  - title: 'Tala'
+    text: |
+      Tala un tronco con un hacha (sin agacharte) y cae el árbol entero. Funciona con árboles naturales y con todos los árboles de CustomTrees.
+      Caída del árbol: el árbol se vuelca lejos de ti girando sobre su tocón y se rompe en objetos donde cae. Recto hacia abajo: se rompe de abajo arriba.
+      Según el servidor, el árbol cae al primer tronco o solo cuando se corta una parte de la sección del tronco. La barra de acción muestra entonces, por ejemplo, "Tronco 3/8".
+      En /vsettings puedes desactivar la tala para ti o elegir cómo caen los árboles. Agáchate para talar troncos sueltos. Las construcciones de jugadores y las zonas protegidas nunca se talan.
+      Los árboles pequeños se replantan solos: un brote adecuado de lo que suelta el árbol (o de tu inventario) va donde estaba el tronco.

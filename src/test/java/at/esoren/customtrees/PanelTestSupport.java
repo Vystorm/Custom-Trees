@@ -13,7 +13,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 final class PanelTestSupport {
-    static final String[] LANGUAGES = {"de", "en", "fr", "it", "pt_br", "ru", "zh_cn"};
+    static final String[] LANGUAGES = {"de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn"};
 
     static Lang lang() {
         Map<String, String> bundles = new LinkedHashMap<>();

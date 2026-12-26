@@ -48,6 +48,9 @@ class BrokenFilesTest {
         Field field = CustomTreesPlugin.class.getDeclaredField("lang");
         field.setAccessible(true);
         field.set(plugin, lang);
+        Field core = CustomTreesPlugin.class.getDeclaredField("core");
+        core.setAccessible(true);
+        core.set(plugin, TestCore.api());
         return plugin;
     }
 
@@ -64,9 +67,9 @@ class BrokenFilesTest {
         assertArrayEquals(before, Files.readAllBytes(file));
         assertEquals(1, logged.stream().filter(r -> r.getLevel() == Level.SEVERE).count());
         // start: the same check, Bukkit then serves the jar defaults; nothing is written
-        assertNotNull(YamlCheck.readConfig(plugin.owner(), false));
+        assertNotNull(plugin.readConfig(false));
         assertArrayEquals(before, Files.readAllBytes(file));
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn"))
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"))
             assertTrue(YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml")).getString("config-error", "").contains("{problem}"), code);
     }
 
@@ -85,7 +88,7 @@ class BrokenFilesTest {
     @Test void givenBrokenRegrowthFile_whenLoaded_thenItIsCopiedAsideBeforeItCanBeWritten() throws Exception {
         Path file = folder.resolve("forest-regrowth.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        assertEquals(List.of(), ForestRegrowth.load(file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT));
+        assertEquals(List.of(), ForestRegrowth.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT));
         try (Stream<Path> files = Files.list(folder)) {
             Path copy = files.filter(p -> p.getFileName().toString().startsWith("forest-regrowth.yml.broken-")).findFirst().orElseThrow(() -> new AssertionError("no copy"));
             assertEquals(BROKEN, Files.readString(copy, StandardCharsets.UTF_8));
@@ -97,6 +100,7 @@ class BrokenFilesTest {
         CustomTreesPlugin plugin = plugin();
         var api = mock(Vystorm.vystorm_core.API.class);
         when(api.debug()).thenReturn(mock(Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugInterface.class, org.mockito.Mockito.CALLS_REAL_METHODS));
+        when(api.data()).thenReturn(mock(Vystorm.vystorm_core._coreMethods.dataStorage.DataStorageInterface.class, org.mockito.Mockito.CALLS_REAL_METHODS));
         var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
         try (var core = mockStatic(Vystorm.vystorm_core.CoreApi.class);
              var bukkit = mockStatic(org.bukkit.Bukkit.class)) {
@@ -105,9 +109,11 @@ class BrokenFilesTest {
             when(scheduler.runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L)))
                     .thenReturn(mock(org.bukkit.scheduler.BukkitTask.class));
             plugin.onEnable();
-            // the recovery timer is the only Core service used (debug messages aside): it is scheduled through Core's task group
+            // the recovery timer is the only Core service used (debug messages and the YAML check aside): it is scheduled
+            // through Core's task group
             verify(api, atMost(1)).tasks();
             verify(api, atLeast(0)).debug();
+            verify(api, atLeastOnce()).data();
             verifyNoMoreInteractions(api);
             verify(scheduler).runTaskTimer(eq(plugin.owner()), any(Runnable.class), eq(100L), eq(100L));
             assertNull(plugin.masters());
@@ -118,9 +124,12 @@ class BrokenFilesTest {
 
     @Test void unreadableDataDoesNotBecomeWritableEmptyState() throws Exception {
         Path directory = Files.createDirectory(folder.resolve("fruittrees.yml"));
-        assertNull(YamlCheck.loadData(directory, Logger.getAnonymousLogger()));
+        var yaml = Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT;
+        assertNull(CustomTreesPlugin.loadData(yaml, directory, Logger.getAnonymousLogger()));
         Path missing = folder.resolve("missing.yml");
-        assertNotNull(YamlCheck.loadData(missing, Logger.getAnonymousLogger()));
+        assertNotNull(CustomTreesPlugin.loadData(yaml, missing, Logger.getAnonymousLogger()));
+        Path broken = Files.writeString(folder.resolve("regrowth.yml"), BROKEN, StandardCharsets.UTF_8);
+        assertNull(CustomTreesPlugin.loadData(yaml, broken, Logger.getAnonymousLogger()), "a broken file suspends writes");
     }
 
     @Test void sharedWorldScopePreservesOverridesAndSupportsAllWorlds() {
@@ -193,11 +202,5 @@ class BrokenFilesTest {
             assertTrue(masters.busy());
             verify(scheduler).runTaskAsynchronously(eq(plugin.owner()), any(Runnable.class));
         }
-    }
-
-    @Test void givenBrokenYaml_whenDescribed_thenLineColumnAndProblemAreNamed() throws Exception {
-        Path file = folder.resolve("x.yml");
-        Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        assertTrue(YamlCheck.problem(file.toFile()).matches("line 4, column \\d+: .+"), YamlCheck.problem(file.toFile()));
     }
 }

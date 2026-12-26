@@ -154,7 +154,7 @@ class LangFilesTest {
     @Test
     void herbariumLeaderboardWordMatchesHelpHintInEveryLanguage() {
         Map<String, String> earlier = Map.of("fr", "haut", "it", "superiore", "pt_br", "topo", "ru", "вершина");
-        for (String code : java.util.List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : java.util.List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             YamlConfiguration lang = yaml("lang/" + code + ".yml");
             String values = lang.getString("commands.customtrees.values.top");
             String hint = lang.getString("commands.customtrees.sub.herbarium.args.player");

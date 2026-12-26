@@ -1,0 +1,1434 @@
+# CustomTrees – textos en español.
+# Formato MiniMessage (<red>, <gold>, …); los códigos &c clásicos también funcionan. {name} son marcadores.
+# Copia este archivo a <código>.yml (p. ej. fr.yml) en la misma carpeta para añadir un idioma y luego usa /customtrees reload.
+
+area-flag:
+  timber: "Talar el árbol entero"
+  timber-desc: "Si se deniega, talar un tronco rompe solo ese tronco."
+  tree-growth: "Crecimiento personalizado"
+  tree-growth-desc: "Si se deniega, los árboles crecen según las reglas vanilla."
+  giant-trees: "Árboles gigantes"
+  giant-trees-desc: "Si se deniega, los cuadrados de brotes 3x3 y 5x5 no pueden convertirse en gigantes."
+  tree-generation: "Generación de árboles"
+  tree-generation-desc: "Si se deniega, los chunks nuevos conservan los árboles del generador y no reciben suelo de CustomTrees."
+  tree-regrowth: "Regeneración del bosque"
+  tree-regrowth-desc: "Si se deniega, los árboles talados no vuelven a crecer solos."
+  tree-shaking: "Sacudir árboles"
+  tree-shaking-desc: "Si se deniega, los jugadores no pueden sacudir objetos de los árboles."
+  fruit-trees: "Árboles frutales"
+  fruit-trees-desc: "Si se deniega, los jugadores no pueden marcar brotes frutales ni recoger fruta de las hojas."
+  tree-garden: "Jardinería de árboles"
+  tree-garden-desc: "Si se deniega, los jugadores no pueden podar árboles, usar la ayuda de plantación ni previsualizar brotes."
+
+compat:
+  missing-pale-oak: "El roble pálido y su decoración no están disponibles en este servidor; el herbario usa solo las especies disponibles."
+  missing-poplar: "Este servidor tiene álamo (Minecraft 26.3), pero Vystorm Core es anterior a 0.74.0: el álamo no se ofrece hasta actualizar Core."
+
+growth:
+  crown-scale-unavailable: "Esta versión de Core no puede agrandar copas. Los árboles con bloque de hueso crecerán con su copa habitual."
+  denied-refund: "Se denegó el crecimiento. Se devolvieron {amount} catalizador(es) y {xp} XP."
+  limit-day: "{catalyst}: cupo diario agotado. Se reinicia en {seconds} s (UTC)."
+  limit-wait: "{catalyst}: en espera, quedan {seconds} s."
+  footprint: "{side}×{side}, más {fillers} brotes simples iguales"
+  glow-quote: "Coste: 1 polvo de piedra luminosa y {xp} XP. Haz clic de nuevo para aceptar este precio."
+  not-allowed: "<red>CustomTrees: Este árbol no puede crecer aquí."
+  no-room: "<red>CustomTrees: No hay espacio suficiente justo encima del tronco."
+  refunded: "<yellow>CustomTrees: Crecimiento cancelado, costes devueltos."
+  glowstone-missing-xp: "<red>Árbol luminoso: Necesitas {xp} puntos de XP."
+  glowstone-xp-used: "<gold>Árbol luminoso: Se usaron {xp} puntos de XP."
+  catalyst-limited: "<red>CustomTrees: Se alcanzó el límite por jugador de este catalizador."
+  coal-class:
+    normal: "árbol normal"
+    medium: "árbol mediano"
+    giant: "árbol gigante"
+    colossal: "árbol colosal"
+    hedge: "seto"
+  coal-cost-preview: "<gray>Este crecimiento de {formation} cuesta <white>{coal} carbón<gray>. Haz clic de nuevo en la misma formación con carbón en 10 segundos para confirmar."
+  coal-cost-confirm: "<gold>Confirmado: este crecimiento usará {coal} carbón si tiene éxito."
+  coal-missing: "<red>Necesitas {coal} carbón en la mano con la que activas este crecimiento."
+  preview-disabled: "<red>CustomTrees: El crecimiento de árboles está desactivado en este mundo."
+  preview-no-pattern: "<yellow>CustomTrees: Aquí no hay ningún patrón de brotes activado."
+  preview-pattern-unverified: "<yellow>CustomTrees: Hay chunks vecinos sin cargar, así que aún no se puede determinar la formación de brotes."
+  preview: "<gold>Vista previa de CustomTrees ({certainty}): {formation} {species}; suelo {ground}; espacio {space}; región protegida de Core {protection}."
+  preview-note: "<gray>El contorno es una estimación prudente del espacio, no la forma final del árbol. Los perfiles de bioma pueden cambiar la altura y la copa; otros plugins de protección deciden durante el crecimiento real."
+  preview-confidence-detected: "detectada"
+  preview-confidence-unverified: "puede estar incompleta"
+  preview-ground-ok: "apto para CustomTrees"
+  preview-ground-bad: "no es un suelo conocido de CustomTrees"
+  preview-space-ok: "libre"
+  preview-space-bad: "bloqueado"
+  preview-space-unloaded: "sin comprobar (chunk sin cargar)"
+  preview-protected: "se solapa"
+  preview-unprotected: "ninguna detectada"
+  preview-pattern:
+    single: "brote suelto"
+    square: "brotes 2×2"
+    shrub: "grupo de arbustos"
+    hedge: "seto"
+    giant: "gigante 3×3"
+    colossal: "coloso 5×5"
+growth-sapling:
+  name: "<green>Brote de {species}"
+  form: "<gray>Forma de copa: <white>{form}"
+  size: "<gray>Tamaño de crecimiento: <white>{growthClass}"
+  species:
+    oak: "Roble"
+    birch: "Abedul"
+    spruce: "Abeto"
+    jungle: "Jungla"
+    acacia: "Acacia"
+    dark_oak: "Roble oscuro"
+    mangrove: "Mangle"
+    cherry: "Cerezo"
+    pale_oak: "Roble pálido"
+    poplar: "Álamo"
+  crown:
+    random: "Aleatoria"
+    open_grown: "Aislada"
+    forest: "Bosque"
+    windswept: "Azotada por el viento"
+    ancient: "Ancestral"
+  class:
+    normal: "Normal"
+    medium: "Mediano"
+    giant: "Gigante"
+    colossal: "Colosal"
+
+tutorial-hint: "<gray>[CustomTrees] Cómo crecen los brotes hasta ser árboles: "
+
+action:
+  settings: "Ajustes"
+  tutorial: "Tutorial"
+  web-guide: "<aqua><u>[Guía de árboles]</u>"
+
+command:
+  storage-paused: "Almacenamiento en pausa. Restaurar: {files}."
+  health: "CustomTrees {version} · Mundos: {worlds} · /customtrees status detalles"
+  reloaded: "Configuración de CustomTrees recargada."
+  reload-failed: "<red>Falló la recarga de CustomTrees; siguen activos los ajustes anteriores: {error}"
+  all-worlds: "todos los mundos normales"
+  no-permission: "<red>No tienes permiso para esto."
+  usage: "<gray>Uso: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – admins además: status, reload"
+  players-only: "Solo los jugadores pueden abrir la guía de árboles."
+  guide-unavailable: "<red>La guía de árboles no está disponible ahora."
+
+validation:
+  crown-scale: "La escala de copa debe estar entre {min} y {max}."
+  replacement-chance: "replacement-chance debe estar entre {min} y {max}."
+  giant-heights: "Las alturas de gigante deben cumplir {min} <= min <= max <= {max}."
+  giant-canopy-radius: "giant-canopy-radius debe estar entre {min} y {max}."
+  colossal-heights: "Las alturas de coloso deben cumplir {min} <= min <= max <= {max}."
+  colossal-canopy-radius: "colossal-canopy-radius debe estar entre {min} y {max}."
+  world-form-percent: "{setting} debe estar entre {min} y {max}."
+  world-form-species: "{setting}: especie o tamaño desconocido. Especies: {species}. Tamaños: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost debe estar entre {min} y {max}."
+  generated-tree-scan-depth: "generated-tree-scan-depth debe estar entre {min} y {max}."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block debe estar entre {min} y {max}."
+  glowstone-max-blocks: "glowstone-max-blocks debe estar entre {min} y {max}."
+  glowstone-dark-light-level: "glowstone-dark-light-level debe estar entre {min} y {max}."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks debe estar entre {min} y {max}."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds debe estar entre {min} y {max}."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit debe estar entre {min} y {max}."
+  coal-costs-section: "settings.coal-costs debe ser una sección YAML."
+  coal-growth-cost: "coal-costs.{growthClass} debe ser un número entero de {min} a {max}."
+  biome-profiles-root: "biome-profiles debe ser una sección YAML."
+  biome-profiles-limit: "Se permiten como máximo {max} grupos de perfiles de bioma."
+  biome-profiles-biome-limit: "Se permiten como máximo {max} asignaciones de bioma."
+  biome-profile-id: "ID de perfil de bioma no válido: {id}."
+  biome-profile-group: "El perfil de bioma {id} debe ser una sección YAML."
+  biome-profile-biomes: "El perfil de bioma {id} debe listar al menos un bioma."
+  biome-profile-number: "El perfil de bioma {id} tiene un valor numérico no válido en {field}."
+  biome-profile-scale: "Perfil de bioma {id}: {field} debe estar entre {min} y {max}."
+  biome-profile-form: "El perfil de bioma {id} tiene una forma de copa desconocida: {form}."
+  biome-profile-chance: "Perfil de bioma {id}: replacement-chance debe estar entre {min} y {max}."
+  biome-profile-biome-key: "El perfil de bioma {id} tiene una clave de bioma no válida: {biome}."
+  biome-profile-unknown-biome: "El perfil de bioma {id} hace referencia a un bioma desconocido: {biome}."
+  biome-profile-duplicate-biome: "El bioma {biome} está asignado a más de un perfil."
+  biome-profiles-core: "Los biome-profiles no vacíos requieren Vystorm Core 0.26.5 o posterior con TREE_GROWTH_PROFILES."
+
+settings:
+  share-growth-worlds:
+    label: "Compartir mundos de crecimiento"
+    description: "Usa la lista de mundos de crecimiento para tala, regeneración, fruta y sacudidas, salvo que la función tenga su propia lista."
+  spruce-ground:
+    label: "Suelo de bosque de abetos"
+    description: "Podzol y tierra estéril alrededor de abetos grandes plantados y recién generados."
+  spruce-snow:
+    label: "Nieve alrededor de abetos"
+    description: "Pone una capa de nieve en suelo vacío sin reemplazar nieve ni plantas existentes."
+  spruce-snow-cold-only:
+    label: "Nieve de abeto solo en lugares fríos"
+    description: "Desactívalo para permitir nieve decorativa alrededor de abetos también en biomas cálidos."
+  pale-oak-hearts:
+    label: "Roble pálido: corazones de crujidor"
+    description: "Los troncos de roble pálido pueden llevar corazones de crujidor. Un corazón hace que un crujidor aparezca cerca del árbol de noche."
+  pale-oak-hearts-in-planted-trees:
+    label: "Roble pálido: corazones en árboles plantados"
+    description: "Desactivado: solo los robles pálidos de chunks recién generados reciben corazones."
+  pale-oak-heart-planted-percent:
+    label: "Roble pálido: prob. de corazón plantado (%)"
+    description: "Probabilidad por cada corazón posible en árboles crecidos de brotes (como máximo uno por bloque de ancho del tronco)."
+  pale-oak-heart-generated-percent:
+    label: "Roble pálido: prob. de corazón generado (%)"
+    description: "Probabilidad por cada corazón posible en árboles de chunks recién generados."
+  jungle-cocoa:
+    label: "Jungla: cacao"
+    description: "Los árboles de jungla de cualquier tamaño pueden llevar cacao en la parte baja del tronco."
+  jungle-cocoa-percent:
+    label: "Jungla: probabilidad de cacao (%)"
+    description: "Probabilidad de que un árbol de jungla lleve cacao (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Jungla: cacao por ancho de tronco"
+    description: "Máximo de vainas en un árbol por bloque de ancho del tronco (1 a 16)."
+  applied: "<green>Ajustes de CustomTrees aplicados."
+  rejected: "<red>Combinación no válida: {error} – se restauraron los valores anteriores."
+  section-description: "Crecimiento de árboles, generación del mundo, costes de catalizadores, marcas de fuego y regeneración de jardín. La selección de mundos (enabled-worlds) solo en config.yml."
+  crown-scale:
+    label: "Tamaño de copa con bloque de hueso"
+    description: "Escala el radio y la altura de la copa cuando un bloque de hueso hace crecer un árbol de brote (1 = tamaño normal)."
+  custom-player-grown-trees:
+    label: "Árboles personalizados de brotes"
+    description: "Reemplaza el crecimiento de brotes 1×1 y 2×2 con formas de árbol personalizadas"
+  connected-shrubs-and-hedges:
+    label: "Arbustos y setos"
+    description: "2–3 brotes conectados se vuelven arbustos, 4 o más un seto"
+  replace-generated-trees:
+    label: "Reemplazar árboles generados"
+    description: "Reemplaza árboles de la generación del mundo (solo chunks nuevos)"
+  replacement-chance:
+    label: "Probabilidad de reemplazo"
+    description: "Parte de los árboles que la mezcla del bosque no deja vanilla que se reemplaza (1 = todos)"
+  generated-tree-scan-depth:
+    label: "Profundidad de búsqueda"
+    description: "Cuántos bloques bajo la superficie se buscan árboles generados"
+  new-chunk-post-processing:
+    label: "Posprocesado de chunks nuevos"
+    description: "Pasada única por los chunks recién generados que reemplaza sus árboles (también capta objetos tardíos de Iris)"
+  new-chunk-post-process-delay-ticks:
+    label: "Retraso del posprocesado"
+    description: "Ticks hasta que se posprocesa un chunk nuevo"
+  giant-3x3-saplings:
+    label: "Árboles gigantes de 3×3"
+    description: "Los brotes 3×3 crean árboles enormes"
+  natural-3x3-growth:
+    label: "Crecimiento natural 3×3"
+    description: "Los gigantes también crecen con los ticks normales de crecimiento"
+  bonemeal-3x3-growth:
+    label: "3×3 con polvo de hueso"
+    description: "El polvo de hueso hace crecer gigantes al instante"
+  giant-min-height:
+    label: "Gigante: altura mín."
+    description: "Debe ser ≤ altura máx."
+  giant-max-height:
+    label: "Gigante: altura máx."
+    description: "Debe ser ≥ altura mín."
+  giant-canopy-radius:
+    label: "Gigante: radio de copa"
+    description: "Radio de la copa en bloques"
+  giant-world-form-percent:
+    label: "Gigante: parte de árbol-mundo"
+    description: "Porcentaje de gigantes 3x3 que crecen como árbol-mundo pequeño (0 a 100)"
+  colossal-5x5-saplings:
+    label: "Colosos de 5×5"
+    description: "Los brotes 5×5 crean árboles colosales"
+  natural-5x5-growth:
+    label: "Crecimiento natural 5×5"
+    description: "Los colosos también crecen con los ticks normales de crecimiento"
+  bonemeal-5x5-growth:
+    label: "5×5 con polvo de hueso"
+    description: "El polvo de hueso hace crecer colosos al instante"
+  colossal-min-height:
+    label: "Coloso: altura mín."
+    description: "Debe ser ≤ altura máx."
+  colossal-max-height:
+    label: "Coloso: altura máx."
+    description: "Debe ser ≥ altura mín."
+  colossal-canopy-radius:
+    label: "Coloso: radio de copa"
+    description: "Radio de la copa en bloques"
+  colossal-world-form-percent:
+    label: "Coloso: parte de árbol-mundo"
+    description: "Porcentaje de colosos 5x5 que crecen como árbol-mundo pequeño (0 a 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Cerezo gigante: parte de árbol-mundo"
+        description: "Porcentaje de cerezos gigantes 3x3 que crecen como árbol-mundo pequeño (0 a 100). Las demás especies siguen la parte de gigante."
+  glowstone-growth:
+    label: "Árboles luminosos (polvo de piedra luminosa)"
+    description: "Clic derecho con polvo de piedra luminosa hace crecer un árbol luminoso protegido"
+  glowstone-xp-cost:
+    label: "Árbol luminoso: coste de XP"
+    description: "Puntos de XP por árbol luminoso en modo supervivencia"
+  glowstone-leaves-per-block:
+    label: "Árbol luminoso: hojas por piedra"
+    description: "Una piedra luminosa por cada tantos bloques de hojas"
+  glowstone-max-blocks:
+    label: "Árbol luminoso: piedra máx."
+    description: "Número máximo de bloques de piedra luminosa por árbol"
+  glowstone-dark-light-level:
+    label: "Árbol luminoso: nivel oscuro"
+    description: "Las hojas hasta este nivel de luz cuentan como oscuras"
+  glowstone-growth-cooldown-seconds:
+    label: "Espera de piedra luminosa (segundos)"
+    description: "Tiempo mínimo entre árboles luminosos exitosos por jugador; 0 lo desactiva"
+  glowstone-growth-daily-limit:
+    label: "Árboles luminosos por día UTC"
+    description: "Máximo de árboles luminosos exitosos por jugador y día UTC; 0 lo desactiva"
+  coal-growth:
+    label: "Árboles de carbón"
+    description: "Clic derecho con carbón hace crecer un árbol sin protección"
+  coal-growth-cooldown-seconds:
+    label: "Espera del carbón (segundos)"
+    description: "Tiempo mínimo entre árboles de carbón exitosos por jugador; 0 lo desactiva"
+  coal-growth-daily-limit:
+    label: "Árboles de carbón por día UTC"
+    description: "Máximo de árboles de carbón exitosos por jugador y día UTC; 0 lo desactiva"
+  coal-costs:
+    normal:
+      label: "Coste de carbón: normal"
+      description: "Carbón necesario para un brote suelto o un arbusto (1–64)"
+    medium:
+      label: "Coste de carbón: mediano"
+      description: "Carbón necesario para un árbol 2×2 (1–64)"
+    giant:
+      label: "Coste de carbón: gigante"
+      description: "Carbón necesario para un árbol 3×3 (1–64)"
+    colossal:
+      label: "Coste de carbón: colosal"
+      description: "Carbón necesario para un árbol 5×5 (1–64)"
+    hedge:
+      label: "Coste de carbón: seto"
+      description: "Carbón necesario para un seto conectado (1–64)"
+  fire-protect-trunks:
+    label: "Proteger troncos del fuego"
+    description: "Protege los bloques de tronco registrados de quemaduras directas; no contiene incendios"
+  fire-protect-crowns:
+    label: "Proteger copas del fuego"
+    description: "Protege los bloques de hojas registrados de quemaduras directas; no contiene incendios"
+  garden-regrowth-seconds:
+    label: "Rebrote de hojas de jardín (segundos)"
+    description: "Espera antes de que rebroten las hojas registradas podadas con éxito (10–86400 segundos)"
+  garden-max-trees:
+    label: "Árboles de jardín (todo el servidor)"
+    description: "Cuántos árboles de perfil guarda el servidor para podar; los nuevos por encima no se registran (16–1024)"
+
+# Página web "trees" (opcional, Vystorm Core 0.24.0+). web.ui.* son los textos de la página en la interfaz web de Vystorm.
+web:
+  module:
+    title: "Guía de árboles"
+    description: "Cómo crecen los brotes hasta ser árboles personalizados: formaciones, especies, catalizadores y costes"
+  error:
+    reload-failed: "Falló la recarga; siguen activos los ajustes anteriores: {error}"
+    no-permission: "No tienes permiso para esto."
+    not-ready: "CustomTrees aún no está listo."
+  ui:
+    tab:
+      guide: "Cómo cultivar"
+      species: "Especies"
+      admin: "Admin"
+    loading: "Cargando la guía de árboles…"
+    error: "No se pudo cargar la guía de árboles: {error}"
+    intro: "Planta brotes del mismo tipo a la misma altura. La forma del grupo decide qué árbol crece: gana la formación completa más grande."
+    worlds:
+      all: "Funciona en todos los mundos normales (superficie)."
+      some: "Funciona en estos mundos: {worlds}"
+    permission: "Para cultivar se necesita el permiso {permission} (los jugadores lo tienen por defecto)."
+    priority: "Orden de comprobación: 5×5 → 3×3 → 2×2 → seto/arbustos → brote suelto."
+    formations: "Formaciones de brotes"
+    formation:
+      single:
+        title: "Brote suelto"
+        text: "Crece como árbol personalizado de su especie en una de cuatro variantes de arquitectura."
+      square:
+        title: "Cuadrado 2×2"
+        text: "Cuatro brotes iguales en cuadrado hacen crecer un árbol mediano con tronco grueso."
+      shrub:
+        title: "Arbustos"
+        text: "{min}–{max} brotes conectados (también en diagonal) se vuelven un grupo de arbustos."
+      hedge:
+        title: "Seto"
+        text: "{min} o más brotes conectados – en línea, en diagonal, doblando esquinas o ramificados, hasta {max} – se vuelven un seto continuo."
+      giant:
+        title: "Árbol gigante (3×3)"
+        text: "Nueve brotes iguales en un cuadrado sin huecos hacen crecer un árbol enorme con tronco de 3×3."
+      colossal:
+        title: "Coloso (5×5)"
+        text: "25 brotes iguales en un cuadrado sin huecos hacen crecer un árbol colosal con tronco redondo y copa ancha."
+    size:
+      height: "{min}–{max} bloques de alto"
+      radius: "radio de copa {radius}"
+    disabled: "Desactivado en este servidor"
+    legend:
+      sapling: "Brote"
+      target: "Clic derecho o polvo de hueso aquí (sirve cualquier brote de la formación)"
+    diagram: "Vista superior de la formación: {count} brotes"
+    trigger:
+      natural: "Crecimiento natural"
+      bonemeal: "Polvo de hueso"
+      glowstone: "Polvo de piedra luminosa"
+      coal: "Carbón"
+      "off": "{trigger}: desactivado"
+    protected: "Tronco protegido"
+    fellable: "Talable"
+    catalysts: "Catalizadores y costes"
+    catalyst:
+      bonemeal:
+        title: "Polvo de hueso"
+        text: "Clic derecho en un brote de la formación: crece al instante."
+        cost: "Usa 1 polvo de hueso"
+      glowstone:
+        title: "Árbol luminoso"
+        text: "Clic derecho con polvo de piedra luminosa: crece al instante un árbol protegido con piedra luminosa en su follaje interior oscuro."
+        cost: "Usa 1 polvo de piedra luminosa + {xp} puntos de XP"
+        light: "Una piedra luminosa por cada {leaves} hojas, como máximo {max} por árbol; las hojas con nivel de luz {light} o menos cuentan como oscuras."
+        nodrop: "Esta piedra luminosa es decoración: al picarla o con explosiones no suelta nada y los pistones no pueden moverla."
+      coal:
+        title: "Árbol de carbón"
+        text: "Clic derecho con carbón: crece al instante el mismo árbol personalizado, a propósito sin protección de tronco, así que los plugins de tala pueden cortarlo."
+        cost: "Usa 1 carbón"
+      creative: "En modo creativo los catalizadores y la XP son gratis."
+      refund: "Si el árbol no puede crecer (sin espacio, zona protegida), se devuelven catalizador y XP."
+    tips: "Conviene saber"
+    room: "Deja libre el espacio sobre toda la formación. Los árboles solo reemplazan aire, hierba, helechos, enredaderas, hojas naturales y sus propios brotes, nunca otros bloques."
+    protection: "Con CoreProtect los troncos de árboles 3×3, 5×5 y luminosos se registran como bloques colocados, así que SmoothTimber no los tala. Los 1×1, 2×2, arbustos, setos y árboles de carbón siguen siendo talables."
+    generation:
+      "on": "Generación del mundo: en chunks nuevos se reemplaza {chance} de los árboles generados por las mismas formas personalizadas."
+      "off": "Generación del mundo: en este servidor no se reemplazan los árboles generados."
+    compare:
+      title: "Comparación de tamaños"
+      single: "Árbol 1×1"
+      giant: "Gigante 3×3"
+      colossal: "Coloso 5×5"
+      player: "Jugador"
+      caption: "Alturas máximas en bloques; un jugador mide 2 bloques."
+      blocks: "{height} bloques"
+    species:
+      intro: "Cada especie tiene su propia forma base y crece en cuatro variantes de arquitectura."
+      height: "Árbol suelto: {min}–{max} bloques"
+      "off": "Los árboles personalizados de brotes sueltos están desactivados en este servidor; las formaciones 3×3 y 5×5 aún pueden funcionar."
+      oak: "Roble"
+      birch: "Abedul"
+      spruce: "Abeto"
+      jungle: "Jungla"
+      acacia: "Acacia"
+      dark_oak: "Roble oscuro"
+      mangrove: "Mangle"
+      cherry: "Cerezo"
+      pale_oak: "Roble pálido"
+      poplar: "Álamo"
+    variants: "Variantes"
+    variant:
+      open-grown: "aislado"
+      forest: "bosque"
+      windswept: "doblado por el viento"
+      ancient: "árbol viejo"
+    shape:
+      round: "Copa redonda"
+      conifer: "Conífera"
+      umbrella: "Copa de paraguas"
+      mangrove: "Mangle con raíces"
+    admin:
+      species-grown: "Árboles crecidos por especie"
+      since-restart: "Recuentos desde el último reinicio del servidor."
+      intro: "Los mismos valores que /customtrees status. Los contadores corren desde el último arranque del servidor."
+      version: "CustomTrees {version}"
+      loading: "Cargando estado…"
+      counters: "Contadores"
+      switches: "Interruptores"
+      chance: "Probabilidad de reemplazo"
+      worlds: "Mundos"
+      worlds-all: "todos los mundos normales"
+      integrations: "Integraciones"
+      integrations-none: "ninguna (Iris, CoreProtect, SmoothTimber no instalados)"
+      reload: "Recargar configuración"
+      reloading: "Recargando…"
+      reloaded: "Configuración recargada."
+      reload-hint: "Vuelve a leer config.yml y los archivos de idioma, como /customtrees reload. Una configuración no válida mantiene los ajustes anteriores."
+      settings: "Cambiar ajustes"
+      settings-hint: "Los interruptores y números están en la página de ajustes, en Servidor → CustomTrees. La selección de mundos (enabled-worlds) solo está en config.yml."
+    counter:
+      grown: "Árboles crecidos (1×1, 2×2)"
+      giant-grown: "Árboles gigantes (3×3)"
+      colossal-grown: "Colosos (5×5)"
+      shrubs: "Grupos de arbustos"
+      hedges: "Setos"
+      glowstone-grown: "Árboles luminosos"
+      coal-grown: "Árboles de carbón"
+      glowstone-blocks: "Piedra luminosa colocada"
+      coreprotect-logs: "Entradas de tronco en CoreProtect"
+      inspected-chunks: "Chunks nuevos revisados"
+      replaced: "Árboles generados reemplazados"
+      queued: "Esperando en la cola"
+      species-grown: "Crecimiento por especie (desde el reinicio)"
+    switch:
+      player-grown: "Árboles personalizados de brotes"
+      shrubs-hedges: "Arbustos y setos"
+      replace-generated: "Reemplazar árboles generados"
+      new-chunk-pass: "Posprocesado de chunks nuevos"
+      giant-3x3: "Árboles gigantes de 3×3"
+      colossal-5x5: "Colosos de 5×5"
+      glowstone: "Árboles luminosos"
+      coal: "Árboles de carbón"
+    state:
+      "on": "sí"
+      "off": "no"
+
+garden:
+  inventory-full: "Haz sitio en tu inventario para el brote de perfil."
+  registry-full: "El registro del jardín está lleno. Tu brote seguirá plantado."
+  chunk-full: "Este chunk ya tiene 256 brotes de perfil. Planta en otro chunk."
+  unavailable: 'Esta acción de jardín no está disponible; revisa permisos, versión de Core o estado del almacenamiento.'
+  no-tree: 'Mira las hojas de tu árbol de perfil plantado a menos de seis bloques.'
+  denied: 'No se pudo podar ninguna hoja de copa válida con tus permisos de construcción actuales.'
+  pruned: 'Se podaron {count} hojas de copa. El rebrote empieza como pronto en {seconds} segundos, mientras estés conectado y el espacio siga vacío.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Requiere Core 0.26.5 y customtrees.grow.'
+  single-sapling: "Sostén brotes simples en tu mano principal."
+  sapling-ready: 'Perfil de crecimiento guardado. Planta el brote en el patrón de tamaño correspondiente; siguen aplicándose los costes y reglas de protección normales.'
+  pattern-mismatch: 'El perfil guardado requiere su patrón de tamaño. Los brotes marcados de un patrón deben compartir perfil y dueño.'
+
+world-tree:
+  queued: "Crecimiento en cola. Quédate cerca con polvo de hueso en la mano principal."
+  obstructed: "El {percent}% del plan está bloqueado. Usa polvo de hueso otra vez en dos minutos para hacer crecer este árbol parcial."
+  keep-meal: "Mantén el polvo de hueso en la mano principal hasta que empiece el crecimiento."
+  invalid-setting: 'El ajuste de árbol-mundo {setting} debe ser un entero de {min} a {max}.'
+  preview: 'Formación {size}x{size}: altura {height}, radio de copa {radius}. Clic derecho con polvo de hueso. Se crece alrededor de los obstáculos; las construcciones se conservan.'
+  bonemeal: 'Usa polvo de hueso para esta formación. Carbón, piedra luminosa y plantas de perfil marcadas no sirven para este tamaño.'
+  busy: 'Ya se está preparando o creciendo un trabajo de crecimiento. Espera, por favor.'
+  planning: 'Preparando tu árbol-mundo (cargando la zona, planificando, comprobando espacio). No se gasta polvo de hueso hasta que se apruebe el crecimiento.'
+  no-room: 'El crecimiento del árbol-mundo se detuvo antes de colocarse. Revisa las plantas, el suelo, las zonas protegidas, tu permiso y tu polvo de hueso.'
+  shrunk: 'No hay altura de construcción suficiente: este árbol solo crece {height} bloques (radio de copa {radius}).'
+  too-high: 'Aquí no hay altura de construcción suficiente para un árbol-mundo. Planta la formación más abajo.'
+  too-large: 'Esta formación necesita demasiados chunks. Reduce la altura o el radio en la configuración.'
+  load-failed: 'No se pudo cargar la zona alrededor del árbol-mundo. No se gastó nada; inténtalo de nuevo en un momento.'
+  growing: 'Haciendo crecer tu árbol-mundo por etapas ({blocks} bloques).'
+  complete: 'Tu árbol-mundo ha terminado de crecer.'
+  partial: 'El crecimiento del árbol-mundo terminó con algunos bloques omitidos o sin acabar. Las construcciones existentes se conservaron.'
+world-trees:
+  enabled:
+    label: 'Árboles-mundo y hongos'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  tree-height:
+    label: 'Altura del árbol'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  mushroom-height:
+    label: 'Altura del champiñón'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  nether-height:
+    label: 'Altura del Nether'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  tree-radius:
+    label: 'Radio de copa del árbol'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  mushroom-radius:
+    label: 'Radio del sombrero'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  nether-radius:
+    label: 'Radio de copa del Nether'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  blocks-per-tick:
+    label: 'Bloques por tick'
+    description: 'Configura el crecimiento explícito de 10x10. Las medidas incluyen la copa; se crece alrededor de los obstáculos y los árboles que no caben se reducen.'
+  replace-stone:
+    label: 'Reemplazar piedra natural'
+    description: 'Los árboles-mundo también reemplazan piedra, pizarra profunda, andesita, diorita, granito, toba, calcita, arenisca y terracota. Nunca menas.'
+  max-skipped-percent:
+    label: 'Máx. bloques omitidos (%)'
+    description: 'Rechaza un crecimiento si se omitiría más de esta parte de los bloques planeados. 100 = nunca rechazar.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: 'Altura de champiñón 1x1'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      mushroom-radius:
+        label: 'Radio de champiñón 1x1'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-height:
+        label: 'Altura Nether 1x1'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-radius:
+        label: 'Radio Nether 1x1'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+    2x2:
+      mushroom-height:
+        label: 'Altura de champiñón 2x2'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      mushroom-radius:
+        label: 'Radio de champiñón 2x2'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-height:
+        label: 'Altura Nether 2x2'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-radius:
+        label: 'Radio Nether 2x2'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+    3x3:
+      mushroom-height:
+        label: 'Altura de champiñón 3x3'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      mushroom-radius:
+        label: 'Radio de champiñón 3x3'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-height:
+        label: 'Altura Nether 3x3'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-radius:
+        label: 'Radio Nether 3x3'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+    5x5:
+      mushroom-height:
+        label: 'Altura de champiñón 5x5'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      mushroom-radius:
+        label: 'Radio de champiñón 5x5'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-height:
+        label: 'Altura Nether 5x5'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+      nether-radius:
+        label: 'Radio Nether 5x5'
+        description: 'Tamaño de esta formación de hongos. La altura incluye el sombrero; el radio se mide desde el centro.'
+shaking:
+  rest-seconds: "Inténtalo de nuevo en {seconds} s."
+  resting: "<gray>Este árbol se sacudió hace poco. Inténtalo de nuevo en {minutes} min."
+  no-crown: "<gray>Este tronco no tiene copa que sacudir."
+  nothing: "<gray>Solo caen unas pocas hojas."
+  enabled:
+    label: 'Sacudir árboles'
+    description: 'Clic derecho en un tronco con la mano vacía para sacudir fruta, palos y brotes de la copa.'
+  cooldown-seconds:
+    label: 'Tiempo de descanso (segundos)'
+    description: 'Cuánto descansa un árbol sacudido antes de poder sacudirlo otra vez. 0 = sin descanso.'
+  max-rolls:
+    label: 'Máx. objetos por sacudida'
+    description: 'Límite superior de tiradas de botín; una copa recibe una tirada por cada 40 hojas.'
+  min-leaves:
+    label: 'Mín. hojas'
+    description: 'Un tronco necesita al menos esta cantidad de hojas de su especie alrededor para poder sacudirlo.'
+  golden-apples:
+    label: 'Manzanas doradas'
+    description: 'Las copas de roble y roble oscuro pueden soltar muy rara vez una manzana dorada. Desactívalo para mantenerlas fuera de la economía.'
+panel:
+  trees: "Árboles"
+  fungi: "Champiñones y hongos"
+  next-task: "Mi próxima tarea de plantación"
+  squares: "Cuadrados"
+  hedges: "Filas de seto"
+  active: "Activo"
+  selected: "Seleccionado: {pattern}"
+herbarium:
+  next-unavailable: "Las formas restantes de esta selección no tienen receta de plantación activada."
+  server-notices: "Anuncios de rango de otros coleccionistas"
+  personal-notices: "Mis descubrimientos y rangos"
+  storage-paused: "El progreso de la colección está en pausa. Un admin puede restaurar herbarium.yml y recargar CustomTrees."
+  next-unknown: "<red>Planta desconocida: {plant}. Usa el autocompletado para los ID de planta."
+  next-complete: "<green>¡Has reunido todas las formas de esta selección!"
+  next-form: "<gold>Tu próxima forma del herbario: {plant} — {stage}"
+  next-click: "<yellow>Haz clic para tu propia próxima tarea de plantación."
+  next-rules: "<gray>Usa plantas idénticas y sin marcar en un suelo adecuado. Hazla crecer tú para reunirla; siguen aplicándose los ajustes de crecimiento, costes y permisos del servidor."
+  recipe:
+    sapling: "<gray>Planta {count} brotes en un cuadrado de {width}x{width} y usa polvo de hueso en uno."
+    explicit: "<gray>Planta {count} plantas en un cuadrado de {width}x{width} a la misma altura y luego haz clic derecho en una con polvo de hueso en la mano principal."
+    hedge: "<gray>Planta cuatro brotes iguales en línea recta (no en cuadrado) y luego usa polvo de hueso en uno."
+    luminous: "<gray>Planta un brote y haz clic derecho en él con polvo de piedra luminosa. El servidor puede cobrar XP."
+    azalea: "<gray>Coloca una azalea o azalea florida y usa polvo de hueso en ella (una azalea florida da más flores)."
+  menu-title: "Herbario"
+  menu-description: "Cada forma de árbol y hongo que has hecho crecer, con tu rango de silvicultor"
+  title: "Herbario de {player}"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{count} de {total} formas encontradas"
+  summary-next: "<gray>Próximo rango: <white>{rank}</white> con {needed} formas"
+  summary-max: "<green>¡Todas las formas encontradas!"
+  plant-progress: "<gray>{count}/{total} formas"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>Mejores silvicultores"
+  top-header: "<gold>Mejores silvicultores (de {total} formas):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Nadie ha hecho crecer un árbol todavía."
+  planting-button: "<green>Ayuda de plantación"
+  new-entry: "<green>Herbario: nueva forma <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Herbario]</u>"
+  rank-up: "<gold>Herbario: ¡ahora eres <yellow>{rank}</yellow>!"
+  rank-broadcast: "<gold>{player} ahora es <yellow>{rank}</yellow> en el herbario."
+  disabled: "<red>El herbario está desactivado en este servidor."
+  unknown-player: "<red>No se encontró herbario de {player}."
+  usage: "<gray>Uso: /customtrees herbarium [player|top]"
+  player-menu: "<green>Herbario de {player}"
+  player-menu-lore: "<gray>{count}/{total} formas – {rank}"
+  rank:
+    sprout: "Retoño"
+    gardener: "Jardinero"
+    forester: "Silvicultor"
+    arborist: "Arborista"
+    warden: "Guarda forestal"
+    elder: "Anciano del bosque"
+    keeper: "Guardián de Yggdrasil"
+  plant:
+    oak: "Roble"
+    birch: "Abedul"
+    spruce: "Abeto"
+    jungle: "Jungla"
+    acacia: "Acacia"
+    dark_oak: "Roble oscuro"
+    mangrove: "Mangle"
+    cherry: "Cerezo"
+    pale_oak: "Roble pálido"
+    azalea: "Árbol de azalea"
+    poplar: "Álamo"
+    red_mushroom: "Champiñón rojo"
+    brown_mushroom: "Champiñón marrón"
+    crimson_fungus: "Hongo carmesí"
+    warped_fungus: "Hongo distorsionado"
+  stage:
+    single: "Árbol suelto o arbusto"
+    medium: "Árbol 2×2"
+    giant: "Gigante 3×3"
+    colossal: "Coloso 5×5"
+    hedge: "Seto"
+    luminous: "Árbol luminoso"
+    world: "Árbol-mundo 10×10"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "Gigante 10×10"
+  enabled:
+    label: "Herbario"
+    description: "Reúne cada forma de árbol y hongo que hace crecer un jugador, con rangos de silvicultor, /customtrees herbarium y una entrada en el menú del jugador."
+  announce-ranks:
+    label: "Anunciar rangos"
+    description: "Avisa a todos los conectados cuando un jugador alcanza un nuevo rango del herbario."
+planting:
+  repeat-choice: "Alternar repetición"
+  retry: "Reintentar esta esquina"
+  status-none: "No hay patrón de plantación seleccionado."
+  status-selection: "Seleccionado: {pattern}; {count} plantas en total; quedan {seconds} segundos; {mode}."
+  status-repeat: "sigue activo tras usarse"
+  status-once: "un solo uso"
+  hedge-size: "<green>Fila de seto: {size} brotes"
+  hedge-how: "<gray>Coloca un brote: la fila se extiende hacia delante al mismo nivel. Solo brotes."
+  hedge-length: "Longitud"
+  hedge-armed: "<green>Ayuda de seto ({size}): coloca un brote sin marcar; la fila se extiende hacia delante."
+  hedge-blocked: "<red>Ayuda de seto: {count} sitios de la fila de {size} plantas están bloqueados o sin soporte (en rojo). No se plantó nada más."
+  hedge-missing: "<red>Ayuda de seto: te faltan {missing} brotes para la fila de {size} plantas."
+  hedge-done: "<green>Fila de seto ({size}) plantada ({count} colocados). Usa polvo de hueso para hacerla crecer."
+  menu-title: "Ayuda de plantación"
+  menu-description: "Planta un cuadrado o una fila de seto con un solo brote"
+  title: "Ayuda de plantación"
+  size: "<green>Cuadrado {size}×{size}"
+  size-count: "<gray>Usa {count} plantas de un tipo"
+  size-grows: "<gray>Crece: <white>{result}"
+  size-active: "<yellow>Activo – coloca un brote o un hongo"
+  result:
+    2x2: "árbol mediano"
+    3x3: "gigante 3×3"
+    5x5: "coloso 5×5"
+    10x10: "árbol-mundo 10×10 u hongo gigante"
+  "off": "<red>Desactivar"
+  how: "<gray>Coloca una planta: será la esquina más cercana a ti, y el cuadrado crece hacia delante y a tu derecha."
+  off-button: "<gray>[No]"
+  armed: "<green>Ayuda de plantación {size}×{size}: coloca un brote o un hongo. Será la esquina más cercana a ti; el cuadrado crece hacia delante y a tu derecha."
+  disarmed: "<gray>Ayuda de plantación desactivada."
+  blocked: "<red>Ayuda de plantación: {count} sitios del cuadrado {size}×{size} están bloqueados o no tienen suelo adecuado (en rojo). No se plantó nada más."
+  missing: "<red>Ayuda de plantación: te faltan {missing} de esta planta para el cuadrado {size}×{size}."
+  not-allowed: "<red>Ayuda de plantación: no puedes plantar aquí. No se plantó nada más."
+  tagged: "<yellow>Ayuda de plantación: los brotes marcados se plantan de uno en uno."
+  done: "<green>Ayuda de plantación: cuadrado {size}×{size} plantado ({count} colocados). Usa polvo de hueso en cualquiera."
+  disabled: "<red>La ayuda de plantación está desactivada en este servidor."
+  usage: "<gray>Uso: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Brote"
+  sapling-title: "Perfil de brote"
+  sapling-how: "Sostén un brote simple en la mano principal, elige forma de copa y tamaño de crecimiento y pulsa Crear brote. Plántalo en el cuadrado correspondiente."
+  sapling-form: "Forma de copa"
+  sapling-size: "Tamaño"
+  sapling-make: "Crear brote"
+  breed: "Cruzar brotes"
+  breed-how: "Sostén un brote de perfil de la misma especie en cada mano. Ambos se gastan para un brote nuevo."
+  choice-hint: "<gray>Clic: siguiente, clic derecho: atrás"
+planting-helper:
+  max-hedge-length:
+    label: "Longitud máxima de seto"
+    description: "Longitud máxima de la fila, de 4 a 32. Valores por debajo de 4 desactivan la plantación de setos."
+  enabled:
+    label: "Ayuda de plantación"
+    description: "Los jugadores eligen un tamaño de cuadrado y lo plantan entero con un brote (/customtrees plant, /vmenu)."
+  max-size:
+    label: "Cuadrado más grande"
+    description: "Cuadrado más grande que ofrece la ayuda: 2, 3, 5 o 10."
+  keep-active:
+    label: "Seguir activa"
+    description: "Mantiene la ayuda activada tras plantar un cuadrado."
+  timeout-seconds:
+    label: "Tiempo de apagado (segundos)"
+    description: "Una ayuda sin usar se desactiva sola tras este tiempo."
+timber:
+  single-log: "Agáchate para talar un solo tronco."
+  first-use: "Usa /customtrees timber on para talar árboles enteros con un hacha."
+  soil: "Este tronco no está arraigado en un suelo adecuado."
+  built: "Bloques de construcción cercanos impidieron talar el árbol entero."
+  inventory-saplings-help: "Usa brotes simples iguales de tu inventario cuando los del árbol no basten para replantar."
+  inventory-saplings: "Usar brotes del inventario"
+  progress: "<gray>Tronco <white>{chopped}/{required}</white> talado"
+  busy: "<gray>Ahora mismo caen muchos árboles, así que este se viene abajo recto."
+  busy-player: "<gray>Varios de tus árboles aún están cayendo, así que este se viene abajo recto."
+  too-big-to-fall: "<gray>Este árbol es muy grande, así que se viene abajo recto."
+  too-large: "<gray>Este árbol es demasiado grande o llega a terreno sin cargar; solo se rompió el tronco."
+  protected: "<red>Parte de este árbol está protegida; sigue en pie."
+  tool-spared: "<gold>Tu hacha se rompería; solo se taló este tronco."
+  player:
+    title: "Tala"
+    description: "Tala árboles enteros con un hacha"
+    locked: "El servidor decide esto para todos."
+    locked-chat: "<gray>El servidor decide la tala para todos."
+    now: "<gray>Tala para ti: <white>{state}</white>. Cámbiala con /customtrees timber on|off|fall|drop|server o en /vsettings."
+    state-off: "no (solo se rompe el tronco talado)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Valor del servidor"
+    mode-drop: "Recto hacia abajo"
+    mode-fall: "Caída del árbol"
+    use:
+      label: "Tala"
+      description: "Talar un tronco con un hacha derriba el árbol entero."
+    mode:
+      label: "Cómo caen los árboles"
+      description: "Recto hacia abajo: el árbol se rompe de abajo arriba. Caída del árbol: cae lejos de ti y se convierte en objetos."
+  choice:
+    fall: "Caída del árbol"
+    drop: "Recto hacia abajo"
+    first-log: "Primer tronco"
+    percent: "Porcentaje del tronco"
+    standing: "Solo de pie"
+    sneaking: "Solo agachado"
+    any: "Siempre"
+    server-mode: "Modo del servidor"
+    disabled: "Nunca"
+    vanilla: "Como vanilla"
+    none: "Nada"
+    pause: "Pausar la tala integrada"
+    run-both: "Usar ambas"
+  enabled:
+    label: "Tala"
+    description: "Talar un tronco de un árbol con un hacha derriba el árbol entero. Las construcciones de jugadores nunca se talan."
+  mode:
+    label: "Cómo caen los árboles"
+    description: "fall = el árbol cae lejos del jugador girando sobre su tocón y se convierte en objetos; drop = se rompe recto hacia abajo de abajo arriba."
+  trigger:
+    label: "Cuándo cae el árbol"
+    description: "first-log = al primer tronco talado; percent = cuando se corta la parte fijada de la sección del tronco."
+  trunk-percent:
+    label: "Parte del tronco a cortar (%)"
+    description: "Activador percent: parte de la sección del tronco que hay que talar antes de que caiga el árbol."
+  sneaking:
+    label: "Agacharse"
+    description: "standing = tala solo sin agacharse (agáchate para talar troncos sueltos); sneaking = solo agachado; any = siempre."
+  require-axe:
+    label: "Requiere hacha"
+    description: "La tala solo funciona con un hacha en la mano principal."
+  worlds:
+    label: "Mundos"
+    description: "Mundos donde funciona la tala; vacío = todos los mundos."
+  player-choice:
+    label: "Los jugadores eligen"
+    description: "Los jugadores pueden desactivar la tala para sí mismos y elegir caída del árbol o recto hacia abajo en /vsettings."
+  tree-types:
+    small:
+      label: "Árboles pequeños"
+      description: "Árboles sueltos y 2x2, arbustos y setos: server-mode, fall, drop o disabled."
+    giant:
+      label: "Gigantes 3x3"
+      description: "Árboles gigantes de brotes 3x3: server-mode, fall, drop o disabled."
+    colossal:
+      label: "Colosos 5x5"
+      description: "Árboles colosales de brotes 5x5: server-mode, fall, drop o disabled."
+    world:
+      label: "Árboles-mundo"
+      description: "Árboles-mundo 10x10 y otros árboles enormes: server-mode, fall, drop o disabled."
+  tool:
+    durability-per-log:
+      label: "Desgaste por tronco"
+      description: "Puntos de durabilidad que pierde el hacha por tronco talado (se aplica Irrompibilidad)."
+    spare-tool:
+      label: "Proteger el hacha"
+      description: "No tala un árbol si el hacha se rompería; entonces solo se rompe el tronco talado."
+  drops:
+    leaves:
+      label: "Objetos de hojas"
+      description: "vanilla = las hojas sueltan brotes, palos y manzanas como en vanilla (Fortuna ayuda, Toque de seda conserva las hojas); none = nada."
+    into-inventory:
+      label: "Al inventario"
+      description: "Los objetos talados van directos al inventario; lo que no cabe cae al suelo."
+  replant:
+    label: "Replantar"
+    description: "Tras caer un árbol pequeño, se planta un brote adecuado donde estaba su tronco (cuatro para 2x2), de lo que suelte el árbol o si no del inventario."
+  detection:
+    max-blocks:
+      label: "Máx. bloques por árbol"
+      description: "Los árboles con más troncos y hojas no se talan."
+    max-radius:
+      label: "Radio máx."
+      description: "Hasta dónde puede extenderse un árbol hacia los lados desde el tronco talado."
+    max-height:
+      label: "Altura máx."
+      description: "Hasta qué altura puede llegar un árbol por encima del corte."
+    min-leaves:
+      label: "Mín. hojas"
+      description: "Un árbol necesita al menos esta cantidad de hojas naturales (o sombreros en champiñones y hongos)."
+    natural-ground:
+      label: "Suelo natural"
+      description: "El tronco debe estar sobre suelo natural como tierra, hierba, arena, piedra o nilio."
+    coreprotect-check:
+      label: "Comprobación de CoreProtect"
+      description: "Con CoreProtect: nunca tala troncos colocados por un jugador."
+    only-generated-trees:
+      label: "Solo árboles generados"
+      description: "Solo tala árboles que CustomTrees hizo crecer o generó (o, con CoreProtect, árboles que ningún jugador colocó)."
+  fall:
+    max-displays:
+      label: "Máx. displays por árbol"
+      description: "Entidades display de un árbol que cae. Los bloques interiores ocultos no reciben ninguna; por encima de este número los cubos 2x2x2 completos se unen en un bloque mayor y luego se omiten enredaderas y algunas hojas de la animación."
+    fall-ticks:
+      label: "Duración de la caída (ticks)"
+      description: "Duración de una caída completa en ticks (20 = 1 segundo)."
+    duration-ticks:
+      label: "Duración de la caída (ticks)"
+      description: "Duración de la caída completa de un árbol de 12 bloques de alto, en ticks (20 = 1 segundo). Los árboles más altos caen más lento, los pequeños algo más rápido (0.8x a 1.4x)."
+    max-tree-blocks:
+      label: "Máx. bloques para una caída"
+      description: "Los árboles con más bloques que esto bajan recto en vez de caer; 0 = sin límite."
+    view-distance:
+      label: "Distancia de vista de la caída"
+      description: "Solo los jugadores a esta cantidad de bloques del tocón ven el árbol caer; 0 = rango de seguimiento del servidor."
+  performance:
+    blocks-per-tick:
+      label: "Bloques por tick"
+      description: "Bloques quitados por tick, compartidos por todos los árboles que caen."
+    checks-per-tick:
+      label: "Comprobaciones por tick"
+      description: "Comprobaciones de protección (eventos de rotura) por tick, compartidas por todos los árboles que caen."
+    displays-per-tick:
+      label: "Displays por tick"
+      description: "Entidades display generadas por tick, compartidas por todos los árboles que caen; un árbol grande aparece a lo largo de unos ticks."
+    max-ms-per-tick:
+      label: "Máx. ms por tick"
+      description: "Tiempo del hilo del servidor que puede usar la tala por tick; el resto espera al siguiente tick."
+    falls-per-world:
+      label: "Caídas por mundo"
+      description: "Árboles cayendo a la vez en un mundo."
+    falls-per-player:
+      label: "Caídas por jugador"
+      description: "Árboles que un jugador puede tener cayendo a la vez."
+    max-falling-trees-per-player:
+      label: "Caídas animadas por jugador"
+      description: "Caídas animadas que un jugador puede tener a la vez, en unidades de árbol (un árbol normal 1, un árbol grande 1 por cada 100 displays). Su siguiente árbol no se rechaza: baja recto sin animación."
+    max-falling-trees-total:
+      label: "Caídas animadas en total"
+      description: "Red de seguridad contra el lag para todo el servidor, en unidades de árbol: caídas animadas de todos los jugadores juntos. Normalmente decide el límite por jugador; los árboles extra bajan recto."
+  other-timber-plugins:
+    label: "Otros plugins de tala"
+    description: "pause = desactiva la tala integrada mientras SmoothTimber u otro plugin de tala esté instalado; run-both = mantener ambos."
+  percent-memory-seconds:
+    label: "Memoria de cortes (segundos)"
+    description: "Activador percent: cuánto tiempo recuerda sus cortes un tronco a medio talar."
+  protected-region-kinds:
+    label: "Tipos de región protegida"
+    description: "Tipos de región de Vystorm Core donde la tala no quita nada; un flag de región timber tiene prioridad."
+
+# /customtrees mediante Vystorm Core: descripción, ayuda y autocompletado por jugador. Los "aliases" bajo
+# commands.customtrees son comandos raíz extra (en todo el servidor, el admin elige los idiomas: config de Core
+# commands.localized-aliases); "name" y "aliases" de un subcomando se aceptan en todos los idiomas, el inglés siempre funciona.
+commands:
+  customtrees:
+    description: "Árboles personalizados: guía de árboles, brotes marcados, poda, ayuda de plantación y herbario"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Cruza los dos brotes de perfil de crecimiento que tienes en las manos"
+      guide:
+        name: guide
+        aliases: []
+        description: "Abre la guía de árboles (página web o tutorial en el juego); también /customtrees web"
+        args:
+          page: "guía|especies|admin"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Convierte el brote suelto de tu mano en un brote con forma de copa y tamaño"
+        usage: "FORMA TAMAÑO"
+        args:
+          form: FORMA
+          size: TAMAÑO
+      prune:
+        name: prune
+        aliases: []
+        description: "Poda la copa del árbol de jardín que estás mirando"
+      plant:
+        name: plant
+        aliases: []
+        description: "Ayuda de plantación: cuadrados y filas de seto (menú, tamaño, hedgeN u off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Tu herbario, el herbario de otro jugador o la clasificación"
+        args:
+          player: "JUGADOR|ranking"
+      next:
+        name: next
+        aliases: []
+        description: "Sugiere una forma del herbario que te falta con instrucciones de plantación"
+        args:
+          plant: PLANTA
+      timber:
+        name: timber
+        aliases: []
+        description: "Tu propia tala: sí, no, caída del árbol, recto hacia abajo o el valor del servidor"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Muestra los ajustes activos y el estado de las funciones"
+      reload:
+        name: reload
+        aliases: []
+        description: "Recarga la configuración y los archivos de idioma"
+      repair:
+        name: repair
+        aliases: []
+        description: "Busca y quita nieve flotante, nieve dentro de troncos y displays de caída sobrantes (chunks cargados)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Árboles maestros: el menú, quitar el árbol donde estás o listarlos todos"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: eliminar
+      list: lista
+      confirm: confirmar
+      status: estado
+      guide: guía
+      species: especies
+      admin: admin
+      top: ranking
+      loaded: cargados
+      apply: aplicar
+
+# Función gratuita: cruce
+breeding:
+  unavailable: "El cruce no está disponible o no tienes permiso."
+  survival: "Cruza brotes en modo Supervivencia o Aventura."
+  cooldown: "Tu próximo cruce estará listo en {seconds}s."
+  parents: "Sostén un brote de perfil de crecimiento de la misma especie en cada mano. /customtrees sapling crea padres; el cruce gasta ambos."
+  generation: "Generación {generation}"
+  cancelled: "Cruce cancelado; no se gastó ningún padre."
+  success: "¡Generación {generation} creada! Hereda copa y tamaño, con una pequeña probabilidad de mutación. Plántalo normalmente."
+regrowth:
+  cancelled: "Regeneración cancelada en este tocón."
+  cancel: "Mantener este tocón despejado"
+  queued: "<green>🌱 Este bosque volverá a crecer."
+fruit:
+  conflict: "Estos brotes llevan frutas distintas. Hazlos crecer por separado."
+  capacity: "El huerto está lleno. Quédate tu fruta."
+  already: "<gray>Este brote ya da esa fruta."
+  marked: "<green>🍎 Brote frutal marcado. Recoge la fruta en su tronco con la mano vacía."
+  unripe: "Próxima fruta en {seconds} s."
+  harvested: "<green>🍎 Recogiste {amount} frutas."
+feature-off: "<red>Esta función está desactivada en este servidor."
+feature-needs: "<red>Esto necesita “{name}” ({switch}), que está desactivado en este servidor."
+switch-names:
+  forest-mix: "Mezcla de bosque (árboles vanilla conservados)"
+  ground-cover: "Cobertura del suelo (arbustos)"
+  ground-hedges: "Cobertura del suelo: setos"
+  trees: "CustomTrees"
+  custom-growth: "Árboles personalizados de brotes"
+  shrubs-hedges: "Arbustos y setos"
+  mixed-hedges: "Setos mixtos"
+  generated: "Árboles en chunks nuevos"
+  giant: "Árboles gigantes (3x3)"
+  giant-natural: "Los gigantes crecen solos"
+  giant-bonemeal: "Polvo de hueso para gigantes"
+  colossal: "Árboles colosales (5x5)"
+  colossal-natural: "Los colosos crecen solos"
+  colossal-bonemeal: "Polvo de hueso para colosos"
+  glowstone: "Árboles luminosos"
+  coal: "Árboles de carbón"
+  spruce-ground: "Suelo de bosque de abetos"
+  spruce-snow: "Nieve bajo los abetos"
+  pale-oak-hearts: "Corazones de crujidor en robles pálidos"
+  jungle-cocoa: "Cacao en árboles de jungla"
+  fire-trunks: "Troncos ignífugos"
+  fire-crowns: "Copas ignífugas"
+  big-tree-fire: "Árboles grandes a salvo del fuego"
+  biome-profiles: "Perfiles de bioma"
+  world-trees: "Árboles-mundo y hongos grandes"
+  master-trees: "Árboles maestros"
+  shaking: "Sacudir árboles"
+  golden-apples: "Manzanas doradas al sacudir"
+  herbarium: "Herbario"
+  planting: "Ayuda de plantación"
+  timber: "Tala"
+  timber-replant: "Replantar tras la tala"
+  timber-player-choice: "Modo de tala por jugador"
+  regrowth: "Regeneración del bosque"
+  forest-spread: "Expansión del bosque"
+  fruit: "Árboles frutales"
+  breeding: "Cruce de brotes"
+  crown-choice: "Elección de copa"
+  garden: "Árboles de jardín"
+  preview: "Vista previa de crecimiento"
+  guide: "Guía de árboles"
+  rankings: "Clasificaciones"
+  tutorial: "Tutorial"
+switches:
+  forest-mix: "Los chunks nuevos conservan parte de los árboles del propio generador por bioma; los reemplazados se reparten"
+  ground-cover: "Arbustos, matas de hojas, setos, bayas y arbustos secos en el suelo de los chunks nuevos, por bioma"
+  ground-hedges: "Setos de hojas cortos e irregulares en la cobertura del suelo"
+  trees: "Todo el plugin: crecimiento personalizado, tala, sacudidas, fruta y herbario"
+  custom-growth: "Árboles personalizados de brotes sueltos y 2x2"
+  shrubs-hedges: "Arbustos y setos de brotes conectados"
+  mixed-hedges: "Los setos pueden mezclar especies de árbol"
+  generated: "Árboles personalizados en chunks recién generados"
+  giant: "Árboles gigantes de brotes 3x3"
+  giant-natural: "Los árboles gigantes crecen solos"
+  giant-bonemeal: "El polvo de hueso hace crecer gigantes al instante"
+  colossal: "Árboles colosales de brotes 5x5"
+  colossal-natural: "Los árboles colosales crecen solos"
+  colossal-bonemeal: "El polvo de hueso hace crecer colosos al instante"
+  glowstone: "Árboles luminosos con polvo de piedra luminosa"
+  coal: "Árboles instantáneos con carbón"
+  spruce-ground: "Podzol y tierra estéril alrededor de abetos grandes"
+  spruce-snow: "Capa de nieve alrededor de abetos grandes"
+  pale-oak-hearts: "Los troncos de roble pálido pueden llevar un corazón de crujidor"
+  jungle-cocoa: "Cacao en los troncos de los árboles de jungla"
+  fire-trunks: "Los troncos nuevos ignoran el fuego"
+  fire-crowns: "Las copas nuevas ignoran el fuego"
+  big-tree-fire: "El fuego no se propaga a árboles 5x5, 10x10 ni maestros"
+  biome-profiles: "Perfiles de bioma de la sección biome-profiles"
+  world-trees: "Árboles-mundo y hongos grandes de cuadrados 10x10"
+  master-trees: "Árboles maestros de cuadrados 25x25 (solo admins)"
+  shaking: "Sacude árboles para obtener palos, brotes y fruta"
+  golden-apples: "Los robles sacudidos pueden soltar una manzana dorada"
+  herbarium: "Herbario con rangos y tareas de plantación"
+  planting: "Ayuda de plantación para cuadrados enteros y filas de seto"
+  timber: "Tala: un tronco talado derriba el árbol entero"
+  timber-replant: "La tala replanta árboles pequeños"
+  timber-player-choice: "Los jugadores eligen el modo de tala en sus ajustes"
+  regrowth: "Los árboles salvajes talados vuelven a crecer"
+  forest-spread: "Los brotes caídos echan raíces de vez en cuando"
+  fruit: "Árboles frutales con fruta para recoger"
+  breeding: "Cruce de brotes"
+  crown-choice: "Forma de copa y tamaño para un brote en la mano"
+  garden: "Árboles de jardín: poda hojas que vuelven a crecer"
+  preview: "Vista previa de crecimiento con partículas"
+  guide: "Comando y página web de la guía de árboles"
+  rankings: "Clasificaciones trees:herbarium y trees:giants para tableros y placeholders (requiere Vystorm Core 0.67.0)"
+  tutorial: "Tutorial en el menú principal"
+placeholder:
+  herbarium_found: "Formas que el jugador encontró en el herbario"
+  herbarium_total: "Todas las formas del herbario"
+  herbarium_rank: "Nombre del rango de herbario del jugador"
+  herbarium_rank_id: "ID del rango de herbario del jugador"
+  herbarium_next_needed: "Formas que faltan para el próximo rango"
+  herbarium_top: "Nombre o cantidad en un puesto de la clasificación del herbario"
+  herbarium_keepers: "Jugadores que encontraron todas las formas"
+  breed_cooldown: "Segundos hasta que el jugador pueda volver a cruzar"
+  trees_grown: "Árboles personalizados crecidos desde el arranque"
+  giant_grown: "Árboles gigantes crecidos desde el arranque"
+  colossal_grown: "Árboles colosales crecidos desde el arranque"
+  shrubs_grown: "Arbustos crecidos desde el arranque"
+  hedges_grown: "Setos crecidos desde el arranque"
+config-error: "config.yml tiene un error YAML en {problem}; el archivo no se modificó"
+rankings:
+  herbarium:
+    label: "Coleccionistas del herbario"
+    description: "Formas de árbol y hongo que un jugador tiene en el herbario"
+  giants:
+    label: "Árboles gigantes crecidos"
+    description: "Árboles gigantes (3x3), colosales (5x5) y árboles-mundo (10x10) que un jugador hizo crecer"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Uso: /customtrees repair [radius|loaded] [apply] – sin apply solo cuenta. Radio de 1 a 1024 a tu alrededor (por defecto 64); loaded = todos los chunks cargados (consola)."
+  console: "<gray>Desde la consola usa: /customtrees repair loaded [apply]"
+  folia: "<gray>La reparación no está disponible en Folia: lee muchos chunks en un solo tick."
+  busy: "<red>Ya hay una reparación en curso; espera su resultado."
+  started: "<gray>Comprobando {chunks} chunks cargados..."
+  result: "<gold>Encontrado: {floating} capas de nieve flotando en el aire, {gaps} capas de nieve dentro de troncos, {displays} displays de caída sobrantes ({chunks} chunks comprobados)."
+  dry: "<gray>No se cambió nada. Ejecuta el mismo comando con apply al final para repararlo."
+  done: "<green>Reparado: {floating} capas de nieve flotante quitadas, {gaps} huecos de tronco rellenados con madera, {displays} displays de caída quitados. Las hojas perdidas no pueden volver a crecer."
+
+forest-mix:
+  enabled:
+    label: "Mezcla de bosque"
+    description: "Conserva parte de los árboles del propio generador en chunks nuevos, por grupo de biomas."
+  natural-forms:
+    label: "Formas salvajes de forms.yml"
+    description: "Los árboles reemplazados de las nueve especies se construyen con las formas salvajes de forms.yml (2 a 3 variantes por especie). No: las formas de brote."
+  vanilla-percent:
+    label: "Otros biomas: árboles vanilla conservados (%)"
+    description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+  min-spacing:
+    label: "Otros biomas: separación de reemplazados"
+    description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Jungla: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Jungla: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Jungla de bambú: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Jungla de bambú: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Taiga: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Taiga de árboles maduros: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Taiga de árboles maduros: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    forest:
+      vanilla-percent:
+        label: "Bosque: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Bosque: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Bosque de abedules: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Bosque de abedules: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Bosque oscuro: árboles vanilla conservados (%)"
+        description: "Parte de los árboles del generador que aquí siguen vanilla. 0 = todos reemplazados, 100 = ninguno reemplazado."
+      min-spacing:
+        label: "Bosque oscuro: separación de reemplazados"
+        description: "Nunca dos árboles reemplazados a menos de esta cantidad de bloques (0 = no); un árbol en medio sigue vanilla."
+ground-cover:
+  enabled:
+    label: "Cobertura del suelo"
+    description: "Arbustos, matas, setos, bayas y arbustos secos en el suelo de los chunks nuevos."
+  hedges:
+    label: "Cobertura del suelo: setos"
+    description: "Tramos cortos e irregulares de hojas, más densos en bordes de bosque y claros."
+  density-percent:
+    label: "Cobertura del suelo: densidad (%)"
+    description: "Todas las densidades de cobertura en porcentaje: 0 = nada, 100 = como se indica por grupo de biomas, hasta 400."
+
+# Árboles maestros (1.53.0)
+master:
+  restore-journal: "<red>El árbol maestro {id} está en pausa. Restaura masters/{id}.orig desde la copia de seguridad antes de reintentar."
+  invalid-setting: "<red>master-trees.{setting} debe ser un número entero de {min} a {max}."
+  square-found: "<green>Cuadrado de árbol maestro encontrado: {species} en {x} {y} {z}. Elige las runas en el menú y luego hazlo crecer."
+  preview: "{species} - runas: {runes} - anillos: {rings} - vetas: {veins} - la primera runa mira al {face} - unos {blocks} bloques, unos {seconds} s"
+  no-square-short: "aún no hay cuadrado"
+  state-on: "sí"
+  state-off: "no"
+  ring-style:
+    rough: "banda quemada tosca"
+    plain: "banda lisa"
+    zigzag: "banda en zigzag"
+  face:
+    east: "este"
+    south: "sur"
+    west: "oeste"
+    north: "norte"
+  no-square: "<red>Aquí no hay un cuadrado 25x25 completo de una planta maestra. Planta uno (ayuda de plantación 25x25) y ponte encima o haz clic derecho en él con polvo de hueso."
+  busy: "<red>Ya hay un árbol maestro creciendo o eliminándose. Inténtalo de nuevo cuando termine."
+  refused-soil: "<red>Cada planta del cuadrado necesita suelo adecuado debajo (tierra, hierba, musgo, barro, micelio; nilio para hongos)."
+  planning: "<gray>Planificando el {species}..."
+  refused-low: "<red>No hay espacio: {height} bloques hasta el límite de construcción, un árbol maestro necesita al menos {needed}."
+  refused-wide: "<red>La copa llegaría a {radius} bloques, más que master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>Aquí la copa ({crown} bloques) no puede superar en un tercio a las raíces ({roots} bloques); el árbol no crece."
+  refused-blocks: "<red>El árbol tendría {blocks} bloques, más que master-trees.max-blocks ({max})."
+  refused-error: "<red>No se pudo planificar el árbol maestro: {error}"
+  refused-border: "<red>El árbol sobrepasaría el borde del mundo."
+  refused-region: "<red>El árbol crecería dentro de la región protegida {region}. No se colocó nada."
+  refused-event: "<red>Otro plugin no permite un árbol en este cuadrado."
+  growing: "<green>El {species} está creciendo: {blocks} bloques, unos {seconds} s. Las runas y la decoración ya son fijas."
+  remove-none: "<red>Aquí no hay ningún árbol maestro. Ponte junto al árbol que quieres quitar o debajo de él."
+  remove-confirm: "<yellow>¿Quitar el {species} en {x} {z} ({blocks} bloques) y devolver lo que reemplazó? No se puede deshacer."
+  remove-button: "[Quitar]"
+  remove-button-hint: "Haz clic para quitar el árbol maestro"
+  world-missing: "<red>El mundo {world} no está cargado."
+  removing: "<gray>Quitando el {species}..."
+  removed: "<green>El {species} ya no está: {blocks} bloques quitados; {kept} bloques cambiados desde que creció se dejaron como están."
+  grown: "<green>El {species} ha crecido: {blocks} bloques en {seconds} s ({skipped} omitidos porque algo estorbaba)."
+  list-empty: "<gray>No hay árboles maestros en este servidor."
+  list-line: "<gray>{id}: {species} en {world} en {x} {y} {z}, {status}, {blocks} bloques"
+  status:
+    growing: "creciendo"
+    grown: "crecido"
+    removing: "eliminándose"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Árbol maestro"
+  menu-description: "Un cuadrado 25x25 hace crecer un árbol hasta el límite de construcción, con runas que eliges ahora"
+  tab: "Árbol maestro"
+  menu-no-square: "No hay cuadrado elegido. Planta un cuadrado 25x25 de una planta y luego haz clic derecho en él con polvo de hueso o pulsa \"Buscar cuadrado\" estando encima."
+  menu-square: "Cuadrado: {species} en {where}"
+  menu-find: "Buscar cuadrado"
+  menu-find-hint: "Busca un cuadrado 25x25 completo bajo tus pies o donde miras"
+  menu-arm: "Plantar 25x25"
+  menu-arm-hint: "La próxima planta que coloques llena un cuadrado 25x25 (625 plantas)"
+  menu-runes: "Runas"
+  menu-runes-chosen: "Elegidas (una por cara del tronco, la primera mira hacia ti): {runes}"
+  menu-default-rune: "Runa de la especie ({rune})"
+  menu-look: "Aspecto"
+  menu-rings: "Anillos"
+  menu-rings-hint: "Bandas quemadas encima y debajo de las runas (activas solas con dos o más runas)"
+  menu-ring-style: "Estilo de anillo"
+  menu-veins: "Vetas"
+  menu-veins-hint: "Vetas brillantes desde las raíces hasta la runa"
+  menu-facing: "La primera runa mira"
+  facing:
+    player: "hacia mí"
+    north: "al norte"
+    east: "al este"
+    south: "al sur"
+    west: "al oeste"
+  menu-grow: "Crecer"
+  menu-busy: "Hay un árbol maestro ocupado"
+  grow-confirm-title: "¿Hacer crecer el árbol maestro?"
+  grow-confirm: "Las runas y la decoración quedan fijas una vez que el árbol ha crecido."
+  chest-rune-chosen: "Elegida, puesto {n}. Haz clic para quitarla."
+  chest-rune-pick: "Haz clic para añadir (hasta cuatro)."
+  chest-grow-twice: "Haz clic dos veces para crecer."
+  chest-grow-again: "Haz clic de nuevo para crecer ya."
+  herbarium-entry: "<green>Árbol maestro en tu herbario: {species}"
+  herbarium-line: "Árboles maestros crecidos: {species}"
+  species:
+    oak: "Roble Rey (roble)"
+    spruce: "Secuoya Candelabro (abeto)"
+    birch: "Arboleda Blanca (abedul)"
+    jungle: "Torre Estranguladora (jungla)"
+    acacia: "Mesa del Cielo (acacia)"
+    dark_oak: "Fortaleza (roble oscuro)"
+    mangrove: "Gigante Andante (mangle)"
+    cherry: "Velo Llorón (cerezo)"
+    pale_oak: "Vigía Hueco (roble pálido)"
+    poplar: "Haz de Antorchas (álamo)"
+    azalea: "Gigante Frondoso (azalea)"
+    red_mushroom: "Pagoda Moteada (champiñón rojo)"
+    brown_mushroom: "Estantería (champiñón marrón)"
+    crimson_fungus: "Gigante Ardiente (hongo carmesí)"
+    warped_fungus: "Escalera Espiral (hongo distorsionado)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "ganado, riqueza"
+    uruz:
+      name: "Uruz"
+      meaning: "uro, fuerza"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "gigante, espina"
+    ansuz:
+      name: "Ansuz"
+      meaning: "el dios, la palabra"
+    raidho:
+      name: "Raidho"
+      meaning: "cabalgar, viaje"
+    kaunan:
+      name: "Kaunan"
+      meaning: "antorcha"
+    gebo:
+      name: "Gebo"
+      meaning: "regalo"
+    wunjo:
+      name: "Wunjo"
+      meaning: "alegría"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "granizo"
+    naudiz:
+      name: "Naudiz"
+      meaning: "necesidad"
+    isaz:
+      name: "Isaz"
+      meaning: "hielo"
+    jera:
+      name: "Jera"
+      meaning: "año, cosecha"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "tejo"
+    perthro:
+      name: "Perthro"
+      meaning: "copa de suertes, destino"
+    algiz:
+      name: "Algiz"
+      meaning: "alce, protección"
+    sowilo:
+      name: "Sowilo"
+      meaning: "sol"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "el dios Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "abedul"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "caballo"
+    mannaz:
+      name: "Mannaz"
+      meaning: "humanidad"
+    laguz:
+      name: "Laguz"
+      meaning: "lago, agua"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, semilla"
+    dagaz:
+      name: "Dagaz"
+      meaning: "día"
+    othala:
+      name: "Othala"
+      meaning: "herencia, hogar"
+
+qol:
+  dismiss: "Ocultar consejos"
+  "hub": "Centro de árboles"
+  "back": "Atrás"
+  "previous": "Página anterior"
+  "next": "Página siguiente"
+  "search": "Buscar un coleccionista"
+  "filter": "Nombre del jugador (vacío para todos)"
+  "registry": "Registro de árboles maestros"
+  "world": "Mundo: {world}"
+  "plant": "Plantar {count} brotes"
+  "limit": "Limitado por {setting}."
+  "parents": "Mano principal: {main}. Mano secundaria: {off}. ¿Gastar ambos padres para un descendiente?"
+  "changed": "Tus padres cambiaron. Revísalos de nuevo."
+  "main": "Sostén un brote con perfil en la mano principal."
+  "off": "Sostén un brote con perfil de la misma especie en la mano secundaria."
+  "world-scan": "{world}: {floating} nieve flotante, {gaps} huecos de tronco, {displays} displays sobrantes."
+  "repair": "¿Aplicar reparaciones en el mundo cargado?"
+  "rescan": "Hacer una nueva búsqueda de reparación."
+  apply-scan: "Para aplicar esta búsqueda en dos minutos, ejecuta /customtrees repair loaded apply."

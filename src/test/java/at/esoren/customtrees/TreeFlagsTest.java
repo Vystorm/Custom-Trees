@@ -61,7 +61,7 @@ class TreeFlagsTest {
             expected.add(key.id());
             expected.add(key.id() + "-desc");
         }
-        for (String locale : List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String locale : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var yaml = new YamlConfiguration();
             yaml.loadFromString(LangFilesTest.resource("lang/" + locale + ".yml"));
             assertEquals(expected, yaml.getConfigurationSection("area-flag").getKeys(false), locale);
@@ -130,6 +130,7 @@ class TreeFlagsTest {
     }
 
     @Test void deniedRegrowthQueuesNothing(@TempDir Path dir) {
+        when(plugin.core()).thenReturn(TestCore.api());
         when(plugin.getDataFolder()).thenReturn(dir.toFile());
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         var regrowth = new ForestRegrowth(plugin);
@@ -151,6 +152,7 @@ class TreeFlagsTest {
     @Test void deniedHarvestLeavesStoredFruitAndClickAlone(@TempDir Path dir) throws Exception {
         UUID id = UUID.randomUUID();
         when(world.getUID()).thenReturn(id);
+        when(plugin.core()).thenReturn(TestCore.api());
         when(plugin.getDataFolder()).thenReturn(dir.toFile());
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         Files.writeString(dir.resolve("fruittrees.yml"), "trees:\n  - world: " + id
@@ -177,6 +179,7 @@ class TreeFlagsTest {
     @Test void emptyFruitTrunkReportsTimeToNextCrop(@TempDir Path dir) throws Exception {
         UUID id = UUID.randomUUID();
         when(world.getUID()).thenReturn(id);
+        when(plugin.core()).thenReturn(TestCore.api());
         when(plugin.getDataFolder()).thenReturn(dir.toFile());
         when(plugin.getConfig()).thenReturn(new YamlConfiguration());
         Files.writeString(dir.resolve("fruittrees.yml"), "trees:\n  - world: " + id

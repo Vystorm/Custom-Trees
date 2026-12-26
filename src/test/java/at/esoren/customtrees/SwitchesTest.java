@@ -27,7 +27,7 @@ import org.mockito.Mockito;
  * an old config.yml gains the new keys, and the placeholders resolve and are empty while their feature is off.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> PLACEHOLDERS = List.of("herbarium_found", "herbarium_total", "herbarium_rank", "herbarium_rank_id",
             "herbarium_next_needed", "herbarium_top", "herbarium_keepers", "breed_cooldown", "trees_grown", "giant_grown", "colossal_grown",
             "shrubs_grown", "hedges_grown");

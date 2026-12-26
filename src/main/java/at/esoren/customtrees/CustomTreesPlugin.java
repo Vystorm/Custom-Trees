@@ -191,15 +191,15 @@ public final class CustomTreesPlugin implements Listener {
         core = CoreApi.api().orElseThrow();
         debug().mid("[CustomTreesPlugin 40] Vystorm Core structure generator and inventory-use API connected");
         owner.saveDefaultConfig();
-        String configProblem = YamlCheck.readConfig(owner, false);
+        String configProblem = readConfig(false);
         if (configProblem == null && ConfigUpdate.apply(getDataFolder().toPath(), owner.getResource("config.yml"), getLogger()))
-            configProblem = YamlCheck.readConfig(owner, false);
+            configProblem = readConfig(false);
         if (configProblem != null) {
             // No listeners, timers or persistent jobs start with fallback settings.
             org.bukkit.scheduler.BukkitTask[] retry = new org.bukkit.scheduler.BukkitTask[1];
             retry[0] = tasks().timer(100, 100, () -> {
                 var file = new java.io.File(getDataFolder(), "config.yml");
-                if (!file.isFile() || YamlCheck.problem(file) != null) return;
+                if (!file.isFile() || core.data().yaml().problem(file) != null) return;
                 if (retry[0] != null) retry[0].cancel();
                 onEnable();
             });
@@ -379,7 +379,7 @@ public final class CustomTreesPlugin implements Listener {
     /** masters.yml (1.53.0): read on start and reload; poplar only with Core's poplar, pale oak only where it exists. */
     private void loadMasterRecipes() {
         List<String> problems = new ArrayList<>();
-        MasterRecipes read = MasterRecipes.load(getDataFolder(), problems::add, key -> !key.equals("poplar") || Poplar.available());
+        MasterRecipes read = MasterRecipes.load(core.data().yaml(), getDataFolder(), problems::add, key -> !key.equals("poplar") || Poplar.available());
         if (!problems.equals(lastMasterProblems)) { lastMasterProblems = problems; for (String problem : problems) getLogger().warning(problem); }
         masters.recipes(read);
     }
@@ -424,7 +424,7 @@ public final class CustomTreesPlugin implements Listener {
             for (String problem : problems) getLogger().warning("config.yml: " + problem + " (entry skipped or clamped)");
         }
         List<String> formProblems = new ArrayList<>();
-        TreeForms forms = TreeForms.load(getDataFolder(), formProblems::add);
+        TreeForms forms = TreeForms.load(core.data().yaml(), getDataFolder(), formProblems::add);
         if (!formProblems.equals(lastFormProblems)) {
             lastFormProblems = formProblems;
             for (String problem : formProblems) getLogger().warning(problem);
@@ -677,9 +677,39 @@ public final class CustomTreesPlugin implements Listener {
      * then holds only the jar defaults). The change stays active until the next restart and the error is reported.
      */
     void saveCheckedConfig() {
-        String problem = YamlCheck.problem(new java.io.File(getDataFolder(), "config.yml"));
-        if (problem == null) { owner.saveConfig(); return; }
-        getLogger().severe("config.yml has a YAML error at " + problem + "; the change was not saved. Fix the file and reload.");
+        core.data().yaml().safeSave(owner);
+    }
+
+    /**
+     * The first step of start AND reload: reads {@code config.yml} unless it has a YAML error (Core's strict check). A
+     * broken file is left untouched and reported (SEVERE, once per call); on a reload nothing is read, so the last good
+     * settings stay active; at startup world-changing features wait for recovery. Returns the problem, or null.
+     */
+    String readConfig(boolean reload) {
+        var yaml = core.data().yaml();
+        if (reload) return yaml.safeReload(owner);
+        String problem = yaml.problem(new java.io.File(getDataFolder(), "config.yml"));
+        if (problem == null) { owner.reloadConfig(); return null; }
+        getLogger().severe("config.yml has a YAML error at " + problem + ". The file was not changed; world changes are paused until the "
+                + "corrected file is loaded. Fix the file and reload.");
+        return problem;
+    }
+
+    /**
+     * Loads a data file the plugin writes again later. A file with a YAML error is first copied aside (Core), so the
+     * next save cannot lose it, and null tells the store to suspend writes until recovery. A missing file is empty.
+     */
+    static org.bukkit.configuration.file.YamlConfiguration loadData(Vystorm.vystorm_core.config.YamlFilesInterface yaml,
+                                                                  java.nio.file.Path file, java.util.logging.Logger log) {
+        if (file == null || java.nio.file.Files.notExists(file)) return new org.bukkit.configuration.file.YamlConfiguration();
+        try {
+            if (!java.nio.file.Files.isRegularFile(file)) throw new java.io.IOException("not a regular file");
+            return yaml.loadStrict(file.toFile());
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException | RuntimeException unreadable) {
+            yaml.backupBroken(file.toFile(), log);
+            log.severe(file.getFileName() + " could not be read. Restore the file and restart to resume writes.");
+            return null;
+        }
     }
 
     /** Config editor hook: {@code /customtrees reload}; a rejected value keeps the previous settings active. */
@@ -690,7 +720,7 @@ public final class CustomTreesPlugin implements Listener {
 
     String reload(String language) {
         // A config.yml with a YAML error is left as it is; the previous settings stay active (reported with line and column).
-        String problem = YamlCheck.readConfig(owner, true);
+        String problem = readConfig(true);
         if (problem != null) return lang == null ? "config.yml: " + problem : lang.plain(language == null ? lang.language(null) : language, "config-error", "problem", problem);
         applyLanguage();
         lang.reload();

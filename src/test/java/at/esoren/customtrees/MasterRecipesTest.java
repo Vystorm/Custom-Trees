@@ -54,13 +54,13 @@ class MasterRecipesTest {
 
     @Test void givenNoFile_whenLoaded_thenItIsWrittenWithItsComments(@TempDir File folder) throws Exception {
         List<String> log = new ArrayList<>();
-        MasterRecipes read = MasterRecipes.load(folder, log::add, k -> !k.equals("poplar"));
+        MasterRecipes read = MasterRecipes.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, folder, log::add, k -> !k.equals("poplar"));
         assertEquals(List.of(), log);
         String text = Files.readString(new File(folder, MasterRecipes.FILE).toPath());
         assertTrue(text.contains("# Pieces"));
         assertNull(read.get("poplar"));
         Files.writeString(new File(folder, MasterRecipes.FILE).toPath(), "masters:\n  oak: [unclosed\n");
-        MasterRecipes broken = MasterRecipes.load(folder, log::add, k -> true);
+        MasterRecipes broken = MasterRecipes.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, folder, log::add, k -> true);
         assertTrue(log.getFirst().contains("YAML error"), log.toString());
         assertNotNull(broken.get("oak"));
     }

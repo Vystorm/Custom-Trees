@@ -57,7 +57,7 @@ final class MasterRecipes {
     }
 
     /** Reads the server's file (written from the jar when missing); {@code available} says which keys this server has. */
-    static MasterRecipes load(File folder, Consumer<String> log, Predicate<String> available) {
+    static MasterRecipes load(Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles, File folder, Consumer<String> log, Predicate<String> available) {
         File file = new File(folder, FILE);
         if (!file.isFile()) {
             try (InputStream in = MasterRecipes.class.getClassLoader().getResourceAsStream(FILE)) {
@@ -67,7 +67,7 @@ final class MasterRecipes {
                 return filter(builtIn(), available);
             }
         }
-        String syntax = YamlCheck.problem(file);
+        String syntax = yamlFiles.problem(file);
         if (syntax != null) {
             log.accept(FILE + " has a YAML error at " + syntax + ". The built-in master trees are used until it is fixed.");
             return filter(builtIn(), available);

@@ -59,7 +59,7 @@ final class TreeForms {
      * Reads the server's {@code forms.yml} (written from the jar when missing). A YAML syntax error keeps the built-in
      * forms and reports the line; {@code log} gets one line per problem.
      */
-    static TreeForms load(File folder, Consumer<String> log) {
+    static TreeForms load(Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles, File folder, Consumer<String> log) {
         File file = new File(folder, FILE);
         if (!file.isFile()) {
             try (InputStream in = TreeForms.class.getClassLoader().getResourceAsStream(FILE)) {
@@ -69,7 +69,7 @@ final class TreeForms {
                 return builtIn();
             }
         }
-        String syntax = YamlCheck.problem(file);
+        String syntax = yamlFiles.problem(file);
         if (syntax != null) {
             log.accept(FILE + " has a YAML error at " + syntax + ". The built-in forms are used until it is fixed.");
             return builtIn();

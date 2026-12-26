@@ -73,7 +73,7 @@ class ForestRegrowthTest {
         UUID world = UUID.randomUUID();
         var pending = List.of(new ForestRegrowth.Pending(world, ForestRegrowth.spots(trunk(3, 70, 4)), Material.SPRUCE_SAPLING, 12345L));
         ForestRegrowth.write(Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT, file, pending);
-        var loaded = ForestRegrowth.load(file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT);
+        var loaded = ForestRegrowth.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT);
         assertEquals(1, loaded.size());
         assertEquals(world, loaded.getFirst().world());
         assertEquals(Material.SPRUCE_SAPLING, loaded.getFirst().sapling());
@@ -88,6 +88,6 @@ class ForestRegrowthTest {
         Path file = folder.resolve("regrowth.yml");
         Files.writeString(file, "pending:\n- world: not-a-uuid\n  sapling: OAK_SAPLING\n  due: 1\n  spots: ['1']\n- world: " + UUID.randomUUID()
                 + "\n  sapling: OAK_SAPLING\n  due: 5\n  spots: ['7']\n");
-        assertEquals(1, ForestRegrowth.load(file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT).size());
+        assertEquals(1, ForestRegrowth.load(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface.DEFAULT).size());
     }
 }

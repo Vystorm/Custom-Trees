@@ -4,7 +4,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit entry point. Checks the Core version and starts the Core-backed implementation. */
 public final class CustomTreesBootstrap extends JavaPlugin {
-    static final String MIN_CORE_VERSION = "0.88.0";
+    static final String MIN_CORE_VERSION = "0.91.0";
     private Object delegate;
     private Runnable stop;
 

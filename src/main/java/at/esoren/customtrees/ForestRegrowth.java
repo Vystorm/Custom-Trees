@@ -66,7 +66,7 @@ final class ForestRegrowth {
         this.plugin = plugin;
         this.file = plugin.getDataFolder().toPath().resolve("regrowth.yml");
         this.options = Options.read(plugin.getConfig());
-        var yaml = YamlCheck.loadData(file, plugin.getLogger());
+        var yaml = CustomTreesPlugin.loadData(plugin.core().data().yaml(), file, plugin.getLogger());
         healthy = yaml != null;
         if (healthy) pending.addAll(parse(yaml, plugin.debug()));
     }
@@ -269,8 +269,8 @@ final class ForestRegrowth {
 
     // ------------------------------------------------------------------ storage
 
-    static List<Pending> load(Path file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug) {
-        YamlConfiguration yaml = YamlCheck.loadData(file, java.util.logging.Logger.getLogger("CustomTrees"));
+    static List<Pending> load(Vystorm.vystorm_core.config.YamlFilesInterface yamlFiles, Path file, Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessagesInterface debug) {
+        YamlConfiguration yaml = CustomTreesPlugin.loadData(yamlFiles, file, java.util.logging.Logger.getLogger("CustomTrees"));
         return yaml == null ? List.of() : parse(yaml, debug);
     }
 

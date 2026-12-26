@@ -1,3 +1,12 @@
+## 1.62.0-26.2 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core. As before, a broken config.yml is left unchanged and named with its line and column (at start world changes wait until it is fixed, on a reload the last good settings stay), the settings menu never saves over it, and a broken regrowth or fruit tree file is copied aside and not written again until the next restart.
+
+## 1.61.2-26.2 — 2026-12-26
+
+- config.yml: the settings that still had no explanation of their own (coal prices per tree size, forest mix and ground cover groups, world tree and fungus sizes, timber details and the feature switches) now have a short comment. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.61.1-26.2 — 2026-12-22
 
 - config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
