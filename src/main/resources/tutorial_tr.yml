@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Özel ağaç dikme'
+    text: |
+      CustomTrees, normal dünyalardaki fidanların büyümesini kendi ağaç biçimleriyle değiştirir. Varsayılan olarak her NORMAL dünya etkindir.
+
+      1. Aynı türden fidanları üstlerinde boş alan olacak şekilde dik.
+      2. Tek bir fidan, normal büyümede veya kemik unuyla özel ağaç olur.
+      3. Aynı fidanlardan tam bir 2×2 kare, orta ila büyük bir ağaç olur.
+      4. Kemik unu ayarlı boyutu hemen büyütür ve yaratıcı mod dışında tam bir eşya harcar.
+
+      Büyütmek için customtrees.grow gerekir.
+  - title: 'Çalılar ve çitler'
+    text: |
+      Bağlı fidanlar küçük peyzaj biçimlerine dönüşebilir.
+
+      1. Aynı türden iki veya üç fidanı aynı yükseklikte, çapraz, köşelerden dönerek veya dallanarak birbirine bağla.
+      2. Normal bir büyüme tick'ini bekle veya bu fidanlardan birine kemik unu kullan.
+      3. Grup çalı olur.
+      4. Kesintisiz bir çit için aynı türden dört veya daha fazla fidanı bağla.
+
+      Tam 2×2, 3×3 ve 5×5 kareler ağaç boyutu olarak kalır ve çit sayılmaz.
+  - title: '3×3 dev ağaç'
+    text: |
+      Aynı fidanlardan tam bir 3×3 alan, çok büyük bir ağaç oluşturur.
+
+      1. Aynı türden dokuz fidanı aynı yükseklikte boşluksuz bir kare olarak dik.
+      2. Tüm alanın üstünde yeterince boş alan bırak.
+      3. Doğal büyümeyi bekle veya dokuz fidandan birine kemik unu kullan.
+      4. Varsayılan boyut: 36 ila 48 blok yüksekliğinde, taç yarıçapı 11.
+
+      3×3 için doğal büyüme ve kemik unuyla büyüme sunucuda ayrı ayrı açılıp kapatılabilir.
+  - title: '5×5 devasa ağaç'
+    text: |
+      Aynı fidanlardan tam bir 5×5 alan, yuvarlak gövdeli ve geniş taçlı devasa bir ağaç oluşturur.
+
+      1. Aynı türden 25 fidanı aynı yükseklikte boşluksuz bir kare olarak dik.
+      2. Tüm tabanın üstündeki alanı boş tut.
+      3. Doğal büyümeyi bekle veya alandaki bir fidana kemik unu kullan.
+      4. Varsayılan boyut: 52 ila 68 blok yüksekliğinde, taç yarıçapı 17.
+
+      Her iki tetikleyici ve boyutlar sunucu yapılandırmasında değiştirilebilir.
+  - title: 'Işıklı ağaç'
+    text: |
+      Bir fidana parlaktaş tozuyla sağ tıklamak korumalı, parlayan bir çeşit büyütür. Parlaktaş tercihen karanlık iç yapraklara yerleştirilir.
+
+      1. Parlaktaş tozu tut ve geçerli bir fidana sağ tıkla.
+      2. Ağaç biçiminin yeterli boş alanı olduğundan emin ol.
+      3. Hayatta kalma modunda bir parlaktaş tozu ve 100 gerçek XP puanı harcanır.
+      4. CoreProtect kuruluysa gövdeler korumalı CustomTrees yerleştirmesi olarak kaydedilir. Bedel ve ışık miktarı ayarlanabilir.
+  - title: 'Kömür ağacı'
+    text: |
+      Kömürle aynı özel ağaç biçimi büyür, ancak gövdelerin CoreProtect koruması bilerek yoktur.
+
+      1. Kömür tut ve geçerli bir fidana sağ tıkla.
+      2. Yeterli yer olduğundan emin ol; ağaç hemen büyür.
+      3. Hayatta kalma modunda bir parça kömür harcanır.
+      4. Gövdelerin korumalı CustomTrees yerleştirmesi olarak kaydedilmesini istemiyorsan bu çeşidi kullan.
+  - title: 'Doğal dünya üretimi'
+    text: |
+      Oyuncuların büyüttüğü ağaçlara ek olarak CustomTrees üretilmiş ağaçları da değiştirebilir. Varsayılan olarak değiştirme şansı %100'dür.
+
+      1. Etkin bir normal dünyada yeni alanları keşfet.
+      2. Üretilen ağaçlar özel ağaç biçimleriyle değiştirilebilir.
+      3. Bir chunk üretildikten sonra kısa, tek seferlik bir geçiş çalışır; böylece geç yerleştirilen ağaçlar (örneğin Iris nesneleri) de değiştirilir.
+      4. Mevcut chunk'lar yalnızca yeniden yüklendikleri için asla yeniden yazılmaz.
+  - title: 'Yönetici: ayarlar'
+    permission: customtrees.admin
+    text: |
+      Yönetim yöneticiler içindir.
+
+      1. /customtrees status etkin dünyaları, anahtarları ve ağaçlar, devler, devasalar, çalılar, çitler ile parlaktaş ve kömür ağaçları için sayaçları gösterir.
+      2. Anahtarları ve sayıları Vystorm menüsünde Ayarlar → Sunucu → CustomTrees altında değiştir (ayrıca /vsettings veya /vadmin); hemen uygulanır.
+      3. En az yüksekliğin en çok yüksekliğin üstünde olması gibi geçersiz birleşimler reddedilir ve önceki değerlere döndürülür.
+      4. Dünya seçimi (enabled-worlds) yalnızca config.yml'dedir; ardından /customtrees reload çalıştır. Yapılandırma geçersizse önceden etkin ayarlar geçerli kalır.
+  - title: '10x10 dünya ağaçları'
+    text: |
+      100 özdeş düz fidanı, kırmızı/kahverengi mantarı veya kızıl/çarpık mantarı aynı yükseklikte tam bir 10x10 kareye dik.
+      Herhangi bir üyeye kemik unuyla sağ tıkla. Ağaç önce planlanır ve koruma eklentileri onayladıktan sonra aşamalı büyür. Bir kemik unu harcar, XP harcamaz; kömür, parlaktaş ve profil fidanları bu boyutta desteklenmez.
+      Varsayılan yükseklikler: ağaçlar 160 (taç yarıçapı 44, kökler ~30 blok öteye kadar, yaklaşık 110x110 blok yüklü alan), mantarlar 80, Nether mantarları 48 blok. Engeller büyümeyi asla durdurmaz: bitkiler, kar, yapraklar ve yumuşak zemin (toprak, çimen, kum, çakıl, kil, çamur) değiştirilir, kökler toprağa ve suyun içinden kazar, yapılar ve diğer bloklar basitçe dışarıda bırakılır. Eksik chunk'lar otomatik yüklenir; yere göre fazla uzun bir ağaç sığacak şekilde küçültülür. Nether mantarları 100 bitkinin altında uygun nilyum ister.
+      Boş ana elle eğilerek sağ tıklamak, bu yükseklikte sığan boyutları gösterir. Tam 10x10 kareler doğal büyümez ve 5x5'e düşmez. Sunucunun durması kısmen büyümüş bir ağaç bırakabilir.
+      Yöneticiler: config.yml içindeki world-trees ayarları veya /vadmin config CustomTrees. Değişiklikler yeni büyüme işleri için geçerlidir.
+  - title: 'Mantarlar'
+    text: |
+      Kırmızı/kahverengi mantarlar ve kızıl/çarpık mantarlar özdeş bitkilerden 1x1, 2x2, 3x3, 5x5 ve 10x10 kareleri destekler. Kemik unuyla sağ tıkla. En büyük tam dizilim kazanır.
+      Mantar yükseklikleri: 8, 16, 28, 44 ve 80 blok. Nether mantar yükseklikleri: 8, 14, 24, 36 ve 48. Tüm boyutlar world-trees.fungi altında ayarlanabilir; 10x10 mevcut dünya ağacı değerlerini kullanır.
+      Engellerin çevresi büyütülür ve yapılar korunur; koruma olayları harcamadan önce çalışır. Daha küçük düz ağaçlar mevcut davranışını korur.
+  - title: 'Dikim yardımcısı'
+    text: |
+      Dikim yardımcısını /vmenu (İnşa) içinde veya /customtrees plant ile aç ve 2x2, 3x3, 5x5 veya 10x10 seç.
+      Sonra bir fidan, çimlik, mantar veya mantar kütlesi koy. Sana en yakın köşe olur; kare ileriye ve sağına doğru büyür ve envanterinden doldurulur.
+      Bir nokta engelliyse veya uygun zemini yoksa başka bir şey dikilmez ve noktalar kırmızı işaretlenir. Korumalı alanlara saygı gösterilir.
+      Yardımcı bir kareden sonra (veya 5 dakika kullanılmazsa) kapanır. /customtrees plant off onu hemen kapatır.
+  - title: 'Herbaryum'
+    text: |
+      Kendin büyüttüğün her ağaç ve mantar biçimi kaydedilir: dokuz tür tek ağaç, 2x2, 3x3, 5x5, çit, ışıklı ağaç ve 10x10 dünya ağacı olarak, ayrıca dört mantar beş boyutta.
+      Herbaryumunu /vmenu (Karakter) içinde veya /customtrees herbarium ile aç. Daha çok biçim daha yüksek rütbe getirir, Filiz'den Yggdrasil'in koruyucusuna kadar.
+      Bir oyuncunun herbaryumuna bakmak için ona eğilerek sağ tıkla. /customtrees herbarium top en iyi ormancıları gösterir.
+      /customtrees next eksik bir biçimi dikim talimatlarıyla önerir, küçük dizilimlerden başlayarak. Filtrelemek için cherry gibi bir bitki kimliği ekle veya kendi sıradaki görevin için herbaryumda bir türe tıkla. Sunucunun büyüme ayarları yine geçerlidir.
+  - title: 'Ağaç kesme'
+    text: |
+      Baltayla bir kütüğü (eğilmeden) kes, tüm ağaç yıkılır. Bu doğal ağaçlar ve her CustomTrees ağacı için geçerlidir.
+      Ağaç devrilir: ağaç kütüğü çevresinde senden uzağa devrilir ve düştüğü yerde eşyalara ayrılır. Dümdüz iner: alttan üste doğru kırılır.
+      Sunucuya bağlı olarak ağaç ilk kütükte veya gövde kesitinin belirli bir kısmı kesilince düşer. Eylem çubuğu o zaman örneğin "Gövde 3/8" gösterir.
+      /vsettings içinde ağaç kesmeyi kendin için kapatabilir veya ağaçların nasıl indiğini seçebilirsin. Tek kütük kesmek için eğil. Oyuncu yapıları ve korumalı alanlar asla kesilmez.
+      Küçük ağaçlar kendiliğinden yeniden dikilir: ağacın düşenlerinden (veya envanterinden) uygun bir fidan gövdenin durduğu yere konur.

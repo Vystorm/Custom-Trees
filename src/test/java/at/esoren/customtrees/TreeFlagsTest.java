@@ -61,7 +61,7 @@ class TreeFlagsTest {
             expected.add(key.id());
             expected.add(key.id() + "-desc");
         }
-        for (String locale : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
+        for (String locale : List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el")) {
             var yaml = new YamlConfiguration();
             yaml.loadFromString(LangFilesTest.resource("lang/" + locale + ".yml"));
             assertEquals(expected, yaml.getConfigurationSection("area-flag").getKeys(false), locale);

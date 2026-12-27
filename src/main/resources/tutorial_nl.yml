@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Eigen bomen planten'
+    text: |
+      CustomTrees vervangt de groei van scheuten in normale werelden door eigen boomvormen. Standaard is elke NORMALE wereld ingeschakeld.
+
+      1. Plant scheuten van dezelfde soort met vrije ruimte erboven.
+      2. Een enkele scheut wordt een eigen boom bij normale groei of met beendermeel.
+      3. Een compleet 2×2-vierkant van dezelfde scheuten wordt een middelgrote tot grote boom.
+      4. Beendermeel activeert meteen de ingestelde grootte en gebruikt buiten de creatieve modus precies één voorwerp.
+
+      Laten groeien vereist customtrees.grow.
+  - title: 'Struiken en hagen'
+    text: |
+      Verbonden scheuten kunnen uitgroeien tot kleine landschapsvormen.
+
+      1. Verbind twee of drie scheuten van dezelfde soort op dezelfde hoogte, ook diagonaal, om hoeken of vertakt.
+      2. Wacht op een normale groeitick of gebruik beendermeel op een van deze scheuten.
+      3. De groep wordt struiken.
+      4. Verbind vier of meer scheuten van dezelfde soort voor een doorlopende haag.
+
+      Complete 2×2-, 3×3- en 5×5-vierkanten blijven boomgroottes en gelden niet als haag.
+  - title: 'Reuzenboom uit 3×3'
+    text: |
+      Een compleet 3×3-veld van dezelfde scheuten maakt een extra grote boom.
+
+      1. Plant negen scheuten van dezelfde soort als vierkant zonder gaten op één hoogte.
+      2. Laat genoeg vrije ruimte boven het hele gebied.
+      3. Wacht op natuurlijke groei of gebruik beendermeel op een van de negen scheuten.
+      4. Standaardgrootte: 36 tot 48 blokken hoog met een kruinstraal van 11.
+
+      Natuurlijke groei en groei met beendermeel voor 3×3 kunnen elk op de server worden in- of uitgeschakeld.
+  - title: 'Kolos uit 5×5'
+    text: |
+      Een compleet 5×5-veld van dezelfde scheuten maakt een kolossale boom met een ronde stam en een brede kruin.
+
+      1. Plant 25 scheuten van dezelfde soort als vierkant zonder gaten op één hoogte.
+      2. Houd de ruimte boven de hele basis vrij.
+      3. Wacht op natuurlijke groei of gebruik beendermeel op een scheut van het veld.
+      4. Standaardgrootte: 52 tot 68 blokken hoog met een kruinstraal van 17.
+
+      Beide triggers en de afmetingen kunnen in de serverconfiguratie worden aangepast.
+  - title: 'Lichtboom'
+    text: |
+      Rechtsklikken op een scheut met gloeisteenstof laat een beschermde, gloeiende variant groeien. De gloeisteen wordt bij voorkeur in donker binnenloof geplaatst.
+
+      1. Houd gloeisteenstof vast en rechtsklik op een geldige scheut.
+      2. Zorg dat de boomvorm genoeg vrije ruimte heeft.
+      3. In survivalmodus worden één gloeisteenstof en 100 echte XP-punten gebruikt.
+      4. Met CoreProtect worden de stammen vastgelegd als beschermde CustomTrees-plaatsingen. Kosten en hoeveelheid licht zijn instelbaar.
+  - title: 'Steenkoolboom'
+    text: |
+      Met steenkool groeit dezelfde eigen boomvorm, maar bewust zonder de CoreProtect-bescherming van de stammen.
+
+      1. Houd steenkool vast en rechtsklik op een geldige scheut.
+      2. Zorg dat er genoeg ruimte is; de boom groeit meteen.
+      3. In survivalmodus wordt één stuk steenkool gebruikt.
+      4. Gebruik deze variant als de stammen niet als beschermde CustomTrees-plaatsingen moeten worden vastgelegd.
+  - title: 'Natuurlijke wereldgeneratie'
+    text: |
+      Naast door spelers gekweekte bomen kan CustomTrees gegenereerde bomen vervangen. Standaard is de vervangingskans 100 %.
+
+      1. Verken nieuwe gebieden in een ingeschakelde normale wereld.
+      2. Gegenereerde bomen kunnen worden vervangen door de eigen boomvormen.
+      3. Na het genereren van een chunk volgt een korte eenmalige ronde, zodat ook laat geplaatste bomen (bijvoorbeeld Iris-objecten) worden vervangen.
+      4. Bestaande chunks worden nooit herschreven alleen omdat ze opnieuw worden geladen.
+  - title: 'Beheer: instellingen'
+    permission: customtrees.admin
+    text: |
+      Beheer is voor beheerders.
+
+      1. /customtrees status toont actieve werelden, schakelaars en tellers voor bomen, reuzen, kolossen, struiken, hagen en gloeisteen- en steenkoolbomen.
+      2. Wijzig schakelaars en getallen in het Vystorm-menu onder Instellingen → Server → CustomTrees (ook /vsettings of /vadmin); ze gelden direct.
+      3. Ongeldige combinaties, zoals een minimale hoogte boven de maximale hoogte, worden geweigerd en teruggezet naar de vorige waarden.
+      4. De wereldkeuze (enabled-worlds) staat alleen in config.yml; voer daarna /customtrees reload uit. Bij een ongeldige configuratie blijven de eerder actieve instellingen gelden.
+  - title: '10x10-wereldbomen'
+    text: |
+      Plant 100 identieke gewone scheuten, rode/bruine paddenstoelen of karmozijnrode/verwrongen zwammen in een compleet 10x10-vierkant op één hoogte.
+      Rechtsklik met beendermeel op een willekeurig lid. De boom wordt eerst gepland en groeit in fasen nadat beschermingsplugins hem goedkeuren. Het kost één beendermeel, geen XP; steenkool, gloeisteen en profielscheuten worden voor dit formaat niet ondersteund.
+      Standaardhoogtes: bomen 160 (kruinstraal 44, wortels tot ~30 blokken ver, ongeveer 110x110 blokken geladen gebied), paddenstoelen 80, Netherzwammen 48 blokken. Obstakels stoppen de groei nooit: planten, sneeuw, bladeren en zachte grond (aarde, gras, zand, grind, klei, modder) worden vervangen, wortels graven zich in de grond en door water, gebouwen en andere blokken worden gewoon weggelaten. Ontbrekende chunks worden automatisch geladen; een boom die te hoog is voor de plek wordt verkleind. Netherzwammen hebben passend nylium onder alle 100 planten nodig.
+      Sluipend rechtsklikken met een lege hoofdhand toont de afmetingen die op deze hoogte passen. Complete 10x10-vierkanten groeien niet natuurlijk en vallen niet terug op 5x5. Een serverstop kan een gedeeltelijk gegroeide boom achterlaten.
+      Beheerders: world-trees-instellingen in config.yml of /vadmin config CustomTrees. Wijzigingen gelden voor nieuwe groeitaken.
+  - title: 'Paddenstoelen en zwammen'
+    text: |
+      Rode/bruine paddenstoelen en karmozijnrode/verwrongen zwammen ondersteunen 1x1-, 2x2-, 3x3-, 5x5- en 10x10-vierkanten van identieke planten. Rechtsklik met beendermeel. De grootste complete formatie wint.
+      Paddenstoelhoogtes: 8, 16, 28, 44 en 80 blokken. Netherzwamhoogtes: 8, 14, 24, 36 en 48. Alle afmetingen zijn instelbaar onder world-trees.fungi; 10x10 gebruikt de bestaande wereldboomwaarden.
+      Obstakels worden omgroeid en gebouwen blijven behouden; beschermingsgebeurtenissen draaien vóór het verbruik. Kleinere gewone bomen behouden hun bestaande gedrag.
+  - title: 'Plantshulp'
+    text: |
+      Open de plantshulp in /vmenu (Bouwen) of met /customtrees plant en kies 2x2, 3x3, 5x5 of 10x10.
+      Plaats dan één scheut, propagule, paddenstoel of zwam. Die wordt de hoek het dichtst bij jou; het vierkant groeit vooruit en naar rechts en wordt gevuld uit je inventaris.
+      Als een plek geblokkeerd is of geen passende grond heeft, wordt er verder niets geplant en worden de plekken rood gemarkeerd. Beschermde gebieden worden gerespecteerd.
+      De hulp schakelt uit na één vierkant (of na 5 minuten ongebruikt). /customtrees plant off schakelt hem meteen uit.
+  - title: 'Herbarium'
+    text: |
+      Elke boom- en zwamvorm die je zelf laat groeien wordt vastgelegd: negen soorten als enkele boom, 2x2, 3x3, 5x5, haag, lichtboom en 10x10-wereldboom, plus vier paddenstoelen en zwammen in vijf groottes.
+      Open je herbarium in /vmenu (Personage) of met /customtrees herbarium. Meer vormen geven hogere rangen, van Spruit tot Hoeder van Yggdrasil.
+      Sluipend rechtsklikken op een andere speler toont zijn herbarium. /customtrees herbarium top toont de beste boswachters.
+      /customtrees next stelt een ontbrekende vorm voor met plantinstructies, te beginnen met kleine formaties. Voeg een plant-id zoals cherry toe om te filteren, of klik op een soort in het herbarium voor je eigen volgende opdracht. De groei-instellingen van de server blijven gelden.
+  - title: 'Vellen'
+    text: |
+      Hak een stam met een bijl (zonder te sluipen) en de hele boom komt neer. Dit werkt voor natuurlijke bomen en voor elke CustomTrees-boom.
+      Boomval: de boom kantelt van je weg rond zijn stronk en breekt waar hij landt in voorwerpen. Recht naar beneden: hij breekt van onder naar boven.
+      Afhankelijk van de server valt de boom bij de eerste stam, of pas zodra een deel van de stamdoorsnede is doorgehakt. De actiebalk toont dan bijvoorbeeld "Stam 3/8".
+      In /vsettings kun je het vellen voor jezelf uitschakelen of kiezen hoe bomen neerkomen. Sluip om losse stammen te hakken. Door spelers gebouwde dingen en beschermde gebieden worden nooit geveld.
+      Kleine bomen worden vanzelf herplant: een passende scheut uit de drops van de boom (of je inventaris) komt waar de stam stond.

@@ -10,7 +10,7 @@ depend: [vystorm_core]
 softdepend: [Iris, CoreProtect, SmoothTimber]
 permissions:
   customtrees.*:
-    description: Alle CustomTrees-Rechte
+    description: All CustomTrees permissions
     default: op
     children:
       customtrees.admin: true
@@ -23,28 +23,28 @@ permissions:
       customtrees.timber: true
       customtrees.fruit: true
   customtrees.fruit:
-    description: Setzlinge mit Obst zu Obstbäumen machen (Rechtsklick mit Apfel, Beeren oder Kakao)
+    description: Turn saplings into fruit trees (right-click with an apple, berries or cocoa)
     default: true
   customtrees.admin:
-    description: /customtrees reload und status, CustomTrees-Servereinstellungen und Admin-Bereich der Web-Seite
+    description: /customtrees reload and status, CustomTrees server settings and the admin area of the web page
     default: op
   customtrees.grow:
-    description: Eigene Bäume, 10x10-Weltbäume, Riesenpilze und Nether-Pilze per Knochenmehl wachsen lassen, /customtrees sapling <Form> <Größe>
+    description: Grow custom trees, 10x10 world trees, giant mushrooms and Nether fungi with bone meal, /customtrees sapling <shape> <size>
     default: true
   customtrees.garden:
-    description: Neu registrierte Gartenbaum-Kronen zurückschneiden (/customtrees prune)
+    description: Prune newly registered garden tree crowns (/customtrees prune)
     default: true
   customtrees.shake:
-    description: Bäume mit leerer Hand schütteln (Rechtsklick auf den Stamm)
+    description: Shake trees with an empty hand (right-click the trunk)
     default: true
   customtrees.plant:
-    description: Pflanzhilfe – ganze 2x2-, 3x3-, 5x5- oder 10x10-Quadrate mit einem Setzling pflanzen (/customtrees plant)
+    description: Planting help - plant whole 2x2, 3x3, 5x5 or 10x10 squares with one sapling (/customtrees plant)
     default: true
   customtrees.herbarium:
-    description: Herbarium – gewachsene Baum- und Pilzformen sammeln, eigenes und fremdes Herbarium ansehen (/customtrees herbarium)
+    description: Herbarium - collect grown tree and mushroom shapes, view your own and other players' herbarium (/customtrees herbarium)
     default: true
   customtrees.timber:
-    description: Baumfällen – ein mit der Axt abgebauter Stamm fällt den ganzen Baum (gerade nach unten oder als Baumfall)
+    description: Timber - a trunk broken with an axe fells the whole tree (straight down or as a falling tree)
     default: true
 
   customtrees.breed:

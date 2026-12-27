@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Sadzenie własnych drzew'
+    text: |
+      CustomTrees zastępuje wzrost sadzonek w zwykłych światach własnymi kształtami drzew. Domyślnie włączony jest każdy ZWYKŁY świat.
+
+      1. Posadź sadzonki tego samego rodzaju z wolnym miejscem nad nimi.
+      2. Pojedyncza sadzonka staje się własnym drzewem przy normalnym wzroście lub z mączką kostną.
+      3. Kompletny kwadrat 2×2 z tych samych sadzonek staje się średnim lub dużym drzewem.
+      4. Mączka kostna od razu uruchamia ustawiony rozmiar i poza trybem kreatywnym zużywa dokładnie jeden przedmiot.
+
+      Wzrost wymaga uprawnienia customtrees.grow.
+  - title: 'Krzewy i żywopłoty'
+    text: |
+      Połączone sadzonki mogą wyrosnąć w małe formy krajobrazu.
+
+      1. Połącz dwie lub trzy sadzonki tego samego rodzaju na tej samej wysokości, także po przekątnej, za rogiem lub z rozgałęzieniem.
+      2. Poczekaj na zwykły tick wzrostu lub użyj mączki kostnej na jednej z tych sadzonek.
+      3. Grupa staje się krzewami.
+      4. Połącz cztery lub więcej sadzonek tego samego rodzaju, aby uzyskać ciągły żywopłot.
+
+      Kompletne kwadraty 2×2, 3×3 i 5×5 pozostają rozmiarami drzew i nie są traktowane jako żywopłot.
+  - title: 'Drzewo-olbrzym z 3×3'
+    text: |
+      Kompletne pole 3×3 z tych samych sadzonek tworzy ogromne drzewo.
+
+      1. Posadź dziewięć sadzonek tego samego rodzaju jako kwadrat bez luk na jednej wysokości.
+      2. Zostaw dość wolnego miejsca nad całym obszarem.
+      3. Poczekaj na naturalny wzrost lub użyj mączki kostnej na jednej z dziewięciu sadzonek.
+      4. Domyślny rozmiar: 36 do 48 bloków wysokości przy promieniu korony 11.
+
+      Naturalny wzrost i wzrost z mączką kostną dla 3×3 można osobno włączać na serwerze.
+  - title: 'Kolos z 5×5'
+    text: |
+      Kompletne pole 5×5 z tych samych sadzonek tworzy drzewo-kolosa z okrągłym pniem i szeroką koroną.
+
+      1. Posadź 25 sadzonek tego samego rodzaju jako kwadrat bez luk na jednej wysokości.
+      2. Zostaw wolne miejsce nad całą podstawą.
+      3. Poczekaj na naturalny wzrost lub użyj mączki kostnej na jednej sadzonce pola.
+      4. Domyślny rozmiar: 52 do 68 bloków wysokości przy promieniu korony 17.
+
+      Oba wyzwalacze i wymiary można zmienić w konfiguracji serwera.
+  - title: 'Świecące drzewo'
+    text: |
+      Kliknięcie sadzonki prawym przyciskiem pyłem jasnogłazu wyrasta chroniony świecący wariant. Jasnogłaz jest umieszczany najchętniej w ciemnym wnętrzu listowia.
+
+      1. Trzymaj pył jasnogłazu i kliknij prawym przyciskiem prawidłową sadzonkę.
+      2. Upewnij się, że kształt drzewa ma dość wolnego miejsca.
+      3. W trybie przetrwania zużywany jest jeden pył jasnogłazu i 100 prawdziwych punktów doświadczenia.
+      4. Z zainstalowanym CoreProtect pnie są zapisywane jako chronione postawienia CustomTrees. Koszt i ilość światła można konfigurować.
+  - title: 'Drzewo z węgla'
+    text: |
+      Z węglem wyrasta ten sam własny kształt drzewa, ale celowo bez ochrony pni przez CoreProtect.
+
+      1. Trzymaj węgiel i kliknij prawym przyciskiem prawidłową sadzonkę.
+      2. Upewnij się, że jest dość miejsca; drzewo wyrasta od razu.
+      3. W trybie przetrwania zużywany jest jeden kawałek węgla.
+      4. Użyj tego wariantu, gdy pnie nie mają być zapisywane jako chronione postawienia CustomTrees.
+  - title: 'Naturalne generowanie świata'
+    text: |
+      Poza drzewami hodowanymi przez graczy CustomTrees może zastępować drzewa wygenerowane. Domyślnie szansa zastąpienia wynosi 100 %.
+
+      1. Zwiedzaj nowe obszary w włączonym zwykłym świecie.
+      2. Wygenerowane drzewa mogą zostać zastąpione własnymi kształtami drzew.
+      3. Po wygenerowaniu chunka następuje krótki jednorazowy przebieg, dzięki czemu zastępowane są też drzewa postawione późno (na przykład obiekty Iris).
+      4. Istniejące chunki nigdy nie są przepisywane tylko dlatego, że ładują się ponownie.
+  - title: 'Admin: ustawienia'
+    permission: customtrees.admin
+    text: |
+      Zarządzanie jest dla administratorów.
+
+      1. /customtrees status pokazuje aktywne światy, przełączniki i liczniki drzew, olbrzymów, kolosów, krzewów, żywopłotów oraz drzew z jasnogłazu i węgla.
+      2. Zmieniaj przełączniki i liczby w menu Vystorm w Ustawienia → Serwer → CustomTrees (także /vsettings lub /vadmin); działają natychmiast.
+      3. Nieprawidłowe kombinacje, na przykład minimalna wysokość powyżej maksymalnej, są odrzucane i przywracane do poprzednich wartości.
+      4. Wybór światów (enabled-worlds) jest tylko w config.yml; potem uruchom /customtrees reload. Przy nieprawidłowej konfiguracji obowiązują poprzednio aktywne ustawienia.
+  - title: 'Drzewa świata 10x10'
+    text: |
+      Posadź 100 identycznych zwykłych sadzonek, czerwonych/brązowych grzybów lub karmazynowych/spaczonych grzybów w kompletnym kwadracie 10x10 na jednej wysokości.
+      Kliknij prawym przyciskiem dowolny element z mączką kostną. Drzewo jest najpierw planowane i rośnie etapami po zatwierdzeniu przez pluginy ochrony. Zużywa jedną mączkę kostną, bez PD; węgiel, jasnogłaz i sadzonki z profilem nie są obsługiwane dla tego rozmiaru.
+      Domyślne wysokości: drzewa 160 (promień korony 44, korzenie do ~30 bloków w bok, ok. 110x110 bloków załadowanego obszaru), grzyby 80, grzyby Nethera 48 bloków. Przeszkody nigdy nie zatrzymują wzrostu: rośliny, śnieg, liście i miękki grunt (ziemia, trawa, piasek, żwir, glina, błoto) są zastępowane, korzenie wnikają w ziemię i przez wodę, a budynki i inne bloki są po prostu pomijane. Brakujące chunki ładują się automatycznie; drzewo zbyt wysokie dla miejsca jest zmniejszane. Grzyby Nethera potrzebują pasującego nylium pod wszystkimi 100 roślinami.
+      Kucnięcie i kliknięcie prawym przyciskiem pustą główną ręką pokazuje wymiary, które mieszczą się na tej wysokości. Kompletne kwadraty 10x10 nie rosną naturalnie ani nie wracają do 5x5. Zatrzymanie serwera może zostawić częściowo wyrośnięte drzewo.
+      Admini: ustawienia world-trees w config.yml lub /vadmin config CustomTrees. Zmiany obowiązują dla nowych zadań wzrostu.
+  - title: 'Grzyby'
+    text: |
+      Czerwone/brązowe grzyby i karmazynowe/spaczone grzyby obsługują kwadraty 1x1, 2x2, 3x3, 5x5 i 10x10 z identycznych roślin. Kliknij prawym przyciskiem z mączką kostną. Wygrywa największa kompletna formacja.
+      Wysokości grzybów: 8, 16, 28, 44 i 80 bloków. Wysokości grzybów Nethera: 8, 14, 24, 36 i 48. Wszystkie wymiary można konfigurować w world-trees.fungi; 10x10 używa istniejących wartości drzew świata.
+      Przeszkody są obrastane, a budynki zachowane; zdarzenia ochrony są wykonywane przed zużyciem. Mniejsze zwykłe drzewa zachowują dotychczasowe zachowanie.
+  - title: 'Pomocnik sadzenia'
+    text: |
+      Otwórz pomocnika sadzenia w /vmenu (Budowanie) lub przez /customtrees plant i wybierz 2x2, 3x3, 5x5 lub 10x10.
+      Potem postaw jedną sadzonkę, propagulę, grzyb lub grzybnię. Staje się najbliższym Ci rogiem; kwadrat rośnie do przodu i w prawo i jest wypełniany z Twojego ekwipunku.
+      Jeśli jakieś miejsce jest zablokowane lub nie ma odpowiedniego podłoża, nic więcej nie jest sadzone, a miejsca są zaznaczone na czerwono. Chronione obszary są respektowane.
+      Pomocnik wyłącza się po jednym kwadracie (lub po 5 minutach nieużywania). /customtrees plant off wyłącza go od razu.
+  - title: 'Zielnik'
+    text: |
+      Każda forma drzewa i grzyba, którą sam wyhodujesz, jest zapisywana: dziewięć gatunków jako pojedyncze drzewo, 2x2, 3x3, 5x5, żywopłot, świecące drzewo i drzewo świata 10x10, a do tego cztery grzyby w pięciu rozmiarach.
+      Otwórz swój zielnik w /vmenu (Postać) lub przez /customtrees herbarium. Więcej form daje wyższe rangi, od Kiełka do Strażnika Yggdrasila.
+      Kucnij i kliknij prawym przyciskiem innego gracza, aby zobaczyć jego zielnik. /customtrees herbarium top pokazuje najlepszych leśników.
+      /customtrees next proponuje brakującą formę z instrukcją sadzenia, zaczynając od małych formacji. Dodaj identyfikator rośliny, np. cherry, aby filtrować, albo kliknij gatunek w zielniku, by dostać swoje następne zadanie. Ustawienia wzrostu serwera nadal obowiązują.
+  - title: 'Ścinanie'
+    text: |
+      Zrąb pień siekierą (bez kucania), a całe drzewo się przewróci. Działa to dla naturalnych drzew i dla każdego drzewa CustomTrees.
+      Przewrócenie drzewa: drzewo przechyla się od Ciebie wokół swojego pniaka i rozpada na przedmioty tam, gdzie upadnie. Prosto w dół: rozpada się od dołu do góry.
+      Zależnie od serwera drzewo pada przy pierwszym pniu albo dopiero po przecięciu części przekroju pnia. Pasek akcji pokazuje wtedy na przykład "Pień 3/8".
+      W /vsettings możesz wyłączyć ścinanie dla siebie lub wybrać, jak drzewa opadają. Kucnij, aby zrąbać pojedyncze pnie. Budowle graczy i chronione obszary nigdy nie są ścinane.
+      Małe drzewa są sadzone ponownie same: pasująca sadzonka z dropów drzewa (lub z Twojego ekwipunku) trafia tam, gdzie stał pień.

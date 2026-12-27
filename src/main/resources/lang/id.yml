@@ -1,0 +1,1434 @@
+# CustomTrees – teks bahasa Indonesia.
+# Format MiniMessage (<red>, <gold>, …); kode lama &c juga berfungsi. {name} adalah placeholder.
+# Salin file ini ke <code>.yml (mis. fr.yml) di folder yang sama untuk menambah bahasa, lalu jalankan /customtrees reload.
+
+area-flag:
+  timber: "Tebang seluruh pohon"
+  timber-desc: "Jika ditolak, menebang satu batang kayu hanya memecahkan batang itu."
+  tree-growth: "Pertumbuhan pohon kustom"
+  tree-growth-desc: "Jika ditolak, pohon tumbuh sesuai aturan vanilla."
+  giant-trees: "Pohon raksasa"
+  giant-trees-desc: "Jika ditolak, kotak bibit 3x3 dan 5x5 tidak bisa tumbuh menjadi raksasa."
+  tree-generation: "Pembuatan pohon"
+  tree-generation-desc: "Jika ditolak, chunk baru mempertahankan pohon dari generator dan tidak mendapat penutup tanah CustomTrees."
+  tree-regrowth: "Hutan tumbuh kembali"
+  tree-regrowth-desc: "Jika ditolak, pohon yang ditebang tidak tumbuh kembali otomatis."
+  tree-shaking: "Mengguncang pohon"
+  tree-shaking-desc: "Jika ditolak, pemain tidak bisa mengguncang item dari pohon."
+  fruit-trees: "Pohon buah"
+  fruit-trees-desc: "Jika ditolak, pemain tidak bisa menandai bibit buah atau memanen buah dari daun."
+  tree-garden: "Berkebun pohon"
+  tree-garden-desc: "Jika ditolak, pemain tidak bisa memangkas pohon, memakai bantuan menanam, atau melihat pratinjau bibit."
+
+compat:
+  missing-pale-oak: "Ek pucat dan dekorasinya tidak tersedia di server ini; herbarium hanya memakai jenis yang tersedia."
+  missing-poplar: "Server ini punya poplar (Minecraft 26.3), tetapi Vystorm Core lebih lama dari 0.74.0: poplar baru ditawarkan setelah Core diperbarui."
+
+growth:
+  crown-scale-unavailable: "Versi Core ini tidak bisa memperbesar tajuk. Pohon balok tulang akan tumbuh dengan ukuran tajuk biasa."
+  denied-refund: "Pertumbuhan ditolak. Mengembalikan {amount} katalis dan {xp} XP."
+  limit-day: "{catalyst}: kuota harian habis. Reset dalam {seconds} d (UTC)."
+  limit-wait: "{catalyst}: jeda, sisa {seconds} d."
+  footprint: "{side}×{side}, ditambah {fillers} bibit biasa yang cocok"
+  glow-quote: "Biaya: 1 serbuk batu sinar dan {xp} XP. Klik lagi untuk menyetujui harga ini."
+  not-allowed: "<red>CustomTrees: Pohon ini tidak boleh tumbuh di sini."
+  no-room: "<red>CustomTrees: Tidak cukup ruang tepat di atas batang."
+  refunded: "<yellow>CustomTrees: Pertumbuhan dibatalkan, biaya dikembalikan."
+  glowstone-missing-xp: "<red>Pohon bercahaya: Kamu butuh {xp} poin XP."
+  glowstone-xp-used: "<gold>Pohon bercahaya: {xp} poin XP terpakai."
+  catalyst-limited: "<red>CustomTrees: Batas pemain untuk katalis ini sudah tercapai."
+  coal-class:
+    normal: "pohon biasa"
+    medium: "pohon sedang"
+    giant: "pohon raksasa"
+    colossal: "pohon kolosal"
+    hedge: "pagar tanaman"
+  coal-cost-preview: "<gray>Pertumbuhan {formation} ini butuh <white>{coal} batu bara<gray>. Klik formasi yang sama lagi dengan batu bara dalam 10 detik untuk konfirmasi."
+  coal-cost-confirm: "<gold>Dikonfirmasi: pertumbuhan ini memakai {coal} batu bara jika berhasil."
+  coal-missing: "<red>Kamu butuh {coal} batu bara di tangan yang memicu pertumbuhan ini."
+  preview-disabled: "<red>CustomTrees: Pertumbuhan pohon dinonaktifkan di dunia ini."
+  preview-no-pattern: "<yellow>CustomTrees: Tidak ada pola bibit aktif di sini."
+  preview-pattern-unverified: "<yellow>CustomTrees: Chunk di sekitarnya belum dimuat, jadi formasi bibit belum bisa ditentukan."
+  preview: "<gold>Pratinjau CustomTrees ({certainty}): {formation} {species}; tanah {ground}; ruang {space}; wilayah terlindungi Core {protection}."
+  preview-note: "<gray>Garis luar hanyalah perkiraan ruang bebas yang hati-hati, bukan bentuk akhir pohon. Profil bioma bisa mengubah tinggi dan tajuk; plugin perlindungan lain menentukan saat pertumbuhan sebenarnya."
+  preview-confidence-detected: "terdeteksi"
+  preview-confidence-unverified: "mungkin tidak lengkap"
+  preview-ground-ok: "didukung tanah CustomTrees"
+  preview-ground-bad: "bukan di tanah CustomTrees yang dikenal"
+  preview-space-ok: "bebas"
+  preview-space-bad: "terhalang"
+  preview-space-unloaded: "tidak dicek (chunk belum dimuat)"
+  preview-protected: "tumpang tindih"
+  preview-unprotected: "tidak terdeteksi"
+  preview-pattern:
+    single: "satu bibit"
+    square: "bibit 2×2"
+    shrub: "kelompok semak"
+    hedge: "pagar tanaman"
+    giant: "raksasa 3×3"
+    colossal: "kolosus 5×5"
+growth-sapling:
+  name: "<green>Bibit {species}"
+  form: "<gray>Bentuk tajuk: <white>{form}"
+  size: "<gray>Ukuran tumbuh: <white>{growthClass}"
+  species:
+    oak: "Ek"
+    birch: "Birch"
+    spruce: "Cemara"
+    jungle: "Hutan"
+    acacia: "Akasia"
+    dark_oak: "Ek gelap"
+    mangrove: "Bakau"
+    cherry: "Sakura"
+    pale_oak: "Ek pucat"
+    poplar: "Poplar"
+  crown:
+    random: "Acak"
+    open_grown: "Tumbuh terbuka"
+    forest: "Hutan"
+    windswept: "Diterpa angin"
+    ancient: "Purba"
+  class:
+    normal: "Biasa"
+    medium: "Sedang"
+    giant: "Raksasa"
+    colossal: "Kolosal"
+
+tutorial-hint: "<gray>[CustomTrees] Cara bibit tumbuh menjadi pohon: "
+
+action:
+  settings: "Pengaturan"
+  tutorial: "Tutorial"
+  web-guide: "<aqua><u>[Panduan pohon]</u>"
+
+command:
+  storage-paused: "Penyimpanan dijeda. Pulihkan: {files}."
+  health: "CustomTrees {version} · Dunia: {worlds} · /customtrees status untuk detail"
+  reloaded: "Konfigurasi CustomTrees dimuat ulang."
+  reload-failed: "<red>Muat ulang CustomTrees gagal; pengaturan sebelumnya tetap aktif: {error}"
+  all-worlds: "semua dunia normal"
+  no-permission: "<red>Kamu tidak punya izin untuk ini."
+  usage: "<gray>Penggunaan: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – admin juga: status, reload"
+  players-only: "Hanya pemain yang bisa membuka panduan pohon."
+  guide-unavailable: "<red>Panduan pohon sedang tidak tersedia."
+
+validation:
+  crown-scale: "Skala tajuk harus antara {min} dan {max}."
+  replacement-chance: "replacement-chance harus antara {min} dan {max}."
+  giant-heights: "Tinggi raksasa harus memenuhi {min} <= min <= max <= {max}."
+  giant-canopy-radius: "giant-canopy-radius harus antara {min} dan {max}."
+  colossal-heights: "Tinggi kolosal harus memenuhi {min} <= min <= max <= {max}."
+  colossal-canopy-radius: "colossal-canopy-radius harus antara {min} dan {max}."
+  world-form-percent: "{setting} harus antara {min} dan {max}."
+  world-form-species: "{setting}: jenis atau ukuran tidak dikenal. Jenis: {species}. Ukuran: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost harus antara {min} dan {max}."
+  generated-tree-scan-depth: "generated-tree-scan-depth harus antara {min} dan {max}."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block harus antara {min} dan {max}."
+  glowstone-max-blocks: "glowstone-max-blocks harus antara {min} dan {max}."
+  glowstone-dark-light-level: "glowstone-dark-light-level harus antara {min} dan {max}."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks harus antara {min} dan {max}."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds harus antara {min} dan {max}."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit harus antara {min} dan {max}."
+  coal-costs-section: "settings.coal-costs harus berupa bagian YAML."
+  coal-growth-cost: "coal-costs.{growthClass} harus bilangan bulat dari {min} sampai {max}."
+  biome-profiles-root: "biome-profiles harus berupa bagian YAML."
+  biome-profiles-limit: "Paling banyak {max} grup profil bioma diizinkan."
+  biome-profiles-biome-limit: "Paling banyak {max} penetapan bioma diizinkan."
+  biome-profile-id: "ID profil bioma tidak valid: {id}."
+  biome-profile-group: "Profil bioma {id} harus berupa bagian YAML."
+  biome-profile-biomes: "Profil bioma {id} harus mencantumkan minimal satu bioma."
+  biome-profile-number: "Profil bioma {id} punya nilai numerik tidak valid untuk {field}."
+  biome-profile-scale: "Profil bioma {id}: {field} harus antara {min} dan {max}."
+  biome-profile-form: "Profil bioma {id} punya bentuk tajuk tidak dikenal: {form}."
+  biome-profile-chance: "Profil bioma {id}: replacement-chance harus antara {min} dan {max}."
+  biome-profile-biome-key: "Profil bioma {id} punya kunci bioma tidak valid: {biome}."
+  biome-profile-unknown-biome: "Profil bioma {id} merujuk bioma tidak dikenal: {biome}."
+  biome-profile-duplicate-biome: "Bioma {biome} ditetapkan ke lebih dari satu profil."
+  biome-profiles-core: "biome-profiles yang tidak kosong membutuhkan Vystorm Core 0.26.5 atau lebih baru dengan TREE_GROWTH_PROFILES."
+
+settings:
+  share-growth-worlds:
+    label: "Bagikan dunia pertumbuhan"
+    description: "Pakai daftar dunia pertumbuhan untuk tebang, tumbuh kembali, buah, dan guncang, kecuali fitur punya daftar dunia sendiri."
+  spruce-ground:
+    label: "Lantai hutan cemara"
+    description: "Podsol dan tanah kasar di sekitar cemara besar yang ditanam dan yang baru dibuat."
+  spruce-snow:
+    label: "Salju di sekitar cemara"
+    description: "Taruh lapisan salju di tanah kosong tanpa mengganti salju atau tanaman yang ada."
+  spruce-snow-cold-only:
+    label: "Salju cemara hanya di tempat dingin"
+    description: "Matikan agar salju dekoratif di sekitar cemara juga muncul di bioma hangat."
+  pale-oak-hearts:
+    label: "Ek pucat: jantung keriut"
+    description: "Batang ek pucat bisa membawa jantung keriut. Jantung membuat keriut muncul dekat pohon pada malam hari."
+  pale-oak-hearts-in-planted-trees:
+    label: "Ek pucat: jantung di pohon tanam"
+    description: "Mati: hanya ek pucat di chunk yang baru dibuat yang mendapat jantung."
+  pale-oak-heart-planted-percent:
+    label: "Ek pucat: peluang jantung, ditanam (%)"
+    description: "Peluang per jantung yang mungkin pada pohon dari bibit (maksimal satu per blok lebar batang)."
+  pale-oak-heart-generated-percent:
+    label: "Ek pucat: peluang jantung, dibuat (%)"
+    description: "Peluang per jantung yang mungkin pada pohon di chunk yang baru dibuat."
+  jungle-cocoa:
+    label: "Hutan: polong kakao"
+    description: "Pohon hutan segala ukuran bisa membawa polong kakao di batang bawah."
+  jungle-cocoa-percent:
+    label: "Hutan: peluang kakao (%)"
+    description: "Peluang pohon hutan membawa kakao (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Hutan: kakao per lebar batang"
+    description: "Jumlah polong terbanyak pada satu pohon per blok lebar batang (1 sampai 16)."
+  applied: "<green>Pengaturan CustomTrees diterapkan."
+  rejected: "<red>Kombinasi tidak valid: {error} – nilai sebelumnya dipulihkan."
+  section-description: "Pertumbuhan pohon, pembuatan dunia, biaya katalis, penanda api, dan tumbuh kembali kebun. Pemilihan dunia (enabled-worlds) hanya di config.yml."
+  crown-scale:
+    label: "Ukuran tajuk balok tulang"
+    description: "Mengatur skala radius dan tinggi tajuk saat balok tulang menumbuhkan pohon dari bibit (1 = ukuran biasa)."
+  custom-player-grown-trees:
+    label: "Pohon kustom dari bibit"
+    description: "Mengganti pertumbuhan bibit 1×1 dan 2×2 dengan bentuk pohon kustom"
+  connected-shrubs-and-hedges:
+    label: "Semak dan pagar tanaman"
+    description: "2–3 bibit tersambung menjadi semak, 4 atau lebih menjadi pagar tanaman"
+  replace-generated-trees:
+    label: "Ganti pohon buatan"
+    description: "Mengganti pohon dari pembuatan dunia (hanya chunk baru)"
+  replacement-chance:
+    label: "Peluang penggantian"
+    description: "Bagian pohon yang tidak dibiarkan vanilla oleh campuran hutan yang diganti (1 = semuanya)"
+  generated-tree-scan-depth:
+    label: "Kedalaman pindai"
+    description: "Berapa blok di bawah permukaan pohon buatan dicari"
+  new-chunk-post-processing:
+    label: "Pasca-proses chunk baru"
+    description: "Satu kali pindai chunk yang baru dibuat untuk mengganti pohonnya (juga menangkap objek Iris yang terlambat)"
+  new-chunk-post-process-delay-ticks:
+    label: "Jeda pasca-proses"
+    description: "Tick sampai chunk baru dipasca-proses"
+  giant-3x3-saplings:
+    label: "Pohon raksasa dari 3×3"
+    description: "Bibit 3×3 membuat pohon ekstra besar"
+  natural-3x3-growth:
+    label: "Pertumbuhan alami 3×3"
+    description: "Pohon raksasa juga tumbuh dari tick pertumbuhan biasa"
+  bonemeal-3x3-growth:
+    label: "3×3 dengan tepung tulang"
+    description: "Tepung tulang langsung menumbuhkan pohon raksasa"
+  giant-min-height:
+    label: "Raksasa: tinggi min."
+    description: "Harus ≤ tinggi maks."
+  giant-max-height:
+    label: "Raksasa: tinggi maks."
+    description: "Harus ≥ tinggi min."
+  giant-canopy-radius:
+    label: "Raksasa: radius tajuk"
+    description: "Radius tajuk dalam blok"
+  giant-world-form-percent:
+    label: "Raksasa: porsi bentuk dunia"
+    description: "Persen raksasa 3x3 yang tumbuh sebagai pohon dunia kecil (0 sampai 100)"
+  colossal-5x5-saplings:
+    label: "Kolosus dari 5×5"
+    description: "Bibit 5×5 membuat pohon kolosal"
+  natural-5x5-growth:
+    label: "Pertumbuhan alami 5×5"
+    description: "Kolosus juga tumbuh dari tick pertumbuhan biasa"
+  bonemeal-5x5-growth:
+    label: "5×5 dengan tepung tulang"
+    description: "Tepung tulang langsung menumbuhkan kolosus"
+  colossal-min-height:
+    label: "Kolosus: tinggi min."
+    description: "Harus ≤ tinggi maks."
+  colossal-max-height:
+    label: "Kolosus: tinggi maks."
+    description: "Harus ≥ tinggi min."
+  colossal-canopy-radius:
+    label: "Kolosus: radius tajuk"
+    description: "Radius tajuk dalam blok"
+  colossal-world-form-percent:
+    label: "Kolosus: porsi bentuk dunia"
+    description: "Persen kolosus 5x5 yang tumbuh sebagai pohon dunia kecil (0 sampai 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Raksasa sakura: porsi bentuk dunia"
+        description: "Persen raksasa sakura 3x3 yang tumbuh sebagai pohon dunia kecil (0 sampai 100). Jenis lain mengikuti porsi raksasa."
+  glowstone-growth:
+    label: "Pohon bercahaya (serbuk batu sinar)"
+    description: "Klik kanan dengan serbuk batu sinar menumbuhkan pohon bercahaya yang terlindungi"
+  glowstone-xp-cost:
+    label: "Pohon bercahaya: biaya XP"
+    description: "Poin XP per pohon bercahaya di mode survival"
+  glowstone-leaves-per-block:
+    label: "Pohon bercahaya: daun per batu sinar"
+    description: "Satu batu sinar per sekian blok daun"
+  glowstone-max-blocks:
+    label: "Pohon bercahaya: maks. batu sinar"
+    description: "Jumlah maksimum blok batu sinar per pohon"
+  glowstone-dark-light-level:
+    label: "Pohon bercahaya: tingkat cahaya gelap"
+    description: "Daun hingga tingkat cahaya ini dianggap gelap"
+  glowstone-growth-cooldown-seconds:
+    label: "Jeda pertumbuhan batu sinar (detik)"
+    description: "Waktu minimum antar pohon batu sinar yang berhasil per pemain; 0 menonaktifkan"
+  glowstone-growth-daily-limit:
+    label: "Pohon batu sinar per hari UTC"
+    description: "Maksimum pohon batu sinar berhasil per pemain per hari UTC; 0 menonaktifkan"
+  coal-growth:
+    label: "Pohon batu bara"
+    description: "Klik kanan dengan batu bara menumbuhkan pohon tanpa perlindungan"
+  coal-growth-cooldown-seconds:
+    label: "Jeda pertumbuhan batu bara (detik)"
+    description: "Waktu minimum antar pohon batu bara yang berhasil per pemain; 0 menonaktifkan"
+  coal-growth-daily-limit:
+    label: "Pohon batu bara per hari UTC"
+    description: "Maksimum pohon batu bara berhasil per pemain per hari UTC; 0 menonaktifkan"
+  coal-costs:
+    normal:
+      label: "Biaya batu bara: biasa"
+      description: "Batu bara untuk satu bibit atau pertumbuhan semak (1–64)"
+    medium:
+      label: "Biaya batu bara: sedang"
+      description: "Batu bara untuk pohon 2×2 (1–64)"
+    giant:
+      label: "Biaya batu bara: raksasa"
+      description: "Batu bara untuk pohon 3×3 (1–64)"
+    colossal:
+      label: "Biaya batu bara: kolosal"
+      description: "Batu bara untuk pohon 5×5 (1–64)"
+    hedge:
+      label: "Biaya batu bara: pagar tanaman"
+      description: "Batu bara untuk pagar tanaman tersambung (1–64)"
+  fire-protect-trunks:
+    label: "Lindungi batang kustom dari api"
+    description: "Melindungi blok batang yang tercatat persis dari kejadian terbakar langsung; tidak menahan kebakaran hutan"
+  fire-protect-crowns:
+    label: "Lindungi tajuk kustom dari api"
+    description: "Melindungi blok daun yang tercatat persis dari kejadian terbakar langsung; tidak menahan kebakaran hutan"
+  garden-regrowth-seconds:
+    label: "Daun kebun tumbuh kembali (detik)"
+    description: "Jeda sebelum daun terdaftar yang berhasil dipangkas tumbuh kembali (10–86400 detik)"
+  garden-max-trees:
+    label: "Pohon kebun (seluruh server)"
+    description: "Berapa pohon profil yang disimpan server untuk dipangkas; pohon baru di atas batas tidak didaftarkan (16–1024)"
+
+# Halaman web "trees" (opsional, Vystorm Core 0.24.0+). web.ui.* adalah teks halaman di UI web Vystorm.
+web:
+  module:
+    title: "Panduan pohon"
+    description: "Cara bibit tumbuh menjadi pohon kustom: formasi, jenis, katalis, dan biaya"
+  error:
+    reload-failed: "Muat ulang gagal; pengaturan sebelumnya tetap aktif: {error}"
+    no-permission: "Kamu tidak punya izin untuk ini."
+    not-ready: "CustomTrees belum siap."
+  ui:
+    tab:
+      guide: "Cara menumbuhkan"
+      species: "Jenis"
+      admin: "Admin"
+    loading: "Memuat panduan pohon…"
+    error: "Panduan pohon tidak bisa dimuat: {error}"
+    intro: "Tanam bibit sejenis pada satu ketinggian. Bentuk kelompok menentukan pohon yang tumbuh – formasi lengkap terbesar menang."
+    worlds:
+      all: "Berfungsi di semua dunia normal (overworld)."
+      some: "Berfungsi di dunia ini: {worlds}"
+    permission: "Menumbuhkan butuh izin {permission} (pemain memilikinya secara default)."
+    priority: "Urutan pengecekan: 5×5 → 3×3 → 2×2 → pagar/semak → bibit tunggal."
+    formations: "Formasi bibit"
+    formation:
+      single:
+        title: "Bibit tunggal"
+        text: "Tumbuh menjadi pohon kustom jenisnya dalam salah satu dari empat varian arsitektur."
+      square:
+        title: "Persegi 2×2"
+        text: "Empat bibit sama dalam bentuk persegi menumbuhkan pohon sedang-besar dengan batang tebal."
+      shrub:
+        title: "Semak"
+        text: "{min}–{max} bibit tersambung (juga secara diagonal) menjadi kelompok semak."
+      hedge:
+        title: "Pagar tanaman"
+        text: "{min} atau lebih bibit tersambung – lurus, diagonal, mengitari sudut, atau bercabang, hingga {max} – menjadi pagar tanaman menerus."
+      giant:
+        title: "Pohon raksasa (3×3)"
+        text: "Sembilan bibit sama sebagai persegi tanpa celah menumbuhkan pohon ekstra besar dengan batang 3×3."
+      colossal:
+        title: "Kolosus (5×5)"
+        text: "25 bibit sama sebagai persegi tanpa celah menumbuhkan pohon kolosal dengan batang bulat dan tajuk lebar."
+    size:
+      height: "tinggi {min}–{max} blok"
+      radius: "radius tajuk {radius}"
+    disabled: "Dinonaktifkan di server ini"
+    legend:
+      sapling: "Bibit"
+      target: "Klik kanan atau tepung tulang di sini (bibit mana pun dalam formasi berfungsi)"
+    diagram: "Tampak atas formasi: {count} bibit"
+    trigger:
+      natural: "Pertumbuhan alami"
+      bonemeal: "Tepung tulang"
+      glowstone: "Serbuk batu sinar"
+      coal: "Batu bara"
+      "off": "{trigger}: mati"
+    protected: "Batang terlindungi"
+    fellable: "Bisa ditebang"
+    catalysts: "Katalis dan biaya"
+    catalyst:
+      bonemeal:
+        title: "Tepung tulang"
+        text: "Klik kanan bibit dalam formasi: langsung tumbuh."
+        cost: "Memakai 1 tepung tulang"
+      glowstone:
+        title: "Pohon bercahaya"
+        text: "Klik kanan dengan bubuk batu cahaya: pohon terlindungi dengan batu sinar di dedaunan dalam yang gelap langsung tumbuh."
+        cost: "Memakai 1 serbuk batu sinar + {xp} poin XP"
+        light: "Satu batu sinar per {leaves} daun, maksimal {max} per pohon; daun pada tingkat cahaya {light} atau lebih gelap dianggap gelap."
+        nodrop: "Batu sinar ini dekorasi: ditambang atau diledakkan tidak menjatuhkan apa pun dan piston tidak bisa memindahkannya."
+      coal:
+        title: "Pohon batu bara"
+        text: "Klik kanan dengan batu bara: pohon kustom yang sama langsung tumbuh, sengaja tanpa perlindungan batang, sehingga plugin tebang pohon boleh menebangnya."
+        cost: "Memakai 1 batu bara"
+      creative: "Di mode kreatif katalis dan XP gratis."
+      refund: "Jika pohon tidak bisa tumbuh (tidak ada ruang, area terlindungi), katalis dan XP dikembalikan."
+    tips: "Perlu diketahui"
+    room: "Biarkan ruang di atas seluruh formasi kosong. Pohon hanya mengganti udara, rumput, pakis, sulur, daun alami, dan bibitnya sendiri – tidak pernah blok lain."
+    protection: "Dengan CoreProtect, batang pohon 3×3, 5×5, dan bercahaya dicatat sebagai blok yang dipasang, jadi SmoothTimber tidak menebangnya. 1×1, 2×2, semak, pagar tanaman, dan pohon batu bara tetap bisa ditebang."
+    generation:
+      "on": "Pembuatan dunia: di chunk baru {chance} pohon buatan diganti dengan bentuk kustom yang sama."
+      "off": "Pembuatan dunia: pohon buatan tidak diganti di server ini."
+    compare:
+      title: "Perbandingan ukuran"
+      single: "pohon 1×1"
+      giant: "raksasa 3×3"
+      colossal: "kolosus 5×5"
+      player: "Pemain"
+      caption: "Tinggi maksimum dalam blok; pemain setinggi 2 blok."
+      blocks: "{height} blok"
+    species:
+      intro: "Setiap jenis punya bentuk dasar sendiri dan tumbuh dalam empat varian arsitektur."
+      height: "Pohon tunggal: {min}–{max} blok"
+      "off": "Pohon kustom dari bibit tunggal dinonaktifkan di server ini; formasi 3×3 dan 5×5 mungkin masih berfungsi."
+      oak: "Ek"
+      birch: "Birch"
+      spruce: "Cemara"
+      jungle: "Hutan"
+      acacia: "Akasia"
+      dark_oak: "Ek gelap"
+      mangrove: "Bakau"
+      cherry: "Sakura"
+      pale_oak: "Ek pucat"
+      poplar: "Poplar"
+    variants: "Varian"
+    variant:
+      open-grown: "berdiri bebas"
+      forest: "hutan"
+      windswept: "bengkok tertiup angin"
+      ancient: "pohon tua"
+    shape:
+      round: "Tajuk bulat"
+      conifer: "Konifer"
+      umbrella: "Tajuk payung"
+      mangrove: "Bakau dengan akar"
+    admin:
+      species-grown: "Pohon tumbuh per jenis"
+      since-restart: "Hitungan sejak restart server terakhir."
+      intro: "Nilai yang sama dengan /customtrees status. Penghitung berjalan sejak server dimulai terakhir kali."
+      version: "CustomTrees {version}"
+      loading: "Memuat status…"
+      counters: "Penghitung"
+      switches: "Sakelar"
+      chance: "Peluang penggantian"
+      worlds: "Dunia"
+      worlds-all: "semua dunia normal"
+      integrations: "Integrasi"
+      integrations-none: "tidak ada (Iris, CoreProtect, SmoothTimber tidak terpasang)"
+      reload: "Muat ulang konfigurasi"
+      reloading: "Memuat ulang…"
+      reloaded: "Konfigurasi dimuat ulang."
+      reload-hint: "Membaca ulang config.yml dan file bahasa, seperti /customtrees reload. Konfigurasi tidak valid mempertahankan pengaturan sebelumnya."
+      settings: "Ubah pengaturan"
+      settings-hint: "Sakelar dan angka ada di halaman pengaturan di Server → CustomTrees. Pilihan dunia (enabled-worlds) hanya ada di config.yml."
+    counter:
+      grown: "Pohon tumbuh (1×1, 2×2)"
+      giant-grown: "Pohon raksasa (3×3)"
+      colossal-grown: "Kolosus (5×5)"
+      shrubs: "Kelompok semak"
+      hedges: "Pagar tanaman"
+      glowstone-grown: "Pohon bercahaya"
+      coal-grown: "Pohon batu bara"
+      glowstone-blocks: "Batu sinar dipasang"
+      coreprotect-logs: "Entri batang CoreProtect"
+      inspected-chunks: "Chunk baru diperiksa"
+      replaced: "Pohon buatan diganti"
+      queued: "Menunggu dalam antrean"
+      species-grown: "Pertumbuhan per jenis (sejak restart)"
+    switch:
+      player-grown: "Pohon kustom dari bibit"
+      shrubs-hedges: "Semak dan pagar tanaman"
+      replace-generated: "Ganti pohon buatan"
+      new-chunk-pass: "Pasca-proses chunk baru"
+      giant-3x3: "Pohon raksasa dari 3×3"
+      colossal-5x5: "Kolosus dari 5×5"
+      glowstone: "Pohon bercahaya"
+      coal: "Pohon batu bara"
+    state:
+      "on": "nyala"
+      "off": "mati"
+
+garden:
+  inventory-full: "Sediakan ruang di inventarismu untuk bibit profil."
+  registry-full: "Registri kebun penuh. Bibitmu tetap tertanam."
+  chunk-full: "Chunk ini sudah berisi 256 bibit profil. Tanam di chunk lain."
+  unavailable: 'Aksi kebun ini tidak tersedia; periksa izin, versi Core, atau kesehatan penyimpanan.'
+  no-tree: 'Lihat daun pohon profil yang kamu tanam dalam jarak enam blok.'
+  denied: 'Tidak ada daun tajuk yang cocok yang bisa dipangkas dengan izin membangunmu saat ini.'
+  pruned: 'Memangkas {count} daun tajuk. Pertumbuhan kembali dimulai paling cepat {seconds} detik lagi, selama kamu online dan ruangnya tetap kosong.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Butuh Core 0.26.5 dan customtrees.grow.'
+  single-sapling: "Pegang bibit biasa di tangan utama."
+  sapling-ready: 'Profil pertumbuhan disimpan. Tanam bibit di pola ukuran yang cocok; biaya normal dan aturan perlindungan tetap berlaku.'
+  pattern-mismatch: 'Profil tersimpan membutuhkan pola ukuran yang cocok. Bibit bertanda dalam satu pola harus berbagi profil dan pemilik yang sama.'
+
+world-tree:
+  queued: "Pertumbuhan masuk antrean. Tetap di dekat sini dengan tepung tulang di tangan utama."
+  obstructed: "{percent}% rencana terhalang. Gunakan tepung tulang lagi dalam dua menit untuk menumbuhkan pohon parsial ini."
+  keep-meal: "Pegang tepung tulang di tangan utama sampai pertumbuhan dimulai."
+  invalid-setting: 'Pengaturan pohon dunia {setting} harus bilangan bulat dari {min} sampai {max}.'
+  preview: 'Formasi {size}x{size}: tinggi {height}, radius tajuk {radius}. Klik kanan dengan tepung tulang. Rintangan ditumbuhi di sekelilingnya; bangunan dipertahankan.'
+  bonemeal: 'Gunakan tepung tulang untuk formasi ini. Batu bara, batu sinar, dan tanaman profil bertanda tidak didukung untuk ukuran ini.'
+  busy: 'Tugas pertumbuhan sedang disiapkan atau berjalan. Mohon tunggu.'
+  planning: 'Menyiapkan pohon duniamu (memuat area, merencanakan, memeriksa ruang). Tepung tulang tidak terpakai sampai pertumbuhan disetujui.'
+  no-room: 'Pertumbuhan pohon dunia berhenti sebelum penempatan. Periksa tanaman, tanah, area terlindungi, izinmu, dan tepung tulangmu.'
+  shrunk: 'Tinggi bangunan tidak cukup: pohon ini hanya tumbuh setinggi {height} blok (radius tajuk {radius}).'
+  too-high: 'Tinggi bangunan di sini tidak cukup untuk pohon dunia. Tanam formasi lebih rendah.'
+  too-large: 'Formasi ini membutuhkan terlalu banyak chunk. Kurangi tinggi atau radius di konfigurasi.'
+  load-failed: 'Area di sekitar pohon dunia tidak bisa dimuat. Tidak ada yang terpakai; coba lagi sebentar lagi.'
+  growing: 'Menumbuhkan pohon duniamu bertahap ({blocks} blok).'
+  complete: 'Pohon duniamu selesai tumbuh.'
+  partial: 'Pertumbuhan pohon dunia berakhir dengan beberapa blok terlewat atau belum selesai. Bangunan yang ada dipertahankan.'
+world-trees:
+  enabled:
+    label: 'Pohon dunia dan jamur'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  tree-height:
+    label: 'Tinggi pohon'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  mushroom-height:
+    label: 'Tinggi jamur'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  nether-height:
+    label: 'Tinggi Nether'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  tree-radius:
+    label: 'Radius tajuk pohon'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  mushroom-radius:
+    label: 'Radius tudung jamur'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  nether-radius:
+    label: 'Radius tajuk Nether'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  blocks-per-tick:
+    label: 'Blok per tick'
+    description: 'Atur pertumbuhan 10x10 eksplisit. Dimensi mencakup tajuk; rintangan ditumbuhi di sekelilingnya dan pohon yang tidak muat diperkecil.'
+  replace-stone:
+    label: 'Ganti batu alami'
+    description: 'Pohon dunia juga mengganti batu, deepslate, andesit, diorit, granit, tuf, kalsit, batu pasir, dan terakota. Tidak pernah bijih.'
+  max-skipped-percent:
+    label: 'Maks. blok terlewat (%)'
+    description: 'Tolak pertumbuhan jika lebih dari porsi ini blok yang direncanakan akan terlewat. 100 = tidak pernah menolak.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: 'Tinggi jamur 1x1'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      mushroom-radius:
+        label: 'Radius jamur 1x1'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-height:
+        label: 'Tinggi Nether 1x1'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-radius:
+        label: 'Radius Nether 1x1'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+    2x2:
+      mushroom-height:
+        label: 'Tinggi jamur 2x2'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      mushroom-radius:
+        label: 'Radius jamur 2x2'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-height:
+        label: 'Tinggi Nether 2x2'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-radius:
+        label: 'Radius Nether 2x2'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+    3x3:
+      mushroom-height:
+        label: 'Tinggi jamur 3x3'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      mushroom-radius:
+        label: 'Radius jamur 3x3'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-height:
+        label: 'Tinggi Nether 3x3'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-radius:
+        label: 'Radius Nether 3x3'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+    5x5:
+      mushroom-height:
+        label: 'Tinggi jamur 5x5'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      mushroom-radius:
+        label: 'Radius jamur 5x5'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-height:
+        label: 'Tinggi Nether 5x5'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+      nether-radius:
+        label: 'Radius Nether 5x5'
+        description: 'Ukuran untuk formasi jamur ini. Tinggi mencakup tudung; radius diukur dari pusat.'
+shaking:
+  rest-seconds: "Coba lagi dalam {seconds} d."
+  resting: "<gray>Pohon ini baru saja diguncang. Coba lagi dalam {minutes} mnt."
+  no-crown: "<gray>Batang ini tidak punya tajuk untuk diguncang."
+  nothing: "<gray>Hanya beberapa daun yang jatuh."
+  enabled:
+    label: 'Guncang pohon'
+    description: 'Klik kanan batang dengan tangan kosong untuk mengguncang buah, tongkat, dan bibit dari tajuk.'
+  cooldown-seconds:
+    label: 'Waktu istirahat (detik)'
+    description: 'Berapa lama pohon yang diguncang beristirahat sebelum bisa diguncang lagi. 0 = tanpa istirahat.'
+  max-rolls:
+    label: 'Maks. jatuhan per guncangan'
+    description: 'Batas atas undian jarahan; tajuk mendapat satu undian per 40 daun.'
+  min-leaves:
+    label: 'Min. daun'
+    description: 'Batang butuh setidaknya sekian daun jenisnya di sekelilingnya agar bisa diguncang.'
+  golden-apples:
+    label: 'Apel emas'
+    description: 'Tajuk ek dan ek gelap bisa sangat jarang menjatuhkan apel emas. Matikan agar tidak masuk ekonomi.'
+panel:
+  trees: "Pohon"
+  fungi: "Jamur"
+  next-task: "Tugas menanam berikutnya"
+  squares: "Persegi"
+  hedges: "Baris pagar tanaman"
+  active: "Aktif"
+  selected: "Dipilih: {pattern}"
+herbarium:
+  next-unavailable: "Bentuk yang tersisa dalam pilihan ini tidak punya resep tanam yang aktif."
+  server-notices: "Pengumuman peringkat kolektor lain"
+  personal-notices: "Penemuan dan peringkatku"
+  storage-paused: "Kemajuan koleksi dijeda. Admin bisa memulihkan herbarium.yml dan memuat ulang CustomTrees."
+  next-unknown: "<red>Tanaman tidak dikenal: {plant}. Gunakan pelengkapan tab untuk ID tanaman."
+  next-complete: "<green>Kamu sudah mengoleksi semua bentuk dalam pilihan ini!"
+  next-form: "<gold>Bentuk herbarium berikutnya: {plant} — {stage}"
+  next-click: "<yellow>Klik untuk tugas menanam berikutnya milikmu."
+  next-rules: "<gray>Pakai tanaman identik tanpa tanda di tanah yang cocok. Tumbuhkan sendiri untuk mengoleksinya; pengaturan pertumbuhan, biaya, dan izin server tetap berlaku."
+  recipe:
+    sapling: "<gray>Tanam {count} bibit dalam persegi {width}x{width} dan gunakan tepung tulang pada salah satunya."
+    explicit: "<gray>Tanam {count} tanaman dalam persegi {width}x{width} pada ketinggian yang sama, lalu klik kanan salah satunya dengan tepung tulang di tangan utama."
+    hedge: "<gray>Tanam empat bibit yang cocok dalam garis lurus (bukan persegi), lalu gunakan tepung tulang pada salah satunya."
+    luminous: "<gray>Tanam satu bibit dan klik kanan dengan serbuk batu sinar. Server mungkin memungut XP."
+    azalea: "<gray>Pasang semak azalea atau azalea berbunga dan gunakan tepung tulang padanya (semak berbunga menumbuhkan lebih banyak bunga)."
+  menu-title: "Herbarium"
+  menu-description: "Setiap bentuk pohon dan jamur yang pernah kamu tumbuhkan, beserta peringkat rimbawanmu"
+  title: "Herbarium {player}"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{count} dari {total} bentuk ditemukan"
+  summary-next: "<gray>Peringkat berikutnya: <white>{rank}</white> pada {needed} bentuk"
+  summary-max: "<green>Semua bentuk ditemukan!"
+  plant-progress: "<gray>{count}/{total} bentuk"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>Rimbawan teratas"
+  top-header: "<gold>Rimbawan teratas (dari {total} bentuk):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Belum ada yang menumbuhkan pohon."
+  planting-button: "<green>Bantuan menanam"
+  new-entry: "<green>Herbarium: bentuk baru <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Herbarium]</u>"
+  rank-up: "<gold>Herbarium: kini kamu <yellow>{rank}</yellow>!"
+  rank-broadcast: "<gold>{player} kini <yellow>{rank}</yellow> di herbarium."
+  disabled: "<red>Herbarium dimatikan di server ini."
+  unknown-player: "<red>Herbarium {player} tidak ditemukan."
+  usage: "<gray>Penggunaan: /customtrees herbarium [player|top]"
+  player-menu: "<green>Herbarium {player}"
+  player-menu-lore: "<gray>{count}/{total} bentuk – {rank}"
+  rank:
+    sprout: "Tunas"
+    gardener: "Tukang kebun"
+    forester: "Rimbawan"
+    arborist: "Ahli pohon"
+    warden: "Penjaga pohon"
+    elder: "Sesepuh hutan"
+    keeper: "Penjaga Yggdrasil"
+  plant:
+    oak: "Ek"
+    birch: "Birch"
+    spruce: "Cemara"
+    jungle: "Hutan"
+    acacia: "Akasia"
+    dark_oak: "Ek gelap"
+    mangrove: "Bakau"
+    cherry: "Sakura"
+    pale_oak: "Ek pucat"
+    azalea: "Pohon azalea"
+    poplar: "Poplar"
+    red_mushroom: "Jamur merah"
+    brown_mushroom: "Jamur cokelat"
+    crimson_fungus: "Jamur kirmizi"
+    warped_fungus: "Jamur kerukut"
+  stage:
+    single: "Pohon atau semak tunggal"
+    medium: "Pohon 2×2"
+    giant: "Raksasa 3×3"
+    colossal: "Kolosus 5×5"
+    hedge: "Pagar tanaman"
+    luminous: "Pohon bercahaya"
+    world: "Pohon dunia 10×10"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "Raksasa 10×10"
+  enabled:
+    label: "Herbarium"
+    description: "Koleksi setiap bentuk pohon dan jamur yang ditumbuhkan pemain, dengan peringkat rimbawan, /customtrees herbarium, dan entri menu pemain."
+  announce-ranks:
+    label: "Umumkan peringkat"
+    description: "Beri tahu semua yang online saat pemain mencapai peringkat herbarium baru."
+planting:
+  repeat-choice: "Aktif/nonaktifkan ulang"
+  retry: "Coba sudut ini lagi"
+  status-none: "Belum ada pola tanam dipilih."
+  status-selection: "Dipilih: {pattern}; total {count} tanaman; sisa {seconds} detik; {mode}."
+  status-repeat: "tetap aktif setelah dipakai"
+  status-once: "sekali pakai"
+  hedge-size: "<green>Baris pagar tanaman: {size} bibit"
+  hedge-how: "<gray>Pasang bibit: baris memanjang ke depan pada level yang sama. Hanya bibit."
+  hedge-length: "Panjang"
+  hedge-armed: "<green>Bantuan pagar ({size}): pasang bibit tanpa tanda; baris memanjang ke depan."
+  hedge-blocked: "<red>Bantuan pagar: {count} tempat dalam baris {size} tanaman terhalang atau tanpa penyangga (merah). Tidak ada lagi yang ditanam."
+  hedge-missing: "<red>Bantuan pagar: kamu butuh {missing} bibit lagi untuk baris {size} tanaman."
+  hedge-done: "<green>Baris pagar ({size}) ditanam ({count} dipasang). Gunakan tepung tulang untuk menumbuhkannya."
+  menu-title: "Bantuan menanam"
+  menu-description: "Tanam persegi atau baris pagar tanaman dengan satu bibit"
+  title: "Bantuan menanam"
+  size: "<green>Persegi {size}×{size}"
+  size-count: "<gray>Memakai {count} tanaman sejenis"
+  size-grows: "<gray>Tumbuh: <white>{result}"
+  size-active: "<yellow>Aktif – pasang bibit atau jamur"
+  result:
+    2x2: "pohon sedang"
+    3x3: "raksasa 3×3"
+    5x5: "kolosus 5×5"
+    10x10: "pohon dunia 10×10 atau jamur raksasa"
+  "off": "<red>Matikan"
+  how: "<gray>Pasang satu tanaman: ia menjadi sudut terdekat denganmu, persegi tumbuh ke depan dan ke kananmu."
+  off-button: "<gray>[Mati]"
+  armed: "<green>Bantuan menanam {size}×{size}: pasang bibit atau jamur. Ia menjadi sudut terdekat denganmu; persegi tumbuh ke depan dan ke kananmu."
+  disarmed: "<gray>Bantuan menanam dimatikan."
+  blocked: "<red>Bantuan menanam: {count} tempat pada persegi {size}×{size} terhalang atau tidak punya tanah yang cocok (ditandai merah). Tidak ada lagi yang ditanam."
+  missing: "<red>Bantuan menanam: kamu butuh {missing} tanaman ini lagi untuk persegi {size}×{size}."
+  not-allowed: "<red>Bantuan menanam: kamu tidak boleh menanam di sini. Tidak ada lagi yang ditanam."
+  tagged: "<yellow>Bantuan menanam: bibit bertanda ditanam satu per satu."
+  done: "<green>Bantuan menanam: persegi {size}×{size} ditanam ({count} dipasang). Gunakan tepung tulang pada salah satunya."
+  disabled: "<red>Bantuan menanam dimatikan di server ini."
+  usage: "<gray>Penggunaan: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Bibit"
+  sapling-title: "Profil bibit"
+  sapling-how: "Pegang satu bibit biasa di tangan utama, pilih bentuk tajuk dan ukuran tumbuh, lalu tekan Buat bibit. Tanam di persegi yang cocok."
+  sapling-form: "Bentuk tajuk"
+  sapling-size: "Ukuran tumbuh"
+  sapling-make: "Buat bibit"
+  breed: "Silangkan"
+  breed-how: "Pegang satu bibit profil dari jenis yang sama di setiap tangan. Keduanya habis dipakai untuk satu bibit baru."
+  choice-hint: "<gray>Klik: berikutnya, klik kanan: kembali"
+planting-helper:
+  max-hedge-length:
+    label: "Panjang pagar maksimum"
+    description: "Panjang baris maksimum, 4 sampai 32. Nilai di bawah 4 menonaktifkan penanaman pagar."
+  enabled:
+    label: "Bantuan menanam"
+    description: "Pemain memilih ukuran persegi dan menanam seluruh persegi dengan satu bibit (/customtrees plant, /vmenu)."
+  max-size:
+    label: "Persegi terbesar"
+    description: "Persegi terbesar yang ditawarkan bantuan: 2, 3, 5 atau 10."
+  keep-active:
+    label: "Tetap aktif"
+    description: "Biarkan bantuan tetap menyala setelah satu persegi ditanam."
+  timeout-seconds:
+    label: "Waktu mati (detik)"
+    description: "Bantuan yang tidak dipakai mematikan diri setelah waktu ini."
+timber:
+  single-log: "Menunduk untuk menebang satu batang."
+  first-use: "Gunakan /customtrees timber on untuk menebang seluruh pohon dengan kapak."
+  soil: "Batang ini tidak berakar di tanah yang cocok."
+  built: "Blok bangunan di dekatnya mencegah penebangan seluruh pohon."
+  inventory-saplings-help: "Pakai bibit biasa yang cocok dari inventaris saat jatuhan pohon tidak cukup untuk menanam ulang."
+  inventory-saplings: "Pakai bibit inventaris"
+  progress: "<gray>Batang <white>{chopped}/{required}</white> ditebang"
+  busy: "<gray>Banyak pohon sedang tumbang sekarang, jadi yang ini turun lurus."
+  busy-player: "<gray>Beberapa pohonmu masih tumbang, jadi yang ini turun lurus."
+  too-big-to-fall: "<gray>Pohon ini sangat besar, jadi ia turun lurus."
+  too-large: "<gray>Pohon ini terlalu besar atau menjangkau tanah yang belum dimuat; hanya batangnya yang pecah."
+  protected: "<red>Sebagian pohon ini dilindungi; ia tetap berdiri."
+  tool-spared: "<gold>Kapakmu akan rusak; hanya batang ini yang ditebang."
+  player:
+    title: "Tebang"
+    description: "Tebang seluruh pohon dengan kapak"
+    locked: "Server yang memutuskan ini untuk semua orang."
+    locked-chat: "<gray>Server memutuskan penebangan untuk semua orang."
+    now: "<gray>Tebang untukmu: <white>{state}</white>. Ubah dengan /customtrees timber on|off|fall|drop|server atau di /vsettings."
+    state-off: "mati (hanya batang yang ditebang yang pecah)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Bawaan server"
+    mode-drop: "Turun lurus"
+    mode-fall: "Pohon tumbang"
+    use:
+      label: "Tebang"
+      description: "Menebang satu batang dengan kapak menumbangkan seluruh pohon."
+    mode:
+      label: "Cara pohon turun"
+      description: "Turun lurus: pohon pecah dari bawah ke atas. Tumbang: ia roboh menjauhimu dan menjadi item."
+  choice:
+    fall: "Pohon tumbang"
+    drop: "Turun lurus"
+    first-log: "Batang pertama"
+    percent: "Persen batang"
+    standing: "Hanya saat berdiri"
+    sneaking: "Hanya saat menunduk"
+    any: "Selalu"
+    server-mode: "Mode server"
+    disabled: "Tidak pernah"
+    vanilla: "Seperti vanilla"
+    none: "Tidak ada"
+    pause: "Jeda penebangan bawaan"
+    run-both: "Jalankan keduanya"
+  enabled:
+    label: "Tebang"
+    description: "Menebang satu batang pohon dengan kapak menumbangkan seluruh pohon. Bangunan pemain tidak pernah ditebang."
+  mode:
+    label: "Cara pohon turun"
+    description: "fall = pohon roboh menjauhi pemain di sekitar tunggulnya dan menjadi item; drop = pecah lurus ke bawah dari bawah ke atas."
+  trigger:
+    label: "Kapan pohon tumbang"
+    description: "first-log = pada batang pertama yang ditebang; percent = begitu bagian penampang batang yang ditentukan sudah ditebang."
+  trunk-percent:
+    label: "Bagian batang yang ditebang (%)"
+    description: "Pemicu persen: bagian penampang batang yang harus ditebang sebelum pohon tumbang."
+  sneaking:
+    label: "Menunduk"
+    description: "standing = tebang hanya saat tidak menunduk (menunduk untuk menebang batang tunggal); sneaking = hanya saat menunduk; any = selalu."
+  require-axe:
+    label: "Wajib kapak"
+    description: "Penebangan hanya berfungsi dengan kapak di tangan utama."
+  worlds:
+    label: "Dunia"
+    description: "Dunia tempat penebangan berfungsi; kosong = semua dunia."
+  player-choice:
+    label: "Pemain memilih"
+    description: "Pemain boleh mematikan penebangan untuk diri sendiri dan memilih pohon tumbang atau turun lurus di /vsettings."
+  tree-types:
+    small:
+      label: "Pohon kecil"
+      description: "Pohon tunggal dan 2x2, semak dan pagar tanaman: server-mode, fall, drop atau disabled."
+    giant:
+      label: "Raksasa 3x3"
+      description: "Pohon raksasa dari bibit 3x3: server-mode, fall, drop atau disabled."
+    colossal:
+      label: "Kolosus 5x5"
+      description: "Pohon kolosal dari bibit 5x5: server-mode, fall, drop atau disabled."
+    world:
+      label: "Pohon dunia"
+      description: "Pohon dunia 10x10 dan pohon raksasa lainnya: server-mode, fall, drop atau disabled."
+  tool:
+    durability-per-log:
+      label: "Keausan per batang"
+      description: "Poin ketahanan yang hilang dari kapak per batang yang ditebang (Unbreaking berlaku)."
+    spare-tool:
+      label: "Selamatkan kapak"
+      description: "Jangan tebang pohon saat kapak akan rusak; lalu hanya batang yang ditebang yang pecah."
+  drops:
+    leaves:
+      label: "Jatuhan daun"
+      description: "vanilla = daun menjatuhkan bibit, tongkat dan apel seperti vanilla (Fortune membantu, Sentuhan Sutra mempertahankan daun); none = tidak ada."
+    into-inventory:
+      label: "Ke inventaris"
+      description: "Item hasil tebangan langsung masuk inventaris; yang tidak muat jatuh ke tanah."
+  replant:
+    label: "Tanam ulang"
+    description: "Setelah pohon kecil tumbang, bibit yang cocok ditanam di tempat batangnya berdiri (empat untuk 2x2) – dari jatuhan pohon, kalau tidak dari inventaris."
+  detection:
+    max-blocks:
+      label: "Maks. blok per pohon"
+      description: "Pohon dengan lebih banyak batang dan daun tidak ditebang."
+    max-radius:
+      label: "Radius maks."
+      description: "Seberapa jauh pohon boleh menjangkau ke samping dari batang yang ditebang."
+    max-height:
+      label: "Tinggi maks."
+      description: "Seberapa tinggi pohon boleh menjangkau di atas potongan."
+    min-leaves:
+      label: "Daun min."
+      description: "Pohon butuh setidaknya sekian daun alami (atau tudung untuk jamur)."
+    natural-ground:
+      label: "Tanah alami"
+      description: "Batang harus berdiri di tanah alami seperti tanah, rumput, pasir, batu, atau nylium."
+    coreprotect-check:
+      label: "Pengecekan CoreProtect"
+      description: "Dengan CoreProtect: tidak pernah menebang batang yang dipasang pemain."
+    only-generated-trees:
+      label: "Hanya pohon buatan"
+      description: "Hanya menebang pohon yang ditumbuhkan atau dibuat CustomTrees (atau, dengan CoreProtect, pohon yang tidak dipasang pemain)."
+  fall:
+    max-displays:
+      label: "Maks. display per pohon"
+      description: "Entitas display dari pohon yang tumbang. Blok dalam yang tersembunyi tidak mendapatkannya; di atas jumlah ini kubus 2x2x2 penuh menjadi satu blok lebih besar, lalu sulur dan sebagian daun dikeluarkan dari animasi."
+    fall-ticks:
+      label: "Durasi tumbang (tick)"
+      description: "Durasi tumbang penuh dalam tick (20 = 1 detik)."
+    duration-ticks:
+      label: "Durasi tumbang (tick)"
+      description: "Durasi tumbang penuh pohon setinggi 12 blok, dalam tick (20 = 1 detik). Pohon lebih tinggi tumbang lebih lambat, yang lebih kecil sedikit lebih cepat (0,8x sampai 1,4x)."
+    max-tree-blocks:
+      label: "Maks. blok untuk tumbang"
+      description: "Pohon dengan blok lebih banyak dari ini turun lurus alih-alih tumbang; 0 = tanpa batas."
+    view-distance:
+      label: "Jarak pandang tumbang"
+      description: "Hanya pemain dalam jarak sekian blok dari tunggul yang dikirimi pohon yang tumbang; 0 = jangkauan pelacakan server."
+  performance:
+    blocks-per-tick:
+      label: "Blok per tick"
+      description: "Blok yang dihapus per tick, dibagi semua pohon yang tumbang."
+    checks-per-tick:
+      label: "Pengecekan per tick"
+      description: "Pengecekan perlindungan (event pecah) per tick, dibagi semua pohon yang tumbang."
+    displays-per-tick:
+      label: "Display per tick"
+      description: "Entitas display yang dimunculkan per tick, dibagi semua pohon yang tumbang; pohon besar muncul dalam beberapa tick."
+    max-ms-per-tick:
+      label: "Maks. ms per tick"
+      description: "Waktu thread server yang boleh dipakai penebangan per tick; sisanya menunggu tick berikutnya."
+    falls-per-world:
+      label: "Tumbang per dunia"
+      description: "Pohon yang tumbang bersamaan di satu dunia."
+    falls-per-player:
+      label: "Tumbang per pemain"
+      description: "Pohon yang bisa ditumbangkan satu pemain bersamaan."
+    max-falling-trees-per-player:
+      label: "Tumbang beranimasi per pemain"
+      description: "Tumbang beranimasi yang bisa dimiliki satu pemain bersamaan, dalam satuan pohon (pohon biasa 1, pohon besar 1 per 100 display). Pohon berikutnya tidak ditolak: ia turun lurus tanpa animasi."
+    max-falling-trees-total:
+      label: "Total tumbang beranimasi"
+      description: "Jaring pengaman untuk seluruh server terhadap lag, dalam satuan pohon: tumbang beranimasi semua pemain digabung. Biasanya batas per pemain yang menentukan; pohon lain turun lurus."
+  other-timber-plugins:
+    label: "Plugin tebang lain"
+    description: "pause = matikan penebangan bawaan selama SmoothTimber atau plugin tebang lain terpasang; run-both = jalankan keduanya."
+  percent-memory-seconds:
+    label: "Ingatan tebasan (detik)"
+    description: "Pemicu persen: berapa lama batang yang setengah ditebang mengingat tebasannya."
+  protected-region-kinds:
+    label: "Jenis wilayah terlindungi"
+    description: "Jenis wilayah Vystorm Core tempat penebangan tidak menghapus apa pun; flag wilayah timber menimpanya."
+
+# /customtrees lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan tab per pemain. "aliases" di bawah
+# commands.customtrees adalah perintah root tambahan (seluruh server, admin memilih bahasa: konfigurasi Core
+# commands.localized-aliases); "name" dan "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+commands:
+  customtrees:
+    description: "Pohon kustom: panduan pohon, bibit bertanda, pemangkasan, bantuan menanam, dan herbarium"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Silangkan dua bibit profil pertumbuhan yang kamu pegang di tangan"
+      guide:
+        name: guide
+        aliases: []
+        description: "Buka panduan pohon (halaman web atau tutorial dalam game); juga /customtrees web"
+        args:
+          page: "panduan|jenis|admin"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Ubah bibit tunggal di tanganmu menjadi bibit dengan bentuk tajuk dan ukuran"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "Pangkas tajuk pohon kebunmu yang sedang kamu lihat"
+      plant:
+        name: plant
+        aliases: []
+        description: "Bantuan menanam: persegi dan baris pagar tanaman (menu, size, hedgeN atau off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Herbariummu, herbarium pemain lain, atau daftar teratas"
+        args:
+          player: "PEMAIN|teratas"
+      next:
+        name: next
+        aliases: []
+        description: "Sarankan bentuk herbarium yang belum ada beserta petunjuk menanam"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Penebangan milikmu sendiri: nyala, mati, pohon tumbang, turun lurus, atau bawaan server"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Tampilkan pengaturan aktif dan status fitur"
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang konfigurasi dan file bahasa"
+      repair:
+        name: repair
+        aliases: []
+        description: "Cari dan hapus salju melayang, salju di dalam batang, dan sisa display tumbang (chunk yang dimuat)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Pohon master: menu, hapus pohon tempat kamu berdiri, atau tampilkan semua"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: hapus
+      list: daftar
+      confirm: konfirmasi
+      status: status
+      guide: panduan
+      species: jenis
+      admin: admin
+      top: teratas
+      loaded: dimuat
+      apply: terapkan
+
+# Rilis fitur gratis: persilangan
+breeding:
+  unavailable: "Persilangan tidak tersedia, atau kamu tidak punya izin."
+  survival: "Silangkan bibit di mode Survival atau Adventure."
+  cooldown: "Persilangan berikutnya siap dalam {seconds} d."
+  parents: "Pegang satu bibit profil pertumbuhan dari jenis yang sama di setiap tangan. /customtrees sapling membuat induk; persilangan menghabiskan keduanya."
+  generation: "Generasi {generation}"
+  cancelled: "Persilangan dibatalkan; tidak ada induk yang terpakai."
+  success: "Generasi {generation} dibuat! Tajuk dan ukurannya diwariskan, dengan peluang mutasi kecil. Tanam seperti biasa."
+regrowth:
+  cancelled: "Pertumbuhan kembali di tunggul ini dibatalkan."
+  cancel: "Jaga tunggul ini tetap kosong"
+  queued: "<green>🌱 Hutan ini akan tumbuh kembali."
+fruit:
+  conflict: "Bibit-bibit ini membawa buah berbeda. Tumbuhkan secara terpisah."
+  capacity: "Kebun buah penuh. Simpan buahmu."
+  already: "<gray>Bibit ini sudah berbuah itu."
+  marked: "<green>🍎 Bibit buah ditandai. Petik buah di batangnya dengan tangan kosong."
+  unripe: "Buah berikutnya dalam {seconds} d."
+  harvested: "<green>🍎 Kamu memetik {amount} buah."
+feature-off: "<red>Fitur ini dimatikan di server ini."
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+switch-names:
+  forest-mix: "Campuran hutan (pohon vanilla dipertahankan)"
+  ground-cover: "Penutup tanah (semak)"
+  ground-hedges: "Penutup tanah: pagar tanaman"
+  trees: "CustomTrees"
+  custom-growth: "Pohon kustom dari bibit"
+  shrubs-hedges: "Semak dan pagar tanaman"
+  mixed-hedges: "Pagar tanaman campuran"
+  generated: "Pohon di chunk baru"
+  giant: "Pohon raksasa (3x3)"
+  giant-natural: "Pohon raksasa tumbuh sendiri"
+  giant-bonemeal: "Tepung tulang untuk pohon raksasa"
+  colossal: "Pohon kolosal (5x5)"
+  colossal-natural: "Pohon kolosal tumbuh sendiri"
+  colossal-bonemeal: "Tepung tulang untuk pohon kolosal"
+  glowstone: "Pohon bercahaya"
+  coal: "Pohon batu bara"
+  spruce-ground: "Lantai hutan cemara"
+  spruce-snow: "Salju di bawah cemara"
+  pale-oak-hearts: "Jantung keriut di ek pucat"
+  jungle-cocoa: "Kakao di pohon hutan"
+  fire-trunks: "Batang tahan api"
+  fire-crowns: "Tajuk tahan api"
+  big-tree-fire: "Pohon besar aman api"
+  biome-profiles: "Profil bioma"
+  world-trees: "Pohon dunia dan jamur besar"
+  master-trees: "Pohon master"
+  shaking: "Mengguncang pohon"
+  golden-apples: "Apel emas dari guncangan"
+  herbarium: "Herbarium"
+  planting: "Bantuan menanam"
+  timber: "Tebang"
+  timber-replant: "Tanam ulang setelah tebang"
+  timber-player-choice: "Mode tebang per pemain"
+  regrowth: "Hutan tumbuh kembali"
+  forest-spread: "Hutan menyebar"
+  fruit: "Pohon buah"
+  breeding: "Persilangan bibit"
+  crown-choice: "Pilihan tajuk"
+  garden: "Pohon kebun"
+  preview: "Pratinjau pertumbuhan"
+  guide: "Panduan pohon"
+  rankings: "Peringkat"
+  tutorial: "Tutorial"
+switches:
+  forest-mix: "Chunk baru mempertahankan sebagian pohon bawaan generator dunia per bioma; pohon yang diganti disebar"
+  ground-cover: "Semak, gumpalan daun, pagar tanaman, beri, dan semak mati di lantai chunk baru, per bioma"
+  ground-hedges: "Pagar daun pendek tidak beraturan di penutup tanah"
+  trees: "Seluruh plugin: pertumbuhan kustom, tebang, guncang, buah, dan herbarium"
+  custom-growth: "Pohon kustom dari bibit tunggal dan 2x2"
+  shrubs-hedges: "Semak dan pagar tanaman dari bibit tersambung"
+  mixed-hedges: "Pagar tanaman boleh mencampur jenis pohon"
+  generated: "Pohon kustom di chunk yang baru dibuat"
+  giant: "Pohon raksasa dari bibit 3x3"
+  giant-natural: "Pohon raksasa tumbuh sendiri"
+  giant-bonemeal: "Tepung tulang langsung menumbuhkan pohon raksasa"
+  colossal: "Pohon kolosal dari bibit 5x5"
+  colossal-natural: "Pohon kolosal tumbuh sendiri"
+  colossal-bonemeal: "Tepung tulang langsung menumbuhkan pohon kolosal"
+  glowstone: "Pohon bercahaya yang ditumbuhkan dengan serbuk batu sinar"
+  coal: "Pohon instan yang ditumbuhkan dengan batu bara"
+  spruce-ground: "Podsol dan tanah kasar di sekitar cemara besar"
+  spruce-snow: "Lapisan salju di sekitar cemara besar"
+  pale-oak-hearts: "Batang ek pucat bisa membawa jantung keriut"
+  jungle-cocoa: "Polong kakao di batang pohon hutan"
+  fire-trunks: "Batang baru mengabaikan api"
+  fire-crowns: "Tajuk baru mengabaikan api"
+  big-tree-fire: "Api tidak menyebar ke pohon 5x5, 10x10, dan master"
+  biome-profiles: "Profil bioma dari bagian biome-profiles"
+  world-trees: "Pohon dunia dan jamur besar dari persegi 10x10"
+  master-trees: "Pohon master dari persegi 25x25 (hanya admin)"
+  shaking: "Guncang pohon untuk tongkat, bibit, dan buah"
+  golden-apples: "Ek yang diguncang bisa menjatuhkan apel emas"
+  herbarium: "Herbarium dengan peringkat dan tugas menanam"
+  planting: "Bantuan menanam untuk persegi penuh dan baris pagar tanaman"
+  timber: "Tebang: satu batang yang ditebang menumbangkan seluruh pohon"
+  timber-replant: "Tebang menanam ulang pohon kecil"
+  timber-player-choice: "Pemain memilih mode tebang di pengaturan mereka"
+  regrowth: "Pohon liar yang ditebang tumbuh kembali"
+  forest-spread: "Bibit yang jatuh sesekali berakar"
+  fruit: "Pohon buah dengan buah untuk dipetik"
+  breeding: "Persilangan bibit"
+  crown-choice: "Bentuk dan ukuran tajuk untuk bibit yang dipegang"
+  garden: "Pohon kebun: pangkas daun yang tumbuh kembali"
+  preview: "Pratinjau pertumbuhan dengan partikel"
+  guide: "Perintah dan halaman web panduan pohon"
+  rankings: "Peringkat trees:herbarium dan trees:giants untuk papan dan placeholder (butuh Vystorm Core 0.67.0)"
+  tutorial: "Tutorial di menu utama"
+placeholder:
+  herbarium_found: "Bentuk yang ditemukan pemain di herbarium"
+  herbarium_total: "Semua bentuk herbarium"
+  herbarium_rank: "Nama peringkat herbarium pemain"
+  herbarium_rank_id: "ID peringkat herbarium pemain"
+  herbarium_next_needed: "Bentuk yang masih dibutuhkan untuk peringkat berikutnya"
+  herbarium_top: "Nama atau jumlah pada posisi daftar teratas herbarium"
+  herbarium_keepers: "Pemain yang menemukan setiap bentuk"
+  breed_cooldown: "Detik sampai pemain boleh menyilangkan lagi"
+  trees_grown: "Pohon kustom yang ditumbuhkan sejak awal"
+  giant_grown: "Pohon raksasa yang ditumbuhkan sejak awal"
+  colossal_grown: "Pohon kolosal yang ditumbuhkan sejak awal"
+  shrubs_grown: "Semak yang ditumbuhkan sejak awal"
+  hedges_grown: "Pagar tanaman yang ditumbuhkan sejak awal"
+config-error: "config.yml memiliki kesalahan YAML di {problem}; file dibiarkan tidak berubah"
+rankings:
+  herbarium:
+    label: "Kolektor herbarium"
+    description: "Bentuk pohon dan jamur yang dimiliki pemain di herbarium"
+  giants:
+    label: "Pohon raksasa yang ditumbuhkan"
+    description: "Pohon raksasa (3x3), kolosal (5x5), dan pohon dunia (10x10) yang ditumbuhkan pemain"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Penggunaan: /customtrees repair [radius|loaded] [apply] – tanpa apply hanya menghitung. Radius 1 sampai 1024 di sekitarmu (default 64); loaded = setiap chunk yang dimuat (konsol)."
+  console: "<gray>Dari konsol gunakan: /customtrees repair loaded [apply]"
+  folia: "<gray>Perbaikan tidak tersedia di Folia: ia membaca banyak chunk dari satu tick."
+  busy: "<red>Perbaikan sedang berjalan; tunggu hasilnya."
+  started: "<gray>Memeriksa {chunks} chunk yang dimuat..."
+  result: "<gold>Ditemukan: {floating} lapisan salju melayang di udara, {gaps} lapisan salju di dalam batang pohon, {displays} sisa display tumbang ({chunks} chunk diperiksa)."
+  dry: "<gray>Tidak ada yang diubah. Jalankan perintah yang sama dengan apply di akhir untuk memperbaikinya."
+  done: "<green>Diperbaiki: {floating} lapisan salju melayang dihapus, {gaps} celah batang diisi kayu, {displays} display tumbang dihapus. Daun yang hilang tidak bisa ditumbuhkan kembali."
+
+forest-mix:
+  enabled:
+    label: "Campuran hutan"
+    description: "Pertahankan sebagian pohon bawaan generator dunia di chunk baru, per kelompok bioma."
+  natural-forms:
+    label: "Bentuk liar dari forms.yml"
+    description: "Pohon pengganti dari kesembilan jenis dibangun dari bentuk liar di forms.yml (2 sampai 3 varian per jenis). Mati: bentuk bibit."
+  vanilla-percent:
+    label: "Bioma lain: pohon vanilla dipertahankan (%)"
+    description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+  min-spacing:
+    label: "Bioma lain: jarak pohon pengganti"
+    description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Hutan: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Hutan: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Hutan bambu: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Hutan bambu: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Taiga: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Taiga tua: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Taiga tua: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    forest:
+      vanilla-percent:
+        label: "Hutan: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Hutan: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Hutan birch: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Hutan birch: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Hutan gelap: pohon vanilla dipertahankan (%)"
+        description: "Bagian pohon generator dunia yang tetap vanilla di sini. 0 = semua diganti, 100 = tidak ada yang diganti."
+      min-spacing:
+        label: "Hutan gelap: jarak pohon pengganti"
+        description: "Tidak ada dua pohon pengganti yang lebih dekat dari sekian blok (0 = mati); pohon di antaranya tetap vanilla."
+ground-cover:
+  enabled:
+    label: "Penutup tanah"
+    description: "Semak, gumpalan, pagar tanaman, beri, dan semak mati di lantai chunk baru."
+  hedges:
+    label: "Penutup tanah: pagar tanaman"
+    description: "Deretan pendek daun yang tidak beraturan, lebih tebal di tepi hutan dan lahan terbuka."
+  density-percent:
+    label: "Penutup tanah: kepadatan (%)"
+    description: "Semua kepadatan penutup tanah dalam persen: 0 = tidak ada, 100 = seperti tercantum per kelompok bioma, hingga 400."
+
+# Pohon master (1.53.0)
+master:
+  restore-journal: "<red>Pohon master {id} dijeda. Pulihkan masters/{id}.orig dari cadangan sebelum mencoba lagi."
+  invalid-setting: "<red>master-trees.{setting} harus bilangan bulat dari {min} sampai {max}."
+  square-found: "<green>Persegi pohon master ditemukan: {species} di {x} {y} {z}. Pilih rune di menu, lalu tumbuhkan."
+  preview: "{species} - rune: {runes} - cincin: {rings} - urat: {veins} - rune pertama menghadap {face} - sekitar {blocks} blok, sekitar {seconds} d"
+  no-square-short: "belum ada persegi"
+  state-on: "nyala"
+  state-off: "mati"
+  ring-style:
+    rough: "pita hangus kasar"
+    plain: "pita polos"
+    zigzag: "pita zigzag"
+  face:
+    east: "timur"
+    south: "selatan"
+    west: "barat"
+    north: "utara"
+  no-square: "<red>Tidak ada persegi 25x25 lengkap dari satu tanaman master di sini. Tanam satu (bantuan menanam 25x25) dan berdiri di atasnya atau klik kanan dengan tepung tulang."
+  busy: "<red>Sebuah pohon master sedang tumbuh atau dihapus. Coba lagi setelah selesai."
+  refused-soil: "<red>Setiap tanaman dalam persegi butuh tanah yang cocok di bawahnya (tanah, rumput, lumut, lumpur, miselium; nylium untuk jamur)."
+  planning: "<gray>Merencanakan {species}..."
+  refused-low: "<red>Ruang tidak cukup: {height} blok sampai tinggi bangunan, pohon master butuh minimal {needed}."
+  refused-wide: "<red>Tajuk akan mencapai {radius} blok, lebih dari master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>Tajuk ({crown} blok) tidak bisa menjangkau sepertiga lebih jauh dari akar ({roots} blok) di sini; pohon tidak tumbuh."
+  refused-blocks: "<red>Pohon akan memiliki {blocks} blok, lebih dari master-trees.max-blocks ({max})."
+  refused-error: "<red>Pohon master tidak bisa direncanakan: {error}"
+  refused-border: "<red>Pohon akan menjangkau melewati batas dunia."
+  refused-region: "<red>Pohon akan tumbuh ke wilayah terlindungi {region}. Tidak ada yang dipasang."
+  refused-event: "<red>Plugin lain tidak mengizinkan pohon di persegi ini."
+  growing: "<green>{species} tumbuh: {blocks} blok, sekitar {seconds} d. Rune dan dekorasi kini tetap."
+  remove-none: "<red>Tidak ada pohon master di sini. Berdirilah di dekat atau di bawah pohon yang ingin kamu hapus."
+  remove-confirm: "<yellow>Hapus {species} di {x} {z} ({blocks} blok) dan kembalikan apa yang digantikannya? Ini tidak bisa dibatalkan."
+  remove-button: "[Hapus]"
+  remove-button-hint: "Klik untuk menghapus pohon master"
+  world-missing: "<red>Dunia {world} tidak dimuat."
+  removing: "<gray>Menghapus {species}..."
+  removed: "<green>{species} sudah hilang: {blocks} blok dihapus; {kept} blok yang berubah sejak ia tumbuh dibiarkan apa adanya."
+  grown: "<green>{species} sudah tumbuh: {blocks} blok dalam {seconds} d ({skipped} dilewati karena ada yang menghalangi)."
+  list-empty: "<gray>Tidak ada pohon master di server ini."
+  list-line: "<gray>{id}: {species} di {world} pada {x} {y} {z}, {status}, {blocks} blok"
+  status:
+    growing: "tumbuh"
+    grown: "sudah tumbuh"
+    removing: "sedang dihapus"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Pohon master"
+  menu-description: "Persegi 25x25 menumbuhkan pohon sampai tinggi bangunan, dengan rune yang kamu pilih sekarang"
+  tab: "Pohon master"
+  menu-no-square: "Belum ada persegi dipilih. Tanam persegi 25x25 dari satu tanaman, lalu klik kanan dengan tepung tulang atau tekan \"Cari persegi\" sambil berdiri di atasnya."
+  menu-square: "Persegi: {species} di {where}"
+  menu-find: "Cari persegi"
+  menu-find-hint: "Mencari persegi 25x25 lengkap di bawahmu atau tempat kamu melihat"
+  menu-arm: "Tanam 25x25"
+  menu-arm-hint: "Tanaman berikutnya yang kamu pasang mengisi persegi 25x25 (625 tanaman)"
+  menu-runes: "Rune"
+  menu-runes-chosen: "Dipilih (satu per sisi batang, yang pertama menghadapmu): {runes}"
+  menu-default-rune: "Rune jenis ({rune})"
+  menu-look: "Tampilan"
+  menu-rings: "Cincin"
+  menu-rings-hint: "Pita hangus di atas dan bawah rune (otomatis nyala untuk dua rune atau lebih)"
+  menu-ring-style: "Gaya cincin"
+  menu-veins: "Urat"
+  menu-veins-hint: "Sambungan bercahaya dari akar naik ke rune"
+  menu-facing: "Rune pertama menghadap"
+  facing:
+    player: "ke arahku"
+    north: "utara"
+    east: "timur"
+    south: "selatan"
+    west: "barat"
+  menu-grow: "Tumbuhkan"
+  menu-busy: "Pohon master sedang sibuk"
+  grow-confirm-title: "Tumbuhkan pohon master?"
+  grow-confirm: "Rune dan dekorasi menjadi tetap setelah pohon tumbuh."
+  chest-rune-chosen: "Dipilih, tempat {n}. Klik untuk menghapus."
+  chest-rune-pick: "Klik untuk menambah (hingga empat)."
+  chest-grow-twice: "Klik dua kali untuk menumbuhkan."
+  chest-grow-again: "Klik lagi untuk menumbuhkan sekarang."
+  herbarium-entry: "<green>Pohon master di herbariummu: {species}"
+  herbarium-line: "Pohon master yang ditumbuhkan: {species}"
+  species:
+    oak: "Ek Raja (ek)"
+    spruce: "Sekuoia Kandelabra (cemara)"
+    birch: "Rimba Putih (birch)"
+    jungle: "Menara Pencekik (hutan)"
+    acacia: "Meja Langit (akasia)"
+    dark_oak: "Benteng (ek gelap)"
+    mangrove: "Raksasa Berjalan (bakau)"
+    cherry: "Tirai Menangis (sakura)"
+    pale_oak: "Pengawas Berongga (ek pucat)"
+    poplar: "Rumpun Obor (poplar)"
+    azalea: "Raksasa Rimbun (azalea)"
+    red_mushroom: "Pagoda Berbintik (jamur merah)"
+    brown_mushroom: "Rak Bersusun (jamur cokelat)"
+    crimson_fungus: "Raksasa Membara (jamur kirmizi)"
+    warped_fungus: "Tangga Spiral (jamur kerukut)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "ternak, kekayaan"
+    uruz:
+      name: "Uruz"
+      meaning: "banteng liar, kekuatan"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "raksasa, duri"
+    ansuz:
+      name: "Ansuz"
+      meaning: "sang dewa, firman"
+    raidho:
+      name: "Raidho"
+      meaning: "berkuda, perjalanan"
+    kaunan:
+      name: "Kaunan"
+      meaning: "obor"
+    gebo:
+      name: "Gebo"
+      meaning: "hadiah"
+    wunjo:
+      name: "Wunjo"
+      meaning: "sukacita"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "hujan es"
+    naudiz:
+      name: "Naudiz"
+      meaning: "kebutuhan"
+    isaz:
+      name: "Isaz"
+      meaning: "es"
+    jera:
+      name: "Jera"
+      meaning: "tahun, panen"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "pohon yew"
+    perthro:
+      name: "Perthro"
+      meaning: "cawan undian, takdir"
+    algiz:
+      name: "Algiz"
+      meaning: "rusa besar, perlindungan"
+    sowilo:
+      name: "Sowilo"
+      meaning: "matahari"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "dewa Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "birch"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "kuda"
+    mannaz:
+      name: "Mannaz"
+      meaning: "umat manusia"
+    laguz:
+      name: "Laguz"
+      meaning: "danau, air"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, benih"
+    dagaz:
+      name: "Dagaz"
+      meaning: "hari"
+    othala:
+      name: "Othala"
+      meaning: "warisan, rumah"
+
+qol:
+  dismiss: "Tutup petunjuk"
+  "hub": "Pusat pohon"
+  "back": "Kembali"
+  "previous": "Halaman sebelumnya"
+  "next": "Halaman berikutnya"
+  "search": "Cari kolektor"
+  "filter": "Nama pemain (kosongkan untuk semua)"
+  "registry": "Registri pohon master"
+  "world": "Dunia: {world}"
+  "plant": "Tanam {count} bibit"
+  "limit": "Dibatasi oleh {setting}."
+  "parents": "Tangan utama: {main}. Tangan lain: {off}. Pakai kedua induk untuk satu keturunan?"
+  "changed": "Induk kamu berubah. Periksa lagi."
+  "main": "Pegang satu bibit berprofil di tangan utama."
+  "off": "Pegang satu bibit berprofil dari jenis yang sama di tangan lain."
+  "world-scan": "{world}: {floating} salju melayang, {gaps} celah batang, {displays} sisa display."
+  "repair": "Terapkan perbaikan dunia yang dimuat?"
+  "rescan": "Jalankan pemindaian perbaikan baru."
+  apply-scan: "Untuk menerapkan pemindaian ini dalam dua menit, jalankan /customtrees repair loaded apply."

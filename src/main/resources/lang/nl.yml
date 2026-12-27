@@ -1,0 +1,1434 @@
+# CustomTrees – Nederlandse teksten.
+# MiniMessage-opmaak (<red>, <gold>, …); oude &c-codes werken ook. {name} zijn plaatsaanduidingen.
+# Kopieer dit bestand naar <code>.yml (bijv. fr.yml) in dezelfde map om een taal toe te voegen en gebruik daarna /customtrees reload.
+
+area-flag:
+  timber: "Hele boom vellen"
+  timber-desc: "Indien geweigerd breekt het hakken van een stam alleen die ene stam."
+  tree-growth: "Aangepaste boomgroei"
+  tree-growth-desc: "Indien geweigerd groeien bomen volgens de vanilla-regels."
+  giant-trees: "Reuzenbomen"
+  giant-trees-desc: "Indien geweigerd kunnen 3x3- en 5x5-vierkanten van scheuten niet uitgroeien tot reuzen."
+  tree-generation: "Boomgeneratie"
+  tree-generation-desc: "Indien geweigerd behouden nieuwe chunks hun gegenereerde bomen en krijgen ze geen CustomTrees-bodembedekking."
+  tree-regrowth: "Bosherstel"
+  tree-regrowth-desc: "Indien geweigerd groeien geveld bomen niet automatisch terug."
+  tree-shaking: "Bomen schudden"
+  tree-shaking-desc: "Indien geweigerd kunnen spelers geen voorwerpen uit bomen schudden."
+  fruit-trees: "Fruitbomen"
+  fruit-trees-desc: "Indien geweigerd kunnen spelers geen fruitscheuten markeren of fruit uit bladeren oogsten."
+  tree-garden: "Bomen verzorgen"
+  tree-garden-desc: "Indien geweigerd kunnen spelers geen bomen snoeien, de plantshulp gebruiken of scheuten bekijken."
+
+compat:
+  missing-pale-oak: "Bleke eik en de bijbehorende decoratie zijn niet beschikbaar op deze server; het herbarium gebruikt alleen beschikbare soorten."
+  missing-poplar: "Deze server heeft populier (Minecraft 26.3), maar Vystorm Core is ouder dan 0.74.0: populier wordt pas aangeboden na een update van Core."
+
+growth:
+  crown-scale-unavailable: "Deze Core-versie kan kruinen niet vergroten. Bomen van bottenblokken groeien met hun gebruikelijke kruingrootte."
+  denied-refund: "Groei is geweigerd. {amount} katalysator(en) en {xp} XP teruggegeven."
+  limit-day: "{catalyst}: dagelijkse limiet bereikt. Reset over {seconds} s (UTC)."
+  limit-wait: "{catalyst}: wachttijd, nog {seconds} s."
+  footprint: "{side}×{side}, plus {fillers} passende gewone scheuten"
+  glow-quote: "Kosten: 1 gloeisteenstof en {xp} XP. Klik nogmaals om deze prijs te accepteren."
+  not-allowed: "<red>CustomTrees: Deze boom mag hier niet groeien."
+  no-room: "<red>CustomTrees: Er is niet genoeg ruimte direct boven de stam."
+  refunded: "<yellow>CustomTrees: Groei geannuleerd, kosten teruggegeven."
+  glowstone-missing-xp: "<red>Lichtboom: Je hebt {xp} XP-punten nodig."
+  glowstone-xp-used: "<gold>Lichtboom: {xp} XP-punten gebruikt."
+  catalyst-limited: "<red>CustomTrees: De spelerslimiet van deze katalysator is bereikt."
+  coal-class:
+    normal: "normale boom"
+    medium: "middelgrote boom"
+    giant: "reuzenboom"
+    colossal: "kolossale boom"
+    hedge: "haag"
+  coal-cost-preview: "<gray>Deze {formation}-groei kost <white>{coal} steenkool<gray>. Klik binnen 10 seconden met steenkool nogmaals op dezelfde formatie om te bevestigen."
+  coal-cost-confirm: "<gold>Bevestigd: deze groei gebruikt {coal} steenkool als hij slaagt."
+  coal-missing: "<red>Je hebt {coal} steenkool nodig in de hand waarmee je deze groei activeert."
+  preview-disabled: "<red>CustomTrees: Boomgroei is uitgeschakeld in deze wereld."
+  preview-no-pattern: "<yellow>CustomTrees: Hier is geen ingeschakeld scheutpatroon beschikbaar."
+  preview-pattern-unverified: "<yellow>CustomTrees: Aangrenzende chunks zijn niet geladen, dus de scheutformatie kan nog niet worden bepaald."
+  preview: "<gold>CustomTrees-voorbeeld ({certainty}): {formation} {species}; grond {ground}; ruimte {space}; beschermd Core-gebied {protection}."
+  preview-note: "<gray>De omtrek is een voorzichtige schatting van de vrije ruimte, niet de uiteindelijke boomvorm. Biomeprofielen kunnen hoogte en kruin veranderen; andere beschermingsplugins beslissen tijdens de echte groei."
+  preview-confidence-detected: "herkend"
+  preview-confidence-unverified: "mogelijk onvolledig"
+  preview-ground-ok: "ondersteund door CustomTrees-grond"
+  preview-ground-bad: "niet op bekende CustomTrees-grond"
+  preview-space-ok: "vrij"
+  preview-space-bad: "geblokkeerd"
+  preview-space-unloaded: "niet gecontroleerd (chunk niet geladen)"
+  preview-protected: "overlapt"
+  preview-unprotected: "niets gevonden"
+  preview-pattern:
+    single: "enkele scheut"
+    square: "2×2 scheuten"
+    shrub: "struikengroep"
+    hedge: "haag"
+    giant: "3×3-reus"
+    colossal: "5×5-kolos"
+growth-sapling:
+  name: "<green>{species}-scheut"
+  form: "<gray>Kruinvorm: <white>{form}"
+  size: "<gray>Groeigrootte: <white>{growthClass}"
+  species:
+    oak: "Eik"
+    birch: "Berk"
+    spruce: "Spar"
+    jungle: "Jungle"
+    acacia: "Acacia"
+    dark_oak: "Donkere eik"
+    mangrove: "Mangrove"
+    cherry: "Kers"
+    pale_oak: "Bleke eik"
+    poplar: "Populier"
+  crown:
+    random: "Willekeurig"
+    open_grown: "Vrijstaand"
+    forest: "Bos"
+    windswept: "Winderig"
+    ancient: "Oeroud"
+  class:
+    normal: "Normaal"
+    medium: "Middel"
+    giant: "Reus"
+    colossal: "Kolossaal"
+
+tutorial-hint: "<gray>[CustomTrees] Hoe scheuten tot bomen uitgroeien: "
+
+action:
+  settings: "Instellingen"
+  tutorial: "Handleiding"
+  web-guide: "<aqua><u>[Boomgids]</u>"
+
+command:
+  storage-paused: "Opslag gepauzeerd. Herstellen: {files}."
+  health: "CustomTrees {version} · Werelden: {worlds} · /customtrees status voor details"
+  reloaded: "CustomTrees-configuratie opnieuw geladen."
+  reload-failed: "<red>Herladen van CustomTrees mislukt; de vorige instellingen blijven actief: {error}"
+  all-worlds: "alle normale werelden"
+  no-permission: "<red>Je hebt hier geen toestemming voor."
+  usage: "<gray>Gebruik: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – beheerders ook: status, reload"
+  players-only: "Alleen spelers kunnen de boomgids openen."
+  guide-unavailable: "<red>De boomgids is op dit moment niet beschikbaar."
+
+validation:
+  crown-scale: "De kruinschaal moet tussen {min} en {max} liggen."
+  replacement-chance: "replacement-chance moet tussen {min} en {max} liggen."
+  giant-heights: "Reuzenhoogtes moeten voldoen aan {min} <= min <= max <= {max}."
+  giant-canopy-radius: "giant-canopy-radius moet tussen {min} en {max} liggen."
+  colossal-heights: "Kolossale hoogtes moeten voldoen aan {min} <= min <= max <= {max}."
+  colossal-canopy-radius: "colossal-canopy-radius moet tussen {min} en {max} liggen."
+  world-form-percent: "{setting} moet tussen {min} en {max} liggen."
+  world-form-species: "{setting}: onbekende soort of grootte. Soorten: {species}. Groottes: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost moet tussen {min} en {max} liggen."
+  generated-tree-scan-depth: "generated-tree-scan-depth moet tussen {min} en {max} liggen."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block moet tussen {min} en {max} liggen."
+  glowstone-max-blocks: "glowstone-max-blocks moet tussen {min} en {max} liggen."
+  glowstone-dark-light-level: "glowstone-dark-light-level moet tussen {min} en {max} liggen."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks moet tussen {min} en {max} liggen."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds moet tussen {min} en {max} liggen."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit moet tussen {min} en {max} liggen."
+  coal-costs-section: "settings.coal-costs moet een YAML-sectie zijn."
+  coal-growth-cost: "coal-costs.{growthClass} moet een geheel getal van {min} tot {max} zijn."
+  biome-profiles-root: "biome-profiles moet een YAML-sectie zijn."
+  biome-profiles-limit: "Maximaal {max} biomeprofielgroepen zijn toegestaan."
+  biome-profiles-biome-limit: "Maximaal {max} biometoewijzingen zijn toegestaan."
+  biome-profile-id: "Ongeldige biomeprofiel-id: {id}."
+  biome-profile-group: "Biomeprofiel {id} moet een YAML-sectie zijn."
+  biome-profile-biomes: "Biomeprofiel {id} moet minstens één biome opsommen."
+  biome-profile-number: "Biomeprofiel {id} heeft een ongeldige numerieke waarde voor {field}."
+  biome-profile-scale: "Biomeprofiel {id}: {field} moet tussen {min} en {max} liggen."
+  biome-profile-form: "Biomeprofiel {id} heeft een onbekende kruinvorm: {form}."
+  biome-profile-chance: "Biomeprofiel {id}: replacement-chance moet tussen {min} en {max} liggen."
+  biome-profile-biome-key: "Biomeprofiel {id} heeft een ongeldige biomesleutel: {biome}."
+  biome-profile-unknown-biome: "Biomeprofiel {id} verwijst naar een onbekend biome: {biome}."
+  biome-profile-duplicate-biome: "Biome {biome} is aan meer dan één profiel toegewezen."
+  biome-profiles-core: "Niet-lege biome-profiles vereisen Vystorm Core 0.26.5 of nieuwer met TREE_GROWTH_PROFILES."
+
+settings:
+  share-growth-worlds:
+    label: "Groeiwerelden delen"
+    description: "Gebruik de lijst met groeiwerelden voor vellen, herstel, fruit en schudden, tenzij de functie eigen werelden opgeeft."
+  spruce-ground:
+    label: "Sparrenbosbodem"
+    description: "Podzol en grove aarde rond grote geplante en nieuw gegenereerde sparren."
+  spruce-snow:
+    label: "Sneeuw rond sparren"
+    description: "Plaats een sneeuwlaag op lege grond zonder bestaande sneeuw of planten te vervangen."
+  spruce-snow-cold-only:
+    label: "Sparrensneeuw alleen op koude plekken"
+    description: "Schakel uit om decoratieve sneeuw rond sparren ook in warme biomen toe te staan."
+  pale-oak-hearts:
+    label: "Bleke eik: schorswakerharten"
+    description: "Stammen van bleke eik kunnen schorswakerharten dragen. Met zo'n hart verschijnt 's nachts een schorswaker bij de boom."
+  pale-oak-hearts-in-planted-trees:
+    label: "Bleke eik: harten in geplante bomen"
+    description: "Uit: alleen bleke eiken in nieuw gegenereerde chunks krijgen harten."
+  pale-oak-heart-planted-percent:
+    label: "Bleke eik: hartkans geplant (%)"
+    description: "Kans per mogelijk hart in bomen uit scheuten (maximaal één per blok stambreedte)."
+  pale-oak-heart-generated-percent:
+    label: "Bleke eik: hartkans gegenereerd (%)"
+    description: "Kans per mogelijk hart in bomen van nieuw gegenereerde chunks."
+  jungle-cocoa:
+    label: "Jungle: cacaobonen"
+    description: "Jungle-bomen van elke grootte kunnen cacaobonen aan de onderste stam dragen."
+  jungle-cocoa-percent:
+    label: "Jungle: cacaokans (%)"
+    description: "Kans dat een jungleboom cacao draagt (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Jungle: cacao per stambreedte"
+    description: "Maximaal aantal bonen aan één boom per blok stambreedte (1 tot 16)."
+  applied: "<green>CustomTrees-instellingen toegepast."
+  rejected: "<red>Ongeldige combinatie: {error} – de vorige waarden zijn hersteld."
+  section-description: "Boomgroei, wereldgeneratie, katalysatorkosten, brandmarkeringen en tuinherstel. Wereldkeuze (enabled-worlds) alleen in config.yml."
+  crown-scale:
+    label: "Kruingrootte bottenblok"
+    description: "Schaalt kruinstraal en -hoogte wanneer een bottenblok een scheutboom laat groeien (1 = normale grootte)."
+  custom-player-grown-trees:
+    label: "Eigen bomen uit scheuten"
+    description: "Vervangt de groei van 1×1- en 2×2-scheuten door eigen boomvormen"
+  connected-shrubs-and-hedges:
+    label: "Struiken en hagen"
+    description: "2–3 verbonden scheuten worden struiken, 4 of meer een haag"
+  replace-generated-trees:
+    label: "Gegenereerde bomen vervangen"
+    description: "Vervangt bomen uit wereldgeneratie (alleen nieuwe chunks)"
+  replacement-chance:
+    label: "Vervangingskans"
+    description: "Aandeel van de bomen die de bosmix niet vanilla laat dat wordt vervangen (1 = alle)"
+  generated-tree-scan-depth:
+    label: "Zoekdiepte"
+    description: "Hoeveel blokken onder het oppervlak naar gegenereerde bomen wordt gezocht"
+  new-chunk-post-processing:
+    label: "Nabewerking nieuwe chunks"
+    description: "Eenmalige ronde over nieuw gegenereerde chunks die hun bomen vervangt (vangt ook late Iris-objecten)"
+  new-chunk-post-process-delay-ticks:
+    label: "Vertraging nabewerking"
+    description: "Ticks tot een nieuwe chunk wordt nabewerkt"
+  giant-3x3-saplings:
+    label: "Reuzenbomen uit 3×3"
+    description: "3×3 scheuten maken extra grote bomen"
+  natural-3x3-growth:
+    label: "3×3 natuurlijke groei"
+    description: "Reuzenbomen groeien ook uit gewone groeiticks"
+  bonemeal-3x3-growth:
+    label: "3×3 met beendermeel"
+    description: "Beendermeel laat reuzenbomen meteen groeien"
+  giant-min-height:
+    label: "Reus: min. hoogte"
+    description: "Moet ≤ max. hoogte zijn"
+  giant-max-height:
+    label: "Reus: max. hoogte"
+    description: "Moet ≥ min. hoogte zijn"
+  giant-canopy-radius:
+    label: "Reus: kruinstraal"
+    description: "Straal van de kruin in blokken"
+  giant-world-form-percent:
+    label: "Reus: aandeel wereldvorm"
+    description: "Percentage 3x3-reuzen dat als kleine wereldboom groeit (0 tot 100)"
+  colossal-5x5-saplings:
+    label: "Kolossen uit 5×5"
+    description: "5×5 scheuten maken kolossale bomen"
+  natural-5x5-growth:
+    label: "5×5 natuurlijke groei"
+    description: "Kolossen groeien ook uit gewone groeiticks"
+  bonemeal-5x5-growth:
+    label: "5×5 met beendermeel"
+    description: "Beendermeel laat kolossen meteen groeien"
+  colossal-min-height:
+    label: "Kolos: min. hoogte"
+    description: "Moet ≤ max. hoogte zijn"
+  colossal-max-height:
+    label: "Kolos: max. hoogte"
+    description: "Moet ≥ min. hoogte zijn"
+  colossal-canopy-radius:
+    label: "Kolos: kruinstraal"
+    description: "Straal van de kruin in blokken"
+  colossal-world-form-percent:
+    label: "Kolos: aandeel wereldvorm"
+    description: "Percentage 5x5-kolossen dat als kleine wereldboom groeit (0 tot 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Kersenreus: aandeel wereldvorm"
+        description: "Percentage 3x3-kersenreuzen dat als kleine wereldboom groeit (0 tot 100). Andere soorten volgen het reuzenaandeel."
+  glowstone-growth:
+    label: "Lichtbomen (gloeisteenstof)"
+    description: "Rechtsklikken met gloeisteenstof laat een beschermde lichtboom groeien"
+  glowstone-xp-cost:
+    label: "Lichtboom: XP-kosten"
+    description: "XP-punten per lichtboom in survivalmodus"
+  glowstone-leaves-per-block:
+    label: "Lichtboom: bladeren per gloeisteen"
+    description: "Eén gloeisteen per zoveel bladblokken"
+  glowstone-max-blocks:
+    label: "Lichtboom: max. gloeisteen"
+    description: "Maximaal aantal gloeisteenblokken per boom"
+  glowstone-dark-light-level:
+    label: "Lichtboom: donker lichtniveau"
+    description: "Bladeren tot dit lichtniveau tellen als donker"
+  glowstone-growth-cooldown-seconds:
+    label: "Wachttijd gloeisteengroei (seconden)"
+    description: "Minimale tijd tussen geslaagde gloeisteenbomen per speler; 0 schakelt uit"
+  glowstone-growth-daily-limit:
+    label: "Gloeisteenbomen per UTC-dag"
+    description: "Maximaal aantal geslaagde gloeisteenbomen per speler per UTC-dag; 0 schakelt uit"
+  coal-growth:
+    label: "Steenkoolbomen"
+    description: "Rechtsklikken met steenkool laat een onbeschermde boom groeien"
+  coal-growth-cooldown-seconds:
+    label: "Wachttijd steenkoolgroei (seconden)"
+    description: "Minimale tijd tussen geslaagde steenkoolbomen per speler; 0 schakelt uit"
+  coal-growth-daily-limit:
+    label: "Steenkoolbomen per UTC-dag"
+    description: "Maximaal aantal geslaagde steenkoolbomen per speler per UTC-dag; 0 schakelt uit"
+  coal-costs:
+    normal:
+      label: "Steenkoolkosten: normaal"
+      description: "Steenkool nodig voor één scheut of struikgroei (1–64)"
+    medium:
+      label: "Steenkoolkosten: middel"
+      description: "Steenkool nodig voor een 2×2-boom (1–64)"
+    giant:
+      label: "Steenkoolkosten: reus"
+      description: "Steenkool nodig voor een 3×3-boom (1–64)"
+    colossal:
+      label: "Steenkoolkosten: kolossaal"
+      description: "Steenkool nodig voor een 5×5-boom (1–64)"
+    hedge:
+      label: "Steenkoolkosten: haag"
+      description: "Steenkool nodig voor een verbonden haag (1–64)"
+  fire-protect-trunks:
+    label: "Eigen stammen tegen vuur beschermen"
+    description: "Beschermt exact bijgehouden stamblokken tegen directe brandgebeurtenissen; bosbranden worden niet ingedamd"
+  fire-protect-crowns:
+    label: "Eigen kruinen tegen vuur beschermen"
+    description: "Beschermt exact bijgehouden bladblokken tegen directe brandgebeurtenissen; bosbranden worden niet ingedamd"
+  garden-regrowth-seconds:
+    label: "Terugkeer tuinbladeren (seconden)"
+    description: "Vertraging voordat succesvol gesnoeide geregistreerde bladeren terugkomen (10–86400 seconden)"
+  garden-max-trees:
+    label: "Tuinbomen (hele server)"
+    description: "Hoeveel profielbomen de server voor snoeien bijhoudt; nieuwe bomen daarboven worden niet geregistreerd (16–1024)"
+
+# Webpagina "trees" (optioneel, Vystorm Core 0.24.0+). web.ui.* zijn de teksten van de pagina in de Vystorm-web-UI.
+web:
+  module:
+    title: "Boomgids"
+    description: "Hoe scheuten tot eigen bomen uitgroeien: formaties, soorten, katalysatoren en kosten"
+  error:
+    reload-failed: "Herladen mislukt; de vorige instellingen blijven actief: {error}"
+    no-permission: "Je hebt hier geen toestemming voor."
+    not-ready: "CustomTrees is nog niet klaar."
+  ui:
+    tab:
+      guide: "Hoe te kweken"
+      species: "Soorten"
+      admin: "Beheer"
+    loading: "Boomgids laden…"
+    error: "De boomgids kon niet worden geladen: {error}"
+    intro: "Plant scheuten van dezelfde soort op één hoogte. De vorm van de groep bepaalt welke boom groeit – de grootste complete formatie wint."
+    worlds:
+      all: "Werkt in alle normale werelden (overworld)."
+      some: "Werkt in deze werelden: {worlds}"
+    permission: "Laten groeien vereist de toestemming {permission} (spelers hebben die standaard)."
+    priority: "Volgorde van controle: 5×5 → 3×3 → 2×2 → haag/struiken → enkele scheut."
+    formations: "Scheutformaties"
+    formation:
+      single:
+        title: "Enkele scheut"
+        text: "Groeit uit tot een eigen boom van zijn soort in een van vier architectuurvarianten."
+      square:
+        title: "2×2-vierkant"
+        text: "Vier gelijke scheuten als vierkant laten een middelgrote tot grote boom met een dikke stam groeien."
+      shrub:
+        title: "Struiken"
+        text: "{min}–{max} verbonden scheuten (ook diagonaal) worden een groep struiken."
+      hedge:
+        title: "Haag"
+        text: "{min} of meer verbonden scheuten – recht, diagonaal, om hoeken of vertakt, tot {max} – worden één doorlopende haag."
+      giant:
+        title: "Reuzenboom (3×3)"
+        text: "Negen gelijke scheuten als vierkant zonder gaten laten een extra grote boom met een 3×3-stam groeien."
+      colossal:
+        title: "Kolos (5×5)"
+        text: "25 gelijke scheuten als vierkant zonder gaten laten een kolossale boom met een ronde stam en brede kruin groeien."
+    size:
+      height: "{min}–{max} blokken hoog"
+      radius: "kruinstraal {radius}"
+    disabled: "Uitgeschakeld op deze server"
+    legend:
+      sapling: "Scheut"
+      target: "Rechtsklik of beendermeel hier (elke scheut van de formatie werkt)"
+    diagram: "Bovenaanzicht van de formatie: {count} scheuten"
+    trigger:
+      natural: "Natuurlijke groei"
+      bonemeal: "Beendermeel"
+      glowstone: "Gloeisteenstof"
+      coal: "Steenkool"
+      "off": "{trigger}: uit"
+    protected: "Beschermde stam"
+    fellable: "Veldbaar"
+    catalysts: "Katalysatoren en kosten"
+    catalyst:
+      bonemeal:
+        title: "Beendermeel"
+        text: "Rechtsklik op een scheut van de formatie: hij groeit meteen."
+        cost: "Gebruikt 1 beendermeel"
+      glowstone:
+        title: "Lichtboom"
+        text: "Rechtsklik met gloeisteenstof: een beschermde boom met gloeisteen in het donkere binnenloof groeit meteen."
+        cost: "Gebruikt 1 gloeisteenstof + {xp} XP-punten"
+        light: "Eén gloeisteen per {leaves} bladeren, maximaal {max} per boom; bladeren op lichtniveau {light} of donkerder tellen als donker."
+        nodrop: "Deze gloeisteen is decoratie: delven of explosies laten niets vallen en zuigers kunnen hem niet verplaatsen."
+      coal:
+        title: "Steenkoolboom"
+        text: "Rechtsklik met steenkool: dezelfde eigen boom groeit meteen, bewust zonder stambescherming, zodat boomvelplugins hem mogen omhakken."
+        cost: "Gebruikt 1 steenkool"
+      creative: "In creatieve modus zijn katalysatoren en XP gratis."
+      refund: "Als de boom niet kan groeien (geen ruimte, beschermd gebied), worden katalysator en XP teruggegeven."
+    tips: "Goed om te weten"
+    room: "Houd de ruimte boven de hele formatie vrij. Bomen vervangen alleen lucht, gras, varens, ranken, natuurlijke bladeren en hun eigen scheuten – nooit andere blokken."
+    protection: "Met CoreProtect worden de stammen van 3×3-, 5×5- en lichtbomen als geplaatste blokken vastgelegd, zodat SmoothTimber ze niet velt. 1×1, 2×2, struiken, hagen en steenkoolbomen blijven veldbaar."
+    generation:
+      "on": "Wereldgeneratie: in nieuwe chunks wordt {chance} van de gegenereerde bomen door dezelfde eigen vormen vervangen."
+      "off": "Wereldgeneratie: gegenereerde bomen worden op deze server niet vervangen."
+    compare:
+      title: "Groottevergelijking"
+      single: "1×1-boom"
+      giant: "3×3-reus"
+      colossal: "5×5-kolos"
+      player: "Speler"
+      caption: "Maximale hoogtes in blokken; een speler is 2 blokken lang."
+      blocks: "{height} blokken"
+    species:
+      intro: "Elke soort heeft een eigen basisvorm en groeit in vier architectuurvarianten."
+      height: "Enkele boom: {min}–{max} blokken"
+      "off": "Eigen bomen uit enkele scheuten zijn uitgeschakeld op deze server; 3×3- en 5×5-formaties kunnen nog werken."
+      oak: "Eik"
+      birch: "Berk"
+      spruce: "Spar"
+      jungle: "Jungle"
+      acacia: "Acacia"
+      dark_oak: "Donkere eik"
+      mangrove: "Mangrove"
+      cherry: "Kers"
+      pale_oak: "Bleke eik"
+      poplar: "Populier"
+    variants: "Varianten"
+    variant:
+      open-grown: "vrijstaand"
+      forest: "bos"
+      windswept: "windgebogen"
+      ancient: "oude boom"
+    shape:
+      round: "Ronde kruin"
+      conifer: "Naaldboom"
+      umbrella: "Parasolkruin"
+      mangrove: "Mangrove met wortels"
+    admin:
+      species-grown: "Gegroeide bomen per soort"
+      since-restart: "Telling sinds de laatste serverherstart."
+      intro: "Dezelfde waarden als /customtrees status. Tellers lopen sinds de laatste serverstart."
+      version: "CustomTrees {version}"
+      loading: "Status laden…"
+      counters: "Tellers"
+      switches: "Schakelaars"
+      chance: "Vervangingskans"
+      worlds: "Werelden"
+      worlds-all: "alle normale werelden"
+      integrations: "Integraties"
+      integrations-none: "geen (Iris, CoreProtect, SmoothTimber niet geïnstalleerd)"
+      reload: "Configuratie herladen"
+      reloading: "Herladen…"
+      reloaded: "Configuratie herladen."
+      reload-hint: "Leest config.yml en de taalbestanden opnieuw in, zoals /customtrees reload. Een ongeldige configuratie behoudt de vorige instellingen."
+      settings: "Instellingen wijzigen"
+      settings-hint: "Schakelaars en getallen staan op de instellingenpagina onder Server → CustomTrees. De wereldkeuze (enabled-worlds) staat alleen in config.yml."
+    counter:
+      grown: "Gegroeide bomen (1×1, 2×2)"
+      giant-grown: "Reuzenbomen (3×3)"
+      colossal-grown: "Kolossen (5×5)"
+      shrubs: "Struikgroepen"
+      hedges: "Hagen"
+      glowstone-grown: "Lichtbomen"
+      coal-grown: "Steenkoolbomen"
+      glowstone-blocks: "Gloeisteen geplaatst"
+      coreprotect-logs: "CoreProtect-stamregistraties"
+      inspected-chunks: "Nieuwe chunks gecontroleerd"
+      replaced: "Gegenereerde bomen vervangen"
+      queued: "Wachtend in de wachtrij"
+      species-grown: "Groei per soort (sinds herstart)"
+    switch:
+      player-grown: "Eigen bomen uit scheuten"
+      shrubs-hedges: "Struiken en hagen"
+      replace-generated: "Gegenereerde bomen vervangen"
+      new-chunk-pass: "Nabewerking nieuwe chunks"
+      giant-3x3: "Reuzenbomen uit 3×3"
+      colossal-5x5: "Kolossen uit 5×5"
+      glowstone: "Lichtbomen"
+      coal: "Steenkoolbomen"
+    state:
+      "on": "aan"
+      "off": "uit"
+
+garden:
+  inventory-full: "Maak ruimte in je inventaris voor de profielscheut."
+  registry-full: "Het tuinregister is vol. Je scheut blijft geplant."
+  chunk-full: "Deze chunk bevat al 256 profielscheuten. Plant in een andere chunk."
+  unavailable: 'Deze tuinactie is niet beschikbaar; controleer rechten, Core-versie of opslagstatus.'
+  no-tree: 'Kijk binnen zes blokken naar bladeren van je geplante profielboom.'
+  denied: 'Er konden geen passende kruinbladeren worden gesnoeid met je huidige bouwrechten.'
+  pruned: '{count} kruinbladeren gesnoeid. Hergroei begint pas na {seconds} seconden, terwijl je online bent en de ruimte leeg blijft.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Vereist Core 0.26.5 en customtrees.grow.'
+  single-sapling: "Houd gewone scheuten in je hoofdhand."
+  sapling-ready: 'Groeiprofiel opgeslagen. Plant de scheut in het passende groottepatroon; normale kosten en beschermingsregels blijven gelden.'
+  pattern-mismatch: 'Het opgeslagen profiel vereist het bijbehorende groottepatroon. Gemarkeerde scheuten in één patroon moeten hetzelfde profiel en dezelfde eigenaar delen.'
+
+world-tree:
+  queued: "Groei in de wachtrij. Blijf in de buurt met beendermeel in je hoofdhand."
+  obstructed: "{percent}% van het plan is geblokkeerd. Gebruik binnen twee minuten opnieuw beendermeel om deze gedeeltelijke boom te laten groeien."
+  keep-meal: "Houd beendermeel in je hoofdhand tot de groei begint."
+  invalid-setting: 'Wereldboominstelling {setting} moet een geheel getal van {min} tot {max} zijn.'
+  preview: '{size}x{size}-formatie: hoogte {height}, kruinstraal {radius}. Rechtsklik met beendermeel. Obstakels worden omgroeid; gebouwen blijven behouden.'
+  bonemeal: 'Gebruik beendermeel voor deze formatie. Steenkool, gloeisteen en gemarkeerde profielplanten worden voor dit formaat niet ondersteund.'
+  busy: 'Er wordt al een groeitaak voorbereid of uitgevoerd. Even wachten.'
+  planning: 'Je wereldboom wordt voorbereid (gebied laden, plannen, ruimte controleren). Er wordt geen beendermeel gebruikt totdat de groei is goedgekeurd.'
+  no-room: 'De groei van de wereldboom is gestopt vóór het plaatsen. Controleer de planten, de grond, beschermde gebieden, je toestemming en je beendermeel.'
+  shrunk: 'Niet genoeg bouwhoogte: deze boom wordt maar {height} blokken hoog (kruinstraal {radius}).'
+  too-high: 'Hier is niet genoeg bouwhoogte voor een wereldboom. Plant de formatie lager.'
+  too-large: 'Deze formatie heeft te veel chunks nodig. Verlaag de hoogte of straal in de configuratie.'
+  load-failed: 'Het gebied rond de wereldboom kon niet worden geladen. Er is niets verbruikt; probeer het zo opnieuw.'
+  growing: 'Je wereldboom groeit in fasen ({blocks} blokken).'
+  complete: 'Je wereldboom is uitgegroeid.'
+  partial: 'De groei van de wereldboom eindigde met enkele weggelaten of onvoltooide blokken. Bestaande gebouwen zijn behouden.'
+world-trees:
+  enabled:
+    label: 'Wereldbomen en zwammen'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  tree-height:
+    label: 'Boomhoogte'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  mushroom-height:
+    label: 'Paddenstoelhoogte'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  nether-height:
+    label: 'Netherhoogte'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  tree-radius:
+    label: 'Boomkruinstraal'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  mushroom-radius:
+    label: 'Paddenstoelhoedstraal'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  nether-radius:
+    label: 'Netherkruinstraal'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  blocks-per-tick:
+    label: 'Blokken per tick'
+    description: 'Stel expliciete 10x10-groei in. Afmetingen omvatten de kruin; obstakels worden omgroeid en bomen die niet passen worden verkleind.'
+  replace-stone:
+    label: 'Natuurlijke steen vervangen'
+    description: 'Wereldbomen vervangen ook steen, deepslate, andesiet, dioriet, graniet, tuf, calciet, zandsteen en terracotta. Nooit ertsen.'
+  max-skipped-percent:
+    label: 'Max. weggelaten blokken (%)'
+    description: 'Weiger een groei als meer dan dit aandeel van de geplande blokken zou worden weggelaten. 100 = nooit weigeren.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: '1x1-paddenstoelhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      mushroom-radius:
+        label: '1x1-paddenstoelstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-height:
+        label: '1x1-netherhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-radius:
+        label: '1x1-netherstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+    2x2:
+      mushroom-height:
+        label: '2x2-paddenstoelhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      mushroom-radius:
+        label: '2x2-paddenstoelstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-height:
+        label: '2x2-netherhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-radius:
+        label: '2x2-netherstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+    3x3:
+      mushroom-height:
+        label: '3x3-paddenstoelhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      mushroom-radius:
+        label: '3x3-paddenstoelstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-height:
+        label: '3x3-netherhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-radius:
+        label: '3x3-netherstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+    5x5:
+      mushroom-height:
+        label: '5x5-paddenstoelhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      mushroom-radius:
+        label: '5x5-paddenstoelstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-height:
+        label: '5x5-netherhoogte'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+      nether-radius:
+        label: '5x5-netherstraal'
+        description: 'Grootte voor deze zwamformatie. De hoogte omvat de hoed; de straal wordt vanaf het midden gemeten.'
+shaking:
+  rest-seconds: "Probeer het over {seconds} s opnieuw."
+  resting: "<gray>Deze boom is net geschud. Probeer het over {minutes} min opnieuw."
+  no-crown: "<gray>Deze stam heeft geen kruin om te schudden."
+  nothing: "<gray>Er vallen maar een paar bladeren."
+  enabled:
+    label: 'Bomen schudden'
+    description: 'Rechtsklik met een lege hand op een stam om fruit, stokken en scheuten uit de kruin te schudden.'
+  cooldown-seconds:
+    label: 'Rusttijd (seconden)'
+    description: 'Hoe lang een geschudde boom rust voordat hij weer geschud kan worden. 0 = geen rust.'
+  max-rolls:
+    label: 'Max. buit per schud'
+    description: 'Bovengrens van buitworpen; een kruin krijgt één worp per 40 bladeren.'
+  min-leaves:
+    label: 'Min. bladeren'
+    description: 'Een stam heeft minstens zoveel bladeren van zijn soort eromheen nodig om geschud te worden.'
+  golden-apples:
+    label: 'Gouden appels'
+    description: 'Kruinen van eik en donkere eik laten zeer zelden een gouden appel vallen. Schakel uit om ze buiten de economie te houden.'
+panel:
+  trees: "Bomen"
+  fungi: "Paddenstoelen en zwammen"
+  next-task: "Mijn volgende plantopdracht"
+  squares: "Vierkanten"
+  hedges: "Haagrijen"
+  active: "Actief"
+  selected: "Gekozen: {pattern}"
+herbarium:
+  next-unavailable: "De overige vormen in deze selectie hebben geen ingeschakeld plantrecept."
+  server-notices: "Ranglijstmeldingen van andere verzamelaars"
+  personal-notices: "Mijn ontdekkingen en rangen"
+  storage-paused: "Verzamelvoortgang is gepauzeerd. Een beheerder kan herbarium.yml herstellen en CustomTrees herladen."
+  next-unknown: "<red>Onbekende plant: {plant}. Gebruik tab-aanvulling voor plant-id's."
+  next-complete: "<green>Je hebt elke vorm in deze selectie verzameld!"
+  next-form: "<gold>Je volgende herbariumvorm: {plant} — {stage}"
+  next-click: "<yellow>Klik voor je eigen volgende plantopdracht."
+  next-rules: "<gray>Gebruik identieke, ongemarkeerde planten op geschikte grond. Laat het zelf groeien om het te verzamelen; groei-instellingen, kosten en rechten van de server blijven gelden."
+  recipe:
+    sapling: "<gray>Plant {count} scheuten in een {width}x{width}-vierkant en gebruik beendermeel op één ervan."
+    explicit: "<gray>Plant {count} planten in een {width}x{width}-vierkant op dezelfde hoogte en rechtsklik dan met beendermeel in je hoofdhand op één ervan."
+    hedge: "<gray>Plant vier gelijke scheuten in een rechte lijn (geen vierkant) en gebruik beendermeel op één ervan."
+    luminous: "<gray>Plant één scheut en rechtsklik erop met gloeisteenstof. De server kan XP rekenen."
+    azalea: "<gray>Plaats een azalea- of bloeiende azaleastruik en gebruik beendermeel erop (een bloeiende struik krijgt meer bloemen)."
+  menu-title: "Herbarium"
+  menu-description: "Elke boom- en zwamvorm die je hebt laten groeien, met je boswachtersrang"
+  title: "Herbarium van {player}"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{count} van {total} vormen gevonden"
+  summary-next: "<gray>Volgende rang: <white>{rank}</white> bij {needed} vormen"
+  summary-max: "<green>Alle vormen gevonden!"
+  plant-progress: "<gray>{count}/{total} vormen"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>Beste boswachters"
+  top-header: "<gold>Beste boswachters (van {total} vormen):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Nog niemand heeft een boom laten groeien."
+  planting-button: "<green>Plantshulp"
+  new-entry: "<green>Herbarium: nieuwe vorm <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Herbarium]</u>"
+  rank-up: "<gold>Herbarium: je bent nu <yellow>{rank}</yellow>!"
+  rank-broadcast: "<gold>{player} is nu <yellow>{rank}</yellow> in het herbarium."
+  disabled: "<red>Het herbarium is uitgeschakeld op deze server."
+  unknown-player: "<red>Geen herbarium gevonden voor {player}."
+  usage: "<gray>Gebruik: /customtrees herbarium [player|top]"
+  player-menu: "<green>Herbarium van {player}"
+  player-menu-lore: "<gray>{count}/{total} vormen – {rank}"
+  rank:
+    sprout: "Spruit"
+    gardener: "Tuinier"
+    forester: "Boswachter"
+    arborist: "Boomverzorger"
+    warden: "Boomwachter"
+    elder: "Bosoudste"
+    keeper: "Hoeder van Yggdrasil"
+  plant:
+    oak: "Eik"
+    birch: "Berk"
+    spruce: "Spar"
+    jungle: "Jungle"
+    acacia: "Acacia"
+    dark_oak: "Donkere eik"
+    mangrove: "Mangrove"
+    cherry: "Kers"
+    pale_oak: "Bleke eik"
+    azalea: "Azaleaboom"
+    poplar: "Populier"
+    red_mushroom: "Rode paddenstoel"
+    brown_mushroom: "Bruine paddenstoel"
+    crimson_fungus: "Helrode zwam"
+    warped_fungus: "Spookachtige zwam"
+  stage:
+    single: "Enkele boom of struik"
+    medium: "2×2-boom"
+    giant: "3×3-reus"
+    colossal: "5×5-kolos"
+    hedge: "Haag"
+    luminous: "Lichtboom"
+    world: "10×10-wereldboom"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "10×10-reus"
+  enabled:
+    label: "Herbarium"
+    description: "Verzamel elke boom- en zwamvorm die een speler laat groeien, met boswachtersrangen, /customtrees herbarium en een spelersmenu-item."
+  announce-ranks:
+    label: "Rangen aankondigen"
+    description: "Meld iedereen online wanneer een speler een nieuwe herbariumrang bereikt."
+planting:
+  repeat-choice: "Herhalen aan/uit"
+  retry: "Deze hoek opnieuw proberen"
+  status-none: "Geen plantpatroon gekozen."
+  status-selection: "Gekozen: {pattern}; {count} planten in totaal; nog {seconds} seconden; {mode}."
+  status-repeat: "blijft actief na gebruik"
+  status-once: "eenmalig"
+  hedge-size: "<green>Haagrij: {size} scheuten"
+  hedge-how: "<gray>Plaats een scheut: de rij loopt vooruit op hetzelfde niveau. Alleen scheuten."
+  hedge-length: "Lengte"
+  hedge-armed: "<green>Haaghulp ({size}): plaats een ongemarkeerde scheut; de rij loopt vooruit."
+  hedge-blocked: "<red>Haaghulp: {count} plekken in de rij van {size} planten zijn geblokkeerd of niet ondersteund (rood). Er is verder niets geplant."
+  hedge-missing: "<red>Haaghulp: je hebt nog {missing} scheuten nodig voor de rij van {size} planten."
+  hedge-done: "<green>Haagrij ({size}) geplant ({count} geplaatst). Gebruik beendermeel om hem te laten groeien."
+  menu-title: "Plantshulp"
+  menu-description: "Plant een vierkant of haagrij met één scheut"
+  title: "Plantshulp"
+  size: "<green>{size}×{size}-vierkant"
+  size-count: "<gray>Gebruikt {count} planten van één soort"
+  size-grows: "<gray>Groeit: <white>{result}"
+  size-active: "<yellow>Actief – plaats een scheut of zwam"
+  result:
+    2x2: "middelgrote boom"
+    3x3: "3×3-reus"
+    5x5: "5×5-kolos"
+    10x10: "10×10-wereldboom of reuzenzwam"
+  "off": "<red>Uitschakelen"
+  how: "<gray>Plaats één plant: die wordt de hoek het dichtst bij jou, het vierkant groeit vooruit en naar rechts."
+  off-button: "<gray>[Uit]"
+  armed: "<green>Plantshulp {size}×{size}: plaats een scheut of zwam. Die wordt de hoek het dichtst bij jou; het vierkant groeit vooruit en naar rechts."
+  disarmed: "<gray>Plantshulp uitgeschakeld."
+  blocked: "<red>Plantshulp: {count} plekken van het {size}×{size}-vierkant zijn geblokkeerd of hebben geen passende grond (rood gemarkeerd). Er is verder niets geplant."
+  missing: "<red>Plantshulp: je hebt nog {missing} van deze plant nodig voor het {size}×{size}-vierkant."
+  not-allowed: "<red>Plantshulp: je mag hier niet planten. Er is verder niets geplant."
+  tagged: "<yellow>Plantshulp: gemarkeerde scheuten worden een voor een geplant."
+  done: "<green>Plantshulp: {size}×{size}-vierkant geplant ({count} geplaatst). Gebruik beendermeel op een ervan."
+  disabled: "<red>De plantshulp is uitgeschakeld op deze server."
+  usage: "<gray>Gebruik: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Scheut"
+  sapling-title: "Scheutprofiel"
+  sapling-how: "Houd één gewone scheut in je hoofdhand, kies kruinvorm en groeigrootte en druk dan op Scheut maken. Plant hem in het passende vierkant."
+  sapling-form: "Kruinvorm"
+  sapling-size: "Groeigrootte"
+  sapling-make: "Scheut maken"
+  breed: "Kruisen"
+  breed-how: "Houd in elke hand één profielscheut van dezelfde soort. Beide worden opgebruikt voor één nieuwe scheut."
+  choice-hint: "<gray>Klik: volgende, rechtsklik: terug"
+planting-helper:
+  max-hedge-length:
+    label: "Maximale haaglengte"
+    description: "Maximale rijlengte, 4 tot 32. Waarden onder 4 schakelen haag planten uit."
+  enabled:
+    label: "Plantshulp"
+    description: "Spelers kiezen een vierkantsgrootte en planten het hele vierkant met één scheut (/customtrees plant, /vmenu)."
+  max-size:
+    label: "Grootste vierkant"
+    description: "Grootste vierkant dat de hulp aanbiedt: 2, 3, 5 of 10."
+  keep-active:
+    label: "Actief blijven"
+    description: "Houd de hulp ingeschakeld nadat een vierkant is geplant."
+  timeout-seconds:
+    label: "Uitschakeltijd (seconden)"
+    description: "Een ongebruikte hulp schakelt zichzelf na deze tijd uit."
+timber:
+  single-log: "Sluipen om één stam te hakken."
+  first-use: "Gebruik /customtrees timber on om hele bomen met een bijl te vellen."
+  soil: "Deze stam wortelt niet in geschikte grond."
+  built: "Bouwblokken in de buurt verhinderden het vellen van de hele boom."
+  inventory-saplings-help: "Gebruik passende gewone scheuten uit je inventaris als de boomdrops niet genoeg zijn om te herplanten."
+  inventory-saplings: "Inventarisscheuten gebruiken"
+  progress: "<gray>Stam <white>{chopped}/{required}</white> gehakt"
+  busy: "<gray>Er vallen nu veel bomen, dus deze komt recht naar beneden."
+  busy-player: "<gray>Meerdere van je bomen vallen nog, dus deze komt recht naar beneden."
+  too-big-to-fall: "<gray>Deze boom is erg groot, dus hij komt recht naar beneden."
+  too-large: "<gray>Deze boom is te groot of reikt tot in ongeladen land; alleen de stam brak."
+  protected: "<red>Een deel van deze boom is beschermd; hij blijft staan."
+  tool-spared: "<gold>Je bijl zou breken; alleen deze stam is gehakt."
+  player:
+    title: "Vellen"
+    description: "Hele bomen vellen met een bijl"
+    locked: "De server bepaalt dit voor iedereen."
+    locked-chat: "<gray>De server bepaalt het vellen voor iedereen."
+    now: "<gray>Vellen voor jou: <white>{state}</white>. Wijzig het met /customtrees timber on|off|fall|drop|server of in /vsettings."
+    state-off: "uit (alleen de gehakte stam breekt)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Serverstandaard"
+    mode-drop: "Recht naar beneden"
+    mode-fall: "Boomval"
+    use:
+      label: "Vellen"
+      description: "Een stam met een bijl hakken velt de hele boom."
+    mode:
+      label: "Hoe bomen neerkomen"
+      description: "Recht naar beneden: de boom breekt van onder naar boven. Boomval: hij valt van je weg en wordt voorwerpen."
+  choice:
+    fall: "Boomval"
+    drop: "Recht naar beneden"
+    first-log: "Eerste stam"
+    percent: "Percentage van de stam"
+    standing: "Alleen staand"
+    sneaking: "Alleen sluipend"
+    any: "Altijd"
+    server-mode: "Servermodus"
+    disabled: "Nooit"
+    vanilla: "Zoals vanilla"
+    none: "Niets"
+    pause: "Ingebouwd vellen pauzeren"
+    run-both: "Beide laten draaien"
+  enabled:
+    label: "Vellen"
+    description: "Een stam van een boom met een bijl hakken velt de hele boom. Door spelers gebouwde dingen worden nooit geveld."
+  mode:
+    label: "Hoe bomen neerkomen"
+    description: "fall = de boom valt van de speler weg rond zijn stronk en wordt voorwerpen; drop = hij breekt recht naar beneden van onder naar boven."
+  trigger:
+    label: "Wanneer de boom valt"
+    description: "first-log = bij de eerste gehakte stam; percent = zodra het ingestelde deel van de stamdoorsnede is doorgehakt."
+  trunk-percent:
+    label: "Te hakken stamdeel (%)"
+    description: "Percentagetrigger: deel van de stamdoorsnede dat gehakt moet zijn voordat de boom valt."
+  sneaking:
+    label: "Sluipen"
+    description: "standing = vellen alleen als je niet sluipt (sluip om losse stammen te hakken); sneaking = alleen tijdens sluipen; any = altijd."
+  require-axe:
+    label: "Bijl vereist"
+    description: "Het vellen werkt alleen met een bijl in de hoofdhand."
+  worlds:
+    label: "Werelden"
+    description: "Werelden waar het vellen werkt; leeg = elke wereld."
+  player-choice:
+    label: "Spelers kiezen"
+    description: "Spelers mogen het vellen voor zichzelf uitschakelen en in /vsettings boomval of recht naar beneden kiezen."
+  tree-types:
+    small:
+      label: "Kleine bomen"
+      description: "Enkele en 2x2-bomen, struiken en hagen: server-mode, fall, drop of disabled."
+    giant:
+      label: "3x3-reuzen"
+      description: "Reuzenbomen uit 3x3-scheuten: server-mode, fall, drop of disabled."
+    colossal:
+      label: "5x5-kolossen"
+      description: "Kolossale bomen uit 5x5-scheuten: server-mode, fall, drop of disabled."
+    world:
+      label: "Wereldbomen"
+      description: "10x10-wereldbomen en andere enorme bomen: server-mode, fall, drop of disabled."
+  tool:
+    durability-per-log:
+      label: "Slijtage per stam"
+      description: "Duurzaamheidspunten die de bijl per geveld stam verliest (Onbreekbaarheid geldt)."
+    spare-tool:
+      label: "Bijl sparen"
+      description: "Velt geen boom als de bijl zou breken; dan breekt alleen de gehakte stam."
+  drops:
+    leaves:
+      label: "Bladdrops"
+      description: "vanilla = bladeren laten scheuten, stokken en appels vallen zoals vanilla (Fortuin helpt, Zijden streling behoudt bladeren); none = niets."
+    into-inventory:
+      label: "In de inventaris"
+      description: "Gevelde voorwerpen gaan rechtstreeks de inventaris in; wat niet past valt op de grond."
+  replant:
+    label: "Herplanten"
+    description: "Nadat een kleine boom valt, wordt een passende scheut geplant waar zijn stam stond (vier voor 2x2) – uit de drops van de boom, anders uit de inventaris."
+  detection:
+    max-blocks:
+      label: "Max. blokken per boom"
+      description: "Bomen met meer stammen en bladeren worden niet geveld."
+    max-radius:
+      label: "Max. straal"
+      description: "Hoe ver een boom zijwaarts van de gehakte stam mag reiken."
+    max-height:
+      label: "Max. hoogte"
+      description: "Hoe hoog een boom boven de snede mag reiken."
+    min-leaves:
+      label: "Min. bladeren"
+      description: "Een boom heeft minstens zoveel natuurlijke bladeren nodig (of hoeden voor paddenstoelen en zwammen)."
+    natural-ground:
+      label: "Natuurlijke grond"
+      description: "De stam moet op natuurlijke grond staan zoals aarde, gras, zand, steen of nylium."
+    coreprotect-check:
+      label: "CoreProtect-controle"
+      description: "Met CoreProtect: velt nooit stammen die een speler heeft geplaatst."
+    only-generated-trees:
+      label: "Alleen gegenereerde bomen"
+      description: "Velt alleen bomen die CustomTrees heeft laten groeien of genereren (of, met CoreProtect, bomen die geen speler heeft geplaatst)."
+  fall:
+    max-displays:
+      label: "Max. displays per boom"
+      description: "Displayentiteiten van een vallende boom. Verborgen binnenblokken krijgen er geen; boven dit aantal worden volle 2x2x2-kubussen één groter blok, daarna blijven ranken en sommige bladeren buiten de animatie."
+    fall-ticks:
+      label: "Valduur (ticks)"
+      description: "Duur van een volledige val in ticks (20 = 1 seconde)."
+    duration-ticks:
+      label: "Valduur (ticks)"
+      description: "Duur van een volledige val van een boom van 12 blokken hoog, in ticks (20 = 1 seconde). Hogere bomen vallen langzamer, kleinere iets sneller (0,8x tot 1,4x)."
+    max-tree-blocks:
+      label: "Max. blokken voor een val"
+      description: "Bomen met meer blokken dan dit komen recht naar beneden in plaats van te vallen; 0 = geen limiet."
+    view-distance:
+      label: "Zichtafstand van de val"
+      description: "Alleen spelers binnen zoveel blokken van de stronk krijgen de vallende boom te zien; 0 = trackingbereik van de server."
+  performance:
+    blocks-per-tick:
+      label: "Blokken per tick"
+      description: "Blokken die per tick worden verwijderd, gedeeld door alle vallende bomen."
+    checks-per-tick:
+      label: "Controles per tick"
+      description: "Beschermingscontroles (breekgebeurtenissen) per tick, gedeeld door alle vallende bomen."
+    displays-per-tick:
+      label: "Displays per tick"
+      description: "Displayentiteiten die per tick verschijnen, gedeeld door alle vallende bomen; een grote boom verschijnt over een paar ticks."
+    max-ms-per-tick:
+      label: "Max. ms per tick"
+      description: "Serverthreadtijd die het vellen per tick mag gebruiken; de rest wacht op de volgende tick."
+    falls-per-world:
+      label: "Vallen per wereld"
+      description: "Bomen die tegelijk in één wereld vallen."
+    falls-per-player:
+      label: "Vallen per speler"
+      description: "Bomen die één speler tegelijk kan laten vallen."
+    max-falling-trees-per-player:
+      label: "Geanimeerde vallen per speler"
+      description: "Geanimeerde vallen die één speler tegelijk kan hebben, in boomeenheden (een gewone boom 1, een grote boom 1 per 100 displays). Zijn volgende boom wordt niet geweigerd: hij komt recht naar beneden zonder animatie."
+    max-falling-trees-total:
+      label: "Geanimeerde vallen in totaal"
+      description: "Vangnet voor de hele server tegen lag, in boomeenheden: geanimeerde vallen van alle spelers samen. Normaal beslist de limiet per speler; meer bomen komen recht naar beneden."
+  other-timber-plugins:
+    label: "Andere velplugins"
+    description: "pause = schakel het ingebouwde vellen uit zolang SmoothTimber of een andere velplugin is geïnstalleerd; run-both = houd beide."
+  percent-memory-seconds:
+    label: "Geheugen van houwen (seconden)"
+    description: "Percentagetrigger: hoe lang een half doorgehakte stam zijn houwen onthoudt."
+  protected-region-kinds:
+    label: "Beschermde gebiedssoorten"
+    description: "Vystorm Core-gebiedssoorten waar het vellen niets verwijdert; een gebiedsvlag timber heeft voorrang."
+
+# /customtrees via Vystorm Core: beschrijving, hulp en tab-aanvulling per speler. "aliases" onder
+# commands.customtrees zijn extra hoofdcommando's (servergebreid, de beheerder kiest de talen: Core-config
+# commands.localized-aliases); "name" en "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+commands:
+  customtrees:
+    description: "Eigen bomen: boomgids, gemarkeerde scheuten, snoeien, plantshulp en herbarium"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Kruis de twee groeiprofielscheuten die je in je handen houdt"
+      guide:
+        name: guide
+        aliases: []
+        description: "Open de boomgids (webpagina of tutorial in het spel); ook /customtrees web"
+        args:
+          page: "gids|soorten|admin"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Maak van de enkele scheut in je hand een scheut met kruinvorm en grootte"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "Snoei de kruin van je tuinboom waar je naar kijkt"
+      plant:
+        name: plant
+        aliases: []
+        description: "Plantshulp: vierkanten en haagrijen (menu, size, hedgeN of off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Je herbarium, het herbarium van een andere speler of de toplijst"
+        args:
+          player: "SPELER|top"
+      next:
+        name: next
+        aliases: []
+        description: "Stel een ontbrekende herbariumvorm voor met plantinstructies"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Je eigen vellen: aan, uit, boomval, recht naar beneden of de serverstandaard"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Toon de actieve instellingen en functiestatus"
+      reload:
+        name: reload
+        aliases: []
+        description: "Herlaad de configuratie en taalbestanden"
+      repair:
+        name: repair
+        aliases: []
+        description: "Zoek en verwijder zwevende sneeuw, sneeuw in stammen en overgebleven valdisplays (geladen chunks)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Meesterbomen: het menu, verwijder de boom waar je staat, of toon alle"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: verwijderen
+      list: lijst
+      confirm: bevestigen
+      status: status
+      guide: gids
+      species: soorten
+      admin: admin
+      top: top
+      loaded: geladen
+      apply: toepassen
+
+# Gratis functie-uitgave: kruisen
+breeding:
+  unavailable: "Kruisen is niet beschikbaar, of je hebt er geen toestemming voor."
+  survival: "Kruis scheuten in Survival- of Adventure-modus."
+  cooldown: "Je volgende kruising is over {seconds}s klaar."
+  parents: "Houd in elke hand één groeiprofielscheut van dezelfde soort. /customtrees sapling maakt ouders; kruisen verbruikt beide."
+  generation: "Generatie {generation}"
+  cancelled: "Kruisen geannuleerd; er is geen ouder verbruikt."
+  success: "Generatie {generation} gemaakt! Kruin en grootte worden geërfd, met een kleine kans op mutatie. Plant hem gewoon."
+regrowth:
+  cancelled: "Hergroei bij deze stronk geannuleerd."
+  cancel: "Houd deze stronk vrij"
+  queued: "<green>🌱 Dit bos groeit weer terug."
+fruit:
+  conflict: "Deze scheuten dragen verschillende vruchten. Laat ze apart groeien."
+  capacity: "De boomgaard is vol. Houd je fruit."
+  already: "<gray>Deze scheut draagt die vrucht al."
+  marked: "<green>🍎 Fruitscheut gemarkeerd. Pluk fruit aan de stam met een lege hand."
+  unripe: "Volgende vrucht over {seconds} s."
+  harvested: "<green>🍎 Je hebt {amount} fruit geplukt."
+feature-off: "<red>Deze functie is uitgeschakeld op deze server."
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, dat op deze server is uitgeschakeld."
+switch-names:
+  forest-mix: "Bosmix (vanilla bomen behouden)"
+  ground-cover: "Bodembedekking (struiken)"
+  ground-hedges: "Bodembedekking: hagen"
+  trees: "CustomTrees"
+  custom-growth: "Eigen bomen uit scheuten"
+  shrubs-hedges: "Struiken en hagen"
+  mixed-hedges: "Gemengde hagen"
+  generated: "Bomen in nieuwe chunks"
+  giant: "Reuzenbomen (3x3)"
+  giant-natural: "Reuzenbomen groeien vanzelf"
+  giant-bonemeal: "Beendermeel voor reuzenbomen"
+  colossal: "Kolossale bomen (5x5)"
+  colossal-natural: "Kolossale bomen groeien vanzelf"
+  colossal-bonemeal: "Beendermeel voor kolossale bomen"
+  glowstone: "Lichtbomen"
+  coal: "Steenkoolbomen"
+  spruce-ground: "Sparrenbosbodem"
+  spruce-snow: "Sneeuw onder sparren"
+  pale-oak-hearts: "Schorswakerharten in bleke eiken"
+  jungle-cocoa: "Cacao aan jungle-bomen"
+  fire-trunks: "Brandvrije stammen"
+  fire-crowns: "Brandvrije kruinen"
+  big-tree-fire: "Brandveilige grote bomen"
+  biome-profiles: "Biomeprofielen"
+  world-trees: "Wereldbomen en grote zwammen"
+  master-trees: "Meesterbomen"
+  shaking: "Bomen schudden"
+  golden-apples: "Gouden appels door schudden"
+  herbarium: "Herbarium"
+  planting: "Plantshulp"
+  timber: "Vellen"
+  timber-replant: "Herplanten na vellen"
+  timber-player-choice: "Velmodus per speler"
+  regrowth: "Bosherstel"
+  forest-spread: "Bosuitbreiding"
+  fruit: "Fruitbomen"
+  breeding: "Scheuten kruisen"
+  crown-choice: "Kruinkeuze"
+  garden: "Tuinbomen"
+  preview: "Groeivoorbeeld"
+  guide: "Boomgids"
+  rankings: "Ranglijsten"
+  tutorial: "Handleiding"
+switches:
+  forest-mix: "Nieuwe chunks behouden per biome een deel van de eigen bomen van de wereldgenerator; vervangen bomen worden verspreid"
+  ground-cover: "Struiken, bladklompen, hagen, bessen en dode struiken op de bodem van nieuwe chunks, per biome"
+  ground-hedges: "Korte onregelmatige bladhagen in de bodembedekking"
+  trees: "De hele plugin: eigen groei, vellen, schudden, fruit en herbarium"
+  custom-growth: "Eigen bomen uit enkele en 2x2-scheuten"
+  shrubs-hedges: "Struiken en hagen uit verbonden scheuten"
+  mixed-hedges: "Hagen mogen boomsoorten mengen"
+  generated: "Eigen bomen in nieuw gegenereerde chunks"
+  giant: "Reuzenbomen uit 3x3-scheuten"
+  giant-natural: "Reuzenbomen groeien vanzelf"
+  giant-bonemeal: "Beendermeel laat reuzenbomen meteen groeien"
+  colossal: "Kolossale bomen uit 5x5-scheuten"
+  colossal-natural: "Kolossale bomen groeien vanzelf"
+  colossal-bonemeal: "Beendermeel laat kolossale bomen meteen groeien"
+  glowstone: "Lichtbomen gekweekt met gloeisteenstof"
+  coal: "Directe bomen gekweekt met steenkool"
+  spruce-ground: "Podzol en grove aarde rond grote sparren"
+  spruce-snow: "Sneeuwlaag rond grote sparren"
+  pale-oak-hearts: "Stammen van bleke eik kunnen een schorswakerhart dragen"
+  jungle-cocoa: "Cacaobonen aan de stammen van jungle-bomen"
+  fire-trunks: "Nieuwe stammen negeren vuur"
+  fire-crowns: "Nieuwe kruinen negeren vuur"
+  big-tree-fire: "Vuur verspreidt zich niet naar 5x5-, 10x10- en meesterbomen"
+  biome-profiles: "Biomeprofielen uit de sectie biome-profiles"
+  world-trees: "Wereldbomen en grote zwammen uit 10x10-vierkanten"
+  master-trees: "Meesterbomen uit 25x25-vierkanten (alleen beheerders)"
+  shaking: "Bomen schudden voor stokken, scheuten en fruit"
+  golden-apples: "Geschudde eiken kunnen een gouden appel laten vallen"
+  herbarium: "Herbarium met rangen en plantopdrachten"
+  planting: "Plantshulp voor hele vierkanten en haagrijen"
+  timber: "Vellen: één gehakte stam velt de hele boom"
+  timber-replant: "Vellen plant kleine bomen opnieuw"
+  timber-player-choice: "Spelers kiezen de velmodus in hun instellingen"
+  regrowth: "Geveld wilde bomen groeien terug"
+  forest-spread: "Gevallen scheuten schieten af en toe wortel"
+  fruit: "Fruitbomen met fruit om te plukken"
+  breeding: "Scheuten kruisen"
+  crown-choice: "Kruinvorm en grootte voor een vastgehouden scheut"
+  garden: "Tuinbomen: snoei bladeren die weer aangroeien"
+  preview: "Groeivoorbeeld met deeltjes"
+  guide: "Boomgidscommando en webpagina"
+  rankings: "Ranglijsten trees:herbarium en trees:giants voor borden en placeholders (vereist Vystorm Core 0.67.0)"
+  tutorial: "Handleiding in het hoofdmenu"
+placeholder:
+  herbarium_found: "Vormen die de speler in het herbarium heeft gevonden"
+  herbarium_total: "Alle herbariumvormen"
+  herbarium_rank: "Naam van de herbariumrang van de speler"
+  herbarium_rank_id: "Id van de herbariumrang van de speler"
+  herbarium_next_needed: "Vormen die nog nodig zijn voor de volgende rang"
+  herbarium_top: "Naam of aantal op een plek in de herbarium-toplijst"
+  herbarium_keepers: "Spelers die elke vorm hebben gevonden"
+  breed_cooldown: "Seconden tot de speler weer mag kruisen"
+  trees_grown: "Eigen bomen gegroeid sinds het begin"
+  giant_grown: "Reuzenbomen gegroeid sinds het begin"
+  colossal_grown: "Kolossale bomen gegroeid sinds het begin"
+  shrubs_grown: "Struiken gegroeid sinds het begin"
+  hedges_grown: "Hagen gegroeid sinds het begin"
+config-error: "config.yml heeft een YAML-fout bij {problem}; het bestand is ongewijzigd gelaten"
+rankings:
+  herbarium:
+    label: "Herbariumverzamelaars"
+    description: "Boom- en zwamvormen die een speler in het herbarium heeft"
+  giants:
+    label: "Gegroeide reuzenbomen"
+    description: "Reuzen (3x3), kolossen (5x5) en wereldbomen (10x10) die een speler heeft laten groeien"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Gebruik: /customtrees repair [radius|loaded] [apply] – zonder apply telt het alleen. Straal 1 tot 1024 rond je (standaard 64); loaded = elke geladen chunk (console)."
+  console: "<gray>Gebruik vanuit de console: /customtrees repair loaded [apply]"
+  folia: "<gray>Het herstel is niet beschikbaar op Folia: het leest veel chunks vanuit één tick."
+  busy: "<red>Er loopt al een herstel; wacht op het resultaat."
+  started: "<gray>{chunks} geladen chunks controleren..."
+  result: "<gold>Gevonden: {floating} sneeuwlagen zwevend in de lucht, {gaps} sneeuwlagen in boomstammen, {displays} overgebleven valdisplays ({chunks} chunks gecontroleerd)."
+  dry: "<gray>Er is niets gewijzigd. Voer hetzelfde commando uit met apply aan het eind om dit te herstellen."
+  done: "<green>Hersteld: {floating} zwevende sneeuwlagen verwijderd, {gaps} stamgaten met hout gevuld, {displays} valdisplays verwijderd. Verloren bladeren kunnen niet terug worden gekweekt."
+
+forest-mix:
+  enabled:
+    label: "Bosmix"
+    description: "Behoud een deel van de eigen bomen van de wereldgenerator in nieuwe chunks, per biomegroep."
+  natural-forms:
+    label: "Wilde vormen uit forms.yml"
+    description: "Vervangen bomen van alle negen soorten worden gebouwd met de wilde vormen uit forms.yml (2 tot 3 varianten per soort). Uit: de scheutvormen."
+  vanilla-percent:
+    label: "Andere biomen: vanilla bomen behouden (%)"
+    description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+  min-spacing:
+    label: "Andere biomen: afstand tussen vervangen bomen"
+    description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Jungle: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Jungle: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Bamboe-oerwoud: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Bamboe-oerwoud: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Taiga: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Oeroude taiga: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Oeroude taiga: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    forest:
+      vanilla-percent:
+        label: "Bos: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Bos: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Berkenbos: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Berkenbos: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Dicht bos: vanilla bomen behouden (%)"
+        description: "Aandeel van de bomen van de wereldgenerator dat hier vanilla blijft. 0 = alles vervangen, 100 = niets vervangen."
+      min-spacing:
+        label: "Dicht bos: afstand tussen vervangen bomen"
+        description: "Geen twee vervangen bomen dichter bij elkaar dan zoveel blokken (0 = uit); een boom ertussen blijft vanilla."
+ground-cover:
+  enabled:
+    label: "Bodembedekking"
+    description: "Struiken, klompen, hagen, bessen en dode struiken op de bodem van nieuwe chunks."
+  hedges:
+    label: "Bodembedekking: hagen"
+    description: "Korte onregelmatige reeksen bladeren, dikker aan bosranden en open plekken."
+  density-percent:
+    label: "Bodembedekking: dichtheid (%)"
+    description: "Alle bodembedekkingsdichtheden in procenten: 0 = geen, 100 = zoals per biomegroep vermeld, tot 400."
+
+# Meesterbomen (1.53.0)
+master:
+  restore-journal: "<red>Meesterboom {id} is gepauzeerd. Herstel masters/{id}.orig uit een back-up voordat je het opnieuw probeert."
+  invalid-setting: "<red>master-trees.{setting} moet een geheel getal van {min} tot {max} zijn."
+  square-found: "<green>Meesterboomvierkant gevonden: {species} op {x} {y} {z}. Kies de runen in het menu en laat hem dan groeien."
+  preview: "{species} - runen: {runes} - ringen: {rings} - aders: {veins} - eerste rune kijkt naar {face} - ongeveer {blocks} blokken, ongeveer {seconds} s"
+  no-square-short: "nog geen vierkant"
+  state-on: "aan"
+  state-off: "uit"
+  ring-style:
+    rough: "ruwe verbrande band"
+    plain: "gewone band"
+    zigzag: "zigzagband"
+  face:
+    east: "oost"
+    south: "zuid"
+    west: "west"
+    north: "noord"
+  no-square: "<red>Hier staat geen compleet 25x25-vierkant van één meesterplant. Plant er een (plantshulp 25x25) en ga erop staan of rechtsklik erop met beendermeel."
+  busy: "<red>Er groeit of wordt al een meesterboom verwijderd. Probeer het opnieuw als dat klaar is."
+  refused-soil: "<red>Elke plant van het vierkant heeft passende grond eronder nodig (aarde, gras, mos, modder, zwamvlok; nylium voor zwammen)."
+  planning: "<gray>{species} plannen..."
+  refused-low: "<red>Niet genoeg ruimte: {height} blokken tot de bouwhoogte, een meesterboom heeft er minstens {needed} nodig."
+  refused-wide: "<red>De kruin zou {radius} blokken reiken, meer dan master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>De kruin ({crown} blokken) kan hier niet een derde verder reiken dan de wortels ({roots} blokken); de boom groeit niet."
+  refused-blocks: "<red>De boom zou {blocks} blokken hebben, meer dan master-trees.max-blocks ({max})."
+  refused-error: "<red>De meesterboom kon niet worden gepland: {error}"
+  refused-border: "<red>De boom zou voorbij de wereldgrens reiken."
+  refused-region: "<red>De boom zou in het beschermde gebied {region} groeien. Er is niets geplaatst."
+  refused-event: "<red>Een andere plugin staat geen boom op dit vierkant toe."
+  growing: "<green>{species} groeit: {blocks} blokken, ongeveer {seconds} s. Runen en decoratie liggen nu vast."
+  remove-none: "<red>Hier is geen meesterboom. Ga bij of onder de boom staan die je wilt verwijderen."
+  remove-confirm: "<yellow>{species} op {x} {z} ({blocks} blokken) verwijderen en terugzetten wat hij verving? Dit kan niet ongedaan worden gemaakt."
+  remove-button: "[Verwijderen]"
+  remove-button-hint: "Klik om de meesterboom te verwijderen"
+  world-missing: "<red>De wereld {world} is niet geladen."
+  removing: "<gray>{species} verwijderen..."
+  removed: "<green>{species} is weg: {blocks} blokken verwijderd; {kept} blokken die zijn gewijzigd sinds hij groeide, zijn gelaten zoals ze zijn."
+  grown: "<green>{species} is gegroeid: {blocks} blokken in {seconds} s ({skipped} weggelaten omdat er iets in de weg zat)."
+  list-empty: "<gray>Er zijn geen meesterbomen op deze server."
+  list-line: "<gray>{id}: {species} in {world} op {x} {y} {z}, {status}, {blocks} blokken"
+  status:
+    growing: "groeiend"
+    grown: "gegroeid"
+    removing: "wordt verwijderd"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Meesterboom"
+  menu-description: "Een 25x25-vierkant laat een boom groeien tot de bouwhoogte, met runen die je nu kiest"
+  tab: "Meesterboom"
+  menu-no-square: "Geen vierkant gekozen. Plant een 25x25-vierkant van één plant, rechtsklik er dan op met beendermeel of druk op \"Vierkant zoeken\" terwijl je erop staat."
+  menu-square: "Vierkant: {species} op {where}"
+  menu-find: "Vierkant zoeken"
+  menu-find-hint: "Zoekt een compleet 25x25-vierkant onder je of waar je naar kijkt"
+  menu-arm: "25x25 planten"
+  menu-arm-hint: "De volgende plant die je plaatst vult een 25x25-vierkant (625 planten)"
+  menu-runes: "Runen"
+  menu-runes-chosen: "Gekozen (één per stamvlak, de eerste kijkt naar jou): {runes}"
+  menu-default-rune: "Soortrune ({rune})"
+  menu-look: "Uiterlijk"
+  menu-rings: "Ringen"
+  menu-rings-hint: "Verbrande banden boven en onder de runen (vanzelf aan bij twee of meer runen)"
+  menu-ring-style: "Ringstijl"
+  menu-veins: "Aders"
+  menu-veins-hint: "Gloeiende naden van de wortels omhoog tot in de rune"
+  menu-facing: "Eerste rune kijkt naar"
+  facing:
+    player: "naar mij"
+    north: "noord"
+    east: "oost"
+    south: "zuid"
+    west: "west"
+  menu-grow: "Laten groeien"
+  menu-busy: "Een meesterboom is bezig"
+  grow-confirm-title: "De meesterboom laten groeien?"
+  grow-confirm: "Runen en decoratie liggen vast zodra de boom is gegroeid."
+  chest-rune-chosen: "Gekozen, plaats {n}. Klik om te verwijderen."
+  chest-rune-pick: "Klik om toe te voegen (tot vier)."
+  chest-grow-twice: "Klik twee keer om te laten groeien."
+  chest-grow-again: "Klik nogmaals om nu te laten groeien."
+  herbarium-entry: "<green>Meesterboom in je herbarium: {species}"
+  herbarium-line: "Meesterbomen gegroeid: {species}"
+  species:
+    oak: "Koningseik (eik)"
+    spruce: "Kandelaarsequoia (spar)"
+    birch: "Witte Hof (berk)"
+    jungle: "Wurgertoren (jungle)"
+    acacia: "Hemeltafel (acacia)"
+    dark_oak: "Vesting (donkere eik)"
+    mangrove: "Wandelende Reus (mangrove)"
+    cherry: "Treurende Sluier (kers)"
+    pale_oak: "Holle Wachter (bleke eik)"
+    poplar: "Fakkeltros (populier)"
+    azalea: "Weelderige Reus (azalea)"
+    red_mushroom: "Gevlekte Pagode (rode paddenstoel)"
+    brown_mushroom: "Plankenstand (bruine paddenstoel)"
+    crimson_fungus: "Brandende Reus (helrode zwam)"
+    warped_fungus: "Wenteltrap (spookachtige zwam)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "vee, rijkdom"
+    uruz:
+      name: "Uruz"
+      meaning: "oeros, kracht"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "reus, doorn"
+    ansuz:
+      name: "Ansuz"
+      meaning: "de god, het woord"
+    raidho:
+      name: "Raidho"
+      meaning: "rijden, reis"
+    kaunan:
+      name: "Kaunan"
+      meaning: "fakkel"
+    gebo:
+      name: "Gebo"
+      meaning: "gift"
+    wunjo:
+      name: "Wunjo"
+      meaning: "vreugde"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "hagel"
+    naudiz:
+      name: "Naudiz"
+      meaning: "nood"
+    isaz:
+      name: "Isaz"
+      meaning: "ijs"
+    jera:
+      name: "Jera"
+      meaning: "jaar, oogst"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "taxus"
+    perthro:
+      name: "Perthro"
+      meaning: "lotbeker, lot"
+    algiz:
+      name: "Algiz"
+      meaning: "eland, bescherming"
+    sowilo:
+      name: "Sowilo"
+      meaning: "zon"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "de god Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "berk"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "paard"
+    mannaz:
+      name: "Mannaz"
+      meaning: "mensheid"
+    laguz:
+      name: "Laguz"
+      meaning: "meer, water"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, zaad"
+    dagaz:
+      name: "Dagaz"
+      meaning: "dag"
+    othala:
+      name: "Othala"
+      meaning: "erfgoed, thuis"
+
+qol:
+  dismiss: "Tips verbergen"
+  "hub": "Boomhub"
+  "back": "Terug"
+  "previous": "Vorige pagina"
+  "next": "Volgende pagina"
+  "search": "Zoek een verzamelaar"
+  "filter": "Spelersnaam (leeg voor alle)"
+  "registry": "Meesterboomregister"
+  "world": "Wereld: {world}"
+  "plant": "{count} scheuten planten"
+  "limit": "Beperkt door {setting}."
+  "parents": "Hoofdhand: {main}. Andere hand: {off}. Beide ouders gebruiken voor één nakomeling?"
+  "changed": "Je ouders zijn veranderd. Controleer ze opnieuw."
+  "main": "Houd één profielscheut in je hoofdhand."
+  "off": "Houd één profielscheut van dezelfde soort in je andere hand."
+  "world-scan": "{world}: {floating} zwevende sneeuw, {gaps} stamgaten, {displays} overgebleven displays."
+  "repair": "Herstel in geladen werelden toepassen?"
+  "rescan": "Nieuwe herstelscan uitvoeren."
+  apply-scan: "Om deze scan binnen twee minuten toe te passen, voer /customtrees repair loaded apply uit."

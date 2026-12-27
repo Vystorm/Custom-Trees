@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per CustomTrees. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para CustomTrees. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для CustomTrees. Остальное останется по умолчанию.",
-    "zh_cn": "CustomTrees 的几个快速选项，其余保持默认。"
+    "zh_cn": "CustomTrees 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor CustomTrees. Al het andere blijft op de standaardwaarden.",
+    "pl": "Kilka szybkich wyborów dla CustomTrees. Reszta zostaje domyślna.",
+    "id": "Beberapa pilihan cepat untuk CustomTrees. Selebihnya tetap default.",
+    "ja": "CustomTreesのいくつかの簡単な選択です。それ以外は標準のままです。",
+    "ko": "CustomTrees의 간단한 선택 몇 가지입니다. 나머지는 기본값을 유지합니다.",
+    "tr": "CustomTrees için birkaç hızlı seçim. Geri kalan her şey varsayılan kalır.",
+    "vi": "Vài lựa chọn nhanh cho CustomTrees. Mọi thứ còn lại giữ mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το CustomTrees. Όλα τα υπόλοιπα μένουν στις προεπιλογές."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "Sostituire gli alberi generati nei nuovi chunk?",
         "pt_br": "Substituir árvores geradas em chunks novos?",
         "ru": "Заменять природные деревья в новых чанках?",
-        "zh_cn": "替换新区块中自然生成的树？"
+        "zh_cn": "替换新区块中自然生成的树？",
+        "nl": "Natuurlijk gegenereerde bomen in nieuwe chunks vervangen?",
+        "pl": "Zastąpić naturalnie wygenerowane drzewa w nowych chunkach?",
+        "id": "Ganti pohon yang dibuat alami di chunk baru?",
+        "ja": "新しいチャンクで自然生成された木を置き換えますか？",
+        "ko": "새 청크에서 자연 생성된 나무를 교체할까요?",
+        "tr": "Yeni chunk'larda doğal üretilen ağaçlar değiştirilsin mi?",
+        "vi": "Thay cây được tạo tự nhiên ở chunk mới?",
+        "el": "Να αντικαθίστανται τα φυσικά δημιουργημένα δέντρα στα νέα chunk;"
       },
       "type": "choice",
       "recommended": "on",
@@ -36,7 +52,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:settings.replace-generated-trees": true
@@ -52,7 +76,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:settings.replace-generated-trees": false
@@ -70,7 +102,15 @@
         "it": "Consentire alberi giganti da germogli 3x3?",
         "pt_br": "Permitir árvores gigantes de mudas 3x3?",
         "ru": "Разрешить гигантские деревья из саженцев 3x3?",
-        "zh_cn": "允许 3x3 树苗长成巨树？"
+        "zh_cn": "允许 3x3 树苗长成巨树？",
+        "nl": "Reuzenbomen uit 3x3-scheuten toestaan?",
+        "pl": "Zezwolić na drzewa-olbrzymy z sadzonek 3x3?",
+        "id": "Izinkan pohon raksasa dari bibit 3x3?",
+        "ja": "3x3の苗木から巨木を許可しますか？",
+        "ko": "3x3 묘목에서 거목을 허용할까요?",
+        "tr": "3x3 fidanlardan dev ağaçlara izin verilsin mi?",
+        "vi": "Cho phép cây khổng lồ từ cây con 3x3?",
+        "el": "Να επιτρέπονται γιγάντια δέντρα από δενδρύλλια 3x3;"
       },
       "type": "choice",
       "recommended": "on",
@@ -85,7 +125,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:settings.giant-3x3-saplings": true
@@ -101,7 +149,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:settings.giant-3x3-saplings": false
@@ -119,7 +175,15 @@
         "it": "Consentire alberi colossali da germogli 5x5?",
         "pt_br": "Permitir árvores colossais de mudas 5x5?",
         "ru": "Разрешить колоссальные деревья из саженцев 5x5?",
-        "zh_cn": "允许 5x5 树苗长成超巨树？"
+        "zh_cn": "允许 5x5 树苗长成超巨树？",
+        "nl": "Kolossale bomen uit 5x5-scheuten toestaan?",
+        "pl": "Zezwolić na drzewa-kolosy z sadzonek 5x5?",
+        "id": "Izinkan pohon kolosal dari bibit 5x5?",
+        "ja": "5x5の苗木から超巨木を許可しますか？",
+        "ko": "5x5 묘목에서 초거목을 허용할까요?",
+        "tr": "5x5 fidanlardan devasa ağaçlara izin verilsin mi?",
+        "vi": "Cho phép cây siêu khổng lồ từ cây con 5x5?",
+        "el": "Να επιτρέπονται κολοσσιαία δέντρα από δενδρύλλια 5x5;"
       },
       "type": "choice",
       "recommended": "on",
@@ -134,7 +198,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:settings.colossal-5x5-saplings": true
@@ -150,7 +222,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:settings.colossal-5x5-saplings": false
@@ -168,7 +248,15 @@
         "it": "Attivare gli alberi del mondo?",
         "pt_br": "Ativar árvores-mundo?",
         "ru": "Включить мировые деревья?",
-        "zh_cn": "启用世界树？"
+        "zh_cn": "启用世界树？",
+        "nl": "Wereldbomen inschakelen?",
+        "pl": "Włączyć drzewa świata?",
+        "id": "Aktifkan pohon dunia?",
+        "ja": "ワールドツリーを有効にしますか？",
+        "ko": "월드 트리를 켤까요?",
+        "tr": "Dünya ağaçları etkinleştirilsin mi?",
+        "vi": "Bật cây thế giới?",
+        "el": "Να ενεργοποιηθούν τα δέντρα κόσμου;"
       },
       "type": "choice",
       "recommended": "on",
@@ -183,7 +271,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:world-trees.enabled": true
@@ -199,7 +295,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:world-trees.enabled": false
@@ -217,7 +321,15 @@
         "it": "Far ricrescere da sole le piante selvatiche abbattute dopo un po'?",
         "pt_br": "Deixar árvores selvagens cortadas crescerem de novo sozinhas depois de um tempo?",
         "ru": "Позволить срубленным диким деревьям со временем вырастать снова?",
-        "zh_cn": "让被砍伐的野生树木在一段时间后自行重新长出？"
+        "zh_cn": "让被砍伐的野生树木在一段时间后自行重新长出？",
+        "nl": "Geveld wilde bomen na een tijdje vanzelf laten terugkomen?",
+        "pl": "Czy ścięte dzikie drzewa mają po jakimś czasie odrastać same?",
+        "id": "Biarkan pohon liar yang ditebang tumbuh kembali sendiri setelah beberapa waktu?",
+        "ja": "伐採した野生の木が、しばらくすると自然に再生するようにしますか？",
+        "ko": "벌목한 야생 나무가 시간이 지나면 저절로 다시 자라게 할까요?",
+        "tr": "Kesilen yabani ağaçlar bir süre sonra kendiliğinden geri büyüsün mü?",
+        "vi": "Để cây hoang bị chặt tự mọc lại sau một thời gian?",
+        "el": "Να μεγαλώνουν ξανά μόνα τους τα κομμένα άγρια δέντρα μετά από λίγο;"
       },
       "type": "choice",
       "recommended": "on",
@@ -232,7 +344,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:regrowth.enabled": true
@@ -248,7 +368,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:regrowth.enabled": false
@@ -266,7 +394,15 @@
         "it": "Consentire gli alberi da frutto (arbusti piantati con un frutto)?",
         "pt_br": "Permitir árvores frutíferas (mudas plantadas com uma fruta)?",
         "ru": "Разрешить плодовые деревья (саженцы, посаженные с плодом)?",
-        "zh_cn": "允许果树（用果实种下的树苗会结出果实）？"
+        "zh_cn": "允许果树（用果实种下的树苗会结出果实）？",
+        "nl": "Fruitbomen toestaan (scheuten geplant met een vrucht dragen zichtbaar fruit)?",
+        "pl": "Zezwolić na drzewa owocowe (sadzonki posadzone z owocem niosą widoczne owoce)?",
+        "id": "Izinkan pohon buah (bibit yang ditanam dengan buah menghasilkan buah yang terlihat)?",
+        "ja": "果樹を許可しますか？（果実と一緒に植えた苗木は見える果実をつけます）",
+        "ko": "과일나무를 허용할까요? (과일과 함께 심은 묘목에 눈에 보이는 열매가 열립니다)",
+        "tr": "Meyve ağaçlarına izin verilsin mi (meyveyle dikilen fidanlar görünür meyve taşır)?",
+        "vi": "Cho phép cây ăn quả (cây con trồng cùng một loại quả sẽ mang quả nhìn thấy được)?",
+        "el": "Να επιτρέπονται οπωροφόρα δέντρα (δενδρύλλια φυτεμένα με καρπό φέρουν ορατούς καρπούς);"
       },
       "type": "choice",
       "recommended": "on",
@@ -281,7 +417,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:fruit-trees.enabled": true
@@ -297,7 +441,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:fruit-trees.enabled": false
@@ -315,7 +467,15 @@
         "it": "Consentire cuori di scricchiolante nelle querce pallide piantate?",
         "pt_br": "Permitir corações de rangente em carvalhos pálidos plantados?",
         "ru": "Разрешить скрипцевины в бледных дубах из саженцев?",
-        "zh_cn": "允许种植的苍白橡树生成嘎枝之心吗？"
+        "zh_cn": "允许种植的苍白橡树生成嘎枝之心吗？",
+        "nl": "Knarserharten toestaan in bleke eiken die uit scheuten zijn gegroeid?",
+        "pl": "Zezwolić na serca skrzypacza w bladych dębach wyhodowanych z sadzonek?",
+        "id": "Izinkan jantung creaking di ek pucat yang tumbuh dari bibit?",
+        "ja": "苗木から育てたペールオークにクリーキングハートを許可しますか？",
+        "ko": "묘목에서 자란 창백한 참나무에 삐걱이 심장을 허용할까요?",
+        "tr": "Fidandan büyüyen soluk meşelerde gıcırdayan kalplerine izin verilsin mi?",
+        "vi": "Cho phép tim Creaking ở sồi nhạt mọc từ cây con?",
+        "el": "Να επιτρέπονται καρδιές Creaking σε ωχρές δρύες που μεγάλωσαν από δενδρύλλια;"
       },
       "type": "choice",
       "recommended": "off",
@@ -330,7 +490,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:settings.pale-oak-hearts-in-planted-trees": true
@@ -346,7 +514,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:settings.pale-oak-hearts-in-planted-trees": false
@@ -367,7 +543,15 @@
           "it": "Alberi nei nuovi chunk",
           "pt_br": "Árvores em novos chunks",
           "ru": "Деревья в новых чанках",
-          "zh_cn": "新区块中的树木"
+          "zh_cn": "新区块中的树木",
+          "nl": "Bomen in nieuwe chunks",
+          "pl": "Drzewa w nowych chunkach",
+          "id": "Pohon di chunk baru",
+          "ja": "新しいチャンクの木",
+          "ko": "새 청크의 나무",
+          "tr": "Yeni chunk'lardaki ağaçlar",
+          "vi": "Cây ở chunk mới",
+          "el": "Δέντρα σε νέα chunk"
         },
         "description": {
           "en": "World generation: trees get custom shapes, forests mix vanilla and custom trees, ground cover and hedges are added. Only chunks generated after switching on are affected.",
@@ -377,7 +561,15 @@
           "it": "Generazione del mondo: gli alberi ricevono forme personalizzate, le foreste mescolano alberi vanilla e personalizzati, vengono aggiunti sottobosco e siepi. Solo i chunk generati dopo l’attivazione ne sono interessati.",
           "pt_br": "Geração do mundo: árvores ganham formas próprias, florestas misturam árvores vanilla e personalizadas, cobertura do solo e sebes são adicionadas. Apenas chunks gerados depois de ativar são afetados.",
           "ru": "Генерация мира: деревья получают свои формы, леса смешивают ванильные и новые деревья, добавляются подлесок и живые изгороди. Затрагиваются только чанки, созданные после включения.",
-          "zh_cn": "世界生成：树木获得自定义形状，森林混合原版与自定义树木，并添加地被植物和树篱。只影响开启后生成的区块。"
+          "zh_cn": "世界生成：树木获得自定义形状，森林混合原版与自定义树木，并添加地被植物和树篱。只影响开启后生成的区块。",
+          "nl": "Wereldgeneratie: bomen krijgen eigen vormen, bossen mengen vanilla en eigen bomen, bodembedekking en hagen komen erbij. Alleen chunks die na het inschakelen worden gegenereerd, worden beïnvloed.",
+          "pl": "Generowanie świata: drzewa dostają własne kształty, lasy mieszają drzewa vanilla i własne, dodawane są pokrycie gruntu i żywopłoty. Dotyczy tylko chunków wygenerowanych po włączeniu.",
+          "id": "Pembuatan dunia: pohon mendapat bentuk kustom, hutan mencampur pohon vanilla dan kustom, penutup tanah dan pagar tanaman ditambahkan. Hanya chunk yang dibuat setelah dinyalakan yang terpengaruh.",
+          "ja": "ワールド生成: 木が独自の形になり、森はバニラの木とカスタム樹木が混ざり、地面の装飾と生け垣が加わります。有効にした後に生成されたチャンクだけが対象です。",
+          "ko": "월드 생성: 나무가 커스텀 모양이 되고, 숲에 바닐라 나무와 커스텀 나무가 섞이며, 지면 장식과 산울타리가 더해집니다. 켠 뒤에 생성된 청크에만 적용됩니다.",
+          "tr": "Dünya üretimi: ağaçlar özel biçimler alır, ormanlar vanilla ve özel ağaçları karıştırır, zemin örtüsü ve çitler eklenir. Yalnızca açıldıktan sonra üretilen chunk'lar etkilenir.",
+          "vi": "Tạo thế giới: cây có dạng tùy chỉnh, rừng trộn cây vanilla và cây tùy chỉnh, thêm lớp phủ đất và hàng rào. Chỉ chunk được tạo sau khi bật mới bị ảnh hưởng.",
+          "el": "Δημιουργία κόσμου: τα δέντρα παίρνουν προσαρμοσμένα σχήματα, τα δάση αναμειγνύουν δέντρα vanilla και προσαρμοσμένα, προστίθενται κάλυψη εδάφους και φράχτες. Επηρεάζονται μόνο τα chunk που δημιουργούνται μετά την ενεργοποίηση."
         },
         "recommended": true,
         "switches": [
@@ -397,7 +589,15 @@
           "it": "Crescita personalizzata degli arboscelli",
           "pt_br": "Crescimento personalizado de mudas",
           "ru": "Особый рост саженцев",
-          "zh_cn": "自定义树苗生长"
+          "zh_cn": "自定义树苗生长",
+          "nl": "Eigen scheutgroei",
+          "pl": "Własny wzrost sadzonek",
+          "id": "Pertumbuhan bibit kustom",
+          "ja": "カスタム苗木の成長",
+          "ko": "커스텀 묘목 성장",
+          "tr": "Özel fidan büyümesi",
+          "vi": "Cây con mọc tùy chỉnh",
+          "el": "Προσαρμοσμένη ανάπτυξη δενδρυλλίων"
         },
         "description": {
           "en": "Saplings grow custom trees: 3x3 giants, 5x5 colossi, 10x10 world trees, master trees, shrubs and hedges, coal and glowstone growth.",
@@ -407,7 +607,15 @@
           "it": "Gli arboscelli crescono in alberi personalizzati: giganti 3x3, colossi 5x5, alberi del mondo 10x10, alberi maestri, arbusti e siepi, crescita con carbone e pietra luminosa.",
           "pt_br": "Mudas crescem como árvores próprias: gigantes 3x3, colossos 5x5, árvores-mundo 10x10, árvores-mestras, arbustos e sebes, crescimento com carvão e pedra luminosa.",
           "ru": "Саженцы вырастают в особые деревья: гиганты 3x3, колоссы 5x5, мировые деревья 10x10, деревья-мастера, кусты и изгороди, рост с углём и светокамнем.",
-          "zh_cn": "树苗会长成自定义树木：3x3 巨树、5x5 巨型树、10x10 世界树、大师树、灌木和树篱，以及煤炭和荧石催生。"
+          "zh_cn": "树苗会长成自定义树木：3x3 巨树、5x5 巨型树、10x10 世界树、大师树、灌木和树篱，以及煤炭和荧石催生。",
+          "nl": "Scheuten groeien uit tot eigen bomen: 3x3-reuzen, 5x5-kolossen, 10x10-wereldbomen, meesterbomen, struiken en hagen, groei met steenkool en gloeisteen.",
+          "pl": "Sadzonki wyrastają we własne drzewa: olbrzymy 3x3, kolosy 5x5, drzewa świata 10x10, drzewa mistrzowskie, krzewy i żywopłoty, wzrost z węgla i jasnogłazu.",
+          "id": "Bibit tumbuh menjadi pohon kustom: raksasa 3x3, kolosus 5x5, pohon dunia 10x10, pohon master, semak dan pagar tanaman, pertumbuhan dengan batu bara dan batu cahaya.",
+          "ja": "苗木がカスタム樹木に育ちます: 3x3の巨木、5x5の超巨木、10x10のワールドツリー、マスターツリー、低木と生け垣、石炭とグロウストーンでの成長。",
+          "ko": "묘목이 커스텀 나무로 자랍니다: 3x3 거목, 5x5 초거목, 10x10 월드 트리, 마스터 트리, 관목과 산울타리, 석탄과 발광석 성장.",
+          "tr": "Fidanlar özel ağaçlara dönüşür: 3x3 devler, 5x5 devasalar, 10x10 dünya ağaçları, usta ağaçlar, çalılar ve çitler, kömür ve parlaktaşla büyüme.",
+          "vi": "Cây con mọc thành cây tùy chỉnh: cây khổng lồ 3x3, siêu khổng lồ 5x5, cây thế giới 10x10, cây master, bụi cây và hàng rào, mọc bằng than đá và đá phát sáng.",
+          "el": "Τα δενδρύλλια γίνονται προσαρμοσμένα δέντρα: γίγαντες 3x3, κολοσσοί 5x5, δέντρα κόσμου 10x10, δέντρα master, θάμνοι και φράχτες, ανάπτυξη με άνθρακα και λαμψόπετρα."
         },
         "recommended": true,
         "switches": [
@@ -436,7 +644,15 @@
           "it": "Dettagli degli alberi",
           "pt_br": "Detalhes das árvores",
           "ru": "Детали деревьев",
-          "zh_cn": "树木细节"
+          "zh_cn": "树木细节",
+          "nl": "Boomdetails",
+          "pl": "Szczegóły drzew",
+          "id": "Detail pohon",
+          "ja": "木の細部",
+          "ko": "나무 세부 요소",
+          "tr": "Ağaç ayrıntıları",
+          "vi": "Chi tiết cây",
+          "el": "Λεπτομέρειες δέντρων"
         },
         "description": {
           "en": "Biome profiles, ground and snow patches around large spruces, cocoa on jungle trees and creaking hearts in pale oaks. Trees that already stand stay as they are.",
@@ -446,7 +662,15 @@
           "it": "Profili di bioma, chiazze di terreno e neve attorno ai grandi abeti, cacao sugli alberi della giungla e cuori di scricchiolante nelle querce pallide. Gli alberi già presenti restano come sono.",
           "pt_br": "Perfis de bioma, manchas de solo e neve ao redor de grandes pinheiros, cacau nas árvores da selva e corações de rangedor nos carvalhos-pálidos. Árvores que já existem ficam como estão.",
           "ru": "Профили биомов, пятна почвы и снега вокруг больших елей, какао на тропических деревьях и сердца скрипунов в бледных дубах. Уже растущие деревья не меняются.",
-          "zh_cn": "生物群系配置、大型云杉周围的地面与积雪斑块、丛林树上的可可豆以及苍白橡树中的嘎枝之心。已有的树木保持不变。"
+          "zh_cn": "生物群系配置、大型云杉周围的地面与积雪斑块、丛林树上的可可豆以及苍白橡树中的嘎枝之心。已有的树木保持不变。",
+          "nl": "Biomeprofielen, grond- en sneeuwplekken rond grote sparren, cacao aan jungle-bomen en knarserharten in bleke eiken. Bomen die al staan blijven zoals ze zijn.",
+          "pl": "Profile biomów, płaty gruntu i śniegu wokół dużych świerków, kakao na drzewach tropikalnych i serca skrzypacza w bladych dębach. Drzewa, które już stoją, zostają bez zmian.",
+          "id": "Profil bioma, bercak tanah dan salju di sekitar cemara besar, kakao di pohon hutan, dan jantung creaking di ek pucat. Pohon yang sudah berdiri tetap seperti adanya.",
+          "ja": "バイオームプロファイル、大きなトウヒの周りの地面と雪のまだら、ジャングルの木のカカオ、ペールオークのクリーキングハート。すでにある木はそのままです。",
+          "ko": "바이옴 프로필, 큰 가문비나무 주변의 흙과 눈 얼룩, 정글 나무의 코코아, 창백한 참나무의 삐걱이 심장. 이미 서 있는 나무는 그대로 둡니다.",
+          "tr": "Biyom profilleri, büyük ladinlerin çevresinde zemin ve kar lekeleri, tropik ağaçlarda kakao ve soluk meşelerde gıcırdayan kalpleri. Zaten duran ağaçlar olduğu gibi kalır.",
+          "vi": "Hồ sơ quần xã, các vạt đất và tuyết quanh vân sam lớn, ca cao trên cây rừng nhiệt đới và tim Creaking ở sồi nhạt. Cây đã có sẵn giữ nguyên.",
+          "el": "Προφίλ βιοτόπων, κηλίδες εδάφους και χιονιού γύρω από μεγάλα έλατα, κακάο σε δέντρα ζούγκλας και καρδιές Creaking σε ωχρές δρύες. Τα δέντρα που ήδη στέκουν μένουν όπως είναι."
         },
         "recommended": true,
         "switches": [
@@ -468,7 +692,15 @@
           "it": "Protezione degli alberi dal fuoco",
           "pt_br": "Proteção das árvores contra fogo",
           "ru": "Защита деревьев от огня",
-          "zh_cn": "树木防火"
+          "zh_cn": "树木防火",
+          "nl": "Brandbeveiliging voor bomen",
+          "pl": "Ochrona drzew przed ogniem",
+          "id": "Perlindungan api untuk pohon",
+          "ja": "木の火災対策",
+          "ko": "나무 화재 보호",
+          "tr": "Ağaçlar için yangın koruması",
+          "vi": "Bảo vệ cây khỏi lửa",
+          "el": "Προστασία δέντρων από φωτιά"
         },
         "description": {
           "en": "Fire does not spread into big CustomTrees trees (optionally also trunks and crowns of new trees).",
@@ -478,7 +710,15 @@
           "it": "Il fuoco non si propaga nei grandi alberi CustomTrees (a scelta anche tronchi e chiome dei nuovi alberi).",
           "pt_br": "O fogo não se espalha para grandes árvores do CustomTrees (opcionalmente também troncos e copas de árvores novas).",
           "ru": "Огонь не распространяется на большие деревья CustomTrees (по желанию также на стволы и кроны новых деревьев).",
-          "zh_cn": "火不会蔓延到 CustomTrees 的大型树木（可选也保护新树的树干和树冠）。"
+          "zh_cn": "火不会蔓延到 CustomTrees 的大型树木（可选也保护新树的树干和树冠）。",
+          "nl": "Vuur verspreidt zich niet naar grote CustomTrees-bomen (optioneel ook stammen en kruinen van nieuwe bomen).",
+          "pl": "Ogień nie przenosi się na duże drzewa CustomTrees (opcjonalnie także na pnie i korony nowych drzew).",
+          "id": "Api tidak menyebar ke pohon besar CustomTrees (opsional juga batang dan tajuk pohon baru).",
+          "ja": "火はCustomTreesの大木には燃え広がりません（必要に応じて新しい木の幹と樹冠も対象）。",
+          "ko": "불이 CustomTrees의 큰 나무로 번지지 않습니다(선택적으로 새 나무의 줄기와 수관도 포함).",
+          "tr": "Ateş büyük CustomTrees ağaçlarına yayılmaz (isteğe bağlı olarak yeni ağaçların gövdeleri ve taçları da).",
+          "vi": "Lửa không lan sang cây lớn của CustomTrees (tùy chọn cả thân và tán của cây mới).",
+          "el": "Η φωτιά δεν εξαπλώνεται σε μεγάλα δέντρα CustomTrees (προαιρετικά και σε κορμούς και κόμες νέων δέντρων)."
         },
         "recommended": true,
         "switches": [
@@ -497,7 +737,15 @@
           "it": "Abbattimento e ricrescita",
           "pt_br": "Derrubada e rebrota",
           "ru": "Рубка и восстановление леса",
-          "zh_cn": "伐木与再生"
+          "zh_cn": "伐木与再生",
+          "nl": "Vellen en hergroei",
+          "pl": "Ścinanie i odrastanie",
+          "id": "Tebang dan tumbuh kembali",
+          "ja": "伐採と再生",
+          "ko": "벌목과 재생",
+          "tr": "Ağaç kesme ve yenilenme",
+          "vi": "Chặt cây và mọc lại",
+          "el": "Κόψιμο δέντρων και αναγέννηση"
         },
         "description": {
           "en": "Chopping one log fells the whole tree, small trees are replanted, and felled wild trees grow back after a while.",
@@ -507,7 +755,15 @@
           "it": "Tagliare un tronco abbatte l’intero albero, gli alberi piccoli vengono ripiantati e gli alberi selvatici abbattuti ricrescono dopo un po’.",
           "pt_br": "Cortar um tronco derruba a árvore inteira, árvores pequenas são replantadas e árvores selvagens derrubadas voltam a crescer depois de um tempo.",
           "ru": "Удар по одному бревну валит всё дерево, маленькие деревья пересаживаются, а срубленные дикие деревья со временем вырастают снова.",
-          "zh_cn": "砍一根原木即可伐倒整棵树，小树会被补种，被砍伐的野生树木一段时间后会重新长出。"
+          "zh_cn": "砍一根原木即可伐倒整棵树，小树会被补种，被砍伐的野生树木一段时间后会重新长出。",
+          "nl": "Eén stam hakken velt de hele boom, kleine bomen worden herplant en gevelde wilde bomen groeien na een tijdje terug.",
+          "pl": "Zrąbanie jednego pnia ścina całe drzewo, małe drzewa są sadzone ponownie, a ścięte dzikie drzewa po pewnym czasie odrastają.",
+          "id": "Menebang satu batang menumbangkan seluruh pohon, pohon kecil ditanam ulang, dan pohon liar yang ditebang tumbuh kembali setelah beberapa waktu.",
+          "ja": "原木1本を切ると木全体が倒れ、小さな木は植え直され、伐採した野生の木はしばらくすると再生します。",
+          "ko": "원목 하나를 캐면 나무 전체가 쓰러지고, 작은 나무는 다시 심기며, 벌목한 야생 나무는 시간이 지나면 다시 자랍니다.",
+          "tr": "Bir kütüğü kesmek tüm ağacı keser, küçük ağaçlar yeniden dikilir ve kesilen yabani ağaçlar bir süre sonra geri büyür.",
+          "vi": "Chặt một khúc gỗ là đổ cả cây, cây nhỏ được trồng lại, và cây hoang bị chặt mọc lại sau một thời gian.",
+          "el": "Το κόψιμο ενός κορμού κόβει ολόκληρο το δέντρο, τα μικρά δέντρα αναφυτεύονται και τα κομμένα άγρια δέντρα μεγαλώνουν ξανά μετά από λίγο."
         },
         "recommended": true,
         "switches": [
@@ -529,7 +785,15 @@
           "it": "Scuotere gli alberi e alberi da frutto",
           "pt_br": "Sacudir árvores e árvores frutíferas",
           "ru": "Встряхивание и плодовые деревья",
-          "zh_cn": "摇树与果树"
+          "zh_cn": "摇树与果树",
+          "nl": "Schudden en fruitbomen",
+          "pl": "Potrząsanie i drzewa owocowe",
+          "id": "Guncang dan pohon buah",
+          "ja": "揺らしと果樹",
+          "ko": "흔들기와 과일나무",
+          "tr": "Sallama ve meyve ağaçları",
+          "vi": "Lắc cây và cây ăn quả",
+          "el": "Τίναγμα και οπωροφόρα δέντρα"
         },
         "description": {
           "en": "Shaking a trunk drops apples, sticks or saplings (rarely a golden apple); fruit saplings grow trees that bear fruit.",
@@ -539,7 +803,15 @@
           "it": "Scuotere un tronco fa cadere mele, bastoni o arboscelli (raramente una mela d’oro); gli arboscelli da frutto crescono in alberi che danno frutti.",
           "pt_br": "Sacudir um tronco derruba maçãs, gravetos ou mudas (raramente uma maçã dourada); mudas frutíferas viram árvores que dão frutos.",
           "ru": "Встряхнутый ствол роняет яблоки, палки или саженцы (изредка золотое яблоко); плодовые саженцы вырастают в деревья с плодами.",
-          "zh_cn": "摇动树干会掉落苹果、木棍或树苗（偶尔掉落金苹果）；果树树苗会长成结果的树。"
+          "zh_cn": "摇动树干会掉落苹果、木棍或树苗（偶尔掉落金苹果）；果树树苗会长成结果的树。",
+          "nl": "Een stam schudden laat appels, stokken of scheuten vallen (zelden een gouden appel); fruitscheuten groeien uit tot bomen die fruit dragen.",
+          "pl": "Potrząśnięcie pniem zrzuca jabłka, patyki lub sadzonki (rzadko złote jabłko); sadzonki owocowe wyrastają w drzewa niosące owoce.",
+          "id": "Mengguncang batang menjatuhkan apel, tongkat, atau bibit (jarang apel emas); bibit buah tumbuh menjadi pohon yang berbuah.",
+          "ja": "幹を揺らすとリンゴ、棒、苗木が落ちます（まれに金のリンゴ）。果樹の苗木は実をつける木に育ちます。",
+          "ko": "줄기를 흔들면 사과, 막대기, 묘목이 떨어집니다(드물게 황금 사과). 과일 묘목은 열매가 달리는 나무로 자랍니다.",
+          "tr": "Bir gövdeyi sallamak elma, çubuk veya fidan düşürür (nadiren altın elma); meyve fidanları meyve veren ağaçlara dönüşür.",
+          "vi": "Lắc thân cây làm rơi táo, que hoặc cây con (hiếm khi là táo vàng); cây con ăn quả mọc thành cây có quả.",
+          "el": "Το τίναγμα ενός κορμού ρίχνει μήλα, ξύλα ή δενδρύλλια (σπάνια χρυσό μήλο)· τα οπωροφόρα δενδρύλλια γίνονται δέντρα που φέρουν καρπούς."
         },
         "recommended": true,
         "switches": [
@@ -558,7 +830,15 @@
           "it": "Incrocio degli arboscelli e giardini",
           "pt_br": "Cruzamento de mudas e jardins",
           "ru": "Скрещивание саженцев и сады",
-          "zh_cn": "树苗培育与花园"
+          "zh_cn": "树苗培育与花园",
+          "nl": "Scheuten kruisen en tuinen",
+          "pl": "Krzyżowanie sadzonek i ogrody",
+          "id": "Persilangan bibit dan kebun",
+          "ja": "苗木の交配と庭",
+          "ko": "묘목 교배와 정원",
+          "tr": "Fidan çaprazlama ve bahçeler",
+          "vi": "Lai cây con và vườn",
+          "el": "Διασταύρωση δενδρυλλίων και κήποι"
         },
         "description": {
           "en": "Players breed tagged saplings, choose crown form and size, and prune garden trees that grow back.",
@@ -568,7 +848,15 @@
           "it": "I giocatori incrociano arboscelli marcati, scelgono forma e dimensione della chioma e potano alberi da giardino che ricrescono.",
           "pt_br": "Os jogadores cruzam mudas marcadas, escolhem forma e tamanho da copa e podam árvores de jardim que voltam a crescer.",
           "ru": "Игроки скрещивают помеченные саженцы, выбирают форму и размер кроны и подстригают садовые деревья, которые отрастают снова.",
-          "zh_cn": "玩家可培育带标记的树苗、选择树冠形状和大小，并修剪会重新长出的花园树木。"
+          "zh_cn": "玩家可培育带标记的树苗、选择树冠形状和大小，并修剪会重新长出的花园树木。",
+          "nl": "Spelers kruisen gemarkeerde scheuten, kiezen kruinvorm en grootte en snoeien tuinbomen die weer aangroeien.",
+          "pl": "Gracze krzyżują oznaczone sadzonki, wybierają kształt i wielkość korony oraz przycinają drzewa ogrodowe, które odrastają.",
+          "id": "Pemain menyilangkan bibit bertanda, memilih bentuk dan ukuran tajuk, dan memangkas pohon kebun yang tumbuh kembali.",
+          "ja": "プレイヤーは印付きの苗木を交配し、樹冠の形とサイズを選び、再生する庭木を剪定できます。",
+          "ko": "플레이어가 표시된 묘목을 교배하고, 수관 형태와 크기를 고르며, 다시 자라는 정원 나무를 가지치기합니다.",
+          "tr": "Oyuncular işaretli fidanları çaprazlar, taç biçimi ve boyutunu seçer ve geri büyüyen bahçe ağaçlarını budar.",
+          "vi": "Người chơi lai cây con có đánh dấu, chọn dạng và kích thước tán, và tỉa cây vườn mọc lại.",
+          "el": "Οι παίκτες διασταυρώνουν σημαδεμένα δενδρύλλια, διαλέγουν σχήμα και μέγεθος κόμης και κλαδεύουν δέντρα κήπου που μεγαλώνουν ξανά."
         },
         "recommended": true,
         "switches": [
@@ -592,7 +880,15 @@
           "it": "Solo l’aspetto (alberi nei nuovi chunk)",
           "pt_br": "Apenas o visual (árvores em novos chunks)",
           "ru": "Только внешний вид (деревья в новых чанках)",
-          "zh_cn": "仅外观（新区块中的树木）"
+          "zh_cn": "仅外观（新区块中的树木）",
+          "nl": "Alleen het uiterlijk (bomen in nieuwe chunks)",
+          "pl": "Tylko wygląd (drzewa w nowych chunkach)",
+          "id": "Hanya tampilan (pohon di chunk baru)",
+          "ja": "見た目だけ（新しいチャンクの木）",
+          "ko": "외형만(새 청크의 나무)",
+          "tr": "Yalnızca görünüm (yeni chunk'lardaki ağaçlar)",
+          "vi": "Chỉ giao diện (cây ở chunk mới)",
+          "el": "Μόνο η εμφάνιση (δέντρα σε νέα chunk)"
         },
         "groups": [
           "generation",
@@ -609,7 +905,15 @@
           "it": "Solo gli alberi (niente abbattimento, scuotimento o frutti)",
           "pt_br": "Apenas as árvores (sem derrubada, sacudir ou frutas)",
           "ru": "Только деревья (без рубки, встряхивания и плодов)",
-          "zh_cn": "仅树木（无伐木、摇树或水果）"
+          "zh_cn": "仅树木（无伐木、摇树或水果）",
+          "nl": "Alleen de bomen (geen vellen, schudden of fruit)",
+          "pl": "Tylko drzewa (bez ścinania, potrząsania i owoców)",
+          "id": "Hanya pohon (tanpa tebang, guncang, atau buah)",
+          "ja": "木だけ（伐採・揺らし・果実なし）",
+          "ko": "나무만(벌목, 흔들기, 과일 없음)",
+          "tr": "Yalnızca ağaçlar (ağaç kesme, sallama veya meyve yok)",
+          "vi": "Chỉ cây (không chặt cây, lắc cây hay quả)",
+          "el": "Μόνο τα δέντρα (χωρίς κόψιμο, τίναγμα ή καρπούς)"
         },
         "groups": [
           "generation",

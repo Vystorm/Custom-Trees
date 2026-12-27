@@ -1,0 +1,1434 @@
+# CustomTrees – văn bản tiếng Việt.
+# Định dạng MiniMessage (<red>, <gold>, …); mã &c cũ vẫn dùng được. {name} là chỗ giữ chỗ.
+# Sao chép tệp này thành <code>.yml (ví dụ fr.yml) trong cùng thư mục để thêm ngôn ngữ, rồi dùng /customtrees reload.
+
+area-flag:
+  timber: "Chặt cả cây"
+  timber-desc: "Khi bị từ chối, chặt một khúc gỗ chỉ phá khúc gỗ đó."
+  tree-growth: "Cây mọc tùy chỉnh"
+  tree-growth-desc: "Khi bị từ chối, cây mọc theo luật vanilla."
+  giant-trees: "Cây khổng lồ"
+  giant-trees-desc: "Khi bị từ chối, ô cây con 3x3 và 5x5 không mọc thành cây khổng lồ."
+  tree-generation: "Tạo cây"
+  tree-generation-desc: "Khi bị từ chối, chunk mới giữ cây của trình tạo và không nhận lớp phủ đất của CustomTrees."
+  tree-regrowth: "Rừng tái sinh"
+  tree-regrowth-desc: "Khi bị từ chối, cây bị chặt không tự mọc lại."
+  tree-shaking: "Lắc cây"
+  tree-shaking-desc: "Khi bị từ chối, người chơi không thể lắc vật phẩm từ cây."
+  fruit-trees: "Cây ăn quả"
+  fruit-trees-desc: "Khi bị từ chối, người chơi không thể đánh dấu cây con ăn quả hoặc thu quả từ lá."
+  tree-garden: "Chăm sóc cây"
+  tree-garden-desc: "Khi bị từ chối, người chơi không thể tỉa cây, dùng công cụ hỗ trợ trồng hay xem trước cây con."
+
+compat:
+  missing-pale-oak: "Sồi nhạt và đồ trang trí của nó không có trên máy chủ này; sách thực vật chỉ dùng các loài có sẵn."
+  missing-poplar: "Máy chủ này có dương (Minecraft 26.3) nhưng Vystorm Core cũ hơn 0.74.0: cây dương chỉ được cung cấp sau khi cập nhật Core."
+
+growth:
+  crown-scale-unavailable: "Phiên bản Core này không thể phóng to tán cây. Cây dùng khối xương sẽ mọc với tán cỡ thường."
+  denied-refund: "Cây bị từ chối mọc. Đã hoàn lại {amount} chất xúc tác và {xp} XP."
+  limit-day: "{catalyst}: đã dùng hết hạn mức ngày. Đặt lại sau {seconds} giây (UTC)."
+  limit-wait: "{catalyst}: đang chờ, còn {seconds} giây."
+  footprint: "{side}×{side}, cộng {fillers} cây con thường phù hợp"
+  glow-quote: "Chi phí: 1 bột đá phát sáng và {xp} XP. Bấm lần nữa để chấp nhận giá này."
+  not-allowed: "<red>CustomTrees: Cây này không được mọc ở đây."
+  no-room: "<red>CustomTrees: Không đủ chỗ ngay phía trên thân cây."
+  refunded: "<yellow>CustomTrees: Đã hủy mọc cây, chi phí được hoàn lại."
+  glowstone-missing-xp: "<red>Cây phát sáng: Bạn cần {xp} điểm XP."
+  glowstone-xp-used: "<gold>Cây phát sáng: đã dùng {xp} điểm XP."
+  catalyst-limited: "<red>CustomTrees: Đã đạt giới hạn người chơi của chất xúc tác này."
+  coal-class:
+    normal: "cây thường"
+    medium: "cây vừa"
+    giant: "cây khổng lồ"
+    colossal: "cây siêu khổng lồ"
+    hedge: "hàng rào cây"
+  coal-cost-preview: "<gray>Việc mọc {formation} này tốn <white>{coal} than đá<gray>. Bấm lại đúng bố cục đó bằng than đá trong 10 giây để xác nhận."
+  coal-cost-confirm: "<gold>Đã xác nhận: nếu thành công sẽ dùng {coal} than đá."
+  coal-missing: "<red>Bạn cần {coal} than đá ở tay dùng để kích hoạt việc mọc cây."
+  preview-disabled: "<red>CustomTrees: Cây mọc bị tắt trong thế giới này."
+  preview-no-pattern: "<yellow>CustomTrees: Không có mẫu cây con nào được bật ở đây."
+  preview-pattern-unverified: "<yellow>CustomTrees: Các chunk lân cận chưa tải nên chưa xác định được bố cục cây con."
+  preview: "<gold>Xem trước CustomTrees ({certainty}): {formation} {species}; đất {ground}; khoảng trống {space}; vùng bảo vệ của Core {protection}."
+  preview-note: "<gray>Đường viền chỉ là ước lượng thận trọng về khoảng trống, không phải hình dạng cuối của cây. Hồ sơ quần xã có thể đổi chiều cao và tán; plugin bảo vệ khác quyết định khi mọc thật."
+  preview-confidence-detected: "đã phát hiện"
+  preview-confidence-unverified: "có thể chưa đầy đủ"
+  preview-ground-ok: "được đất CustomTrees nâng đỡ"
+  preview-ground-bad: "không nằm trên đất CustomTrees đã biết"
+  preview-space-ok: "thông thoáng"
+  preview-space-bad: "bị chặn"
+  preview-space-unloaded: "chưa kiểm tra (chunk chưa tải)"
+  preview-protected: "chồng lên"
+  preview-unprotected: "không phát hiện"
+  preview-pattern:
+    single: "một cây con"
+    square: "cây con 2×2"
+    shrub: "cụm bụi cây"
+    hedge: "hàng rào cây"
+    giant: "cây khổng lồ 3×3"
+    colossal: "cây siêu khổng lồ 5×5"
+growth-sapling:
+  name: "<green>Cây con {species}"
+  form: "<gray>Dạng tán: <white>{form}"
+  size: "<gray>Cỡ mọc: <white>{growthClass}"
+  species:
+    oak: "Sồi"
+    birch: "Bạch dương"
+    spruce: "Vân sam"
+    jungle: "Rừng nhiệt đới"
+    acacia: "Keo"
+    dark_oak: "Sồi sẫm"
+    mangrove: "Đước"
+    cherry: "Anh đào"
+    pale_oak: "Sồi nhạt"
+    poplar: "Dương"
+  crown:
+    random: "Ngẫu nhiên"
+    open_grown: "Mọc thoáng"
+    forest: "Rừng"
+    windswept: "Gió lộng"
+    ancient: "Cổ thụ"
+  class:
+    normal: "Thường"
+    medium: "Vừa"
+    giant: "Khổng lồ"
+    colossal: "Siêu khổng lồ"
+
+tutorial-hint: "<gray>[CustomTrees] Cây con mọc thành cây như thế nào: "
+
+action:
+  settings: "Cài đặt"
+  tutorial: "Hướng dẫn"
+  web-guide: "<aqua><u>[Cẩm nang cây]</u>"
+
+command:
+  storage-paused: "Lưu trữ đã tạm dừng. Khôi phục: {files}."
+  health: "CustomTrees {version} · Thế giới: {worlds} · chi tiết: /customtrees status"
+  reloaded: "Đã tải lại cấu hình CustomTrees."
+  reload-failed: "<red>Tải lại CustomTrees thất bại; cài đặt trước đó vẫn được giữ: {error}"
+  all-worlds: "mọi thế giới thường"
+  no-permission: "<red>Bạn không có quyền làm điều này."
+  usage: "<gray>Cách dùng: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – quản trị viên còn có: status, reload"
+  players-only: "Chỉ người chơi mới mở được cẩm nang cây."
+  guide-unavailable: "<red>Cẩm nang cây hiện không dùng được."
+
+validation:
+  crown-scale: "Tỉ lệ tán phải nằm trong khoảng {min} đến {max}."
+  replacement-chance: "replacement-chance phải nằm trong khoảng {min} đến {max}."
+  giant-heights: "Chiều cao cây khổng lồ phải thỏa {min} <= min <= max <= {max}."
+  giant-canopy-radius: "giant-canopy-radius phải nằm trong khoảng {min} đến {max}."
+  colossal-heights: "Chiều cao cây siêu khổng lồ phải thỏa {min} <= min <= max <= {max}."
+  colossal-canopy-radius: "colossal-canopy-radius phải nằm trong khoảng {min} đến {max}."
+  world-form-percent: "{setting} phải nằm trong khoảng {min} đến {max}."
+  world-form-species: "{setting}: loài hoặc cỡ không xác định. Loài: {species}. Cỡ: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost phải nằm trong khoảng {min} đến {max}."
+  generated-tree-scan-depth: "generated-tree-scan-depth phải nằm trong khoảng {min} đến {max}."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block phải nằm trong khoảng {min} đến {max}."
+  glowstone-max-blocks: "glowstone-max-blocks phải nằm trong khoảng {min} đến {max}."
+  glowstone-dark-light-level: "glowstone-dark-light-level phải nằm trong khoảng {min} đến {max}."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks phải nằm trong khoảng {min} đến {max}."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds phải nằm trong khoảng {min} đến {max}."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit phải nằm trong khoảng {min} đến {max}."
+  coal-costs-section: "settings.coal-costs phải là một mục YAML."
+  coal-growth-cost: "coal-costs.{growthClass} phải là số nguyên từ {min} đến {max}."
+  biome-profiles-root: "biome-profiles phải là một mục YAML."
+  biome-profiles-limit: "Cho phép tối đa {max} nhóm hồ sơ quần xã."
+  biome-profiles-biome-limit: "Cho phép tối đa {max} lần gán quần xã."
+  biome-profile-id: "ID hồ sơ quần xã không hợp lệ: {id}."
+  biome-profile-group: "Hồ sơ quần xã {id} phải là một mục YAML."
+  biome-profile-biomes: "Hồ sơ quần xã {id} phải liệt kê ít nhất một quần xã."
+  biome-profile-number: "Hồ sơ quần xã {id} có giá trị số không hợp lệ cho {field}."
+  biome-profile-scale: "Hồ sơ quần xã {id}: {field} phải nằm trong khoảng {min} đến {max}."
+  biome-profile-form: "Hồ sơ quần xã {id} có dạng tán không xác định: {form}."
+  biome-profile-chance: "Hồ sơ quần xã {id}: replacement-chance phải nằm trong khoảng {min} đến {max}."
+  biome-profile-biome-key: "Hồ sơ quần xã {id} có khóa quần xã không hợp lệ: {biome}."
+  biome-profile-unknown-biome: "Hồ sơ quần xã {id} tham chiếu quần xã không xác định: {biome}."
+  biome-profile-duplicate-biome: "Quần xã {biome} được gán cho nhiều hơn một hồ sơ."
+  biome-profiles-core: "biome-profiles không rỗng cần Vystorm Core 0.26.5 trở lên có TREE_GROWTH_PROFILES."
+
+settings:
+  share-growth-worlds:
+    label: "Dùng chung thế giới cây mọc"
+    description: "Dùng danh sách thế giới cây mọc cho chặt, tái sinh, quả và lắc, trừ khi tính năng có danh sách riêng."
+  spruce-ground:
+    label: "Nền rừng vân sam"
+    description: "Đất podzol và đất thô quanh vân sam lớn được trồng hoặc mới tạo."
+  spruce-snow:
+    label: "Tuyết quanh vân sam"
+    description: "Đặt một lớp tuyết lên đất trống, không thay tuyết hay cây cỏ có sẵn."
+  spruce-snow-cold-only:
+    label: "Tuyết vân sam chỉ ở nơi lạnh"
+    description: "Tắt để tuyết trang trí quanh vân sam cũng xuất hiện ở quần xã ấm."
+  pale-oak-hearts:
+    label: "Sồi nhạt: tim quái cọt kẹt"
+    description: "Thân sồi nhạt có thể mang tim quái cọt kẹt. Tim khiến một quái cọt kẹt xuất hiện gần cây vào ban đêm."
+  pale-oak-hearts-in-planted-trees:
+    label: "Sồi nhạt: tim ở cây trồng"
+    description: "Tắt: chỉ sồi nhạt ở chunk mới tạo mới có tim."
+  pale-oak-heart-planted-percent:
+    label: "Sồi nhạt: tỉ lệ tim, trồng (%)"
+    description: "Tỉ lệ cho mỗi vị trí tim có thể có ở cây mọc từ cây con (tối đa một tim cho mỗi khối bề rộng thân)."
+  pale-oak-heart-generated-percent:
+    label: "Sồi nhạt: tỉ lệ tim, tạo (%)"
+    description: "Tỉ lệ cho mỗi vị trí tim có thể có ở cây của chunk mới tạo."
+  jungle-cocoa:
+    label: "Rừng nhiệt đới: hạt ca cao"
+    description: "Cây rừng nhiệt đới mọi cỡ có thể mang hạt ca cao ở thân dưới."
+  jungle-cocoa-percent:
+    label: "Rừng nhiệt đới: tỉ lệ ca cao (%)"
+    description: "Tỉ lệ cây rừng nhiệt đới mang ca cao (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Rừng nhiệt đới: ca cao theo bề rộng thân"
+    description: "Số quả nhiều nhất trên một cây cho mỗi khối bề rộng thân (1 đến 16)."
+  applied: "<green>Đã áp dụng cài đặt CustomTrees."
+  rejected: "<red>Tổ hợp không hợp lệ: {error} – đã khôi phục giá trị trước đó."
+  section-description: "Cây mọc, tạo thế giới, chi phí chất xúc tác, dấu hiệu lửa và tái sinh vườn. Chọn thế giới (enabled-worlds) chỉ có trong config.yml."
+  crown-scale:
+    label: "Cỡ tán của khối xương"
+    description: "Thay đổi bán kính và chiều cao tán khi khối xương làm cây con mọc (1 = cỡ thường)."
+  custom-player-grown-trees:
+    label: "Cây tùy chỉnh từ cây con"
+    description: "Thay việc mọc của cây con 1×1 và 2×2 bằng dạng cây tùy chỉnh"
+  connected-shrubs-and-hedges:
+    label: "Bụi cây và hàng rào"
+    description: "2–3 cây con nối nhau thành bụi, 4 trở lên thành hàng rào"
+  replace-generated-trees:
+    label: "Thay cây được tạo"
+    description: "Thay cây do trình tạo thế giới sinh ra (chỉ chunk mới)"
+  replacement-chance:
+    label: "Tỉ lệ thay thế"
+    description: "Phần cây mà hỗn hợp rừng không giữ vanilla sẽ bị thay (1 = tất cả)"
+  generated-tree-scan-depth:
+    label: "Độ sâu quét"
+    description: "Tìm cây được tạo sâu bao nhiêu khối dưới bề mặt"
+  new-chunk-post-processing:
+    label: "Xử lý hậu kỳ chunk mới"
+    description: "Một lượt duy nhất qua chunk mới tạo để thay cây của chúng (cũng bắt các vật thể Iris đến muộn)"
+  new-chunk-post-process-delay-ticks:
+    label: "Độ trễ xử lý hậu kỳ"
+    description: "Số tick cho đến khi chunk mới được xử lý hậu kỳ"
+  giant-3x3-saplings:
+    label: "Cây khổng lồ từ 3×3"
+    description: "Cây con 3×3 tạo cây cực lớn"
+  natural-3x3-growth:
+    label: "Mọc tự nhiên 3×3"
+    description: "Cây khổng lồ cũng mọc từ tick mọc thông thường"
+  bonemeal-3x3-growth:
+    label: "3×3 với bột xương"
+    description: "Bột xương làm cây khổng lồ mọc ngay"
+  giant-min-height:
+    label: "Khổng lồ: cao tối thiểu"
+    description: "Phải ≤ chiều cao tối đa"
+  giant-max-height:
+    label: "Khổng lồ: cao tối đa"
+    description: "Phải ≥ chiều cao tối thiểu"
+  giant-canopy-radius:
+    label: "Khổng lồ: bán kính tán"
+    description: "Bán kính tán tính bằng khối"
+  giant-world-form-percent:
+    label: "Khổng lồ: tỉ lệ dạng thế giới"
+    description: "Phần trăm cây khổng lồ 3x3 mọc thành cây thế giới nhỏ (0 đến 100)"
+  colossal-5x5-saplings:
+    label: "Siêu khổng lồ từ 5×5"
+    description: "Cây con 5×5 tạo cây siêu khổng lồ"
+  natural-5x5-growth:
+    label: "Mọc tự nhiên 5×5"
+    description: "Cây siêu khổng lồ cũng mọc từ tick mọc thông thường"
+  bonemeal-5x5-growth:
+    label: "5×5 với bột xương"
+    description: "Bột xương làm cây siêu khổng lồ mọc ngay"
+  colossal-min-height:
+    label: "Siêu khổng lồ: cao tối thiểu"
+    description: "Phải ≤ chiều cao tối đa"
+  colossal-max-height:
+    label: "Siêu khổng lồ: cao tối đa"
+    description: "Phải ≥ chiều cao tối thiểu"
+  colossal-canopy-radius:
+    label: "Siêu khổng lồ: bán kính tán"
+    description: "Bán kính tán tính bằng khối"
+  colossal-world-form-percent:
+    label: "Siêu khổng lồ: tỉ lệ dạng thế giới"
+    description: "Phần trăm cây siêu khổng lồ 5x5 mọc thành cây thế giới nhỏ (0 đến 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Anh đào khổng lồ: tỉ lệ dạng thế giới"
+        description: "Phần trăm cây anh đào khổng lồ 3x3 mọc thành cây thế giới nhỏ (0 đến 100). Loài khác theo tỉ lệ cây khổng lồ."
+  glowstone-growth:
+    label: "Cây phát sáng (bột đá phát sáng)"
+    description: "Nhấp chuột phải bằng bột đá phát sáng sẽ mọc một cây phát sáng được bảo vệ"
+  glowstone-xp-cost:
+    label: "Cây phát sáng: chi phí XP"
+    description: "Điểm XP cho mỗi cây phát sáng ở chế độ sinh tồn"
+  glowstone-leaves-per-block:
+    label: "Cây phát sáng: lá cho mỗi đá phát sáng"
+    description: "Một đá phát sáng cho mỗi chừng này khối lá"
+  glowstone-max-blocks:
+    label: "Cây phát sáng: tối đa đá phát sáng"
+    description: "Số khối đá phát sáng tối đa cho mỗi cây"
+  glowstone-dark-light-level:
+    label: "Cây phát sáng: mức sáng tối"
+    description: "Lá có mức sáng tới mức này được tính là tối"
+  glowstone-growth-cooldown-seconds:
+    label: "Thời gian chờ cây đá phát sáng (giây)"
+    description: "Thời gian tối thiểu giữa các cây đá phát sáng thành công của mỗi người chơi; 0 là tắt"
+  glowstone-growth-daily-limit:
+    label: "Cây đá phát sáng mỗi ngày UTC"
+    description: "Số cây đá phát sáng thành công tối đa của mỗi người chơi mỗi ngày UTC; 0 là tắt"
+  coal-growth:
+    label: "Cây than đá"
+    description: "Nhấp chuột phải bằng than đá sẽ mọc một cây không được bảo vệ"
+  coal-growth-cooldown-seconds:
+    label: "Thời gian chờ cây than đá (giây)"
+    description: "Thời gian tối thiểu giữa các cây than đá thành công của mỗi người chơi; 0 là tắt"
+  coal-growth-daily-limit:
+    label: "Cây than đá mỗi ngày UTC"
+    description: "Số cây than đá thành công tối đa của mỗi người chơi mỗi ngày UTC; 0 là tắt"
+  coal-costs:
+    normal:
+      label: "Chi phí than đá: thường"
+      description: "Than đá cần cho một cây con hoặc bụi mọc (1–64)"
+    medium:
+      label: "Chi phí than đá: vừa"
+      description: "Than đá cần cho cây 2×2 (1–64)"
+    giant:
+      label: "Chi phí than đá: khổng lồ"
+      description: "Than đá cần cho cây 3×3 (1–64)"
+    colossal:
+      label: "Chi phí than đá: siêu khổng lồ"
+      description: "Than đá cần cho cây 5×5 (1–64)"
+    hedge:
+      label: "Chi phí than đá: hàng rào"
+      description: "Than đá cần cho một hàng rào nối liền (1–64)"
+  fire-protect-trunks:
+    label: "Bảo vệ thân cây tùy chỉnh khỏi lửa"
+    description: "Bảo vệ đúng các khối thân được theo dõi khỏi sự kiện cháy trực tiếp; không ngăn được cháy rừng"
+  fire-protect-crowns:
+    label: "Bảo vệ tán cây tùy chỉnh khỏi lửa"
+    description: "Bảo vệ đúng các khối lá được theo dõi khỏi sự kiện cháy trực tiếp; không ngăn được cháy rừng"
+  garden-regrowth-seconds:
+    label: "Lá vườn mọc lại (giây)"
+    description: "Độ trễ trước khi lá đã đăng ký được tỉa thành công mọc lại (10–86400 giây)"
+  garden-max-trees:
+    label: "Cây vườn (toàn máy chủ)"
+    description: "Số cây có hồ sơ mà máy chủ giữ để tỉa; cây mới vượt mức sẽ không được đăng ký (16–1024)"
+
+# Trang web "trees" (tùy chọn, Vystorm Core 0.24.0+). web.ui.* là văn bản của trang trong giao diện web Vystorm.
+web:
+  module:
+    title: "Cẩm nang cây"
+    description: "Cây con mọc thành cây tùy chỉnh thế nào: bố cục, loài, chất xúc tác và chi phí"
+  error:
+    reload-failed: "Tải lại thất bại; cài đặt trước đó vẫn được giữ: {error}"
+    no-permission: "Bạn không có quyền làm điều này."
+    not-ready: "CustomTrees chưa sẵn sàng."
+  ui:
+    tab:
+      guide: "Cách trồng"
+      species: "Loài"
+      admin: "Quản trị"
+    loading: "Đang tải cẩm nang cây…"
+    error: "Không tải được cẩm nang cây: {error}"
+    intro: "Trồng cây con cùng loại ở cùng độ cao. Hình dạng của nhóm quyết định cây nào mọc – bố cục đầy đủ lớn nhất sẽ thắng."
+    worlds:
+      all: "Hoạt động ở mọi thế giới thường (overworld)."
+      some: "Hoạt động ở các thế giới này: {worlds}"
+    permission: "Làm cây mọc cần quyền {permission} (người chơi có sẵn theo mặc định)."
+    priority: "Thứ tự kiểm tra: 5×5 → 3×3 → 2×2 → hàng rào/bụi cây → cây con đơn."
+    formations: "Bố cục cây con"
+    formation:
+      single:
+        title: "Cây con đơn"
+        text: "Mọc thành cây tùy chỉnh của loài đó theo một trong bốn kiểu kiến trúc."
+      square:
+        title: "Hình vuông 2×2"
+        text: "Bốn cây con giống nhau xếp thành hình vuông mọc thành cây cỡ vừa-lớn với thân dày."
+      shrub:
+        title: "Bụi cây"
+        text: "{min}–{max} cây con nối nhau (kể cả đường chéo) thành một cụm bụi."
+      hedge:
+        title: "Hàng rào cây"
+        text: "{min} cây con nối nhau trở lên – thẳng, chéo, vòng góc hoặc rẽ nhánh, tối đa {max} – thành một hàng rào liền mạch."
+      giant:
+        title: "Cây khổng lồ (3×3)"
+        text: "Chín cây con giống nhau xếp thành hình vuông liền khít mọc thành cây cực lớn với thân 3×3."
+      colossal:
+        title: "Siêu khổng lồ (5×5)"
+        text: "25 cây con giống nhau xếp thành hình vuông liền khít mọc thành cây siêu khổng lồ với thân tròn và tán rộng."
+    size:
+      height: "cao {min}–{max} khối"
+      radius: "bán kính tán {radius}"
+    disabled: "Bị tắt trên máy chủ này"
+    legend:
+      sapling: "Cây con"
+      target: "Nhấp chuột phải hoặc bột xương ở đây (cây con nào trong bố cục cũng được)"
+    diagram: "Nhìn từ trên xuống bố cục: {count} cây con"
+    trigger:
+      natural: "Mọc tự nhiên"
+      bonemeal: "Bột xương"
+      glowstone: "Bột đá phát sáng"
+      coal: "Than đá"
+      "off": "{trigger}: tắt"
+    protected: "Thân được bảo vệ"
+    fellable: "Chặt được"
+    catalysts: "Chất xúc tác và chi phí"
+    catalyst:
+      bonemeal:
+        title: "Bột xương"
+        text: "Nhấp chuột phải vào cây con của bố cục: mọc ngay."
+        cost: "Dùng 1 bột xương"
+      glowstone:
+        title: "Cây phát sáng"
+        text: "Nhấp chuột phải bằng bụi đá phát sáng: mọc ngay một cây được bảo vệ có đá phát sáng trong tán lá tối bên trong."
+        cost: "Dùng 1 bột đá phát sáng + {xp} điểm XP"
+        light: "Một đá phát sáng cho mỗi {leaves} lá, tối đa {max} mỗi cây; lá có mức sáng {light} hoặc tối hơn được tính là tối."
+        nodrop: "Đá phát sáng này chỉ để trang trí: đào hay nổ đều không rơi gì và piston không đẩy được."
+      coal:
+        title: "Cây than đá"
+        text: "Nhấp chuột phải bằng than đá: mọc ngay cùng loại cây tùy chỉnh, cố ý không bảo vệ thân nên plugin chặt cây có thể chặt nó."
+        cost: "Dùng 1 than đá"
+      creative: "Ở chế độ sáng tạo, chất xúc tác và XP miễn phí."
+      refund: "Nếu cây không mọc được (không đủ chỗ, khu vực được bảo vệ), chất xúc tác và XP được hoàn lại."
+    tips: "Nên biết"
+    room: "Giữ trống khoảng không phía trên toàn bộ bố cục. Cây chỉ thay không khí, cỏ, dương xỉ, dây leo, lá tự nhiên và cây con của chính nó – không bao giờ thay khối khác."
+    protection: "Với CoreProtect, thân cây 3×3, 5×5 và cây phát sáng được ghi là khối đã đặt nên SmoothTimber không chặt chúng. 1×1, 2×2, bụi cây, hàng rào và cây than đá vẫn chặt được."
+    generation:
+      "on": "Tạo thế giới: ở chunk mới, {chance} số cây được tạo sẽ bị thay bằng cùng các dạng tùy chỉnh."
+      "off": "Tạo thế giới: cây được tạo không bị thay trên máy chủ này."
+    compare:
+      title: "So sánh kích thước"
+      single: "cây 1×1"
+      giant: "cây khổng lồ 3×3"
+      colossal: "siêu khổng lồ 5×5"
+      player: "Người chơi"
+      caption: "Chiều cao tối đa tính bằng khối; một người chơi cao 2 khối."
+      blocks: "{height} khối"
+    species:
+      intro: "Mỗi loài có hình dạng cơ bản riêng và mọc theo bốn kiểu kiến trúc."
+      height: "Cây đơn: {min}–{max} khối"
+      "off": "Cây tùy chỉnh từ cây con đơn bị tắt trên máy chủ này; bố cục 3×3 và 5×5 vẫn có thể hoạt động."
+      oak: "Sồi"
+      birch: "Bạch dương"
+      spruce: "Vân sam"
+      jungle: "Rừng nhiệt đới"
+      acacia: "Keo"
+      dark_oak: "Sồi sẫm"
+      mangrove: "Đước"
+      cherry: "Anh đào"
+      pale_oak: "Sồi nhạt"
+      poplar: "Dương"
+    variants: "Kiểu dáng"
+    variant:
+      open-grown: "mọc đơn độc"
+      forest: "rừng"
+      windswept: "cong theo gió"
+      ancient: "cây cổ thụ"
+    shape:
+      round: "Tán tròn"
+      conifer: "Cây lá kim"
+      umbrella: "Tán dù"
+      mangrove: "Đước có rễ"
+    admin:
+      species-grown: "Cây đã mọc theo loài"
+      since-restart: "Số liệu tính từ lần khởi động lại máy chủ gần nhất."
+      intro: "Cùng giá trị với /customtrees status. Bộ đếm chạy từ lần máy chủ khởi động gần nhất."
+      version: "CustomTrees {version}"
+      loading: "Đang tải trạng thái…"
+      counters: "Bộ đếm"
+      switches: "Công tắc"
+      chance: "Tỉ lệ thay thế"
+      worlds: "Thế giới"
+      worlds-all: "mọi thế giới thường"
+      integrations: "Tích hợp"
+      integrations-none: "không có (chưa cài Iris, CoreProtect, SmoothTimber)"
+      reload: "Tải lại cấu hình"
+      reloading: "Đang tải lại…"
+      reloaded: "Đã tải lại cấu hình."
+      reload-hint: "Đọc lại config.yml và các tệp ngôn ngữ, giống /customtrees reload. Cấu hình không hợp lệ sẽ giữ cài đặt trước đó."
+      settings: "Đổi cài đặt"
+      settings-hint: "Công tắc và con số nằm ở trang cài đặt trong Máy chủ → CustomTrees. Phần chọn thế giới (enabled-worlds) chỉ có trong config.yml."
+    counter:
+      grown: "Cây đã mọc (1×1, 2×2)"
+      giant-grown: "Cây khổng lồ (3×3)"
+      colossal-grown: "Cây siêu khổng lồ (5×5)"
+      shrubs: "Cụm bụi cây"
+      hedges: "Hàng rào cây"
+      glowstone-grown: "Cây phát sáng"
+      coal-grown: "Cây than đá"
+      glowstone-blocks: "Đá phát sáng đã đặt"
+      coreprotect-logs: "Mục thân cây CoreProtect"
+      inspected-chunks: "Chunk mới đã kiểm tra"
+      replaced: "Cây được tạo đã thay"
+      queued: "Đang chờ trong hàng đợi"
+      species-grown: "Cây mọc theo loài (từ lúc khởi động lại)"
+    switch:
+      player-grown: "Cây tùy chỉnh từ cây con"
+      shrubs-hedges: "Bụi cây và hàng rào"
+      replace-generated: "Thay cây được tạo"
+      new-chunk-pass: "Xử lý hậu kỳ chunk mới"
+      giant-3x3: "Cây khổng lồ từ 3×3"
+      colossal-5x5: "Siêu khổng lồ từ 5×5"
+      glowstone: "Cây phát sáng"
+      coal: "Cây than đá"
+    state:
+      "on": "bật"
+      "off": "tắt"
+
+garden:
+  inventory-full: "Hãy chừa chỗ trong túi đồ cho cây con hồ sơ."
+  registry-full: "Sổ đăng ký vườn đã đầy. Cây con của bạn vẫn được giữ nguyên."
+  chunk-full: "Chunk này đã có 256 cây con hồ sơ. Hãy trồng ở chunk khác."
+  unavailable: 'Thao tác vườn này không dùng được; hãy kiểm tra quyền, phiên bản Core hoặc tình trạng lưu trữ.'
+  no-tree: 'Hãy nhìn vào lá của cây hồ sơ bạn đã trồng trong phạm vi sáu khối.'
+  denied: 'Không thể tỉa lá tán phù hợp nào với quyền xây dựng hiện tại của bạn.'
+  pruned: 'Đã tỉa {count} lá tán. Mọc lại bắt đầu sớm nhất sau {seconds} giây, khi bạn đang online và chỗ đó vẫn trống.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Cần Core 0.26.5 và customtrees.grow.'
+  single-sapling: "Cầm cây con thường ở tay chính."
+  sapling-ready: 'Đã lưu hồ sơ mọc. Hãy trồng cây con theo mẫu kích thước phù hợp; chi phí thường và luật bảo vệ vẫn áp dụng.'
+  pattern-mismatch: 'Hồ sơ đã lưu cần đúng mẫu kích thước. Các cây con có đánh dấu trong cùng một mẫu phải có chung hồ sơ và chủ sở hữu.'
+
+world-tree:
+  queued: "Việc mọc cây đã vào hàng đợi. Hãy ở gần với bột xương ở tay chính."
+  obstructed: "{percent}% kế hoạch bị chặn. Dùng bột xương lần nữa trong vòng hai phút để mọc cây một phần này."
+  keep-meal: "Giữ bột xương ở tay chính cho đến khi cây bắt đầu mọc."
+  invalid-setting: 'Cài đặt cây thế giới {setting} phải là số nguyên từ {min} đến {max}.'
+  preview: 'Bố cục {size}x{size}: cao {height}, bán kính tán {radius}. Nhấp chuột phải bằng bột xương. Chướng ngại được mọc vòng quanh; công trình được giữ nguyên.'
+  bonemeal: 'Dùng bột xương cho bố cục này. Than đá, đá phát sáng và cây hồ sơ có đánh dấu không được hỗ trợ ở kích thước này.'
+  busy: 'Một tác vụ mọc cây đang được chuẩn bị hoặc đang chạy. Vui lòng chờ.'
+  planning: 'Đang chuẩn bị cây thế giới của bạn (tải khu vực, lên kế hoạch, kiểm tra chỗ). Bột xương không bị dùng cho đến khi việc mọc được chấp thuận.'
+  no-room: 'Việc mọc cây thế giới dừng trước khi đặt khối. Hãy kiểm tra cây trồng, đất, khu vực được bảo vệ, quyền của bạn và bột xương.'
+  shrunk: 'Không đủ chiều cao xây dựng: cây này chỉ mọc cao {height} khối (bán kính tán {radius}).'
+  too-high: 'Ở đây không đủ chiều cao xây dựng cho cây thế giới. Hãy trồng bố cục thấp hơn.'
+  too-large: 'Bố cục này cần quá nhiều chunk. Hãy giảm chiều cao hoặc bán kính trong cấu hình.'
+  load-failed: 'Không tải được khu vực quanh cây thế giới. Chưa dùng gì cả; hãy thử lại sau ít phút.'
+  growing: 'Đang mọc cây thế giới của bạn theo từng giai đoạn ({blocks} khối).'
+  complete: 'Cây thế giới của bạn đã mọc xong.'
+  partial: 'Cây thế giới mọc xong nhưng bỏ sót hoặc dang dở một số khối. Công trình có sẵn vẫn được giữ nguyên.'
+world-trees:
+  enabled:
+    label: 'Cây thế giới và nấm'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  tree-height:
+    label: 'Chiều cao cây'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  mushroom-height:
+    label: 'Chiều cao nấm'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  nether-height:
+    label: 'Chiều cao Nether'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  tree-radius:
+    label: 'Bán kính tán cây'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  mushroom-radius:
+    label: 'Bán kính mũ nấm'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  nether-radius:
+    label: 'Bán kính tán Nether'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  blocks-per-tick:
+    label: 'Khối mỗi tick'
+    description: 'Cấu hình cây mọc 10x10 rõ ràng. Kích thước gồm cả tán; chướng ngại được mọc vòng quanh và cây không vừa sẽ bị thu nhỏ.'
+  replace-stone:
+    label: 'Thay đá tự nhiên'
+    description: 'Cây thế giới cũng thay đá, đá phiến sâu, đá andesit, đá diorit, đá hoa cương, tuff, canxit, cát kết và đất nung. Không bao giờ thay quặng.'
+  max-skipped-percent:
+    label: 'Tối đa khối bị bỏ sót (%)'
+    description: 'Từ chối việc mọc nếu hơn tỉ lệ này số khối đã lên kế hoạch bị bỏ sót. 100 = không bao giờ từ chối.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: 'Chiều cao nấm 1x1'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      mushroom-radius:
+        label: 'Bán kính nấm 1x1'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-height:
+        label: 'Chiều cao Nether 1x1'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-radius:
+        label: 'Bán kính Nether 1x1'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+    2x2:
+      mushroom-height:
+        label: 'Chiều cao nấm 2x2'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      mushroom-radius:
+        label: 'Bán kính nấm 2x2'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-height:
+        label: 'Chiều cao Nether 2x2'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-radius:
+        label: 'Bán kính Nether 2x2'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+    3x3:
+      mushroom-height:
+        label: 'Chiều cao nấm 3x3'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      mushroom-radius:
+        label: 'Bán kính nấm 3x3'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-height:
+        label: 'Chiều cao Nether 3x3'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-radius:
+        label: 'Bán kính Nether 3x3'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+    5x5:
+      mushroom-height:
+        label: 'Chiều cao nấm 5x5'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      mushroom-radius:
+        label: 'Bán kính nấm 5x5'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-height:
+        label: 'Chiều cao Nether 5x5'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+      nether-radius:
+        label: 'Bán kính Nether 5x5'
+        description: 'Kích thước cho bố cục nấm này. Chiều cao gồm cả mũ; bán kính đo từ tâm.'
+shaking:
+  rest-seconds: "Thử lại sau {seconds} giây."
+  resting: "<gray>Cây này vừa bị lắc xong. Thử lại sau {minutes} phút."
+  no-crown: "<gray>Thân cây này không có tán để lắc."
+  nothing: "<gray>Chỉ vài chiếc lá rơi xuống."
+  enabled:
+    label: 'Lắc cây'
+    description: 'Nhấp chuột phải vào thân cây bằng tay không để lắc quả, que và cây con từ tán.'
+  cooldown-seconds:
+    label: 'Thời gian nghỉ (giây)'
+    description: 'Cây bị lắc nghỉ bao lâu trước khi lắc lại được. 0 = không nghỉ.'
+  max-rolls:
+    label: 'Tối đa vật rơi mỗi lần lắc'
+    description: 'Giới hạn trên số lần quay chiến lợi phẩm; mỗi 40 lá của tán được một lần quay.'
+  min-leaves:
+    label: 'Lá tối thiểu'
+    description: 'Thân cây cần ít nhất chừng này lá cùng loài xung quanh mới lắc được.'
+  golden-apples:
+    label: 'Táo vàng'
+    description: 'Tán sồi và sồi sẫm có thể rất hiếm khi rơi táo vàng. Tắt để táo vàng không vào nền kinh tế.'
+panel:
+  trees: "Cây"
+  fungi: "Nấm"
+  next-task: "Nhiệm vụ trồng tiếp theo của tôi"
+  squares: "Hình vuông"
+  hedges: "Hàng rào cây"
+  active: "Đang bật"
+  selected: "Đã chọn: {pattern}"
+herbarium:
+  next-unavailable: "Các dạng còn lại trong lựa chọn này không có công thức trồng được bật."
+  server-notices: "Thông báo hạng của các nhà sưu tầm khác"
+  personal-notices: "Phát hiện và hạng của tôi"
+  storage-paused: "Tiến độ sưu tầm đang tạm dừng. Quản trị viên có thể khôi phục herbarium.yml và tải lại CustomTrees."
+  next-unknown: "<red>Cây không xác định: {plant}. Dùng tự hoàn thành bằng Tab cho ID cây."
+  next-complete: "<green>Bạn đã sưu tầm mọi dạng trong lựa chọn này!"
+  next-form: "<gold>Dạng tiếp theo trong sách thực vật: {plant} — {stage}"
+  next-click: "<yellow>Bấm để xem nhiệm vụ trồng tiếp theo của bạn."
+  next-rules: "<gray>Dùng các cây giống hệt, không đánh dấu, trên đất phù hợp. Tự mình làm cây mọc để sưu tầm; cài đặt mọc, chi phí và quyền của máy chủ vẫn áp dụng."
+  recipe:
+    sapling: "<gray>Trồng {count} cây con thành hình vuông {width}x{width} và dùng bột xương lên một cây."
+    explicit: "<gray>Trồng {count} cây thành hình vuông {width}x{width} cùng độ cao, rồi nhấp chuột phải vào một cây bằng bột xương ở tay chính."
+    hedge: "<gray>Trồng bốn cây con giống nhau thành một đường thẳng (không phải hình vuông), rồi dùng bột xương lên một cây."
+    luminous: "<gray>Trồng một cây con và nhấp chuột phải bằng bột đá phát sáng. Máy chủ có thể thu XP."
+    azalea: "<gray>Đặt một bụi đỗ quyên hoặc đỗ quyên đang trổ bông và dùng bột xương lên đó (bụi nở hoa mọc thêm nhiều hoa)."
+  menu-title: "Sách thực vật"
+  menu-description: "Mọi dạng cây và nấm bạn đã làm mọc, cùng hạng kiểm lâm của bạn"
+  title: "Sách thực vật của {player}"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>Đã tìm thấy {count} trong {total} dạng"
+  summary-next: "<gray>Hạng tiếp theo: <white>{rank}</white> ở {needed} dạng"
+  summary-max: "<green>Đã tìm thấy mọi dạng!"
+  plant-progress: "<gray>{count}/{total} dạng"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>Kiểm lâm hàng đầu"
+  top-header: "<gold>Kiểm lâm hàng đầu (trên {total} dạng):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Chưa ai làm mọc cây nào."
+  planting-button: "<green>Công cụ trồng cây"
+  new-entry: "<green>Sách thực vật: dạng mới <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Sách thực vật]</u>"
+  rank-up: "<gold>Sách thực vật: bạn đã lên <yellow>{rank}</yellow>!"
+  rank-broadcast: "<gold>{player} đã lên <yellow>{rank}</yellow> trong sách thực vật."
+  disabled: "<red>Sách thực vật đang tắt trên máy chủ này."
+  unknown-player: "<red>Không tìm thấy sách thực vật của {player}."
+  usage: "<gray>Cách dùng: /customtrees herbarium [player|top]"
+  player-menu: "<green>Sách thực vật của {player}"
+  player-menu-lore: "<gray>{count}/{total} dạng – {rank}"
+  rank:
+    sprout: "Mầm non"
+    gardener: "Người làm vườn"
+    forester: "Kiểm lâm"
+    arborist: "Chuyên gia cây"
+    warden: "Người canh cây"
+    elder: "Bô lão rừng"
+    keeper: "Người giữ Yggdrasil"
+  plant:
+    oak: "Sồi"
+    birch: "Bạch dương"
+    spruce: "Vân sam"
+    jungle: "Rừng nhiệt đới"
+    acacia: "Keo"
+    dark_oak: "Sồi sẫm"
+    mangrove: "Đước"
+    cherry: "Anh đào"
+    pale_oak: "Sồi nhạt"
+    azalea: "Cây đỗ quyên"
+    poplar: "Dương"
+    red_mushroom: "Nấm đỏ"
+    brown_mushroom: "Nấm nâu"
+    crimson_fungus: "Nấm đỏ thẫm"
+    warped_fungus: "Nấm kì dị"
+  stage:
+    single: "Cây hoặc bụi đơn"
+    medium: "Cây 2×2"
+    giant: "Khổng lồ 3×3"
+    colossal: "Siêu khổng lồ 5×5"
+    hedge: "Hàng rào cây"
+    luminous: "Cây phát sáng"
+    world: "Cây thế giới 10×10"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "Khổng lồ 10×10"
+  enabled:
+    label: "Sách thực vật"
+    description: "Sưu tầm mọi dạng cây và nấm mà người chơi làm mọc, với hạng kiểm lâm, /customtrees herbarium và mục trong menu người chơi."
+  announce-ranks:
+    label: "Thông báo hạng"
+    description: "Báo cho mọi người đang online khi một người chơi đạt hạng sách thực vật mới."
+planting:
+  repeat-choice: "Bật/tắt lặp lại"
+  retry: "Thử lại góc này"
+  status-none: "Chưa chọn mẫu trồng."
+  status-selection: "Đã chọn: {pattern}; tổng {count} cây; còn {seconds} giây; {mode}."
+  status-repeat: "vẫn bật sau khi dùng"
+  status-once: "dùng một lần"
+  hedge-size: "<green>Hàng rào cây: {size} cây con"
+  hedge-how: "<gray>Đặt một cây con: hàng kéo dài về phía trước ở cùng độ cao. Chỉ cây con."
+  hedge-length: "Độ dài"
+  hedge-armed: "<green>Công cụ hàng rào ({size}): đặt một cây con không đánh dấu; hàng kéo dài về phía trước."
+  hedge-blocked: "<red>Công cụ hàng rào: {count} chỗ trong hàng {size} cây bị chặn hoặc không có chỗ tựa (màu đỏ). Không trồng thêm gì."
+  hedge-missing: "<red>Công cụ hàng rào: bạn cần thêm {missing} cây con cho hàng {size} cây."
+  hedge-done: "<green>Đã trồng hàng rào ({size}) (đặt {count} cây). Dùng bột xương để làm nó mọc."
+  menu-title: "Công cụ trồng cây"
+  menu-description: "Trồng hình vuông hoặc hàng rào cây chỉ với một cây con"
+  title: "Công cụ trồng cây"
+  size: "<green>Hình vuông {size}×{size}"
+  size-count: "<gray>Dùng {count} cây cùng loại"
+  size-grows: "<gray>Mọc thành: <white>{result}"
+  size-active: "<yellow>Đang bật – đặt một cây con hoặc nấm"
+  result:
+    2x2: "cây cỡ vừa"
+    3x3: "khổng lồ 3×3"
+    5x5: "siêu khổng lồ 5×5"
+    10x10: "cây thế giới 10×10 hoặc nấm khổng lồ"
+  "off": "<red>Tắt"
+  how: "<gray>Đặt một cây: nó thành góc gần bạn nhất, hình vuông mọc về phía trước và bên phải bạn."
+  off-button: "<gray>[Tắt]"
+  armed: "<green>Công cụ trồng cây {size}×{size}: đặt một cây con hoặc nấm. Nó thành góc gần bạn nhất; hình vuông mọc về phía trước và bên phải bạn."
+  disarmed: "<gray>Đã tắt công cụ trồng cây."
+  blocked: "<red>Công cụ trồng cây: {count} chỗ của hình vuông {size}×{size} bị chặn hoặc không có đất phù hợp (đánh dấu đỏ). Không trồng thêm gì."
+  missing: "<red>Công cụ trồng cây: bạn cần thêm {missing} cây này cho hình vuông {size}×{size}."
+  not-allowed: "<red>Công cụ trồng cây: bạn không được trồng ở đây. Không trồng thêm gì."
+  tagged: "<yellow>Công cụ trồng cây: cây con có đánh dấu được trồng từng cây một."
+  done: "<green>Công cụ trồng cây: đã trồng hình vuông {size}×{size} (đặt {count} cây). Dùng bột xương lên bất kỳ cây nào."
+  disabled: "<red>Công cụ trồng cây đang tắt trên máy chủ này."
+  usage: "<gray>Cách dùng: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Cây con"
+  sapling-title: "Hồ sơ cây con"
+  sapling-how: "Cầm một cây con thường ở tay chính, chọn dạng tán và cỡ mọc, rồi bấm Tạo cây con. Trồng nó vào hình vuông phù hợp."
+  sapling-form: "Dạng tán"
+  sapling-size: "Cỡ mọc"
+  sapling-make: "Tạo cây con"
+  breed: "Lai cây con"
+  breed-how: "Cầm một cây con hồ sơ cùng loài ở mỗi tay. Cả hai bị dùng hết để tạo một cây con mới."
+  choice-hint: "<gray>Bấm: tiếp theo, bấm phải: quay lại"
+planting-helper:
+  max-hedge-length:
+    label: "Độ dài hàng rào tối đa"
+    description: "Độ dài hàng tối đa, từ 4 đến 32. Giá trị dưới 4 sẽ tắt việc trồng hàng rào."
+  enabled:
+    label: "Công cụ trồng cây"
+    description: "Người chơi chọn cỡ hình vuông và trồng cả hình vuông chỉ với một cây con (/customtrees plant, /vmenu)."
+  max-size:
+    label: "Hình vuông lớn nhất"
+    description: "Hình vuông lớn nhất mà công cụ cung cấp: 2, 3, 5 hoặc 10."
+  keep-active:
+    label: "Giữ hoạt động"
+    description: "Giữ công cụ bật sau khi đã trồng xong một hình vuông."
+  timeout-seconds:
+    label: "Thời gian tự tắt (giây)"
+    description: "Công cụ không dùng sẽ tự tắt sau khoảng thời gian này."
+timber:
+  single-log: "Ngồi xuống để chặt một khúc gỗ."
+  first-use: "Dùng /customtrees timber on để chặt cả cây bằng rìu."
+  soil: "Thân cây này không bám rễ trong đất phù hợp."
+  built: "Các khối xây dựng gần đó đã ngăn việc chặt cả cây."
+  inventory-saplings-help: "Dùng cây con thường phù hợp trong túi đồ khi vật rơi từ cây không đủ để trồng lại."
+  inventory-saplings: "Dùng cây con trong túi đồ"
+  progress: "<gray>Thân <white>{chopped}/{required}</white> đã chặt"
+  busy: "<gray>Đang có nhiều cây đổ, nên cây này rơi thẳng xuống."
+  busy-player: "<gray>Một vài cây của bạn vẫn đang đổ, nên cây này rơi thẳng xuống."
+  too-big-to-fall: "<gray>Cây này rất lớn, nên nó rơi thẳng xuống."
+  too-large: "<gray>Cây này quá lớn hoặc vươn tới vùng đất chưa tải; chỉ khúc gỗ bị vỡ."
+  protected: "<red>Một phần của cây này được bảo vệ; nó vẫn đứng yên."
+  tool-spared: "<gold>Rìu của bạn sẽ hỏng; chỉ khúc gỗ này bị chặt."
+  player:
+    title: "Chặt cây"
+    description: "Chặt cả cây bằng rìu"
+    locked: "Máy chủ quyết định điều này cho mọi người."
+    locked-chat: "<gray>Máy chủ quyết định việc chặt cây cho mọi người."
+    now: "<gray>Chặt cây của bạn: <white>{state}</white>. Đổi bằng /customtrees timber on|off|fall|drop|server hoặc trong /vsettings."
+    state-off: "tắt (chỉ khúc gỗ bị chặt mới vỡ)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Mặc định máy chủ"
+    mode-drop: "Rơi thẳng xuống"
+    mode-fall: "Cây đổ"
+    use:
+      label: "Chặt cây"
+      description: "Chặt một khúc gỗ bằng rìu sẽ chặt cả cây."
+    mode:
+      label: "Cách cây đổ xuống"
+      description: "Rơi thẳng xuống: cây vỡ từ dưới lên. Cây đổ: cây ngả ra xa bạn và thành vật phẩm."
+  choice:
+    fall: "Cây đổ"
+    drop: "Rơi thẳng xuống"
+    first-log: "Khúc gỗ đầu tiên"
+    percent: "Phần trăm thân"
+    standing: "Chỉ khi đứng"
+    sneaking: "Chỉ khi ngồi xuống"
+    any: "Luôn luôn"
+    server-mode: "Chế độ máy chủ"
+    disabled: "Không bao giờ"
+    vanilla: "Như vanilla"
+    none: "Không gì cả"
+    pause: "Tạm dừng chặt cây tích hợp"
+    run-both: "Chạy cả hai"
+  enabled:
+    label: "Chặt cây"
+    description: "Chặt một khúc gỗ của cây bằng rìu sẽ chặt cả cây. Công trình của người chơi không bao giờ bị chặt."
+  mode:
+    label: "Cách cây đổ xuống"
+    description: "fall = cây ngả ra xa người chơi quanh gốc của nó và thành vật phẩm; drop = vỡ thẳng xuống từ dưới lên."
+  trigger:
+    label: "Khi nào cây đổ"
+    description: "first-log = ở khúc gỗ chặt đầu tiên; percent = khi đã chặt đủ phần mặt cắt thân đã đặt."
+  trunk-percent:
+    label: "Phần thân cần chặt (%)"
+    description: "Kích hoạt theo phần trăm: phần mặt cắt thân phải được chặt trước khi cây đổ."
+  sneaking:
+    label: "Ngồi xuống"
+    description: "standing = chặt cây chỉ khi không ngồi xuống (ngồi xuống để chặt từng khúc); sneaking = chỉ khi ngồi xuống; any = luôn luôn."
+  require-axe:
+    label: "Cần rìu"
+    description: "Chặt cây chỉ hoạt động khi cầm rìu ở tay chính."
+  worlds:
+    label: "Thế giới"
+    description: "Các thế giới nơi chặt cây hoạt động; để trống = mọi thế giới."
+  player-choice:
+    label: "Người chơi chọn"
+    description: "Người chơi có thể tắt chặt cây cho riêng mình và chọn cây đổ hoặc rơi thẳng xuống trong /vsettings."
+  tree-types:
+    small:
+      label: "Cây nhỏ"
+      description: "Cây đơn và 2x2, bụi cây và hàng rào: server-mode, fall, drop hoặc disabled."
+    giant:
+      label: "Khổng lồ 3x3"
+      description: "Cây khổng lồ từ cây con 3x3: server-mode, fall, drop hoặc disabled."
+    colossal:
+      label: "Siêu khổng lồ 5x5"
+      description: "Cây siêu khổng lồ từ cây con 5x5: server-mode, fall, drop hoặc disabled."
+    world:
+      label: "Cây thế giới"
+      description: "Cây thế giới 10x10 và các cây cực lớn khác: server-mode, fall, drop hoặc disabled."
+  tool:
+    durability-per-log:
+      label: "Hao mòn mỗi khúc gỗ"
+      description: "Điểm độ bền rìu mất đi cho mỗi khúc gỗ bị chặt (Unbreaking có tác dụng)."
+    spare-tool:
+      label: "Tiết kiệm rìu"
+      description: "Không chặt cây khi rìu sẽ hỏng; khi đó chỉ khúc gỗ bị chặt mới vỡ."
+  drops:
+    leaves:
+      label: "Vật rơi từ lá"
+      description: "vanilla = lá rơi cây con, que và táo như vanilla (Fortune giúp ích, Độ mềm mại giữ lá); none = không gì cả."
+    into-inventory:
+      label: "Vào túi đồ"
+      description: "Vật phẩm chặt được đi thẳng vào túi đồ; phần không vừa rơi xuống đất."
+  replant:
+    label: "Trồng lại"
+    description: "Sau khi một cây nhỏ đổ, một cây con phù hợp được trồng ở chỗ thân cây từng đứng (bốn cây cho 2x2) – từ vật rơi của cây, nếu không có thì từ túi đồ."
+  detection:
+    max-blocks:
+      label: "Số khối tối đa mỗi cây"
+      description: "Cây có nhiều gỗ và lá hơn mức này sẽ không bị chặt."
+    max-radius:
+      label: "Bán kính tối đa"
+      description: "Cây có thể vươn ngang tối đa bao xa từ khúc gỗ bị chặt."
+    max-height:
+      label: "Chiều cao tối đa"
+      description: "Cây có thể vươn lên cao tối đa bao nhiêu trên chỗ cắt."
+    min-leaves:
+      label: "Lá tối thiểu"
+      description: "Cây cần ít nhất chừng này lá tự nhiên (hoặc mũ đối với nấm)."
+    natural-ground:
+      label: "Đất tự nhiên"
+      description: "Thân cây phải đứng trên đất tự nhiên như đất, cỏ, cát, đá hoặc nylium."
+    coreprotect-check:
+      label: "Kiểm tra CoreProtect"
+      description: "Với CoreProtect: không bao giờ chặt gỗ do người chơi đặt."
+    only-generated-trees:
+      label: "Chỉ cây được tạo"
+      description: "Chỉ chặt cây do CustomTrees làm mọc hoặc tạo ra (hoặc, với CoreProtect, cây không do người chơi đặt)."
+  fall:
+    max-displays:
+      label: "Số display tối đa mỗi cây"
+      description: "Thực thể display của cây đang đổ. Khối bên trong bị che không có; vượt số này, khối lập phương 2x2x2 đầy đủ thành một khối lớn hơn, sau đó dây leo và một số lá bị bỏ khỏi hoạt ảnh."
+    fall-ticks:
+      label: "Thời gian đổ (tick)"
+      description: "Thời gian của một lần đổ trọn vẹn tính bằng tick (20 = 1 giây)."
+    duration-ticks:
+      label: "Thời gian đổ (tick)"
+      description: "Thời gian đổ trọn vẹn của cây cao 12 khối, tính bằng tick (20 = 1 giây). Cây cao hơn đổ chậm hơn, cây nhỏ hơn nhanh hơn một chút (0,8x đến 1,4x)."
+    max-tree-blocks:
+      label: "Số khối tối đa để đổ"
+      description: "Cây có nhiều khối hơn mức này sẽ rơi thẳng xuống thay vì đổ; 0 = không giới hạn."
+    view-distance:
+      label: "Khoảng nhìn thấy cây đổ"
+      description: "Chỉ người chơi trong vòng chừng này khối quanh gốc cây mới được gửi cây đang đổ; 0 = tầm theo dõi của máy chủ."
+  performance:
+    blocks-per-tick:
+      label: "Khối mỗi tick"
+      description: "Số khối bị xóa mỗi tick, dùng chung cho mọi cây đang đổ."
+    checks-per-tick:
+      label: "Lần kiểm tra mỗi tick"
+      description: "Số lần kiểm tra bảo vệ (sự kiện phá khối) mỗi tick, dùng chung cho mọi cây đang đổ."
+    displays-per-tick:
+      label: "Display mỗi tick"
+      description: "Số thực thể display sinh ra mỗi tick, dùng chung cho mọi cây đang đổ; một cây lớn xuất hiện trong vài tick."
+    max-ms-per-tick:
+      label: "Tối đa ms mỗi tick"
+      description: "Thời gian luồng máy chủ mà chặt cây được dùng mỗi tick; phần còn lại chờ tick sau."
+    falls-per-world:
+      label: "Số lần đổ mỗi thế giới"
+      description: "Số cây đổ cùng lúc trong một thế giới."
+    falls-per-player:
+      label: "Số lần đổ mỗi người chơi"
+      description: "Số cây một người chơi có thể làm đổ cùng lúc."
+    max-falling-trees-per-player:
+      label: "Cây đổ có hoạt ảnh mỗi người chơi"
+      description: "Số lần đổ có hoạt ảnh mà một người chơi có thể có cùng lúc, tính theo đơn vị cây (cây thường 1, cây lớn 1 cho mỗi 100 display). Cây tiếp theo của họ không bị từ chối: nó rơi thẳng xuống không có hoạt ảnh."
+    max-falling-trees-total:
+      label: "Tổng số cây đổ có hoạt ảnh"
+      description: "Lưới an toàn cho cả máy chủ chống giật lag, tính theo đơn vị cây: tổng số lần đổ có hoạt ảnh của mọi người chơi. Thường giới hạn theo người chơi quyết định; cây thêm sẽ rơi thẳng xuống."
+  other-timber-plugins:
+    label: "Plugin chặt cây khác"
+    description: "pause = tắt chặt cây tích hợp khi SmoothTimber hoặc plugin chặt cây khác được cài; run-both = giữ cả hai."
+  percent-memory-seconds:
+    label: "Thời gian nhớ nhát chặt (giây)"
+    description: "Kích hoạt theo phần trăm: thân cây chặt dở nhớ các nhát chặt trong bao lâu."
+  protected-region-kinds:
+    label: "Loại khu vực được bảo vệ"
+    description: "Các loại khu vực Vystorm Core nơi chặt cây không xóa gì; cờ khu vực timber sẽ ghi đè."
+
+# /customtrees qua Vystorm Core: mô tả, trợ giúp và tự hoàn thành bằng Tab cho từng người chơi. "aliases" dưới
+# commands.customtrees là các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ: cấu hình Core
+# commands.localized-aliases); "name" và "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+commands:
+  customtrees:
+    description: "Cây tùy chỉnh: cẩm nang cây, cây con có đánh dấu, tỉa cây, công cụ trồng cây và sách thực vật"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Lai hai cây con hồ sơ mọc bạn đang cầm trong tay"
+      guide:
+        name: guide
+        aliases: []
+        description: "Mở cẩm nang cây (trang web hoặc hướng dẫn trong game); cũng có /customtrees web"
+        args:
+          page: "cẩm_nang|loài|quản_trị"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Biến cây con đơn trong tay bạn thành cây con có dạng tán và cỡ"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "Tỉa tán của cây vườn bạn đang nhìn"
+      plant:
+        name: plant
+        aliases: []
+        description: "Công cụ trồng cây: hình vuông và hàng rào cây (menu, size, hedgeN hoặc off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Sách thực vật của bạn, của người chơi khác hoặc bảng xếp hạng"
+        args:
+          player: "NGƯỜI_CHƠI|xếp_hạng"
+      next:
+        name: next
+        aliases: []
+        description: "Gợi ý một dạng còn thiếu trong sách thực vật kèm hướng dẫn trồng"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Chặt cây của riêng bạn: bật, tắt, cây đổ, rơi thẳng xuống hoặc mặc định máy chủ"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Hiện cài đặt đang dùng và trạng thái tính năng"
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại cấu hình và các tệp ngôn ngữ"
+      repair:
+        name: repair
+        aliases: []
+        description: "Tìm và xóa tuyết lơ lửng, tuyết trong thân cây và display cây đổ còn sót (chunk đã tải)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Cây master: menu, xóa cây bạn đang đứng, hoặc liệt kê tất cả"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: xóa
+      list: danh_sách
+      confirm: xác_nhận
+      status: trạng_thái
+      guide: cẩm_nang
+      species: loài
+      admin: quản_trị
+      top: xếp_hạng
+      loaded: đã_tải
+      apply: áp_dụng
+
+# Bản phát hành tính năng miễn phí: lai tạo
+breeding:
+  unavailable: "Không thể lai tạo, hoặc bạn không có quyền."
+  survival: "Hãy lai cây con ở chế độ Sinh tồn hoặc Phiêu lưu."
+  cooldown: "Lần lai tiếp theo của bạn sẵn sàng sau {seconds} giây."
+  parents: "Cầm một cây con hồ sơ mọc cùng loài ở mỗi tay. /customtrees sapling tạo cây bố mẹ; lai tạo dùng hết cả hai."
+  generation: "Thế hệ {generation}"
+  cancelled: "Đã hủy lai tạo; không có cây bố mẹ nào bị dùng."
+  success: "Đã tạo thế hệ {generation}! Tán và kích thước được thừa hưởng, kèm một tỉ lệ đột biến nhỏ. Hãy trồng bình thường."
+regrowth:
+  cancelled: "Đã hủy việc mọc lại ở gốc cây này."
+  cancel: "Giữ trống gốc cây này"
+  queued: "<green>🌱 Khu rừng này sẽ mọc lại."
+fruit:
+  conflict: "Các cây con này mang quả khác nhau. Hãy trồng riêng chúng."
+  capacity: "Vườn quả đã đầy. Hãy giữ lại quả của bạn."
+  already: "<gray>Cây con này đã mang loại quả đó."
+  marked: "<green>🍎 Đã đánh dấu cây con ăn quả. Hái quả ở thân cây bằng tay không."
+  unripe: "Quả tiếp theo sau {seconds} giây."
+  harvested: "<green>🍎 Bạn đã hái {amount} quả."
+feature-off: "<red>Tính năng này đang tắt trên máy chủ này."
+feature-needs: "<red>Việc này cần “{name}” ({switch}), nhưng nó đang tắt trên máy chủ này."
+switch-names:
+  forest-mix: "Hỗn hợp rừng (giữ cây vanilla)"
+  ground-cover: "Lớp phủ đất (bụi cây)"
+  ground-hedges: "Lớp phủ đất: hàng rào cây"
+  trees: "CustomTrees"
+  custom-growth: "Cây tùy chỉnh từ cây con"
+  shrubs-hedges: "Bụi cây và hàng rào"
+  mixed-hedges: "Hàng rào hỗn hợp"
+  generated: "Cây ở chunk mới"
+  giant: "Cây khổng lồ (3x3)"
+  giant-natural: "Cây khổng lồ tự mọc"
+  giant-bonemeal: "Bột xương cho cây khổng lồ"
+  colossal: "Cây siêu khổng lồ (5x5)"
+  colossal-natural: "Cây siêu khổng lồ tự mọc"
+  colossal-bonemeal: "Bột xương cho cây siêu khổng lồ"
+  glowstone: "Cây phát sáng"
+  coal: "Cây than đá"
+  spruce-ground: "Nền rừng vân sam"
+  spruce-snow: "Tuyết dưới vân sam"
+  pale-oak-hearts: "Tim Quái cọt kẹt ở sồi nhạt"
+  jungle-cocoa: "Ca cao trên cây rừng nhiệt đới"
+  fire-trunks: "Thân cây chống cháy"
+  fire-crowns: "Tán cây chống cháy"
+  big-tree-fire: "Cây lớn an toàn trước lửa"
+  biome-profiles: "Hồ sơ quần xã"
+  world-trees: "Cây thế giới và nấm lớn"
+  master-trees: "Cây master"
+  shaking: "Lắc cây"
+  golden-apples: "Táo vàng từ việc lắc cây"
+  herbarium: "Sách thực vật"
+  planting: "Công cụ trồng cây"
+  timber: "Chặt cây"
+  timber-replant: "Trồng lại sau khi chặt"
+  timber-player-choice: "Chế độ chặt cây theo người chơi"
+  regrowth: "Rừng tái sinh"
+  forest-spread: "Rừng lan rộng"
+  fruit: "Cây ăn quả"
+  breeding: "Lai cây con"
+  crown-choice: "Chọn tán cây"
+  garden: "Cây vườn"
+  preview: "Xem trước cây mọc"
+  guide: "Cẩm nang cây"
+  rankings: "Bảng xếp hạng"
+  tutorial: "Hướng dẫn"
+switches:
+  forest-mix: "Chunk mới giữ một phần cây gốc của trình tạo thế giới theo từng quần xã; cây bị thay được rải thưa"
+  ground-cover: "Bụi cây, cụm lá, hàng rào, quả mọng và bụi chết trên nền chunk mới, theo từng quần xã"
+  ground-hedges: "Hàng rào lá thấp, không đều trong lớp phủ đất"
+  trees: "Toàn bộ plugin: cây mọc tùy chỉnh, chặt cây, lắc cây, quả và sách thực vật"
+  custom-growth: "Cây tùy chỉnh từ cây con đơn và 2x2"
+  shrubs-hedges: "Bụi cây và hàng rào từ cây con nối nhau"
+  mixed-hedges: "Hàng rào có thể trộn các loài cây"
+  generated: "Cây tùy chỉnh ở chunk mới được tạo"
+  giant: "Cây khổng lồ từ cây con 3x3"
+  giant-natural: "Cây khổng lồ tự mọc"
+  giant-bonemeal: "Bột xương làm cây khổng lồ mọc ngay"
+  colossal: "Cây siêu khổng lồ từ cây con 5x5"
+  colossal-natural: "Cây siêu khổng lồ tự mọc"
+  colossal-bonemeal: "Bột xương làm cây siêu khổng lồ mọc ngay"
+  glowstone: "Cây phát sáng mọc bằng bột đá phát sáng"
+  coal: "Cây mọc tức thì bằng than đá"
+  spruce-ground: "Đất podzol và đất thô quanh vân sam lớn"
+  spruce-snow: "Lớp tuyết quanh vân sam lớn"
+  pale-oak-hearts: "Thân sồi nhạt có thể mang tim quái cọt kẹt"
+  jungle-cocoa: "Hạt ca cao trên thân cây rừng nhiệt đới"
+  fire-trunks: "Thân cây mới không bắt lửa"
+  fire-crowns: "Tán cây mới không bắt lửa"
+  big-tree-fire: "Lửa không lan sang cây 5x5, 10x10 và cây master"
+  biome-profiles: "Hồ sơ quần xã từ mục biome-profiles"
+  world-trees: "Cây thế giới và nấm lớn từ hình vuông 10x10"
+  master-trees: "Cây master từ hình vuông 25x25 (chỉ quản trị viên)"
+  shaking: "Lắc cây để lấy que, cây con và quả"
+  golden-apples: "Sồi bị lắc có thể rơi táo vàng"
+  herbarium: "Sách thực vật với hạng và nhiệm vụ trồng cây"
+  planting: "Công cụ trồng cả hình vuông và hàng rào cây"
+  timber: "Chặt cây: chặt một khúc gỗ là đổ cả cây"
+  timber-replant: "Chặt cây trồng lại cây nhỏ"
+  timber-player-choice: "Người chơi chọn chế độ chặt cây trong cài đặt của họ"
+  regrowth: "Cây hoang bị chặt mọc lại"
+  forest-spread: "Cây con rơi xuống thỉnh thoảng bén rễ"
+  fruit: "Cây ăn quả có quả để hái"
+  breeding: "Lai cây con"
+  crown-choice: "Dạng tán và kích thước cho cây con đang cầm"
+  garden: "Cây vườn: tỉa lá mọc lại"
+  preview: "Xem trước cây mọc bằng hạt"
+  guide: "Lệnh và trang web cẩm nang cây"
+  rankings: "Bảng xếp hạng trees:herbarium và trees:giants cho bảng và placeholder (cần Vystorm Core 0.67.0)"
+  tutorial: "Hướng dẫn trong menu chính"
+placeholder:
+  herbarium_found: "Số dạng người chơi đã tìm thấy trong sách thực vật"
+  herbarium_total: "Tất cả dạng trong sách thực vật"
+  herbarium_rank: "Tên hạng sách thực vật của người chơi"
+  herbarium_rank_id: "ID hạng sách thực vật của người chơi"
+  herbarium_next_needed: "Số dạng còn cần cho hạng tiếp theo"
+  herbarium_top: "Tên hoặc số ở một vị trí trong bảng xếp hạng sách thực vật"
+  herbarium_keepers: "Người chơi đã tìm thấy mọi dạng"
+  breed_cooldown: "Số giây cho đến khi người chơi được lai lần nữa"
+  trees_grown: "Cây tùy chỉnh đã mọc từ lúc bắt đầu"
+  giant_grown: "Cây khổng lồ đã mọc từ lúc bắt đầu"
+  colossal_grown: "Cây siêu khổng lồ đã mọc từ lúc bắt đầu"
+  shrubs_grown: "Bụi cây đã mọc từ lúc bắt đầu"
+  hedges_grown: "Hàng rào cây đã mọc từ lúc bắt đầu"
+config-error: "config.yml có lỗi YAML tại {problem}; tệp được giữ nguyên"
+rankings:
+  herbarium:
+    label: "Người sưu tầm sách thực vật"
+    description: "Dạng cây và nấm mà người chơi có trong sách thực vật"
+  giants:
+    label: "Cây khổng lồ đã mọc"
+    description: "Cây khổng lồ (3x3), siêu khổng lồ (5x5) và cây thế giới (10x10) mà người chơi đã làm mọc"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Cách dùng: /customtrees repair [radius|loaded] [apply] – không có apply thì chỉ đếm. Bán kính 1 đến 1024 quanh bạn (mặc định 64); loaded = mọi chunk đã tải (console)."
+  console: "<gray>Từ console hãy dùng: /customtrees repair loaded [apply]"
+  folia: "<gray>Không dùng được sửa chữa trên Folia: nó đọc nhiều chunk trong một tick."
+  busy: "<red>Một lần sửa chữa đang chạy; hãy chờ kết quả."
+  started: "<gray>Đang kiểm tra {chunks} chunk đã tải..."
+  result: "<gold>Tìm thấy: {floating} lớp tuyết lơ lửng trong không khí, {gaps} lớp tuyết trong thân cây, {displays} display cây đổ còn sót (đã kiểm tra {chunks} chunk)."
+  dry: "<gray>Không có gì thay đổi. Chạy cùng lệnh này với apply ở cuối để sửa chữa."
+  done: "<green>Đã sửa: xóa {floating} lớp tuyết lơ lửng, lấp {gaps} chỗ hở thân cây bằng gỗ, xóa {displays} display cây đổ. Lá đã mất không thể mọc lại."
+
+forest-mix:
+  enabled:
+    label: "Hỗn hợp rừng"
+    description: "Giữ một phần cây gốc của trình tạo thế giới ở chunk mới, theo từng nhóm quần xã."
+  natural-forms:
+    label: "Dạng hoang dã từ forms.yml"
+    description: "Cây bị thay của cả chín loài được dựng từ các dạng hoang dã trong forms.yml (2 đến 3 kiểu mỗi loài). Tắt: dạng cây con."
+  vanilla-percent:
+    label: "Quần xã khác: tỉ lệ giữ cây vanilla (%)"
+    description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+  min-spacing:
+    label: "Quần xã khác: khoảng cách cây bị thay"
+    description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Rừng nhiệt đới: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Rừng nhiệt đới: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Rừng tre: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Rừng tre: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Taiga: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Taiga: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Taiga cổ thụ: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Taiga cổ thụ: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    forest:
+      vanilla-percent:
+        label: "Rừng: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Rừng: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Rừng bạch dương: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Rừng bạch dương: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Rừng tối: tỉ lệ giữ cây vanilla (%)"
+        description: "Phần cây của trình tạo thế giới vẫn giữ vanilla ở đây. 0 = thay hết, 100 = không thay."
+      min-spacing:
+        label: "Rừng tối: khoảng cách cây bị thay"
+        description: "Không có hai cây bị thay nào gần nhau hơn chừng này khối (0 = tắt); cây ở giữa vẫn là vanilla."
+ground-cover:
+  enabled:
+    label: "Lớp phủ đất"
+    description: "Bụi cây, cụm lá, hàng rào, quả mọng và bụi chết trên nền chunk mới."
+  hedges:
+    label: "Lớp phủ đất: hàng rào cây"
+    description: "Những dải lá ngắn không đều, dày hơn ở rìa rừng và bãi trống."
+  density-percent:
+    label: "Lớp phủ đất: mật độ (%)"
+    description: "Mọi mật độ lớp phủ đất tính theo phần trăm: 0 = không có, 100 = như liệt kê cho từng nhóm quần xã, tối đa 400."
+
+# Cây master (1.53.0)
+master:
+  restore-journal: "<red>Cây master {id} đang tạm dừng. Hãy khôi phục masters/{id}.orig từ bản sao lưu trước khi thử lại."
+  invalid-setting: "<red>master-trees.{setting} phải là số nguyên từ {min} đến {max}."
+  square-found: "<green>Đã tìm thấy hình vuông cây master: {species} tại {x} {y} {z}. Chọn các rune trong menu rồi làm cây mọc."
+  preview: "{species} - rune: {runes} - vòng: {rings} - gân: {veins} - rune đầu tiên hướng {face} - khoảng {blocks} khối, khoảng {seconds} giây"
+  no-square-short: "chưa có hình vuông"
+  state-on: "bật"
+  state-off: "tắt"
+  ring-style:
+    rough: "dải cháy xém thô"
+    plain: "dải trơn"
+    zigzag: "dải ngoằn ngoèo"
+  face:
+    east: "đông"
+    south: "nam"
+    west: "tây"
+    north: "bắc"
+  no-square: "<red>Ở đây không có hình vuông 25x25 hoàn chỉnh của một cây master. Hãy trồng một cây (công cụ trồng cây 25x25) rồi đứng trên đó hoặc nhấp chuột phải bằng bột xương."
+  busy: "<red>Một cây master đang mọc hoặc đang bị xóa. Hãy thử lại khi xong."
+  refused-soil: "<red>Mỗi cây của hình vuông cần có đất phù hợp bên dưới (đất, cỏ, rêu, bùn, khuẩn ty thể; nylium cho nấm)."
+  planning: "<gray>Đang lên kế hoạch cho {species}..."
+  refused-low: "<red>Không đủ chỗ: còn {height} khối đến giới hạn xây dựng, cây master cần ít nhất {needed}."
+  refused-wide: "<red>Tán sẽ vươn tới {radius} khối, nhiều hơn master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>Tán ({crown} khối) không thể vươn xa hơn rễ ({roots} khối) quá một phần ba ở đây; cây không mọc."
+  refused-blocks: "<red>Cây sẽ có {blocks} khối, nhiều hơn master-trees.max-blocks ({max})."
+  refused-error: "<red>Không thể lên kế hoạch cho cây master: {error}"
+  refused-border: "<red>Cây sẽ vươn ra ngoài biên giới thế giới."
+  refused-region: "<red>Cây sẽ mọc vào khu vực được bảo vệ {region}. Chưa đặt gì cả."
+  refused-event: "<red>Một plugin khác không cho phép đặt cây trên hình vuông này."
+  growing: "<green>{species} đang mọc: {blocks} khối, khoảng {seconds} giây. Rune và đồ trang trí giờ đã cố định."
+  remove-none: "<red>Ở đây không có cây master. Hãy đứng cạnh hoặc dưới cây bạn muốn xóa."
+  remove-confirm: "<yellow>Xóa {species} tại {x} {z} ({blocks} khối) và trả lại những gì nó đã thay? Không thể hoàn tác."
+  remove-button: "[Xóa]"
+  remove-button-hint: "Bấm để xóa cây master"
+  world-missing: "<red>Thế giới {world} chưa được tải."
+  removing: "<gray>Đang xóa {species}..."
+  removed: "<green>{species} đã biến mất: xóa {blocks} khối; {kept} khối thay đổi từ khi nó mọc được giữ nguyên."
+  grown: "<green>{species} đã mọc xong: {blocks} khối trong {seconds} giây (bỏ qua {skipped} vì có vật cản)."
+  list-empty: "<gray>Máy chủ này không có cây master nào."
+  list-line: "<gray>{id}: {species} ở {world} tại {x} {y} {z}, {status}, {blocks} khối"
+  status:
+    growing: "đang mọc"
+    grown: "đã mọc"
+    removing: "đang bị xóa"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Cây master"
+  menu-description: "Hình vuông 25x25 làm mọc một cây đến giới hạn xây dựng, với rune bạn chọn ngay bây giờ"
+  tab: "Cây master"
+  menu-no-square: "Chưa chọn hình vuông. Hãy trồng hình vuông 25x25 của một loại cây, rồi nhấp chuột phải bằng bột xương hoặc bấm \"Tìm hình vuông\" khi đang đứng trên đó."
+  menu-square: "Hình vuông: {species} tại {where}"
+  menu-find: "Tìm hình vuông"
+  menu-find-hint: "Tìm hình vuông 25x25 hoàn chỉnh dưới chân bạn hoặc nơi bạn nhìn"
+  menu-arm: "Trồng 25x25"
+  menu-arm-hint: "Cây tiếp theo bạn đặt sẽ lấp đầy hình vuông 25x25 (625 cây)"
+  menu-runes: "Rune"
+  menu-runes-chosen: "Đã chọn (mỗi mặt thân một cái, cái đầu tiên hướng về bạn): {runes}"
+  menu-default-rune: "Rune của loài ({rune})"
+  menu-look: "Diện mạo"
+  menu-rings: "Vòng"
+  menu-rings-hint: "Dải cháy xém phía trên và dưới rune (tự bật khi có từ hai rune trở lên)"
+  menu-ring-style: "Kiểu vòng"
+  menu-veins: "Gân"
+  menu-veins-hint: "Đường nối phát sáng từ rễ lên đến rune"
+  menu-facing: "Rune đầu tiên hướng về"
+  facing:
+    player: "phía tôi"
+    north: "bắc"
+    east: "đông"
+    south: "nam"
+    west: "tây"
+  menu-grow: "Làm mọc"
+  menu-busy: "Một cây master đang bận"
+  grow-confirm-title: "Làm mọc cây master?"
+  grow-confirm: "Rune và đồ trang trí sẽ cố định khi cây đã mọc."
+  chest-rune-chosen: "Đã chọn, vị trí {n}. Bấm để bỏ."
+  chest-rune-pick: "Bấm để thêm (tối đa bốn)."
+  chest-grow-twice: "Bấm hai lần để làm mọc."
+  chest-grow-again: "Bấm lần nữa để làm mọc ngay."
+  herbarium-entry: "<green>Cây master trong sách thực vật của bạn: {species}"
+  herbarium-line: "Cây master đã mọc: {species}"
+  species:
+    oak: "Sồi Vương (sồi)"
+    spruce: "Sequoia Chân Đèn (vân sam)"
+    birch: "Lùm Trắng (bạch dương)"
+    jungle: "Tháp Siết Cổ (rừng nhiệt đới)"
+    acacia: "Bàn Trời (keo)"
+    dark_oak: "Pháo Đài (sồi sẫm)"
+    mangrove: "Người Khổng Lồ Đi Bộ (đước)"
+    cherry: "Màn Rủ (anh đào)"
+    pale_oak: "Kẻ Canh Rỗng (sồi nhạt)"
+    poplar: "Cụm Đuốc (dương)"
+    azalea: "Người Khổng Lồ Xanh Tươi (đỗ quyên)"
+    red_mushroom: "Chùa Đốm (nấm đỏ)"
+    brown_mushroom: "Rừng Kệ (nấm nâu)"
+    crimson_fungus: "Người Khổng Lồ Rực Cháy (nấm đỏ thẫm)"
+    warped_fungus: "Cầu Thang Xoắn (nấm kì dị)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "gia súc, của cải"
+    uruz:
+      name: "Uruz"
+      meaning: "bò rừng, sức mạnh"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "người khổng lồ, gai"
+    ansuz:
+      name: "Ansuz"
+      meaning: "vị thần, lời nói"
+    raidho:
+      name: "Raidho"
+      meaning: "cưỡi ngựa, hành trình"
+    kaunan:
+      name: "Kaunan"
+      meaning: "ngọn đuốc"
+    gebo:
+      name: "Gebo"
+      meaning: "món quà"
+    wunjo:
+      name: "Wunjo"
+      meaning: "niềm vui"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "mưa đá"
+    naudiz:
+      name: "Naudiz"
+      meaning: "nhu cầu"
+    isaz:
+      name: "Isaz"
+      meaning: "băng"
+    jera:
+      name: "Jera"
+      meaning: "năm, mùa gặt"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "cây thanh tùng"
+    perthro:
+      name: "Perthro"
+      meaning: "chén bốc thăm, định mệnh"
+    algiz:
+      name: "Algiz"
+      meaning: "nai sừng tấm, sự bảo hộ"
+    sowilo:
+      name: "Sowilo"
+      meaning: "mặt trời"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "thần Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "bạch dương"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "ngựa"
+    mannaz:
+      name: "Mannaz"
+      meaning: "nhân loại"
+    laguz:
+      name: "Laguz"
+      meaning: "hồ, nước"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, hạt giống"
+    dagaz:
+      name: "Dagaz"
+      meaning: "ngày"
+    othala:
+      name: "Othala"
+      meaning: "di sản, quê nhà"
+
+qol:
+  dismiss: "Ẩn gợi ý"
+  "hub": "Trung tâm cây"
+  "back": "Quay lại"
+  "previous": "Trang trước"
+  "next": "Trang sau"
+  "search": "Tìm người sưu tầm"
+  "filter": "Tên người chơi (để trống cho tất cả)"
+  "registry": "Sổ đăng ký cây master"
+  "world": "Thế giới: {world}"
+  "plant": "Trồng {count} cây con"
+  "limit": "Bị giới hạn bởi {setting}."
+  "parents": "Tay chính: {main}. Tay phụ: {off}. Dùng cả hai cây bố mẹ cho một cây con thế hệ sau?"
+  "changed": "Cây bố mẹ của bạn đã thay đổi. Hãy xem lại."
+  "main": "Cầm một cây con có hồ sơ ở tay chính."
+  "off": "Cầm một cây con có hồ sơ cùng loài ở tay phụ."
+  "world-scan": "{world}: {floating} tuyết lơ lửng, {gaps} chỗ hở thân cây, {displays} display còn sót."
+  "repair": "Áp dụng sửa chữa cho thế giới đã tải?"
+  "rescan": "Chạy lần quét sửa chữa mới."
+  apply-scan: "Để áp dụng lần quét này trong vòng hai phút, hãy chạy /customtrees repair loaded apply."

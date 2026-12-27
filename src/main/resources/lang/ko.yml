@@ -1,0 +1,1434 @@
+# CustomTrees – 한국어 텍스트.
+# MiniMessage 서식(<red>, <gold>, …). 예전 &c 코드도 동작합니다. {name}은 자리 표시자입니다.
+# 언어를 추가하려면 이 파일을 같은 폴더에 <code>.yml(예: fr.yml)로 복사한 뒤 /customtrees reload 를 실행하세요.
+
+area-flag:
+  timber: "나무 통째로 벌목"
+  timber-desc: "거부하면 원목을 캐도 그 원목 하나만 부서집니다."
+  tree-growth: "커스텀 나무 성장"
+  tree-growth-desc: "거부하면 나무가 바닐라 규칙대로 자랍니다."
+  giant-trees: "거대 나무"
+  giant-trees-desc: "거부하면 3x3, 5x5 묘목 배치가 거대 나무로 자라지 않습니다."
+  tree-generation: "나무 생성"
+  tree-generation-desc: "거부하면 새 청크는 생성기 나무를 그대로 두고 CustomTrees 지면 장식도 받지 않습니다."
+  tree-regrowth: "숲 재생"
+  tree-regrowth-desc: "거부하면 벌목된 나무가 자동으로 다시 자라지 않습니다."
+  tree-shaking: "나무 흔들기"
+  tree-shaking-desc: "거부하면 나무를 흔들어 아이템을 얻을 수 없습니다."
+  fruit-trees: "과일나무"
+  fruit-trees-desc: "거부하면 과일 묘목 표시와 잎에서 과일 수확이 불가능합니다."
+  tree-garden: "나무 가꾸기"
+  tree-garden-desc: "거부하면 가지치기, 심기 도우미, 묘목 미리보기를 쓸 수 없습니다."
+
+compat:
+  missing-pale-oak: "이 서버에서는 창백한 참나무와 장식을 쓸 수 없어, 식물도감은 사용 가능한 나무만 씁니다."
+  missing-poplar: "이 서버는 포플러(Minecraft 26.3)를 지원하지만 Vystorm Core가 0.74.0보다 낮습니다. Core를 업데이트해야 포플러가 제공됩니다."
+
+growth:
+  crown-scale-unavailable: "이 Core 버전은 수관을 키울 수 없습니다. 뼈 블록 나무는 기본 수관 크기로 자랍니다."
+  denied-refund: "성장이 거부되었습니다. 촉매 {amount}개와 {xp} XP를 돌려드렸습니다."
+  limit-day: "{catalyst}: 일일 한도를 다 썼습니다. {seconds}초 후 초기화(UTC)."
+  limit-wait: "{catalyst}: 대기 중, {seconds}초 남음."
+  footprint: "{side}×{side} + 같은 일반 묘목 {fillers}개"
+  glow-quote: "비용: 발광석 가루 1개와 {xp} XP. 다시 클릭하면 이 가격에 동의합니다."
+  not-allowed: "<red>CustomTrees: 이 나무는 여기서 자랄 수 없습니다."
+  no-room: "<red>CustomTrees: 줄기 바로 위 공간이 부족합니다."
+  refunded: "<yellow>CustomTrees: 성장이 취소되어 비용을 돌려드렸습니다."
+  glowstone-missing-xp: "<red>발광 나무: XP {xp}포인트가 필요합니다."
+  glowstone-xp-used: "<gold>발광 나무: XP {xp}포인트를 사용했습니다."
+  catalyst-limited: "<red>CustomTrees: 이 촉매의 플레이어 한도에 도달했습니다."
+  coal-class:
+    normal: "일반 나무"
+    medium: "중형 나무"
+    giant: "거대 나무"
+    colossal: "초거대 나무"
+    hedge: "산울타리"
+  coal-cost-preview: "<gray>{formation} 성장에는 <white>석탄 {coal}개<gray>가 듭니다. 10초 안에 석탄으로 같은 배치를 다시 클릭하면 확정됩니다."
+  coal-cost-confirm: "<gold>확정: 성공하면 석탄 {coal}개를 사용합니다."
+  coal-missing: "<red>성장을 일으키는 손에 석탄 {coal}개가 필요합니다."
+  preview-disabled: "<red>CustomTrees: 이 월드에서는 나무 성장이 꺼져 있습니다."
+  preview-no-pattern: "<yellow>CustomTrees: 여기서 쓸 수 있는 묘목 패턴이 없습니다."
+  preview-pattern-unverified: "<yellow>CustomTrees: 인접 청크가 로드되지 않아 묘목 배치를 아직 알 수 없습니다."
+  preview: "<gold>CustomTrees 미리보기({certainty}): {formation} {species}, 지면 {ground}, 공간 {space}, Core 보호 구역 {protection}."
+  preview-note: "<gray>윤곽선은 여유를 둔 공간 추정치이며 최종 나무 모양이 아닙니다. 바이옴 프로필에 따라 높이와 수관이 달라질 수 있고, 실제 성장 시에는 다른 보호 플러그인이 판단합니다."
+  preview-confidence-detected: "감지됨"
+  preview-confidence-unverified: "불완전할 수 있음"
+  preview-ground-ok: "CustomTrees 토양에서 지원됨"
+  preview-ground-bad: "알려진 CustomTrees 토양이 아님"
+  preview-space-ok: "비어 있음"
+  preview-space-bad: "막힘"
+  preview-space-unloaded: "확인 안 됨(청크 미로드)"
+  preview-protected: "겹침"
+  preview-unprotected: "감지 안 됨"
+  preview-pattern:
+    single: "묘목 1개"
+    square: "2×2 묘목"
+    shrub: "관목 무리"
+    hedge: "산울타리"
+    giant: "3×3 거목"
+    colossal: "5×5 초거목"
+growth-sapling:
+  name: "<green>{species} 묘목"
+  form: "<gray>수관 형태: <white>{form}"
+  size: "<gray>성장 크기: <white>{growthClass}"
+  species:
+    oak: "참나무"
+    birch: "자작나무"
+    spruce: "가문비나무"
+    jungle: "정글 나무"
+    acacia: "아카시아 나무"
+    dark_oak: "짙은 참나무"
+    mangrove: "맹그로브"
+    cherry: "벚나무"
+    pale_oak: "창백한 참나무"
+    poplar: "포플러"
+  crown:
+    random: "무작위"
+    open_grown: "개방지"
+    forest: "숲"
+    windswept: "바람맞이"
+    ancient: "고목"
+  class:
+    normal: "일반"
+    medium: "중형"
+    giant: "거대"
+    colossal: "초거대"
+
+tutorial-hint: "<gray>[CustomTrees] 묘목이 나무로 자라는 방법: "
+
+action:
+  settings: "설정"
+  tutorial: "튜토리얼"
+  web-guide: "<aqua><u>[나무 안내서]</u>"
+
+command:
+  storage-paused: "저장이 일시 중지되었습니다. 복원: {files}."
+  health: "CustomTrees {version} · 월드: {worlds} · 자세히: /customtrees status"
+  reloaded: "CustomTrees 설정을 다시 불러왔습니다."
+  reload-failed: "<red>CustomTrees 재로드에 실패했습니다. 이전 설정을 유지합니다: {error}"
+  all-worlds: "모든 일반 월드"
+  no-permission: "<red>권한이 없습니다."
+  usage: "<gray>사용법: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – 관리자는 status, reload도 가능"
+  players-only: "나무 안내서는 플레이어만 열 수 있습니다."
+  guide-unavailable: "<red>나무 안내서를 지금은 쓸 수 없습니다."
+
+validation:
+  crown-scale: "수관 배율은 {min}~{max} 사이여야 합니다."
+  replacement-chance: "replacement-chance는 {min}~{max} 사이여야 합니다."
+  giant-heights: "거목 높이는 {min} <= min <= max <= {max}를 만족해야 합니다."
+  giant-canopy-radius: "giant-canopy-radius는 {min}~{max} 사이여야 합니다."
+  colossal-heights: "초거목 높이는 {min} <= min <= max <= {max}를 만족해야 합니다."
+  colossal-canopy-radius: "colossal-canopy-radius는 {min}~{max} 사이여야 합니다."
+  world-form-percent: "{setting}은(는) {min}~{max} 사이여야 합니다."
+  world-form-species: "{setting}: 알 수 없는 수종 또는 크기입니다. 수종: {species}. 크기: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost는 {min}~{max} 사이여야 합니다."
+  generated-tree-scan-depth: "generated-tree-scan-depth는 {min}~{max} 사이여야 합니다."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block은 {min}~{max} 사이여야 합니다."
+  glowstone-max-blocks: "glowstone-max-blocks는 {min}~{max} 사이여야 합니다."
+  glowstone-dark-light-level: "glowstone-dark-light-level은 {min}~{max} 사이여야 합니다."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks는 {min}~{max} 사이여야 합니다."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds는 {min}~{max} 사이여야 합니다."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit는 {min}~{max} 사이여야 합니다."
+  coal-costs-section: "settings.coal-costs는 YAML 섹션이어야 합니다."
+  coal-growth-cost: "coal-costs.{growthClass}는 {min}~{max}의 정수여야 합니다."
+  biome-profiles-root: "biome-profiles는 YAML 섹션이어야 합니다."
+  biome-profiles-limit: "바이옴 프로필 그룹은 최대 {max}개까지 허용됩니다."
+  biome-profiles-biome-limit: "바이옴 지정은 최대 {max}개까지 허용됩니다."
+  biome-profile-id: "잘못된 바이옴 프로필 ID: {id}."
+  biome-profile-group: "바이옴 프로필 {id}은(는) YAML 섹션이어야 합니다."
+  biome-profile-biomes: "바이옴 프로필 {id}에는 바이옴이 하나 이상 있어야 합니다."
+  biome-profile-number: "바이옴 프로필 {id}의 {field} 숫자 값이 잘못되었습니다."
+  biome-profile-scale: "바이옴 프로필 {id}: {field}은(는) {min}~{max} 사이여야 합니다."
+  biome-profile-form: "바이옴 프로필 {id}에 알 수 없는 수관 형태가 있습니다: {form}."
+  biome-profile-chance: "바이옴 프로필 {id}: replacement-chance는 {min}~{max} 사이여야 합니다."
+  biome-profile-biome-key: "바이옴 프로필 {id}에 잘못된 바이옴 키가 있습니다: {biome}."
+  biome-profile-unknown-biome: "바이옴 프로필 {id}이(가) 알 수 없는 바이옴을 참조합니다: {biome}."
+  biome-profile-duplicate-biome: "바이옴 {biome}이(가) 둘 이상의 프로필에 지정되어 있습니다."
+  biome-profiles-core: "비어 있지 않은 biome-profiles에는 TREE_GROWTH_PROFILES가 있는 Vystorm Core 0.26.5 이상이 필요합니다."
+
+settings:
+  share-growth-worlds:
+    label: "성장 월드 공유"
+    description: "기능에 전용 월드 목록이 없으면 벌목, 재생, 과일, 흔들기에 성장 월드 목록을 씁니다."
+  spruce-ground:
+    label: "가문비나무 숲 바닥"
+    description: "심은 큰 가문비나무와 새로 생성된 가문비나무 주변에 회백토와 거친 흙을 깝니다."
+  spruce-snow:
+    label: "가문비나무 주변 눈"
+    description: "기존 눈이나 식물을 바꾸지 않고 빈 땅에 눈 층을 놓습니다."
+  spruce-snow-cold-only:
+    label: "추운 곳에서만 가문비나무 눈"
+    description: "끄면 따뜻한 바이옴에서도 가문비나무 주변에 장식용 눈이 생깁니다."
+  pale-oak-hearts:
+    label: "창백한 참나무: 크리킹 심장"
+    description: "창백한 참나무 줄기에 크리킹 심장이 달릴 수 있습니다. 심장이 있으면 밤에 나무 근처에 크리킹이 나타납니다."
+  pale-oak-hearts-in-planted-trees:
+    label: "창백한 참나무: 심은 나무에도 심장"
+    description: "끔: 새로 생성된 청크의 창백한 참나무에만 심장이 달립니다."
+  pale-oak-heart-planted-percent:
+    label: "창백한 참나무: 심장 확률·심음(%)"
+    description: "묘목에서 자란 나무에서 심장이 달릴 수 있는 곳마다의 확률(줄기 너비 1블록당 최대 1개)."
+  pale-oak-heart-generated-percent:
+    label: "창백한 참나무: 심장 확률·생성(%)"
+    description: "새로 생성된 청크의 나무에서 심장이 달릴 수 있는 곳마다의 확률."
+  jungle-cocoa:
+    label: "정글: 코코아 콩"
+    description: "모든 크기의 정글 나무 아래쪽 줄기에 코코아 콩이 달릴 수 있습니다."
+  jungle-cocoa-percent:
+    label: "정글: 코코아 확률(%)"
+    description: "정글 나무에 코코아가 달릴 확률(바닐라: 20)."
+  jungle-cocoa-max-per-width:
+    label: "정글: 줄기 너비당 코코아"
+    description: "줄기 너비 1블록당 한 나무에 달리는 콩의 최대 수(1~16)."
+  applied: "<green>CustomTrees 설정을 적용했습니다."
+  rejected: "<red>잘못된 조합: {error} – 이전 값으로 되돌렸습니다."
+  section-description: "나무 성장, 월드 생성, 촉매 비용, 불 표시, 정원 재생. 월드 선택(enabled-worlds)은 config.yml에서만 가능합니다."
+  crown-scale:
+    label: "뼈 블록 수관 크기"
+    description: "뼈 블록으로 묘목 나무를 키울 때 수관 반경과 높이의 배율(1 = 기본)."
+  custom-player-grown-trees:
+    label: "묘목에서 커스텀 나무"
+    description: "1×1, 2×2 묘목의 성장을 커스텀 나무 모양으로 바꿉니다"
+  connected-shrubs-and-hedges:
+    label: "관목과 산울타리"
+    description: "이어진 묘목 2~3개는 관목, 4개 이상은 산울타리가 됩니다"
+  replace-generated-trees:
+    label: "생성된 나무 교체"
+    description: "월드 생성 나무를 교체합니다(새 청크만)"
+  replacement-chance:
+    label: "교체 확률"
+    description: "숲 혼합이 바닐라로 두지 않는 나무 중 교체되는 비율(1 = 전부)"
+  generated-tree-scan-depth:
+    label: "탐색 깊이"
+    description: "지표 아래 몇 블록까지 생성된 나무를 찾는지"
+  new-chunk-post-processing:
+    label: "새 청크 후처리"
+    description: "새로 생성된 청크의 나무를 바꾸는 1회성 처리(늦게 나타나는 Iris 오브젝트도 포함)"
+  new-chunk-post-process-delay-ticks:
+    label: "후처리 지연"
+    description: "새 청크를 후처리하기까지의 틱"
+  giant-3x3-saplings:
+    label: "3×3으로 거대 나무"
+    description: "3×3 묘목이 특대 나무를 만듭니다"
+  natural-3x3-growth:
+    label: "3×3 자연 성장"
+    description: "일반 성장 틱에서도 거대 나무가 자랍니다"
+  bonemeal-3x3-growth:
+    label: "3×3에 뼛가루"
+    description: "뼛가루로 거대 나무가 바로 자랍니다"
+  giant-min-height:
+    label: "거대: 최소 높이"
+    description: "최대 높이 이하여야 합니다"
+  giant-max-height:
+    label: "거대: 최대 높이"
+    description: "최소 높이 이상이어야 합니다"
+  giant-canopy-radius:
+    label: "거대: 수관 반경"
+    description: "수관 반경(블록)"
+  giant-world-form-percent:
+    label: "거대: 월드 형태 비율"
+    description: "3x3 거목 중 작은 월드 트리로 자라는 비율(0~100)"
+  colossal-5x5-saplings:
+    label: "5×5로 초거대 나무"
+    description: "5×5 묘목이 초거대 나무를 만듭니다"
+  natural-5x5-growth:
+    label: "5×5 자연 성장"
+    description: "일반 성장 틱에서도 초거대 나무가 자랍니다"
+  bonemeal-5x5-growth:
+    label: "5×5에 뼛가루"
+    description: "뼛가루로 초거대 나무가 바로 자랍니다"
+  colossal-min-height:
+    label: "초거대: 최소 높이"
+    description: "최대 높이 이하여야 합니다"
+  colossal-max-height:
+    label: "초거대: 최대 높이"
+    description: "최소 높이 이상이어야 합니다"
+  colossal-canopy-radius:
+    label: "초거대: 수관 반경"
+    description: "수관 반경(블록)"
+  colossal-world-form-percent:
+    label: "초거대: 월드 형태 비율"
+    description: "5x5 초거목 중 작은 월드 트리로 자라는 비율(0~100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "벚나무 거목: 월드 형태 비율"
+        description: "3x3 벚나무 거목 중 작은 월드 트리로 자라는 비율(0~100). 다른 수종은 거목 비율을 따릅니다."
+  glowstone-growth:
+    label: "발광 나무(발광석 가루)"
+    description: "발광석 가루로 우클릭하면 보호된 발광 나무가 자랍니다"
+  glowstone-xp-cost:
+    label: "발광 나무: XP 비용"
+    description: "서바이벌에서 발광 나무 1그루당 XP 포인트"
+  glowstone-leaves-per-block:
+    label: "발광 나무: 발광석당 잎"
+    description: "잎 블록 이 수마다 발광석 1개"
+  glowstone-max-blocks:
+    label: "발광 나무: 최대 발광석"
+    description: "나무 1그루당 발광석 블록 최대 수"
+  glowstone-dark-light-level:
+    label: "발광 나무: 어두운 밝기"
+    description: "이 밝기 이하의 잎은 어두운 것으로 칩니다"
+  glowstone-growth-cooldown-seconds:
+    label: "발광석 성장 대기(초)"
+    description: "플레이어별 발광석 나무 성공 간 최소 시간. 0이면 끔"
+  glowstone-growth-daily-limit:
+    label: "UTC 하루당 발광석 나무"
+    description: "플레이어별 UTC 하루 발광석 나무 성공 최대 수. 0이면 끔"
+  coal-growth:
+    label: "석탄 나무"
+    description: "석탄으로 우클릭하면 보호 없는 나무가 자랍니다"
+  coal-growth-cooldown-seconds:
+    label: "석탄 성장 대기(초)"
+    description: "플레이어별 석탄 나무 성공 간 최소 시간. 0이면 끔"
+  coal-growth-daily-limit:
+    label: "UTC 하루당 석탄 나무"
+    description: "플레이어별 UTC 하루 석탄 나무 성공 최대 수. 0이면 끔"
+  coal-costs:
+    normal:
+      label: "석탄 비용: 일반"
+      description: "묘목 1개 또는 관목 성장에 필요한 석탄(1–64)"
+    medium:
+      label: "석탄 비용: 중형"
+      description: "2×2 나무에 필요한 석탄(1–64)"
+    giant:
+      label: "석탄 비용: 거대"
+      description: "3×3 나무에 필요한 석탄(1–64)"
+    colossal:
+      label: "석탄 비용: 초거대"
+      description: "5×5 나무에 필요한 석탄(1–64)"
+    hedge:
+      label: "석탄 비용: 산울타리"
+      description: "이어진 산울타리에 필요한 석탄(1–64)"
+  fire-protect-trunks:
+    label: "커스텀 줄기를 불로부터 보호"
+    description: "기록된 줄기 블록을 직접 연소 이벤트로부터 보호합니다. 산불은 막지 못합니다"
+  fire-protect-crowns:
+    label: "커스텀 수관을 불로부터 보호"
+    description: "기록된 잎 블록을 직접 연소 이벤트로부터 보호합니다. 산불은 막지 못합니다"
+  garden-regrowth-seconds:
+    label: "정원 잎 재생(초)"
+    description: "가지치기에 성공한 등록 잎이 다시 자라기까지의 지연(10–86400초)"
+  garden-max-trees:
+    label: "정원 나무(서버 전체)"
+    description: "가지치기용으로 서버가 보관하는 프로필 나무 수. 초과한 새 나무는 등록되지 않습니다(16–1024)"
+
+# 웹 페이지 "trees"(선택, Vystorm Core 0.24.0+). web.ui.* 는 Vystorm 웹 UI의 페이지 텍스트입니다.
+web:
+  module:
+    title: "나무 안내서"
+    description: "묘목이 커스텀 나무로 자라는 방법: 배치, 수종, 촉매, 비용"
+  error:
+    reload-failed: "재로드에 실패했습니다. 이전 설정을 유지합니다: {error}"
+    no-permission: "권한이 없습니다."
+    not-ready: "CustomTrees가 아직 준비되지 않았습니다."
+  ui:
+    tab:
+      guide: "키우는 법"
+      species: "수종"
+      admin: "관리"
+    loading: "나무 안내서를 불러오는 중…"
+    error: "나무 안내서를 불러오지 못했습니다: {error}"
+    intro: "같은 종류의 묘목을 같은 높이에 심으세요. 무리의 모양이 자랄 나무를 정하며, 가장 큰 완성 배치가 우선합니다."
+    worlds:
+      all: "모든 일반(오버월드) 월드에서 동작합니다."
+      some: "이 월드에서 동작합니다: {worlds}"
+    permission: "성장에는 {permission} 권한이 필요합니다(플레이어는 기본으로 가집니다)."
+    priority: "확인 순서: 5×5 → 3×3 → 2×2 → 산울타리/관목 → 묘목 1개."
+    formations: "묘목 배치"
+    formation:
+      single:
+        title: "묘목 1개"
+        text: "그 수종의 커스텀 나무로, 네 가지 구조 중 하나로 자랍니다."
+      square:
+        title: "2×2 정사각형"
+        text: "같은 묘목 4개를 정사각형으로 심으면 굵은 줄기의 중대형 나무가 자랍니다."
+      shrub:
+        title: "관목"
+        text: "이어진 묘목 {min}~{max}개(대각선 포함)는 관목 무리가 됩니다."
+      hedge:
+        title: "산울타리"
+        text: "이어진 묘목 {min}개 이상(직선, 대각선, 모서리, 갈래, 최대 {max}개)은 하나로 이어진 산울타리가 됩니다."
+      giant:
+        title: "거대 나무(3×3)"
+        text: "같은 묘목 9개를 빈틈없이 정사각형으로 심으면 3×3 줄기의 특대 나무가 자랍니다."
+      colossal:
+        title: "초거대 나무(5×5)"
+        text: "같은 묘목 25개를 빈틈없이 정사각형으로 심으면 둥근 줄기와 넓은 수관의 초거대 나무가 자랍니다."
+    size:
+      height: "높이 {min}~{max}블록"
+      radius: "수관 반경 {radius}"
+    disabled: "이 서버에서는 꺼져 있음"
+    legend:
+      sapling: "묘목"
+      target: "여기를 우클릭하거나 뼛가루 사용(배치의 어느 묘목이든 가능)"
+    diagram: "배치 위에서 본 모습: 묘목 {count}개"
+    trigger:
+      natural: "자연 성장"
+      bonemeal: "뼛가루"
+      glowstone: "발광석 가루"
+      coal: "석탄"
+      "off": "{trigger}: 꺼짐"
+    protected: "보호된 줄기"
+    fellable: "벌목 가능"
+    catalysts: "촉매와 비용"
+    catalyst:
+      bonemeal:
+        title: "뼛가루"
+        text: "배치의 묘목을 우클릭: 바로 자랍니다."
+        cost: "뼛가루 1개 사용"
+      glowstone:
+        title: "발광 나무"
+        text: "발광석 가루로 우클릭: 어두운 안쪽 잎에 발광석이 박힌 보호된 나무가 바로 자랍니다."
+        cost: "발광석 가루 1개 + XP {xp}포인트 사용"
+        light: "잎 {leaves}개당 발광석 1개, 나무당 최대 {max}개. 밝기 {light} 이하의 잎은 어두운 것으로 칩니다."
+        nodrop: "이 발광석은 장식입니다. 채굴이나 폭발로 떨어지지 않고 피스톤으로 옮길 수 없습니다."
+      coal:
+        title: "석탄 나무"
+        text: "석탄으로 우클릭: 같은 커스텀 나무가 바로 자라며, 줄기 보호가 의도적으로 없어 벌목 플러그인이 벨 수 있습니다."
+        cost: "석탄 1개 사용"
+      creative: "크리에이티브에서는 촉매와 XP가 무료입니다."
+      refund: "나무가 자랄 수 없으면(공간 부족, 보호 구역) 촉매와 XP를 돌려드립니다."
+    tips: "알아두세요"
+    room: "배치 전체의 위쪽 공간을 비워 두세요. 나무는 공기, 풀, 고사리, 덩굴, 자연 잎, 자기 묘목만 대체하며 다른 블록은 건드리지 않습니다."
+    protection: "CoreProtect가 있으면 3×3, 5×5, 발광 나무의 줄기가 설치 블록으로 기록되어 SmoothTimber가 벌목하지 않습니다. 1×1, 2×2, 관목, 산울타리, 석탄 나무는 벌목할 수 있습니다."
+    generation:
+      "on": "월드 생성: 새 청크에서 생성된 나무의 {chance}가 같은 커스텀 모양으로 교체됩니다."
+      "off": "월드 생성: 이 서버에서는 생성된 나무를 교체하지 않습니다."
+    compare:
+      title: "크기 비교"
+      single: "1×1 나무"
+      giant: "3×3 거목"
+      colossal: "5×5 초거목"
+      player: "플레이어"
+      caption: "최대 높이(블록). 플레이어 키는 2블록입니다."
+      blocks: "{height}블록"
+    species:
+      intro: "수종마다 기본 모양이 있으며 네 가지 구조로 자랍니다."
+      height: "단일 나무: {min}~{max}블록"
+      "off": "이 서버에서는 묘목 1개로 만드는 커스텀 나무가 꺼져 있습니다. 3×3, 5×5 배치는 계속 동작할 수 있습니다."
+      oak: "참나무"
+      birch: "자작나무"
+      spruce: "가문비나무"
+      jungle: "정글 나무"
+      acacia: "아카시아 나무"
+      dark_oak: "짙은 참나무"
+      mangrove: "맹그로브"
+      cherry: "벚나무"
+      pale_oak: "창백한 참나무"
+      poplar: "포플러"
+    variants: "형태"
+    variant:
+      open-grown: "독립수"
+      forest: "숲"
+      windswept: "바람에 휜 나무"
+      ancient: "고목"
+    shape:
+      round: "둥근 수관"
+      conifer: "침엽수"
+      umbrella: "우산형 수관"
+      mangrove: "뿌리 있는 맹그로브"
+    admin:
+      species-grown: "수종별 성장 수"
+      since-restart: "마지막 서버 재시작 이후 집계입니다."
+      intro: "/customtrees status와 같은 값입니다. 카운터는 마지막 서버 시작 이후 집계입니다."
+      version: "CustomTrees {version}"
+      loading: "상태 불러오는 중…"
+      counters: "카운터"
+      switches: "스위치"
+      chance: "교체 확률"
+      worlds: "월드"
+      worlds-all: "모든 일반 월드"
+      integrations: "연동"
+      integrations-none: "없음(Iris, CoreProtect, SmoothTimber 미설치)"
+      reload: "설정 다시 불러오기"
+      reloading: "다시 불러오는 중…"
+      reloaded: "설정을 다시 불러왔습니다."
+      reload-hint: "/customtrees reload처럼 config.yml과 언어 파일을 다시 읽습니다. 잘못된 설정이면 이전 설정을 유지합니다."
+      settings: "설정 변경"
+      settings-hint: "스위치와 숫자는 서버 → CustomTrees 설정 페이지에 있습니다. 월드 선택(enabled-worlds)은 config.yml에서만 가능합니다."
+    counter:
+      grown: "자란 나무(1×1, 2×2)"
+      giant-grown: "거목(3×3)"
+      colossal-grown: "초거목(5×5)"
+      shrubs: "관목 무리"
+      hedges: "산울타리"
+      glowstone-grown: "발광 나무"
+      coal-grown: "석탄 나무"
+      glowstone-blocks: "설치된 발광석"
+      coreprotect-logs: "CoreProtect 줄기 기록"
+      inspected-chunks: "검사한 새 청크"
+      replaced: "교체된 생성 나무"
+      queued: "대기열 대기 중"
+      species-grown: "수종별 성장(재시작 이후)"
+    switch:
+      player-grown: "묘목에서 커스텀 나무"
+      shrubs-hedges: "관목과 산울타리"
+      replace-generated: "생성된 나무 교체"
+      new-chunk-pass: "새 청크 후처리"
+      giant-3x3: "3×3으로 거목"
+      colossal-5x5: "5×5로 초거목"
+      glowstone: "발광 나무"
+      coal: "석탄 나무"
+    state:
+      "on": "켜짐"
+      "off": "꺼짐"
+
+garden:
+  inventory-full: "프로필 묘목을 넣을 인벤토리 공간을 비워 주세요."
+  registry-full: "정원 등록부가 가득 찼습니다. 묘목은 심어진 채로 남습니다."
+  chunk-full: "이 청크에는 이미 프로필 묘목 256개가 있습니다. 다른 청크에 심으세요."
+  unavailable: '이 정원 동작을 쓸 수 없습니다. 권한, Core 버전, 저장 상태를 확인하세요.'
+  no-tree: '6블록 이내에서 심은 프로필 나무의 잎을 바라보세요.'
+  denied: '현재 건축 권한으로는 해당하는 수관 잎을 가지치기할 수 없었습니다.'
+  pruned: '수관 잎 {count}개를 가지치기했습니다. 재생은 빨라도 {seconds}초 뒤에, 접속 중이고 공간이 비어 있는 동안 시작됩니다.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Core 0.26.5와 customtrees.grow가 필요합니다.'
+  single-sapling: "주로 쓰는 손에 일반 묘목을 들어 주세요."
+  sapling-ready: '성장 프로필을 저장했습니다. 맞는 크기 패턴에 묘목을 심으세요. 기본 비용과 보호 규칙은 그대로 적용됩니다.'
+  pattern-mismatch: '저장된 프로필에는 맞는 크기 패턴이 필요합니다. 한 패턴의 표시된 묘목은 프로필과 소유자가 같아야 합니다.'
+
+world-tree:
+  queued: "성장이 대기열에 들어갔습니다. 주로 쓰는 손에 뼛가루를 들고 근처에 머무세요."
+  obstructed: "계획의 {percent}%가 막혀 있습니다. 2분 안에 뼛가루를 다시 사용하면 이 일부 나무가 자랍니다."
+  keep-meal: "성장이 시작될 때까지 뼛가루를 주로 쓰는 손에 들고 계세요."
+  invalid-setting: '월드 트리 설정 {setting}은(는) {min}~{max}의 정수여야 합니다.'
+  preview: '{size}x{size} 배치: 높이 {height}, 수관 반경 {radius}. 뼛가루로 우클릭하세요. 장애물은 피해 자라고 건물은 유지됩니다.'
+  bonemeal: '이 배치에는 뼛가루를 쓰세요. 이 크기에서는 석탄, 발광석, 표시된 프로필 식물을 지원하지 않습니다.'
+  busy: '성장 작업이 이미 준비 중이거나 진행 중입니다. 잠시 기다려 주세요.'
+  planning: '월드 트리를 준비하는 중입니다(지역 로드, 계획, 공간 확인). 성장이 승인되기 전에는 뼛가루가 소모되지 않습니다.'
+  no-room: '월드 트리 성장이 배치 전에 중단되었습니다. 식물, 토양, 보호 구역, 권한, 뼛가루를 확인하세요.'
+  shrunk: '건축 가능 높이가 부족합니다. 이 나무는 {height}블록 높이까지만 자랍니다(수관 반경 {radius}).'
+  too-high: '여기에는 월드 트리에 필요한 건축 높이가 부족합니다. 배치를 더 낮게 심으세요.'
+  too-large: '이 배치에는 청크가 너무 많이 필요합니다. 설정에서 높이나 반경을 줄이세요.'
+  load-failed: '월드 트리 주변 지역을 불러오지 못했습니다. 아무것도 소모되지 않았으니 잠시 후 다시 시도하세요.'
+  growing: '월드 트리를 단계적으로 키우는 중입니다({blocks}블록).'
+  complete: '월드 트리가 다 자랐습니다.'
+  partial: '월드 트리 성장이 일부 블록이 빠지거나 덜 끝난 채로 끝났습니다. 기존 건물은 유지되었습니다.'
+world-trees:
+  enabled:
+    label: '월드 트리와 균류'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  tree-height:
+    label: '나무 높이'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  mushroom-height:
+    label: '버섯 높이'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  nether-height:
+    label: '네더 높이'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  tree-radius:
+    label: '나무 수관 반경'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  mushroom-radius:
+    label: '버섯 갓 반경'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  nether-radius:
+    label: '네더 수관 반경'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  blocks-per-tick:
+    label: '틱당 블록 수'
+    description: '명시적인 10x10 성장을 설정합니다. 치수는 수관을 포함하며, 장애물은 피해 자라고 들어가지 않는 나무는 줄어듭니다.'
+  replace-stone:
+    label: '자연석 교체'
+    description: '월드 트리는 돌, 심층암, 안산암, 섬록암, 화강암, 응회암, 방해석, 사암, 테라코타도 교체합니다. 광석은 절대 아닙니다.'
+  max-skipped-percent:
+    label: '최대 생략 블록(%)'
+    description: '계획된 블록 중 이 비율을 넘게 생략되면 성장을 거부합니다. 100 = 거부 안 함.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: '1x1 버섯 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      mushroom-radius:
+        label: '1x1 버섯 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-height:
+        label: '1x1 네더 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-radius:
+        label: '1x1 네더 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+    2x2:
+      mushroom-height:
+        label: '2x2 버섯 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      mushroom-radius:
+        label: '2x2 버섯 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-height:
+        label: '2x2 네더 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-radius:
+        label: '2x2 네더 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+    3x3:
+      mushroom-height:
+        label: '3x3 버섯 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      mushroom-radius:
+        label: '3x3 버섯 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-height:
+        label: '3x3 네더 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-radius:
+        label: '3x3 네더 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+    5x5:
+      mushroom-height:
+        label: '5x5 버섯 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      mushroom-radius:
+        label: '5x5 버섯 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-height:
+        label: '5x5 네더 높이'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+      nether-radius:
+        label: '5x5 네더 반경'
+        description: '이 균류 배치의 크기. 높이는 갓을 포함하며 반경은 중심에서 잽니다.'
+shaking:
+  rest-seconds: "{seconds}초 뒤에 다시 시도하세요."
+  resting: "<gray>이 나무는 방금 흔들었습니다. {minutes}분 뒤에 다시 시도하세요."
+  no-crown: "<gray>이 줄기에는 흔들 수관이 없습니다."
+  nothing: "<gray>잎 몇 장만 떨어집니다."
+  enabled:
+    label: '나무 흔들기'
+    description: '빈손으로 줄기를 우클릭하면 수관에서 과일, 막대기, 묘목이 떨어집니다.'
+  cooldown-seconds:
+    label: '휴식 시간(초)'
+    description: '흔든 나무가 다시 흔들릴 수 있을 때까지 쉬는 시간. 0 = 휴식 없음.'
+  max-rolls:
+    label: '흔들기당 최대 드롭'
+    description: '전리품 추첨의 상한. 수관은 잎 40장마다 1회 추첨합니다.'
+  min-leaves:
+    label: '최소 잎'
+    description: '흔들려면 줄기 주변에 같은 수종의 잎이 이만큼 이상 있어야 합니다.'
+  golden-apples:
+    label: '황금 사과'
+    description: '참나무와 짙은 참나무 수관에서 아주 드물게 황금 사과가 떨어집니다. 경제에 풀리지 않게 하려면 끄세요.'
+panel:
+  trees: "나무"
+  fungi: "버섯과 균류"
+  next-task: "내 다음 심기 과제"
+  squares: "정사각형"
+  hedges: "산울타리 줄"
+  active: "활성"
+  selected: "선택됨: {pattern}"
+herbarium:
+  next-unavailable: "이 선택에 남은 형태에는 활성화된 심기 레시피가 없습니다."
+  server-notices: "다른 수집가의 등급 알림"
+  personal-notices: "내 발견과 등급"
+  storage-paused: "수집 진행이 일시 중지되었습니다. 관리자가 herbarium.yml을 복원하고 CustomTrees를 다시 불러올 수 있습니다."
+  next-unknown: "<red>알 수 없는 식물: {plant}. 식물 ID는 Tab 자동 완성을 사용하세요."
+  next-complete: "<green>이 선택의 모든 형태를 수집했습니다!"
+  next-form: "<gold>다음 도감 형태: {plant} — {stage}"
+  next-click: "<yellow>클릭하면 내 다음 심기 과제를 봅니다."
+  next-rules: "<gray>표시 없는 같은 식물을 알맞은 토양에 쓰세요. 수집하려면 직접 키워야 하며, 서버의 성장 설정, 비용, 권한은 그대로 적용됩니다."
+  recipe:
+    sapling: "<gray>묘목 {count}개를 {width}x{width} 정사각형으로 심고 하나에 뼛가루를 쓰세요."
+    explicit: "<gray>식물 {count}개를 같은 높이에 {width}x{width} 정사각형으로 심은 뒤, 주로 쓰는 손에 뼛가루를 들고 하나를 우클릭하세요."
+    hedge: "<gray>같은 묘목 4개를 일직선(정사각형 아님)으로 심고 하나에 뼛가루를 쓰세요."
+    luminous: "<gray>묘목 1개를 심고 발광석 가루로 우클릭하세요. 서버에서 XP를 받을 수 있습니다."
+    azalea: "<gray>진달래나 꽃 핀 진달래 덤불을 놓고 뼛가루를 쓰세요(꽃 핀 덤불은 꽃이 더 많아집니다)."
+  menu-title: "도감"
+  menu-description: "키워 본 모든 나무와 균류 형태, 산림관 등급"
+  title: "{player}의 도감"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{total}개 중 {count}개 형태 발견"
+  summary-next: "<gray>다음 등급: <white>{rank}</white> ({needed}개 형태 필요)"
+  summary-max: "<green>모든 형태 발견!"
+  plant-progress: "<gray>{count}/{total}개 형태"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>최고 산림관"
+  top-header: "<gold>최고 산림관(총 {total}개 형태):"
+  top-line: "<gray>{place}위 <white>{player}</white> – {count}개({rank})"
+  top-empty: "<gray>아직 나무를 키운 사람이 없습니다."
+  planting-button: "<green>심기 도우미"
+  new-entry: "<green>도감: 새 형태 <white>{plant} – {stage}</white> ({count}/{total})"
+  open: "<aqua><u>[도감]</u>"
+  rank-up: "<gold>도감: 이제 <yellow>{rank}</yellow>입니다!"
+  rank-broadcast: "<gold>{player}님이 도감에서 <yellow>{rank}</yellow>이(가) 되었습니다."
+  disabled: "<red>이 서버에서는 도감이 꺼져 있습니다."
+  unknown-player: "<red>{player}의 도감을 찾을 수 없습니다."
+  usage: "<gray>사용법: /customtrees herbarium [player|top]"
+  player-menu: "<green>{player}의 도감"
+  player-menu-lore: "<gray>{count}/{total}개 형태 – {rank}"
+  rank:
+    sprout: "새싹"
+    gardener: "정원사"
+    forester: "산림관"
+    arborist: "수목 관리사"
+    warden: "나무 수호자"
+    elder: "숲의 장로"
+    keeper: "이그드라실 수호자"
+  plant:
+    oak: "참나무"
+    birch: "자작나무"
+    spruce: "가문비나무"
+    jungle: "정글 나무"
+    acacia: "아카시아 나무"
+    dark_oak: "짙은 참나무"
+    mangrove: "맹그로브"
+    cherry: "벚나무"
+    pale_oak: "창백한 참나무"
+    azalea: "진달래 나무"
+    poplar: "포플러"
+    red_mushroom: "빨간색 버섯"
+    brown_mushroom: "갈색 버섯"
+    crimson_fungus: "진홍빛 균"
+    warped_fungus: "뒤틀린 균"
+  stage:
+    single: "단일 나무 또는 관목"
+    medium: "2×2 나무"
+    giant: "3×3 거목"
+    colossal: "5×5 초거목"
+    hedge: "산울타리"
+    luminous: "발광 나무"
+    world: "10×10 월드 트리"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "10×10 거목"
+  enabled:
+    label: "도감"
+    description: "플레이어가 키운 모든 나무와 균류 형태를 수집하고, 산림관 등급, /customtrees herbarium, 플레이어 메뉴 항목을 제공합니다."
+  announce-ranks:
+    label: "등급 알림"
+    description: "플레이어가 새 도감 등급에 오르면 접속 중인 모두에게 알립니다."
+planting:
+  repeat-choice: "반복 전환"
+  retry: "이 모서리 다시 시도"
+  status-none: "선택한 심기 패턴이 없습니다."
+  status-selection: "선택됨: {pattern}, 총 {count}개, {seconds}초 남음, {mode}."
+  status-repeat: "사용 후에도 유지"
+  status-once: "1회용"
+  hedge-size: "<green>산울타리 줄: 묘목 {size}개"
+  hedge-how: "<gray>묘목을 놓으면 같은 높이에서 앞쪽으로 줄이 이어집니다. 묘목만 가능."
+  hedge-length: "길이"
+  hedge-armed: "<green>산울타리 도우미({size}): 표시 없는 묘목을 놓으세요. 줄이 앞으로 이어집니다."
+  hedge-blocked: "<red>산울타리 도우미: {size}개 줄에서 {count}곳이 막혔거나 받침이 없습니다(빨간색). 다른 것은 심지 않았습니다."
+  hedge-missing: "<red>산울타리 도우미: {size}개 줄에는 묘목이 {missing}개 더 필요합니다."
+  hedge-done: "<green>산울타리 줄({size})을 심었습니다({count}개 설치). 뼛가루로 키우세요."
+  menu-title: "심기 도우미"
+  menu-description: "묘목 1개로 정사각형이나 산울타리 줄 심기"
+  title: "심기 도우미"
+  size: "<green>{size}×{size} 정사각형"
+  size-count: "<gray>같은 종류 식물 {count}개 사용"
+  size-grows: "<gray>자라는 것: <white>{result}"
+  size-active: "<yellow>활성 – 묘목이나 균류를 놓으세요"
+  result:
+    2x2: "중형 나무"
+    3x3: "3×3 거목"
+    5x5: "5×5 초거목"
+    10x10: "10×10 월드 트리 또는 거대 균류"
+  "off": "<red>끄기"
+  how: "<gray>식물 하나를 놓으면 가장 가까운 모서리가 되고, 정사각형은 앞쪽과 오른쪽으로 자랍니다."
+  off-button: "<gray>[끄기]"
+  armed: "<green>심기 도우미 {size}×{size}: 묘목이나 균류를 놓으세요. 가장 가까운 모서리가 되고, 정사각형은 앞쪽과 오른쪽으로 자랍니다."
+  disarmed: "<gray>심기 도우미를 껐습니다."
+  blocked: "<red>심기 도우미: {size}×{size} 정사각형 중 {count}곳이 막혔거나 맞는 땅이 없습니다(빨간색 표시). 다른 것은 심지 않았습니다."
+  missing: "<red>심기 도우미: {size}×{size} 정사각형에는 이 식물이 {missing}개 더 필요합니다."
+  not-allowed: "<red>심기 도우미: 여기에는 심을 수 없습니다. 다른 것은 심지 않았습니다."
+  tagged: "<yellow>심기 도우미: 표시된 묘목은 하나씩 심습니다."
+  done: "<green>심기 도우미: {size}×{size} 정사각형을 심었습니다({count}개 설치). 아무 곳에나 뼛가루를 쓰세요."
+  disabled: "<red>이 서버에서는 심기 도우미가 꺼져 있습니다."
+  usage: "<gray>사용법: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "묘목"
+  sapling-title: "묘목 프로필"
+  sapling-how: "일반 묘목 1개를 주로 쓰는 손에 들고 수관 형태와 성장 크기를 고른 뒤 묘목 만들기를 누르세요. 맞는 정사각형에 심으세요."
+  sapling-form: "수관 형태"
+  sapling-size: "성장 크기"
+  sapling-make: "묘목 만들기"
+  breed: "묘목 교배"
+  breed-how: "같은 수종의 프로필 묘목을 양손에 하나씩 드세요. 둘 다 소모되어 새 묘목 1개가 됩니다."
+  choice-hint: "<gray>클릭: 다음, 우클릭: 이전"
+planting-helper:
+  max-hedge-length:
+    label: "산울타리 최대 길이"
+    description: "줄의 최대 길이(4~32). 4 미만이면 산울타리 심기가 꺼집니다."
+  enabled:
+    label: "심기 도우미"
+    description: "플레이어가 정사각형 크기를 고르고 묘목 1개로 정사각형 전체를 심습니다(/customtrees plant, /vmenu)."
+  max-size:
+    label: "가장 큰 정사각형"
+    description: "도우미가 제공하는 가장 큰 정사각형: 2, 3, 5, 10."
+  keep-active:
+    label: "계속 활성"
+    description: "정사각형을 심은 뒤에도 도우미를 켜 둡니다."
+  timeout-seconds:
+    label: "자동 꺼짐 시간(초)"
+    description: "쓰지 않는 도우미는 이 시간이 지나면 저절로 꺼집니다."
+timber:
+  single-log: "웅크리면 원목 하나만 캡니다."
+  first-use: "/customtrees timber on 으로 도끼로 나무를 통째로 벌목하세요."
+  soil: "이 줄기는 알맞은 흙에 뿌리내리지 않았습니다."
+  built: "근처 건축 블록 때문에 나무를 통째로 벌목하지 못했습니다."
+  inventory-saplings-help: "나무 드롭만으로 다시 심기 부족하면 인벤토리의 맞는 일반 묘목을 씁니다."
+  inventory-saplings: "인벤토리 묘목 사용"
+  progress: "<gray>줄기 <white>{chopped}/{required}</white> 벌목"
+  busy: "<gray>지금 많은 나무가 쓰러지고 있어 이 나무는 곧바로 무너집니다."
+  busy-player: "<gray>내 나무 여러 그루가 아직 쓰러지는 중이라 이 나무는 곧바로 무너집니다."
+  too-big-to-fall: "<gray>이 나무는 아주 커서 곧바로 무너집니다."
+  too-large: "<gray>이 나무는 너무 크거나 로드되지 않은 땅에 닿아 원목만 부서졌습니다."
+  protected: "<red>이 나무의 일부가 보호되어 있어 그대로 서 있습니다."
+  tool-spared: "<gold>도끼가 부서질 것 같아 이 원목만 캤습니다."
+  player:
+    title: "벌목"
+    description: "도끼로 나무를 통째로 벌목"
+    locked: "서버가 모두에게 정합니다."
+    locked-chat: "<gray>벌목은 서버가 모두에게 정합니다."
+    now: "<gray>내 벌목: <white>{state}</white>. /customtrees timber on|off|fall|drop|server 또는 /vsettings 에서 바꿉니다."
+    state-off: "꺼짐(캔 원목만 부서짐)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "서버 기본값"
+    mode-drop: "곧바로 무너짐"
+    mode-fall: "쓰러뜨리기"
+    use:
+      label: "벌목"
+      description: "도끼로 원목을 캐면 나무 전체를 벌목합니다."
+    mode:
+      label: "나무가 쓰러지는 방식"
+      description: "곧바로 무너짐: 나무가 아래부터 부서집니다. 쓰러뜨리기: 나에게서 멀어지는 쪽으로 쓰러져 아이템이 됩니다."
+  choice:
+    fall: "쓰러뜨리기"
+    drop: "곧바로 무너짐"
+    first-log: "첫 원목"
+    percent: "줄기 비율"
+    standing: "서 있을 때만"
+    sneaking: "웅크릴 때만"
+    any: "항상"
+    server-mode: "서버 방식"
+    disabled: "사용 안 함"
+    vanilla: "바닐라처럼"
+    none: "없음"
+    pause: "내장 벌목 일시 중지"
+    run-both: "둘 다 실행"
+  enabled:
+    label: "벌목"
+    description: "나무의 원목을 도끼로 캐면 나무 전체를 벌목합니다. 플레이어가 지은 건축물은 벌목하지 않습니다."
+  mode:
+    label: "나무가 쓰러지는 방식"
+    description: "fall = 나무가 그루터기를 중심으로 플레이어 반대쪽으로 쓰러져 아이템이 됨. drop = 아래부터 곧바로 부서짐."
+  trigger:
+    label: "나무가 쓰러지는 시점"
+    description: "first-log = 처음 캔 원목에서. percent = 줄기 단면의 정한 비율을 다 잘랐을 때."
+  trunk-percent:
+    label: "잘라야 할 줄기 비율(%)"
+    description: "비율 방식: 나무가 쓰러지기 전에 잘라야 하는 줄기 단면의 비율."
+  sneaking:
+    label: "웅크리기"
+    description: "standing = 웅크리지 않을 때만 벌목(웅크려서 원목 하나만 캠). sneaking = 웅크릴 때만. any = 항상."
+  require-axe:
+    label: "도끼 필요"
+    description: "벌목은 주로 쓰는 손에 도끼를 들었을 때만 동작합니다."
+  worlds:
+    label: "월드"
+    description: "벌목이 동작하는 월드. 비어 있으면 모든 월드."
+  player-choice:
+    label: "플레이어가 선택"
+    description: "플레이어는 자신의 벌목을 끄고 /vsettings 에서 쓰러뜨리기 또는 곧바로 무너짐을 고를 수 있습니다."
+  tree-types:
+    small:
+      label: "작은 나무"
+      description: "단일·2x2 나무, 관목, 산울타리: server-mode, fall, drop, disabled."
+    giant:
+      label: "3x3 거목"
+      description: "3x3 묘목에서 자란 거목: server-mode, fall, drop, disabled."
+    colossal:
+      label: "5x5 초거목"
+      description: "5x5 묘목에서 자란 초거목: server-mode, fall, drop, disabled."
+    world:
+      label: "월드 트리"
+      description: "10x10 월드 트리와 기타 거대한 나무: server-mode, fall, drop, disabled."
+  tool:
+    durability-per-log:
+      label: "원목당 마모"
+      description: "벌목한 원목 하나당 도끼가 잃는 내구도(내구성 적용)."
+    spare-tool:
+      label: "도끼 아끼기"
+      description: "도끼가 부서질 때는 나무를 벌목하지 않고, 캔 원목만 부서집니다."
+  drops:
+    leaves:
+      label: "잎 드롭"
+      description: "vanilla = 잎이 바닐라처럼 묘목, 막대기, 사과를 떨어뜨림(행운 적용, 섬세한 손길로 잎 획득). none = 없음."
+    into-inventory:
+      label: "인벤토리로"
+      description: "벌목한 아이템이 곧바로 인벤토리에 들어가고, 들어가지 않는 것은 땅에 떨어집니다."
+  replant:
+    label: "다시 심기"
+    description: "작은 나무가 쓰러지면 줄기가 있던 자리에 맞는 묘목을 심습니다(2x2는 4개). 나무 드롭에서, 없으면 인벤토리에서 씁니다."
+  detection:
+    max-blocks:
+      label: "나무당 최대 블록 수"
+      description: "원목과 잎이 이보다 많은 나무는 벌목하지 않습니다."
+    max-radius:
+      label: "최대 반경"
+      description: "캔 원목에서 나무가 옆으로 뻗을 수 있는 거리."
+    max-height:
+      label: "최대 높이"
+      description: "자른 곳 위로 나무가 뻗을 수 있는 높이."
+    min-leaves:
+      label: "최소 잎"
+      description: "나무에는 자연 잎(버섯과 균류는 갓)이 이 수 이상 필요합니다."
+    natural-ground:
+      label: "자연 지면"
+      description: "줄기는 흙, 잔디, 모래, 돌, 균사체 같은 자연 지면 위에 서 있어야 합니다."
+    coreprotect-check:
+      label: "CoreProtect 확인"
+      description: "CoreProtect 사용 시 플레이어가 설치한 원목은 벌목하지 않습니다."
+    only-generated-trees:
+      label: "생성된 나무만"
+      description: "CustomTrees가 키우거나 생성한 나무만 벌목합니다(CoreProtect 사용 시 플레이어가 설치하지 않은 나무)."
+  fall:
+    max-displays:
+      label: "나무당 최대 디스플레이"
+      description: "쓰러지는 나무의 디스플레이 엔티티. 가려진 안쪽 블록에는 붙지 않으며, 이 수를 넘으면 2x2x2 큐브가 더 큰 블록 하나가 되고 그다음 덩굴과 일부 잎이 애니메이션에서 빠집니다."
+    fall-ticks:
+      label: "쓰러지는 시간(틱)"
+      description: "완전히 쓰러지는 데 걸리는 틱(20 = 1초)."
+    duration-ticks:
+      label: "쓰러지는 시간(틱)"
+      description: "높이 12블록 나무가 완전히 쓰러지는 데 걸리는 틱(20 = 1초). 더 높은 나무는 느리게, 작은 나무는 조금 빠르게 쓰러집니다(0.8배~1.4배)."
+    max-tree-blocks:
+      label: "쓰러짐 최대 블록 수"
+      description: "이보다 블록이 많은 나무는 쓰러지지 않고 곧바로 무너집니다. 0 = 제한 없음."
+    view-distance:
+      label: "쓰러짐 표시 거리"
+      description: "그루터기에서 이 블록 수 이내의 플레이어에게만 쓰러지는 나무를 보냅니다. 0 = 서버 추적 범위."
+  performance:
+    blocks-per-tick:
+      label: "틱당 블록 수"
+      description: "틱마다 제거하는 블록 수. 쓰러지는 모든 나무가 공유합니다."
+    checks-per-tick:
+      label: "틱당 확인 수"
+      description: "틱마다 하는 보호 확인(파괴 이벤트) 수. 쓰러지는 모든 나무가 공유합니다."
+    displays-per-tick:
+      label: "틱당 디스플레이 수"
+      description: "틱마다 생성하는 디스플레이 엔티티 수. 쓰러지는 모든 나무가 공유하며 큰 나무는 몇 틱에 걸쳐 나타납니다."
+    max-ms-per-tick:
+      label: "틱당 최대 ms"
+      description: "벌목이 틱마다 쓸 수 있는 서버 스레드 시간. 나머지는 다음 틱으로 넘어갑니다."
+    falls-per-world:
+      label: "월드당 쓰러짐 수"
+      description: "한 월드에서 동시에 쓰러지는 나무 수."
+    falls-per-player:
+      label: "플레이어당 쓰러짐 수"
+      description: "한 플레이어가 동시에 쓰러뜨릴 수 있는 나무 수."
+    max-falling-trees-per-player:
+      label: "플레이어당 애니메이션 쓰러짐"
+      description: "한 플레이어가 동시에 가질 수 있는 애니메이션 쓰러짐(나무 단위, 보통 나무 1, 큰 나무는 디스플레이 100개당 1). 다음 나무는 거부되지 않고 애니메이션 없이 곧바로 무너집니다."
+    max-falling-trees-total:
+      label: "전체 애니메이션 쓰러짐"
+      description: "랙을 막는 서버 전체 안전장치(나무 단위): 모든 플레이어의 애니메이션 쓰러짐 합계. 보통은 플레이어당 한도가 정하고, 더 많은 나무는 곧바로 무너집니다."
+  other-timber-plugins:
+    label: "다른 벌목 플러그인"
+    description: "pause = SmoothTimber 등 다른 벌목 플러그인이 있으면 내장 벌목을 끔. run-both = 둘 다 유지."
+  percent-memory-seconds:
+    label: "벤 자국 기억(초)"
+    description: "비율 방식: 반쯤 벤 줄기가 벤 자국을 기억하는 시간."
+  protected-region-kinds:
+    label: "보호 구역 종류"
+    description: "벌목이 아무것도 제거하지 않는 Vystorm Core 구역 종류. 구역 플래그 timber가 우선합니다."
+
+# Vystorm Core를 통한 /customtrees: 플레이어별 설명, 도움말, Tab 자동 완성. commands.customtrees 아래의 "aliases"는
+# 추가 루트 명령입니다(서버 전체, 언어는 관리자가 Core 설정 commands.localized-aliases 로 고릅니다).
+# 하위 명령의 "name"과 "aliases"는 모든 언어에서 받아들여지며 영어는 항상 동작합니다.
+commands:
+  customtrees:
+    description: "커스텀 나무: 나무 안내서, 표시된 묘목, 가지치기, 심기 도우미, 도감"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "양손에 든 성장 프로필 묘목 2개를 교배"
+      guide:
+        name: guide
+        aliases: []
+        description: "나무 안내서 열기(웹 페이지 또는 게임 내 튜토리얼). /customtrees web 도 가능"
+        args:
+          page: "안내서|수종|관리"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "손에 든 묘목 1개를 수관 형태와 크기가 있는 묘목으로 변환"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "바라보는 정원 나무의 수관 가지치기"
+      plant:
+        name: plant
+        aliases: []
+        description: "심기 도우미: 정사각형과 산울타리 줄(menu, size, hedgeN, off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "내 도감, 다른 플레이어의 도감 또는 순위 목록"
+        args:
+          player: "플레이어|순위"
+      next:
+        name: next
+        aliases: []
+        description: "빠진 도감 형태를 심는 방법과 함께 추천"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "내 벌목 설정: 켜기, 끄기, 쓰러뜨리기, 곧바로 무너짐 또는 서버 기본값"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "활성 설정과 기능 상태 표시"
+      reload:
+        name: reload
+        aliases: []
+        description: "설정과 언어 파일 다시 불러오기"
+      repair:
+        name: repair
+        aliases: []
+        description: "떠 있는 눈, 줄기 속 눈, 남은 쓰러짐 디스플레이를 찾아 제거(로드된 청크)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "마스터 트리: 메뉴, 서 있는 곳의 나무 제거 또는 전체 목록"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: 제거
+      list: 목록
+      confirm: 확인
+      status: 상태
+      guide: 안내서
+      species: 수종
+      admin: 관리
+      top: 순위
+      loaded: 로드됨
+      apply: 적용
+
+# 무료 기능 릴리스: 교배
+breeding:
+  unavailable: "교배를 쓸 수 없거나 권한이 없습니다."
+  survival: "묘목 교배는 서바이벌이나 어드벤처 모드에서 하세요."
+  cooldown: "다음 교배까지 {seconds}초 남았습니다."
+  parents: "같은 수종의 성장 프로필 묘목을 양손에 하나씩 드세요. /customtrees sapling 으로 부모를 만들고, 교배하면 둘 다 소모됩니다."
+  generation: "{generation}세대"
+  cancelled: "교배가 취소되었습니다. 부모는 소모되지 않았습니다."
+  success: "{generation}세대가 만들어졌습니다! 수관과 크기가 유전되며 작은 확률로 돌연변이가 생깁니다. 평소처럼 심으세요."
+regrowth:
+  cancelled: "이 그루터기의 재생이 취소되었습니다."
+  cancel: "이 그루터기를 비워 두기"
+  queued: "<green>🌱 이 숲은 다시 자랍니다."
+fruit:
+  conflict: "이 묘목들은 서로 다른 과일이 달립니다. 따로 키우세요."
+  capacity: "과수원이 가득 찼습니다. 과일은 간직하세요."
+  already: "<gray>이 묘목은 이미 그 과일이 달립니다."
+  marked: "<green>🍎 과일 묘목에 표시했습니다. 빈손으로 줄기에서 과일을 따세요."
+  unripe: "다음 과일까지 {seconds}초."
+  harvested: "<green>🍎 과일 {amount}개를 땄습니다."
+feature-off: "<red>이 기능은 이 서버에서 꺼져 있습니다."
+feature-needs: "<red>“{name}”({switch})이(가) 필요하지만 이 서버에서 꺼져 있습니다."
+switch-names:
+  forest-mix: "숲 혼합(바닐라 나무 유지)"
+  ground-cover: "지면 장식(덤불)"
+  ground-hedges: "지면 장식: 산울타리"
+  trees: "CustomTrees"
+  custom-growth: "묘목에서 커스텀 나무"
+  shrubs-hedges: "관목과 산울타리"
+  mixed-hedges: "혼합 산울타리"
+  generated: "새 청크의 나무"
+  giant: "거목(3x3)"
+  giant-natural: "거목이 저절로 자람"
+  giant-bonemeal: "거목에 뼛가루"
+  colossal: "초거목(5x5)"
+  colossal-natural: "초거목이 저절로 자람"
+  colossal-bonemeal: "초거목에 뼛가루"
+  glowstone: "발광 나무"
+  coal: "석탄 나무"
+  spruce-ground: "가문비나무 숲 바닥"
+  spruce-snow: "가문비나무 아래 눈"
+  pale-oak-hearts: "창백한 참나무의 크리킹 심장"
+  jungle-cocoa: "정글 나무의 코코아"
+  fire-trunks: "불에 안 타는 줄기"
+  fire-crowns: "불에 안 타는 수관"
+  big-tree-fire: "불에 안전한 큰 나무"
+  biome-profiles: "바이옴 프로필"
+  world-trees: "월드 트리와 큰 균류"
+  master-trees: "마스터 트리"
+  shaking: "나무 흔들기"
+  golden-apples: "흔들어서 황금 사과"
+  herbarium: "도감"
+  planting: "심기 도우미"
+  timber: "벌목"
+  timber-replant: "벌목 후 다시 심기"
+  timber-player-choice: "플레이어별 벌목 방식"
+  regrowth: "숲 재생"
+  forest-spread: "숲 확산"
+  fruit: "과일나무"
+  breeding: "묘목 교배"
+  crown-choice: "수관 선택"
+  garden: "정원 나무"
+  preview: "성장 미리보기"
+  guide: "나무 안내서"
+  rankings: "순위"
+  tutorial: "튜토리얼"
+switches:
+  forest-mix: "새 청크는 바이옴별로 월드 생성기 본래 나무 일부를 유지하고, 교체된 나무는 듬성듬성 배치"
+  ground-cover: "새 청크 바닥에 바이옴별로 덤불, 잎 덩어리, 산울타리, 열매, 마른 덤불 배치"
+  ground-hedges: "지면 장식에 낮고 불규칙한 잎 산울타리 포함"
+  trees: "플러그인 전체: 커스텀 성장, 벌목, 흔들기, 과일, 도감"
+  custom-growth: "묘목 1개와 2x2에서 커스텀 나무"
+  shrubs-hedges: "이어진 묘목에서 관목과 산울타리"
+  mixed-hedges: "산울타리에 여러 수종 혼합 가능"
+  generated: "새로 생성된 청크에 커스텀 나무"
+  giant: "3x3 묘목에서 자란 거목"
+  giant-natural: "거목이 저절로 자람"
+  giant-bonemeal: "뼛가루로 거목이 바로 자람"
+  colossal: "5x5 묘목에서 자란 초거목"
+  colossal-natural: "초거목이 저절로 자람"
+  colossal-bonemeal: "뼛가루로 초거목이 바로 자람"
+  glowstone: "발광석 가루로 키우는 발광 나무"
+  coal: "석탄으로 키우는 즉시 나무"
+  spruce-ground: "큰 가문비나무 주변의 회백토와 거친 흙"
+  spruce-snow: "큰 가문비나무 주변의 눈 층"
+  pale-oak-hearts: "창백한 참나무 줄기에 크리킹 심장이 달릴 수 있음"
+  jungle-cocoa: "정글 나무 줄기의 코코아 콩"
+  fire-trunks: "새 줄기는 불을 무시함"
+  fire-crowns: "새 수관은 불을 무시함"
+  big-tree-fire: "불이 5x5, 10x10, 마스터 나무로 번지지 않음"
+  biome-profiles: "biome-profiles 섹션의 바이옴 프로필"
+  world-trees: "10x10 정사각형에서 자라는 월드 트리와 큰 균류"
+  master-trees: "25x25 정사각형에서 자라는 마스터 트리(관리자 전용)"
+  shaking: "나무를 흔들어 막대기, 묘목, 과일 얻기"
+  golden-apples: "흔든 참나무에서 황금 사과가 떨어질 수 있음"
+  herbarium: "등급과 심기 과제가 있는 도감"
+  planting: "정사각형 전체와 산울타리 줄을 심는 심기 도우미"
+  timber: "벌목: 원목 하나로 나무 전체 벌목"
+  timber-replant: "벌목 후 작은 나무 다시 심기"
+  timber-player-choice: "플레이어가 설정에서 벌목 방식 선택"
+  regrowth: "벌목한 야생 나무가 다시 자람"
+  forest-spread: "떨어진 묘목이 가끔 뿌리내림"
+  fruit: "딸 수 있는 과일이 달린 과일나무"
+  breeding: "묘목 교배"
+  crown-choice: "손에 든 묘목의 수관 형태와 크기"
+  garden: "정원 나무: 다시 자라는 잎 가지치기"
+  preview: "입자로 보는 성장 미리보기"
+  guide: "나무 안내서 명령과 웹 페이지"
+  rankings: "게시판과 플레이스홀더용 순위 trees:herbarium, trees:giants (Vystorm Core 0.67.0 필요)"
+  tutorial: "메인 메뉴의 튜토리얼"
+placeholder:
+  herbarium_found: "플레이어가 도감에서 찾은 형태 수"
+  herbarium_total: "도감의 전체 형태 수"
+  herbarium_rank: "플레이어의 도감 등급 이름"
+  herbarium_rank_id: "플레이어의 도감 등급 ID"
+  herbarium_next_needed: "다음 등급까지 더 필요한 형태 수"
+  herbarium_top: "도감 순위 목록 해당 순위의 이름 또는 수"
+  herbarium_keepers: "모든 형태를 찾은 플레이어 수"
+  breed_cooldown: "플레이어가 다시 교배할 수 있을 때까지 초"
+  trees_grown: "시작 이후 키운 커스텀 나무 수"
+  giant_grown: "시작 이후 키운 거목 수"
+  colossal_grown: "시작 이후 키운 초거목 수"
+  shrubs_grown: "시작 이후 키운 관목 수"
+  hedges_grown: "시작 이후 키운 산울타리 수"
+config-error: "config.yml의 {problem}에 YAML 오류가 있습니다. 파일은 변경하지 않았습니다"
+rankings:
+  herbarium:
+    label: "도감 수집가"
+    description: "플레이어가 도감에 가진 나무와 균류 형태"
+  giants:
+    label: "키운 거목"
+    description: "플레이어가 키운 거목(3x3), 초거목(5x5), 월드 트리(10x10)"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>사용법: /customtrees repair [radius|loaded] [apply] – apply가 없으면 세기만 합니다. 주변 반경 1~1024(기본 64), loaded = 로드된 모든 청크(콘솔)."
+  console: "<gray>콘솔에서는 다음을 사용하세요: /customtrees repair loaded [apply]"
+  folia: "<gray>Folia에서는 복구를 쓸 수 없습니다. 한 틱에 많은 청크를 읽기 때문입니다."
+  busy: "<red>복구가 이미 실행 중입니다. 결과를 기다리세요."
+  started: "<gray>로드된 청크 {chunks}개를 확인하는 중..."
+  result: "<gold>발견: 공중에 뜬 눈 층 {floating}개, 줄기 속 눈 층 {gaps}개, 남은 쓰러짐 디스플레이 {displays}개(청크 {chunks}개 확인)."
+  dry: "<gray>아무것도 변경하지 않았습니다. 복구하려면 같은 명령 끝에 apply를 붙여 실행하세요."
+  done: "<green>복구 완료: 뜬 눈 층 {floating}개 제거, 줄기 틈 {gaps}곳을 나무로 채움, 쓰러짐 디스플레이 {displays}개 제거. 사라진 잎은 되살릴 수 없습니다."
+
+forest-mix:
+  enabled:
+    label: "숲 혼합"
+    description: "새 청크에서 월드 생성기 본래 나무 일부를 바이옴 그룹별로 유지합니다."
+  natural-forms:
+    label: "forms.yml의 야생 형태"
+    description: "교체되는 아홉 수종의 나무는 forms.yml의 야생 형태(수종당 2~3가지)로 만듭니다. 끔: 묘목 형태."
+  vanilla-percent:
+    label: "기타 바이옴: 유지할 바닐라 나무(%)"
+    description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+  min-spacing:
+    label: "기타 바이옴: 교체된 나무 간격"
+    description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "정글: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "정글: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "대나무 정글: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "대나무 정글: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    taiga:
+      vanilla-percent:
+        label: "타이가: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "타이가: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "원시 타이가: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "원시 타이가: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    forest:
+      vanilla-percent:
+        label: "숲: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "숲: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    birch-forest:
+      vanilla-percent:
+        label: "자작나무 숲: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "자작나무 숲: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+    dark-forest:
+      vanilla-percent:
+        label: "어두운 숲: 유지할 바닐라 나무(%)"
+        description: "여기서 바닐라로 남는 월드 생성기 나무의 비율. 0 = 모두 교체, 100 = 교체 없음."
+      min-spacing:
+        label: "어두운 숲: 교체된 나무 간격"
+        description: "교체된 나무끼리 이 블록 수보다 가깝지 않게 합니다(0 = 끔). 그 사이의 나무는 바닐라로 남습니다."
+ground-cover:
+  enabled:
+    label: "지면 장식"
+    description: "새 청크 바닥에 덤불, 덩어리, 산울타리, 열매, 마른 덤불을 놓습니다."
+  hedges:
+    label: "지면 장식: 산울타리"
+    description: "숲 가장자리와 빈터에서 더 빽빽해지는 짧고 불규칙한 잎 줄."
+  density-percent:
+    label: "지면 장식: 밀도(%)"
+    description: "모든 지면 장식 밀도(퍼센트): 0 = 없음, 100 = 바이옴 그룹별 기본값 그대로, 최대 400."
+
+# 마스터 트리 (1.53.0)
+master:
+  restore-journal: "<red>마스터 트리 {id}이(가) 일시 중지되었습니다. 다시 시도하기 전에 백업에서 masters/{id}.orig를 복원하세요."
+  invalid-setting: "<red>master-trees.{setting}은(는) {min}~{max}의 정수여야 합니다."
+  square-found: "<green>마스터 트리 정사각형을 찾았습니다: {species} ({x} {y} {z}). 메뉴에서 룬을 고른 뒤 키우세요."
+  preview: "{species} - 룬: {runes} - 고리: {rings} - 맥: {veins} - 첫 룬은 {face}쪽 - 약 {blocks}블록, 약 {seconds}초"
+  no-square-short: "정사각형 없음"
+  state-on: "켜짐"
+  state-off: "꺼짐"
+  ring-style:
+    rough: "거친 그을린 띠"
+    plain: "무늬 없는 띠"
+    zigzag: "지그재그 띠"
+  face:
+    east: "동"
+    south: "남"
+    west: "서"
+    north: "북"
+  no-square: "<red>여기에는 마스터 식물 한 종류로 된 완전한 25x25 정사각형이 없습니다. 심기 도우미 25x25로 심고 그 위에 서거나 뼛가루로 우클릭하세요."
+  busy: "<red>마스터 트리가 이미 자라거나 제거되는 중입니다. 끝난 뒤 다시 시도하세요."
+  refused-soil: "<red>정사각형의 모든 식물 아래에 알맞은 땅이 필요합니다(흙, 잔디, 이끼, 진흙, 균사체. 균류는 네일륨)."
+  planning: "<gray>{species} 계획 중..."
+  refused-low: "<red>공간이 부족합니다: 건축 높이까지 {height}블록, 마스터 트리는 최소 {needed}블록이 필요합니다."
+  refused-wide: "<red>수관이 {radius}블록에 달해 master-trees.max-crown-radius({max})를 넘습니다."
+  refused-rule: "<red>여기서는 수관({crown}블록)이 뿌리({roots}블록)보다 3분의 1 넘게 멀리 뻗을 수 없어 나무가 자라지 않습니다."
+  refused-blocks: "<red>나무가 {blocks}블록이 되어 master-trees.max-blocks({max})를 넘습니다."
+  refused-error: "<red>마스터 트리를 계획할 수 없습니다: {error}"
+  refused-border: "<red>나무가 월드 경계 밖까지 닿습니다."
+  refused-region: "<red>나무가 보호 구역 {region}으로 자라게 됩니다. 아무것도 설치하지 않았습니다."
+  refused-event: "<red>다른 플러그인이 이 정사각형에 나무를 허용하지 않습니다."
+  growing: "<green>{species}이(가) 자랍니다: {blocks}블록, 약 {seconds}초. 룬과 장식은 이제 확정입니다."
+  remove-none: "<red>여기에는 마스터 트리가 없습니다. 제거할 나무 옆이나 아래에 서세요."
+  remove-confirm: "<yellow>{x} {z}의 {species}({blocks}블록)을(를) 제거하고 대체했던 것을 되돌릴까요? 되돌릴 수 없습니다."
+  remove-button: "[제거]"
+  remove-button-hint: "클릭하여 마스터 트리 제거"
+  world-missing: "<red>월드 {world}이(가) 로드되지 않았습니다."
+  removing: "<gray>{species} 제거 중..."
+  removed: "<green>{species}을(를) 제거했습니다: {blocks}블록 제거, 자란 뒤 바뀐 {kept}블록은 그대로 두었습니다."
+  grown: "<green>{species}이(가) 자랐습니다: {seconds}초에 {blocks}블록(방해물 때문에 {skipped}블록 생략)."
+  list-empty: "<gray>이 서버에는 마스터 트리가 없습니다."
+  list-line: "<gray>{id}: {world} {x} {y} {z}의 {species}, {status}, {blocks}블록"
+  status:
+    growing: "자라는 중"
+    grown: "다 자람"
+    removing: "제거 중"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "마스터 트리"
+  menu-description: "25x25 정사각형이 건축 높이까지 나무를 키웁니다. 룬은 지금 고릅니다"
+  tab: "마스터 트리"
+  menu-no-square: "선택된 정사각형이 없습니다. 한 종류의 식물로 25x25 정사각형을 심고 뼛가루로 우클릭하거나 그 위에 서서 \"정사각형 찾기\"를 누르세요."
+  menu-square: "정사각형: {species} ({where})"
+  menu-find: "정사각형 찾기"
+  menu-find-hint: "발밑이나 바라보는 곳의 완전한 25x25 정사각형을 찾습니다"
+  menu-arm: "25x25 심기"
+  menu-arm-hint: "다음에 놓는 식물이 25x25 정사각형(625개)을 채웁니다"
+  menu-runes: "룬"
+  menu-runes-chosen: "선택됨(줄기 면마다 하나, 첫 번째가 나를 향함): {runes}"
+  menu-default-rune: "수종 룬({rune})"
+  menu-look: "외형"
+  menu-rings: "고리"
+  menu-rings-hint: "룬 위아래의 그을린 띠(룬이 둘 이상이면 자동으로 켜짐)"
+  menu-ring-style: "고리 스타일"
+  menu-veins: "맥"
+  menu-veins-hint: "뿌리에서 룬까지 이어지는 빛나는 줄"
+  menu-facing: "첫 룬 방향"
+  facing:
+    player: "나를 향해"
+    north: "북"
+    east: "동"
+    south: "남"
+    west: "서"
+  menu-grow: "키우기"
+  menu-busy: "마스터 트리가 작업 중입니다"
+  grow-confirm-title: "마스터 트리를 키울까요?"
+  grow-confirm: "나무가 자라면 룬과 장식이 확정됩니다."
+  chest-rune-chosen: "선택됨, {n}번째. 클릭하면 제거."
+  chest-rune-pick: "클릭하여 추가(최대 4개)."
+  chest-grow-twice: "두 번 클릭하면 키웁니다."
+  chest-grow-again: "다시 클릭하면 지금 키웁니다."
+  herbarium-entry: "<green>도감에 마스터 트리 추가: {species}"
+  herbarium-line: "키운 마스터 트리: {species}"
+  species:
+    oak: "왕의 참나무(참나무)"
+    spruce: "촛대 세쿼이아(가문비나무)"
+    birch: "하얀 숲(자작나무)"
+    jungle: "교살자의 탑(정글 나무)"
+    acacia: "하늘 식탁(아카시아 나무)"
+    dark_oak: "요새(짙은 참나무)"
+    mangrove: "걷는 거인(맹그로브)"
+    cherry: "늘어진 장막(벚나무)"
+    pale_oak: "텅 빈 감시자(창백한 참나무)"
+    poplar: "횃불 다발(포플러)"
+    azalea: "무성한 거인(진달래)"
+    red_mushroom: "점박이 탑(빨간색 버섯)"
+    brown_mushroom: "선반 숲(갈색 버섯)"
+    crimson_fungus: "타오르는 거인(진홍빛 균)"
+    warped_fungus: "나선 계단(뒤틀린 균)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "가축, 부"
+    uruz:
+      name: "Uruz"
+      meaning: "들소, 힘"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "거인, 가시"
+    ansuz:
+      name: "Ansuz"
+      meaning: "신, 말씀"
+    raidho:
+      name: "Raidho"
+      meaning: "승마, 여정"
+    kaunan:
+      name: "Kaunan"
+      meaning: "횃불"
+    gebo:
+      name: "Gebo"
+      meaning: "선물"
+    wunjo:
+      name: "Wunjo"
+      meaning: "기쁨"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "우박"
+    naudiz:
+      name: "Naudiz"
+      meaning: "필요"
+    isaz:
+      name: "Isaz"
+      meaning: "얼음"
+    jera:
+      name: "Jera"
+      meaning: "해, 수확"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "주목"
+    perthro:
+      name: "Perthro"
+      meaning: "제비 잔, 운명"
+    algiz:
+      name: "Algiz"
+      meaning: "엘크, 수호"
+    sowilo:
+      name: "Sowilo"
+      meaning: "태양"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "신 티르"
+    berkano:
+      name: "Berkano"
+      meaning: "자작나무"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "말"
+    mannaz:
+      name: "Mannaz"
+      meaning: "인류"
+    laguz:
+      name: "Laguz"
+      meaning: "호수, 물"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "잉, 씨앗"
+    dagaz:
+      name: "Dagaz"
+      meaning: "낮"
+    othala:
+      name: "Othala"
+      meaning: "유산, 고향"
+
+qol:
+  dismiss: "힌트 닫기"
+  "hub": "나무 허브"
+  "back": "뒤로"
+  "previous": "이전 페이지"
+  "next": "다음 페이지"
+  "search": "수집가 찾기"
+  "filter": "플레이어 이름(비우면 전체)"
+  "registry": "마스터 트리 등록부"
+  "world": "월드: {world}"
+  "plant": "묘목 {count}개 심기"
+  "limit": "{setting}에 의해 제한됨."
+  "parents": "주로 쓰는 손: {main}. 반대 손: {off}. 부모 둘을 모두 써서 자손 하나를 만들까요?"
+  "changed": "부모가 바뀌었습니다. 다시 확인하세요."
+  "main": "프로필 묘목 1개를 주로 쓰는 손에 드세요."
+  "off": "같은 수종의 프로필 묘목 1개를 반대 손에 드세요."
+  "world-scan": "{world}: 뜬 눈 {floating}, 줄기 틈 {gaps}, 남은 디스플레이 {displays}."
+  "repair": "로드된 월드 복구를 적용할까요?"
+  "rescan": "새 복구 스캔을 실행합니다."
+  apply-scan: "이 스캔을 2분 안에 적용하려면 /customtrees repair loaded apply 를 실행하세요."

@@ -1,0 +1,1434 @@
+# CustomTrees – polskie teksty.
+# Formatowanie MiniMessage (<red>, <gold>, …); stare kody &c też działają. {name} to symbole zastępcze.
+# Skopiuj ten plik jako <code>.yml (np. fr.yml) do tego samego folderu, aby dodać język, a potem użyj /customtrees reload.
+
+area-flag:
+  timber: "Ścinanie całego drzewa"
+  timber-desc: "Gdy zabronione, zrąbanie pnia niszczy tylko ten jeden pień."
+  tree-growth: "Własny wzrost drzew"
+  tree-growth-desc: "Gdy zabronione, drzewa rosną według zasad vanilla."
+  giant-trees: "Drzewa-olbrzymy"
+  giant-trees-desc: "Gdy zabronione, kwadraty sadzonek 3x3 i 5x5 nie wyrosną na olbrzymy."
+  tree-generation: "Generowanie drzew"
+  tree-generation-desc: "Gdy zabronione, nowe chunki zachowują drzewa z generatora i nie dostają pokrycia gruntu CustomTrees."
+  tree-regrowth: "Odrastanie lasu"
+  tree-regrowth-desc: "Gdy zabronione, ścięte drzewa nie odrastają automatycznie."
+  tree-shaking: "Potrząsanie drzewami"
+  tree-shaking-desc: "Gdy zabronione, gracze nie mogą strząsać przedmiotów z drzew."
+  fruit-trees: "Drzewa owocowe"
+  fruit-trees-desc: "Gdy zabronione, gracze nie mogą oznaczać sadzonek owocowych ani zbierać owoców z liści."
+  tree-garden: "Pielęgnacja drzew"
+  tree-garden-desc: "Gdy zabronione, gracze nie mogą przycinać drzew, używać pomocnika sadzenia ani podglądać sadzonek."
+
+compat:
+  missing-pale-oak: "Blady dąb i jego dekoracje są niedostępne na tym serwerze; zielnik używa tylko dostępnych gatunków."
+  missing-poplar: "Ten serwer ma topolę (Minecraft 26.3), ale Vystorm Core jest starszy niż 0.74.0: topola będzie dostępna po aktualizacji Core."
+
+growth:
+  crown-scale-unavailable: "Ta wersja Core nie potrafi powiększać koron. Drzewa z bloku kości urosną z normalną wielkością korony."
+  denied-refund: "Wzrost został zabroniony. Zwrócono katalizator(y): {amount} oraz {xp} PD."
+  limit-day: "{catalyst}: dzienny limit wykorzystany. Reset za {seconds} s (UTC)."
+  limit-wait: "{catalyst}: odnowienie, pozostało {seconds} s."
+  footprint: "{side}×{side}, plus {fillers} pasujących zwykłych sadzonek"
+  glow-quote: "Koszt: 1 jasnopył i {xp} PD. Kliknij ponownie, aby zaakceptować cenę."
+  not-allowed: "<red>CustomTrees: To drzewo nie może tu rosnąć."
+  no-room: "<red>CustomTrees: Nad pniem nie ma dość miejsca."
+  refunded: "<yellow>CustomTrees: Wzrost anulowany, koszty zwrócone."
+  glowstone-missing-xp: "<red>Świecące drzewo: Potrzebujesz {xp} punktów doświadczenia."
+  glowstone-xp-used: "<gold>Świecące drzewo: zużyto {xp} punktów doświadczenia."
+  catalyst-limited: "<red>CustomTrees: Osiągnięto limit gracza dla tego katalizatora."
+  coal-class:
+    normal: "zwykłe drzewo"
+    medium: "średnie drzewo"
+    giant: "drzewo-olbrzym"
+    colossal: "drzewo-kolos"
+    hedge: "żywopłot"
+  coal-cost-preview: "<gray>Wzrost: {formation} kosztuje <white>{coal} węgla<gray>. Kliknij tę samą formację z węglem w ciągu 10 sekund, aby potwierdzić."
+  coal-cost-confirm: "<gold>Potwierdzono: ten wzrost zużyje {coal} węgla, jeśli się powiedzie."
+  coal-missing: "<red>Potrzebujesz {coal} węgla w ręce, którą uruchamiasz wzrost."
+  preview-disabled: "<red>CustomTrees: Wzrost drzew jest wyłączony w tym świecie."
+  preview-no-pattern: "<yellow>CustomTrees: Brak włączonego wzoru sadzonek w tym miejscu."
+  preview-pattern-unverified: "<yellow>CustomTrees: Sąsiednie chunki są niezaładowane, więc formacji sadzonek nie da się jeszcze ustalić."
+  preview: "<gold>Podgląd CustomTrees ({certainty}): {formation} {species}; grunt {ground}; miejsce {space}; chroniony region Core {protection}."
+  preview-note: "<gray>Obrys to ostrożne oszacowanie wolnego miejsca, a nie ostateczny kształt drzewa. Profile biomów mogą zmienić wysokość i koronę; inne pluginy ochrony decydują podczas właściwego wzrostu."
+  preview-confidence-detected: "wykryto"
+  preview-confidence-unverified: "może być niepełne"
+  preview-ground-ok: "obsługiwany przez glebę CustomTrees"
+  preview-ground-bad: "nie na znanej glebie CustomTrees"
+  preview-space-ok: "wolne"
+  preview-space-bad: "zablokowane"
+  preview-space-unloaded: "niesprawdzone (chunk niezaładowany)"
+  preview-protected: "nachodzi"
+  preview-unprotected: "nie wykryto"
+  preview-pattern:
+    single: "pojedyncza sadzonka"
+    square: "sadzonki 2×2"
+    shrub: "grupa krzewów"
+    hedge: "żywopłot"
+    giant: "olbrzym 3×3"
+    colossal: "kolos 5×5"
+growth-sapling:
+  name: "<green>Sadzonka: {species}"
+  form: "<gray>Kształt korony: <white>{form}"
+  size: "<gray>Wielkość wzrostu: <white>{growthClass}"
+  species:
+    oak: "Dąb"
+    birch: "Brzoza"
+    spruce: "Świerk"
+    jungle: "Drzewo tropikalne"
+    acacia: "Akacja"
+    dark_oak: "Ciemny dąb"
+    mangrove: "Namorzyn"
+    cherry: "Wiśnia"
+    pale_oak: "Blady dąb"
+    poplar: "Topola"
+  crown:
+    random: "Losowa"
+    open_grown: "Wolnostojąca"
+    forest: "Leśna"
+    windswept: "Wiatrem smagana"
+    ancient: "Prastara"
+  class:
+    normal: "Zwykła"
+    medium: "Średnia"
+    giant: "Olbrzym"
+    colossal: "Kolos"
+
+tutorial-hint: "<gray>[CustomTrees] Jak sadzonki wyrastają na drzewa: "
+
+action:
+  settings: "Ustawienia"
+  tutorial: "Poradnik"
+  web-guide: "<aqua><u>[Przewodnik po drzewach]</u>"
+
+command:
+  storage-paused: "Zapis wstrzymany. Przywróć: {files}."
+  health: "CustomTrees {version} · Światy: {worlds} · /customtrees status – szczegóły"
+  reloaded: "Konfiguracja CustomTrees przeładowana."
+  reload-failed: "<red>Przeładowanie CustomTrees nie powiodło się; poprzednie ustawienia nadal działają: {error}"
+  all-worlds: "wszystkie zwykłe światy"
+  no-permission: "<red>Nie masz do tego uprawnień."
+  usage: "<gray>Użycie: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – admini także: status, reload"
+  players-only: "Tylko gracze mogą otworzyć przewodnik po drzewach."
+  guide-unavailable: "<red>Przewodnik po drzewach jest teraz niedostępny."
+
+validation:
+  crown-scale: "Skala korony musi mieścić się między {min} a {max}."
+  replacement-chance: "replacement-chance musi mieścić się między {min} a {max}."
+  giant-heights: "Wysokości olbrzymów muszą spełniać {min} <= min <= max <= {max}."
+  giant-canopy-radius: "giant-canopy-radius musi mieścić się między {min} a {max}."
+  colossal-heights: "Wysokości kolosów muszą spełniać {min} <= min <= max <= {max}."
+  colossal-canopy-radius: "colossal-canopy-radius musi mieścić się między {min} a {max}."
+  world-form-percent: "{setting} musi mieścić się między {min} a {max}."
+  world-form-species: "{setting}: nieznany gatunek lub rozmiar. Gatunki: {species}. Rozmiary: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost musi mieścić się między {min} a {max}."
+  generated-tree-scan-depth: "generated-tree-scan-depth musi mieścić się między {min} a {max}."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block musi mieścić się między {min} a {max}."
+  glowstone-max-blocks: "glowstone-max-blocks musi mieścić się między {min} a {max}."
+  glowstone-dark-light-level: "glowstone-dark-light-level musi mieścić się między {min} a {max}."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks musi mieścić się między {min} a {max}."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds musi mieścić się między {min} a {max}."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit musi mieścić się między {min} a {max}."
+  coal-costs-section: "settings.coal-costs musi być sekcją YAML."
+  coal-growth-cost: "coal-costs.{growthClass} musi być liczbą całkowitą od {min} do {max}."
+  biome-profiles-root: "biome-profiles musi być sekcją YAML."
+  biome-profiles-limit: "Dozwolone jest co najwyżej {max} grup profili biomów."
+  biome-profiles-biome-limit: "Dozwolone jest co najwyżej {max} przypisań biomów."
+  biome-profile-id: "Nieprawidłowy identyfikator profilu biomu: {id}."
+  biome-profile-group: "Profil biomu {id} musi być sekcją YAML."
+  biome-profile-biomes: "Profil biomu {id} musi zawierać co najmniej jeden biom."
+  biome-profile-number: "Profil biomu {id} ma nieprawidłową wartość liczbową dla {field}."
+  biome-profile-scale: "Profil biomu {id}: {field} musi mieścić się między {min} a {max}."
+  biome-profile-form: "Profil biomu {id} ma nieznany kształt korony: {form}."
+  biome-profile-chance: "Profil biomu {id}: replacement-chance musi mieścić się między {min} a {max}."
+  biome-profile-biome-key: "Profil biomu {id} ma nieprawidłowy klucz biomu: {biome}."
+  biome-profile-unknown-biome: "Profil biomu {id} odwołuje się do nieznanego biomu: {biome}."
+  biome-profile-duplicate-biome: "Biom {biome} jest przypisany do więcej niż jednego profilu."
+  biome-profiles-core: "Niepuste biome-profiles wymagają Vystorm Core 0.26.5 lub nowszego z TREE_GROWTH_PROFILES."
+
+settings:
+  share-growth-worlds:
+    label: "Wspólne światy wzrostu"
+    description: "Używaj listy światów wzrostu dla ścinania, odrastania, owoców i potrząsania, chyba że funkcja ma własne światy."
+  spruce-ground:
+    label: "Podłoże świerkowego lasu"
+    description: "Bielica i twarda ziemia wokół dużych sadzonych i nowo wygenerowanych świerków."
+  spruce-snow:
+    label: "Śnieg wokół świerków"
+    description: "Kładzie warstwę śniegu na pustym gruncie, nie zastępując istniejącego śniegu ani roślin."
+  spruce-snow-cold-only:
+    label: "Śnieg przy świerkach tylko w zimnych miejscach"
+    description: "Wyłącz, aby dekoracyjny śnieg wokół świerków pojawiał się też w ciepłych biomach."
+  pale-oak-hearts:
+    label: "Blady dąb: trzeszczące serca"
+    description: "Pnie bladego dębu mogą mieć trzeszczące serca. Serce sprawia, że w nocy przy drzewie pojawia się trzeszcz."
+  pale-oak-hearts-in-planted-trees:
+    label: "Blady dąb: serca w sadzonych drzewach"
+    description: "Wył.: serca dostają tylko blade dęby w nowo wygenerowanych chunkach."
+  pale-oak-heart-planted-percent:
+    label: "Blady dąb: szansa na serce, sadzone (%)"
+    description: "Szansa na każde możliwe serce w drzewach wyhodowanych z sadzonek (najwyżej jedno na blok szerokości pnia)."
+  pale-oak-heart-generated-percent:
+    label: "Blady dąb: szansa na serce, generowane (%)"
+    description: "Szansa na każde możliwe serce w drzewach z nowo wygenerowanych chunków."
+  jungle-cocoa:
+    label: "Dżungla: ziarna kakaowca"
+    description: "Drzewa tropikalne każdej wielkości mogą mieć ziarna kakaowca na dolnej części pnia."
+  jungle-cocoa-percent:
+    label: "Dżungla: szansa na kakao (%)"
+    description: "Szansa, że drzewo tropikalne ma kakao (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Dżungla: kakao na szerokość pnia"
+    description: "Najwięcej ziaren na jednym drzewie na blok szerokości pnia (1 do 16)."
+  applied: "<green>Ustawienia CustomTrees zastosowane."
+  rejected: "<red>Nieprawidłowa kombinacja: {error} – przywrócono poprzednie wartości."
+  section-description: "Wzrost drzew, generowanie świata, koszty katalizatorów, znaczniki ognia i odrastanie w ogrodzie. Wybór światów (enabled-worlds) tylko w config.yml."
+  crown-scale:
+    label: "Wielkość korony z bloku kości"
+    description: "Skaluje promień i wysokość korony, gdy blok kości rozwija drzewo z sadzonki (1 = normalna wielkość)."
+  custom-player-grown-trees:
+    label: "Własne drzewa z sadzonek"
+    description: "Zastępuje wzrost sadzonek 1×1 i 2×2 własnymi kształtami drzew"
+  connected-shrubs-and-hedges:
+    label: "Krzewy i żywopłoty"
+    description: "2–3 połączone sadzonki dają krzewy, 4 lub więcej żywopłot"
+  replace-generated-trees:
+    label: "Zastępuj wygenerowane drzewa"
+    description: "Zastępuje drzewa z generowania świata (tylko nowe chunki)"
+  replacement-chance:
+    label: "Szansa zastąpienia"
+    description: "Odsetek drzew, których mieszanka lasu nie zostawia w wersji vanilla, który zostanie zastąpiony (1 = wszystkie)"
+  generated-tree-scan-depth:
+    label: "Głębokość skanowania"
+    description: "Ile bloków pod powierzchnią szuka się wygenerowanych drzew"
+  new-chunk-post-processing:
+    label: "Obróbka nowych chunków"
+    description: "Jednorazowy przebieg po nowo wygenerowanych chunkach, który zastępuje ich drzewa (łapie też późne obiekty Iris)"
+  new-chunk-post-process-delay-ticks:
+    label: "Opóźnienie obróbki"
+    description: "Ticki do obróbki nowego chunka"
+  giant-3x3-saplings:
+    label: "Olbrzymy z 3×3"
+    description: "Sadzonki 3×3 tworzą ogromne drzewa"
+  natural-3x3-growth:
+    label: "Naturalny wzrost 3×3"
+    description: "Olbrzymy rosną także ze zwykłych ticków wzrostu"
+  bonemeal-3x3-growth:
+    label: "3×3 z mączką kostną"
+    description: "Mączka kostna natychmiast wyrasta olbrzymy"
+  giant-min-height:
+    label: "Olbrzym: min. wysokość"
+    description: "Musi być ≤ maks. wysokości"
+  giant-max-height:
+    label: "Olbrzym: maks. wysokość"
+    description: "Musi być ≥ min. wysokości"
+  giant-canopy-radius:
+    label: "Olbrzym: promień korony"
+    description: "Promień korony w blokach"
+  giant-world-form-percent:
+    label: "Olbrzym: udział formy świata"
+    description: "Procent olbrzymów 3x3 rosnących jako małe drzewo świata (0 do 100)"
+  colossal-5x5-saplings:
+    label: "Kolosy z 5×5"
+    description: "Sadzonki 5×5 tworzą drzewa-kolosy"
+  natural-5x5-growth:
+    label: "Naturalny wzrost 5×5"
+    description: "Kolosy rosną także ze zwykłych ticków wzrostu"
+  bonemeal-5x5-growth:
+    label: "5×5 z mączką kostną"
+    description: "Mączka kostna natychmiast wyrasta kolosy"
+  colossal-min-height:
+    label: "Kolos: min. wysokość"
+    description: "Musi być ≤ maks. wysokości"
+  colossal-max-height:
+    label: "Kolos: maks. wysokość"
+    description: "Musi być ≥ min. wysokości"
+  colossal-canopy-radius:
+    label: "Kolos: promień korony"
+    description: "Promień korony w blokach"
+  colossal-world-form-percent:
+    label: "Kolos: udział formy świata"
+    description: "Procent kolosów 5x5 rosnących jako małe drzewo świata (0 do 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Wiśniowy olbrzym: udział formy świata"
+        description: "Procent wiśniowych olbrzymów 3x3 rosnących jako małe drzewo świata (0 do 100). Inne gatunki stosują udział olbrzymów."
+  glowstone-growth:
+    label: "Świecące drzewa (jasnopył)"
+    description: "Kliknięcie prawym przyciskiem jasnopyłem wyrasta chronione świecące drzewo"
+  glowstone-xp-cost:
+    label: "Świecące drzewo: koszt PD"
+    description: "Punkty doświadczenia na świecące drzewo w trybie przetrwania"
+  glowstone-leaves-per-block:
+    label: "Świecące drzewo: liście na jasnogłaz"
+    description: "Jeden jasnogłaz na tyle bloków liści"
+  glowstone-max-blocks:
+    label: "Świecące drzewo: maks. jasnogłazu"
+    description: "Maksymalna liczba bloków jasnogłazu na drzewo"
+  glowstone-dark-light-level:
+    label: "Świecące drzewo: poziom ciemności"
+    description: "Liście do tego poziomu światła liczą się jako ciemne"
+  glowstone-growth-cooldown-seconds:
+    label: "Odnowienie wzrostu jasnogłazu (sekundy)"
+    description: "Minimalny czas między udanymi drzewami z jasnogłazu na gracza; 0 wyłącza"
+  glowstone-growth-daily-limit:
+    label: "Drzewa z jasnogłazu na dzień UTC"
+    description: "Maksymalna liczba udanych drzew z jasnogłazu na gracza na dzień UTC; 0 wyłącza"
+  coal-growth:
+    label: "Drzewa z węgla"
+    description: "Kliknięcie prawym przyciskiem węglem wyrasta niechronione drzewo"
+  coal-growth-cooldown-seconds:
+    label: "Odnowienie wzrostu z węgla (sekundy)"
+    description: "Minimalny czas między udanymi drzewami z węgla na gracza; 0 wyłącza"
+  coal-growth-daily-limit:
+    label: "Drzewa z węgla na dzień UTC"
+    description: "Maksymalna liczba udanych drzew z węgla na gracza na dzień UTC; 0 wyłącza"
+  coal-costs:
+    normal:
+      label: "Koszt węgla: zwykłe"
+      description: "Węgiel potrzebny do wzrostu pojedynczej sadzonki lub krzewu (1–64)"
+    medium:
+      label: "Koszt węgla: średnie"
+      description: "Węgiel potrzebny do drzewa 2×2 (1–64)"
+    giant:
+      label: "Koszt węgla: olbrzym"
+      description: "Węgiel potrzebny do drzewa 3×3 (1–64)"
+    colossal:
+      label: "Koszt węgla: kolos"
+      description: "Węgiel potrzebny do drzewa 5×5 (1–64)"
+    hedge:
+      label: "Koszt węgla: żywopłot"
+      description: "Węgiel potrzebny do połączonego żywopłotu (1–64)"
+  fire-protect-trunks:
+    label: "Chroń własne pnie przed ogniem"
+    description: "Chroni dokładnie śledzone bloki pni przed bezpośrednimi zdarzeniami spalenia; nie powstrzymuje pożarów lasu"
+  fire-protect-crowns:
+    label: "Chroń własne korony przed ogniem"
+    description: "Chroni dokładnie śledzone bloki liści przed bezpośrednimi zdarzeniami spalenia; nie powstrzymuje pożarów lasu"
+  garden-regrowth-seconds:
+    label: "Odrastanie liści w ogrodzie (sekundy)"
+    description: "Opóźnienie, po którym poprawnie przycięte zarejestrowane liście odrastają (10–86400 sekund)"
+  garden-max-trees:
+    label: "Drzewa ogrodowe (cały serwer)"
+    description: "Ile drzew z profilem serwer trzyma do przycinania; nowe drzewa ponad limit nie są rejestrowane (16–1024)"
+
+# Strona WWW "trees" (opcjonalna, Vystorm Core 0.24.0+). web.ui.* to teksty strony w interfejsie WWW Vystorm.
+web:
+  module:
+    title: "Przewodnik po drzewach"
+    description: "Jak sadzonki wyrastają na własne drzewa: formacje, gatunki, katalizatory i koszty"
+  error:
+    reload-failed: "Przeładowanie nie powiodło się; poprzednie ustawienia nadal działają: {error}"
+    no-permission: "Nie masz do tego uprawnień."
+    not-ready: "CustomTrees nie jest jeszcze gotowe."
+  ui:
+    tab:
+      guide: "Jak hodować"
+      species: "Gatunki"
+      admin: "Admin"
+    loading: "Ładowanie przewodnika po drzewach…"
+    error: "Nie udało się załadować przewodnika po drzewach: {error}"
+    intro: "Sadź sadzonki tego samego rodzaju na jednej wysokości. Kształt grupy decyduje, jakie drzewo wyrośnie – wygrywa największa kompletna formacja."
+    worlds:
+      all: "Działa we wszystkich zwykłych światach (overworld)."
+      some: "Działa w tych światach: {worlds}"
+    permission: "Wzrost wymaga uprawnienia {permission} (gracze mają je domyślnie)."
+    priority: "Kolejność sprawdzania: 5×5 → 3×3 → 2×2 → żywopłot/krzewy → pojedyncza sadzonka."
+    formations: "Formacje sadzonek"
+    formation:
+      single:
+        title: "Pojedyncza sadzonka"
+        text: "Wyrasta na własne drzewo swojego gatunku w jednym z czterech wariantów architektury."
+      square:
+        title: "Kwadrat 2×2"
+        text: "Cztery jednakowe sadzonki w kwadracie wyrastają na średnio duże drzewo z grubym pniem."
+      shrub:
+        title: "Krzewy"
+        text: "{min}–{max} połączonych sadzonek (także po przekątnej) tworzy grupę krzewów."
+      hedge:
+        title: "Żywopłot"
+        text: "{min} lub więcej połączonych sadzonek – prosto, po przekątnej, za rogiem lub z rozgałęzieniem, do {max} – tworzy ciągły żywopłot."
+      giant:
+        title: "Drzewo-olbrzym (3×3)"
+        text: "Dziewięć jednakowych sadzonek w kwadracie bez luk wyrasta na ogromne drzewo z pniem 3×3."
+      colossal:
+        title: "Kolos (5×5)"
+        text: "25 jednakowych sadzonek w kwadracie bez luk wyrasta na drzewo-kolosa z okrągłym pniem i szeroką koroną."
+    size:
+      height: "wysokość {min}–{max} bloków"
+      radius: "promień korony {radius}"
+    disabled: "Wyłączone na tym serwerze"
+    legend:
+      sapling: "Sadzonka"
+      target: "Kliknij prawym przyciskiem lub użyj mączki kostnej tutaj (działa każda sadzonka formacji)"
+    diagram: "Widok z góry na formację: {count} sadzonek"
+    trigger:
+      natural: "Naturalny wzrost"
+      bonemeal: "Mączka kostna"
+      glowstone: "Jasnopył"
+      coal: "Węgiel"
+      "off": "{trigger}: wył."
+    protected: "Chroniony pień"
+    fellable: "Do ścięcia"
+    catalysts: "Katalizatory i koszty"
+    catalyst:
+      bonemeal:
+        title: "Mączka kostna"
+        text: "Kliknij prawym przyciskiem sadzonkę formacji: wyrasta natychmiast."
+        cost: "Zużywa 1 mączkę kostną"
+      glowstone:
+        title: "Świecące drzewo"
+        text: "Kliknij prawym przyciskiem jasnopyłem: od razu wyrasta chronione drzewo z jasnogłazem w ciemnym wnętrzu listowia."
+        cost: "Zużywa 1 jasnopył + {xp} pkt PD"
+        light: "Jeden jasnogłaz na {leaves} liści, najwyżej {max} na drzewo; liście przy poziomie światła {light} lub ciemniejsze liczą się jako ciemne."
+        nodrop: "Ten jasnogłaz to dekoracja: wydobycie lub eksplozje nic nie wyrzucają, a tłoki nie mogą go przesunąć."
+      coal:
+        title: "Drzewo z węgla"
+        text: "Kliknij prawym przyciskiem węglem: od razu wyrasta to samo własne drzewo, celowo bez ochrony pnia, więc pluginy do ścinania mogą je ściąć."
+        cost: "Zużywa 1 węgla"
+      creative: "W trybie kreatywnym katalizatory i PD są darmowe."
+      refund: "Jeśli drzewo nie może urosnąć (brak miejsca, chroniony obszar), katalizator i PD są zwracane."
+    tips: "Warto wiedzieć"
+    room: "Zostaw wolne miejsce nad całą formacją. Drzewa zastępują tylko powietrze, trawę, paprocie, pnącza, naturalne liście i własne sadzonki – nigdy innych bloków."
+    protection: "Z CoreProtect pnie drzew 3×3, 5×5 i świecących są zapisywane jako postawione bloki, więc SmoothTimber ich nie ścina. 1×1, 2×2, krzewy, żywopłoty i drzewa z węgla można ścinać."
+    generation:
+      "on": "Generowanie świata: w nowych chunkach {chance} wygenerowanych drzew jest zastępowane tymi samymi własnymi kształtami."
+      "off": "Generowanie świata: wygenerowane drzewa nie są zastępowane na tym serwerze."
+    compare:
+      title: "Porównanie wielkości"
+      single: "drzewo 1×1"
+      giant: "olbrzym 3×3"
+      colossal: "kolos 5×5"
+      player: "Gracz"
+      caption: "Maksymalne wysokości w blokach; gracz ma 2 bloki wysokości."
+      blocks: "{height} bl."
+    species:
+      intro: "Każdy gatunek ma własny kształt bazowy i rośnie w czterech wariantach architektury."
+      height: "Pojedyncze drzewo: {min}–{max} bloków"
+      "off": "Własne drzewa z pojedynczych sadzonek są wyłączone na tym serwerze; formacje 3×3 i 5×5 mogą nadal działać."
+      oak: "Dąb"
+      birch: "Brzoza"
+      spruce: "Świerk"
+      jungle: "Drzewo tropikalne"
+      acacia: "Akacja"
+      dark_oak: "Ciemny dąb"
+      mangrove: "Namorzyn"
+      cherry: "Wiśnia"
+      pale_oak: "Blady dąb"
+      poplar: "Topola"
+    variants: "Warianty"
+    variant:
+      open-grown: "wolnostojące"
+      forest: "leśne"
+      windswept: "pochylone przez wiatr"
+      ancient: "stare drzewo"
+    shape:
+      round: "Okrągła korona"
+      conifer: "Iglak"
+      umbrella: "Korona parasolowa"
+      mangrove: "Namorzyn z korzeniami"
+    admin:
+      species-grown: "Drzewa wyhodowane wg gatunku"
+      since-restart: "Liczone od ostatniego restartu serwera."
+      intro: "Te same wartości co /customtrees status. Liczniki działają od ostatniego startu serwera."
+      version: "CustomTrees {version}"
+      loading: "Ładowanie statusu…"
+      counters: "Liczniki"
+      switches: "Przełączniki"
+      chance: "Szansa zastąpienia"
+      worlds: "Światy"
+      worlds-all: "wszystkie zwykłe światy"
+      integrations: "Integracje"
+      integrations-none: "brak (Iris, CoreProtect, SmoothTimber niezainstalowane)"
+      reload: "Przeładuj konfigurację"
+      reloading: "Przeładowywanie…"
+      reloaded: "Konfiguracja przeładowana."
+      reload-hint: "Ponownie wczytuje config.yml i pliki językowe, jak /customtrees reload. Nieprawidłowa konfiguracja zachowuje poprzednie ustawienia."
+      settings: "Zmień ustawienia"
+      settings-hint: "Przełączniki i liczby są na stronie ustawień w Serwer → CustomTrees. Wybór światów (enabled-worlds) jest tylko w config.yml."
+    counter:
+      grown: "Wyhodowane drzewa (1×1, 2×2)"
+      giant-grown: "Drzewa-olbrzymy (3×3)"
+      colossal-grown: "Kolosy (5×5)"
+      shrubs: "Grupy krzewów"
+      hedges: "Żywopłoty"
+      glowstone-grown: "Świecące drzewa"
+      coal-grown: "Drzewa z węgla"
+      glowstone-blocks: "Postawiony jasnogłaz"
+      coreprotect-logs: "Wpisy CoreProtect o pniach"
+      inspected-chunks: "Sprawdzone nowe chunki"
+      replaced: "Zastąpione wygenerowane drzewa"
+      queued: "Oczekuje w kolejce"
+      species-grown: "Wzrost wg gatunku (od restartu)"
+    switch:
+      player-grown: "Własne drzewa z sadzonek"
+      shrubs-hedges: "Krzewy i żywopłoty"
+      replace-generated: "Zastępuj wygenerowane drzewa"
+      new-chunk-pass: "Obróbka nowych chunków"
+      giant-3x3: "Olbrzymy z 3×3"
+      colossal-5x5: "Kolosy z 5×5"
+      glowstone: "Świecące drzewa"
+      coal: "Drzewa z węgla"
+    state:
+      "on": "wł."
+      "off": "wył."
+
+garden:
+  inventory-full: "Zrób miejsce w ekwipunku na sadzonkę z profilem."
+  registry-full: "Rejestr ogrodu jest pełny. Twoja sadzonka pozostanie posadzona."
+  chunk-full: "Ten chunk ma już 256 sadzonek z profilem. Posadź w innym chunku."
+  unavailable: 'Ta akcja ogrodowa jest niedostępna; sprawdź uprawnienia, wersję Core lub stan zapisu.'
+  no-tree: 'Patrz na liście swojego posadzonego drzewa z profilem w promieniu sześciu bloków.'
+  denied: 'Przy Twoich obecnych uprawnieniach budowania nie dało się przyciąć żadnych pasujących liści korony.'
+  pruned: 'Przycięto liści korony: {count}. Odrastanie zacznie się najwcześniej po {seconds} s, gdy jesteś online, a miejsce pozostaje puste.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Wymaga Core 0.26.5 i customtrees.grow.'
+  single-sapling: "Trzymaj zwykłe sadzonki w głównej ręce."
+  sapling-ready: 'Profil wzrostu zapisany. Posadź sadzonkę we właściwym wzorze rozmiaru; zwykłe koszty i zasady ochrony nadal obowiązują.'
+  pattern-mismatch: 'Zapisany profil wymaga pasującego wzoru rozmiaru. Oznaczone sadzonki w jednym wzorze muszą mieć ten sam profil i właściciela.'
+
+world-tree:
+  queued: "Wzrost w kolejce. Zostań w pobliżu z mączką kostną w głównej ręce."
+  obstructed: "{percent}% planu jest zablokowane. Użyj mączki kostnej ponownie w ciągu dwóch minut, aby wyhodować to częściowe drzewo."
+  keep-meal: "Trzymaj mączkę kostną w głównej ręce, aż wzrost się zacznie."
+  invalid-setting: 'Ustawienie drzewa świata {setting} musi być liczbą całkowitą od {min} do {max}.'
+  preview: 'Formacja {size}x{size}: wysokość {height}, promień korony {radius}. Kliknij prawym przyciskiem z mączką kostną. Przeszkody są obrastane; budynki zostają zachowane.'
+  bonemeal: 'Użyj mączki kostnej dla tej formacji. Węgiel, jasnogłaz i oznaczone rośliny z profilem nie są obsługiwane dla tego rozmiaru.'
+  busy: 'Zadanie wzrostu jest już przygotowywane lub trwa. Poczekaj.'
+  planning: 'Przygotowywanie drzewa świata (ładowanie obszaru, planowanie, sprawdzanie miejsca). Mączka kostna nie jest zużywana, dopóki wzrost nie zostanie zatwierdzony.'
+  no-room: 'Wzrost drzewa świata przerwano przed ustawieniem bloków. Sprawdź rośliny, glebę, chronione obszary, swoje uprawnienia i mączkę kostną.'
+  shrunk: 'Za mała wysokość budowania: to drzewo urośnie tylko na {height} bloków (promień korony {radius}).'
+  too-high: 'Tu jest za mało wysokości budowania na drzewo świata. Posadź formację niżej.'
+  too-large: 'Ta formacja wymaga zbyt wielu chunków. Zmniejsz wysokość lub promień w konfiguracji.'
+  load-failed: 'Nie udało się załadować obszaru wokół drzewa świata. Nic nie zużyto; spróbuj za chwilę.'
+  growing: 'Twoje drzewo świata rośnie etapami ({blocks} bloków).'
+  complete: 'Twoje drzewo świata skończyło rosnąć.'
+  partial: 'Wzrost drzewa świata zakończył się z pominiętymi lub niedokończonymi blokami. Istniejące budynki zostały zachowane.'
+world-trees:
+  enabled:
+    label: 'Drzewa świata i grzyby'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  tree-height:
+    label: 'Wysokość drzewa'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  mushroom-height:
+    label: 'Wysokość grzyba'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  nether-height:
+    label: 'Wysokość w Netherze'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  tree-radius:
+    label: 'Promień korony drzewa'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  mushroom-radius:
+    label: 'Promień kapelusza grzyba'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  nether-radius:
+    label: 'Promień korony w Netherze'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  blocks-per-tick:
+    label: 'Bloków na tick'
+    description: 'Konfiguruje jawny wzrost 10x10. Wymiary obejmują koronę; przeszkody są obrastane, a drzewa, które się nie mieszczą, są zmniejszane.'
+  replace-stone:
+    label: 'Zastępuj naturalny kamień'
+    description: 'Drzewa świata zastępują też kamień, głębinowy łupek, andezyt, dioryt, granit, tuf, kalcyt, piaskowiec i terakotę. Nigdy rud.'
+  max-skipped-percent:
+    label: 'Maks. pominiętych bloków (%)'
+    description: 'Odrzuć wzrost, gdy pominięto by więcej niż ten odsetek zaplanowanych bloków. 100 = nigdy nie odrzucaj.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: 'Wysokość grzyba 1x1'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      mushroom-radius:
+        label: 'Promień grzyba 1x1'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-height:
+        label: 'Wysokość w Netherze 1x1'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-radius:
+        label: 'Promień w Netherze 1x1'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+    2x2:
+      mushroom-height:
+        label: 'Wysokość grzyba 2x2'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      mushroom-radius:
+        label: 'Promień grzyba 2x2'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-height:
+        label: 'Wysokość w Netherze 2x2'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-radius:
+        label: 'Promień w Netherze 2x2'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+    3x3:
+      mushroom-height:
+        label: 'Wysokość grzyba 3x3'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      mushroom-radius:
+        label: 'Promień grzyba 3x3'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-height:
+        label: 'Wysokość w Netherze 3x3'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-radius:
+        label: 'Promień w Netherze 3x3'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+    5x5:
+      mushroom-height:
+        label: 'Wysokość grzyba 5x5'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      mushroom-radius:
+        label: 'Promień grzyba 5x5'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-height:
+        label: 'Wysokość w Netherze 5x5'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+      nether-radius:
+        label: 'Promień w Netherze 5x5'
+        description: 'Rozmiar tej formacji grzyba. Wysokość obejmuje kapelusz; promień mierzony jest od środka.'
+shaking:
+  rest-seconds: "Spróbuj ponownie za {seconds} s."
+  resting: "<gray>To drzewo zostało przed chwilą potrząśnięte. Spróbuj ponownie za {minutes} min."
+  no-crown: "<gray>Ten pień nie ma korony do potrząśnięcia."
+  nothing: "<gray>Spada tylko kilka liści."
+  enabled:
+    label: 'Potrząsanie drzewami'
+    description: 'Kliknij pień prawym przyciskiem pustą ręką, aby strząsnąć z korony owoce, patyki i sadzonki.'
+  cooldown-seconds:
+    label: 'Czas odpoczynku (sekundy)'
+    description: 'Jak długo potrząśnięte drzewo odpoczywa, zanim można je znów potrząsnąć. 0 = bez odpoczynku.'
+  max-rolls:
+    label: 'Maks. łupów na potrząśnięcie'
+    description: 'Górny limit losowań łupu; korona dostaje jedno losowanie na 40 liści.'
+  min-leaves:
+    label: 'Min. liści'
+    description: 'Pień potrzebuje co najmniej tylu liści swojego gatunku wokół, aby dało się go potrząsnąć.'
+  golden-apples:
+    label: 'Złote jabłka'
+    description: 'Korony dębu i ciemnego dębu mogą bardzo rzadko zrzucić złote jabłko. Wyłącz, aby nie wchodziły do ekonomii.'
+panel:
+  trees: "Drzewa"
+  fungi: "Grzyby"
+  next-task: "Moje następne zadanie sadzenia"
+  squares: "Kwadraty"
+  hedges: "Rzędy żywopłotu"
+  active: "Aktywne"
+  selected: "Wybrano: {pattern}"
+herbarium:
+  next-unavailable: "Pozostałe formy w tym wyborze nie mają włączonej receptury sadzenia."
+  server-notices: "Ogłoszenia o rangach innych kolekcjonerów"
+  personal-notices: "Moje odkrycia i rangi"
+  storage-paused: "Postęp kolekcji wstrzymany. Admin może przywrócić herbarium.yml i przeładować CustomTrees."
+  next-unknown: "<red>Nieznana roślina: {plant}. Użyj podpowiedzi Tab dla identyfikatorów roślin."
+  next-complete: "<green>Zebrano każdą formę z tego wyboru!"
+  next-form: "<gold>Twoja następna forma w zielniku: {plant} — {stage}"
+  next-click: "<yellow>Kliknij, aby zobaczyć swoje następne zadanie sadzenia."
+  next-rules: "<gray>Używaj identycznych, nieoznaczonych roślin na odpowiedniej glebie. Wyhoduj ją sam, aby ją zebrać; ustawienia wzrostu, koszty i uprawnienia serwera nadal obowiązują."
+  recipe:
+    sapling: "<gray>Posadź {count} sadzonek w kwadracie {width}x{width} i użyj mączki kostnej na jednej z nich."
+    explicit: "<gray>Posadź {count} roślin w kwadracie {width}x{width} na tej samej wysokości, a potem kliknij jedną prawym przyciskiem z mączką kostną w głównej ręce."
+    hedge: "<gray>Posadź cztery pasujące sadzonki w linii prostej (nie w kwadracie), a potem użyj mączki kostnej na jednej z nich."
+    luminous: "<gray>Posadź jedną sadzonkę i kliknij ją prawym przyciskiem jasnopyłem. Serwer może pobrać PD."
+    azalea: "<gray>Postaw azalię lub kwitnącą azalię i użyj na niej mączki kostnej (kwitnący krzew ma więcej kwiatów)."
+  menu-title: "Zielnik"
+  menu-description: "Każda forma drzewa i grzyba, którą wyhodowałeś, wraz z rangą leśnika"
+  title: "Zielnik gracza {player}"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>Znaleziono {count} z {total} form"
+  summary-next: "<gray>Następna ranga: <white>{rank}</white> przy {needed} formach"
+  summary-max: "<green>Znaleziono każdą formę!"
+  plant-progress: "<gray>{count}/{total} form"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>Najlepsi leśnicy"
+  top-header: "<gold>Najlepsi leśnicy (z {total} form):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Nikt jeszcze nie wyhodował drzewa."
+  planting-button: "<green>Pomocnik sadzenia"
+  new-entry: "<green>Zielnik: nowa forma <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Zielnik]</u>"
+  rank-up: "<gold>Zielnik: jesteś teraz <yellow>{rank}</yellow>!"
+  rank-broadcast: "<gold>{player} jest teraz <yellow>{rank}</yellow> w zielniku."
+  disabled: "<red>Zielnik jest wyłączony na tym serwerze."
+  unknown-player: "<red>Nie znaleziono zielnika gracza {player}."
+  usage: "<gray>Użycie: /customtrees herbarium [player|top]"
+  player-menu: "<green>Zielnik gracza {player}"
+  player-menu-lore: "<gray>{count}/{total} form – {rank}"
+  rank:
+    sprout: "Kiełek"
+    gardener: "Ogrodnik"
+    forester: "Leśnik"
+    arborist: "Arborysta"
+    warden: "Strażnik drzew"
+    elder: "Starszy lasu"
+    keeper: "Strażnik Yggdrasila"
+  plant:
+    oak: "Dąb"
+    birch: "Brzoza"
+    spruce: "Świerk"
+    jungle: "Drzewo tropikalne"
+    acacia: "Akacja"
+    dark_oak: "Ciemny dąb"
+    mangrove: "Namorzyn"
+    cherry: "Wiśnia"
+    pale_oak: "Blady dąb"
+    azalea: "Drzewo azalii"
+    poplar: "Topola"
+    red_mushroom: "Muchomor"
+    brown_mushroom: "Borowik"
+    crimson_fungus: "Szkarłatny grzyb"
+    warped_fungus: "Spaczony grzyb"
+  stage:
+    single: "Pojedyncze drzewo lub krzew"
+    medium: "Drzewo 2×2"
+    giant: "Olbrzym 3×3"
+    colossal: "Kolos 5×5"
+    hedge: "Żywopłot"
+    luminous: "Świecące drzewo"
+    world: "Drzewo świata 10×10"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "Olbrzym 10×10"
+  enabled:
+    label: "Zielnik"
+    description: "Zbieraj każdą formę drzewa i grzyba wyhodowaną przez gracza, z rangami leśnika, /customtrees herbarium i wpisem w menu gracza."
+  announce-ranks:
+    label: "Ogłaszaj rangi"
+    description: "Informuje wszystkich online, gdy gracz osiągnie nową rangę w zielniku."
+planting:
+  repeat-choice: "Przełącz powtarzanie"
+  retry: "Ponów ten róg"
+  status-none: "Nie wybrano wzoru sadzenia."
+  status-selection: "Wybrano: {pattern}; łącznie roślin: {count}; pozostało {seconds} s; {mode}."
+  status-repeat: "pozostaje aktywne po użyciu"
+  status-once: "jednorazowo"
+  hedge-size: "<green>Rząd żywopłotu: {size} sadzonek"
+  hedge-how: "<gray>Postaw sadzonkę: rząd biegnie do przodu na tym samym poziomie. Tylko sadzonki."
+  hedge-length: "Długość"
+  hedge-armed: "<green>Pomocnik żywopłotu ({size}): postaw nieoznaczoną sadzonkę; rząd biegnie do przodu."
+  hedge-blocked: "<red>Pomocnik żywopłotu: {count} miejsc w rzędzie {size} roślin jest zablokowanych lub bez podparcia (czerwone). Nic więcej nie posadzono."
+  hedge-missing: "<red>Pomocnik żywopłotu: brakuje Ci jeszcze {missing} sadzonek do rzędu {size} roślin."
+  hedge-done: "<green>Rząd żywopłotu ({size}) posadzony (postawiono: {count}). Użyj mączki kostnej, aby go wyhodować."
+  menu-title: "Pomocnik sadzenia"
+  menu-description: "Posadź kwadrat lub rząd żywopłotu jedną sadzonką"
+  title: "Pomocnik sadzenia"
+  size: "<green>Kwadrat {size}×{size}"
+  size-count: "<gray>Zużywa {count} roślin jednego rodzaju"
+  size-grows: "<gray>Wyrasta: <white>{result}"
+  size-active: "<yellow>Aktywne – postaw sadzonkę lub grzyb"
+  result:
+    2x2: "średnie drzewo"
+    3x3: "olbrzym 3×3"
+    5x5: "kolos 5×5"
+    10x10: "drzewo świata 10×10 lub olbrzymi grzyb"
+  "off": "<red>Wyłącz"
+  how: "<gray>Postaw jedną roślinę: staje się najbliższym Ci rogiem, kwadrat rośnie do przodu i w prawo."
+  off-button: "<gray>[Wył.]"
+  armed: "<green>Pomocnik sadzenia {size}×{size}: postaw sadzonkę lub grzyb. Staje się najbliższym Ci rogiem; kwadrat rośnie do przodu i w prawo."
+  disarmed: "<gray>Pomocnik sadzenia wyłączony."
+  blocked: "<red>Pomocnik sadzenia: {count} pól kwadratu {size}×{size} jest zablokowanych lub nie ma odpowiedniego podłoża (zaznaczone na czerwono). Nic więcej nie posadzono."
+  missing: "<red>Pomocnik sadzenia: brakuje Ci jeszcze {missing} tej rośliny do kwadratu {size}×{size}."
+  not-allowed: "<red>Pomocnik sadzenia: nie możesz tu sadzić. Nic więcej nie posadzono."
+  tagged: "<yellow>Pomocnik sadzenia: oznaczone sadzonki są sadzone pojedynczo."
+  done: "<green>Pomocnik sadzenia: kwadrat {size}×{size} posadzony (postawiono: {count}). Użyj mączki kostnej na dowolnej z nich."
+  disabled: "<red>Pomocnik sadzenia jest wyłączony na tym serwerze."
+  usage: "<gray>Użycie: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Sadzonka"
+  sapling-title: "Profil sadzonki"
+  sapling-how: "Trzymaj jedną zwykłą sadzonkę w głównej ręce, wybierz kształt korony i wielkość wzrostu, a potem naciśnij Zrób sadzonkę. Posadź ją w pasującym kwadracie."
+  sapling-form: "Kształt korony"
+  sapling-size: "Wielkość"
+  sapling-make: "Zrób sadzonkę"
+  breed: "Krzyżuj"
+  breed-how: "Trzymaj w każdej ręce po jednej sadzonce z profilem tego samego gatunku. Obie zostaną zużyte na jedną nową sadzonkę."
+  choice-hint: "<gray>Kliknięcie: dalej, prawy przycisk: wstecz"
+planting-helper:
+  max-hedge-length:
+    label: "Maksymalna długość żywopłotu"
+    description: "Maksymalna długość rzędu, od 4 do 32. Wartości poniżej 4 wyłączają sadzenie żywopłotu."
+  enabled:
+    label: "Pomocnik sadzenia"
+    description: "Gracze wybierają rozmiar kwadratu i sadzą cały kwadrat jedną sadzonką (/customtrees plant, /vmenu)."
+  max-size:
+    label: "Największy kwadrat"
+    description: "Największy kwadrat oferowany przez pomocnika: 2, 3, 5 lub 10."
+  keep-active:
+    label: "Pozostaje aktywny"
+    description: "Zostaw pomocnika włączonego po posadzeniu kwadratu."
+  timeout-seconds:
+    label: "Czas wyłączenia (sekundy)"
+    description: "Nieużywany pomocnik wyłącza się sam po tym czasie."
+timber:
+  single-log: "Kucnij, aby zrąbać jeden pień."
+  first-use: "Użyj /customtrees timber on, aby ścinać całe drzewa siekierą."
+  soil: "Ten pień nie jest zakorzeniony w odpowiedniej glebie."
+  built: "Pobliskie bloki budowli uniemożliwiły ścięcie całego drzewa."
+  inventory-saplings-help: "Używaj pasujących zwykłych sadzonek z ekwipunku, gdy dropy z drzewa nie wystarczają do ponownego posadzenia."
+  inventory-saplings: "Używaj sadzonek z ekwipunku"
+  progress: "<gray>Pień <white>{chopped}/{required}</white> zrąbany"
+  busy: "<gray>Teraz pada wiele drzew, więc to opada prosto w dół."
+  busy-player: "<gray>Kilka Twoich drzew jeszcze pada, więc to opada prosto w dół."
+  too-big-to-fall: "<gray>To drzewo jest bardzo duże, więc opada prosto w dół."
+  too-large: "<gray>To drzewo jest zbyt duże lub sięga do niezaładowanego terenu; pękł tylko pień."
+  protected: "<red>Część tego drzewa jest chroniona; drzewo zostaje."
+  tool-spared: "<gold>Twoja siekiera by się zepsuła; zrąbano tylko ten pień."
+  player:
+    title: "Ścinanie"
+    description: "Ścinaj całe drzewa siekierą"
+    locked: "Serwer decyduje o tym za wszystkich."
+    locked-chat: "<gray>Serwer decyduje o ścinaniu za wszystkich."
+    now: "<gray>Ścinanie dla Ciebie: <white>{state}</white>. Zmień je przez /customtrees timber on|off|fall|drop|server lub w /vsettings."
+    state-off: "wył. (pęka tylko zrąbany pień)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Domyślne serwera"
+    mode-drop: "Prosto w dół"
+    mode-fall: "Przewrócenie drzewa"
+    use:
+      label: "Ścinanie"
+      description: "Zrąbanie pnia siekierą ścina całe drzewo."
+    mode:
+      label: "Jak drzewa opadają"
+      description: "Prosto w dół: drzewo rozpada się od dołu do góry. Przewrócenie: przewraca się w stronę od Ciebie i zamienia w przedmioty."
+  choice:
+    fall: "Przewrócenie drzewa"
+    drop: "Prosto w dół"
+    first-log: "Pierwszy pień"
+    percent: "Procent pnia"
+    standing: "Tylko stojąc"
+    sneaking: "Tylko kucając"
+    any: "Zawsze"
+    server-mode: "Tryb serwera"
+    disabled: "Nigdy"
+    vanilla: "Jak w vanilla"
+    none: "Nic"
+    pause: "Wstrzymaj wbudowane ścinanie"
+    run-both: "Uruchom oba"
+  enabled:
+    label: "Ścinanie"
+    description: "Zrąbanie pnia drzewa siekierą ścina całe drzewo. Budowle graczy nigdy nie są ścinane."
+  mode:
+    label: "Jak drzewa opadają"
+    description: "fall = drzewo przewraca się od gracza wokół swojego pniaka i zamienia w przedmioty; drop = rozpada się prosto w dół od dołu do góry."
+  trigger:
+    label: "Kiedy drzewo pada"
+    description: "first-log = przy pierwszym zrąbanym pniu; percent = gdy zrąbany zostanie ustalony odsetek przekroju pnia."
+  trunk-percent:
+    label: "Odsetek pnia do ścięcia (%)"
+    description: "Wyzwalacz procentowy: odsetek przekroju pnia, który trzeba zrąbać, zanim drzewo padnie."
+  sneaking:
+    label: "Kucanie"
+    description: "standing = ścinanie tylko bez kucania (kucnij, by zrąbać pojedyncze pnie); sneaking = tylko podczas kucania; any = zawsze."
+  require-axe:
+    label: "Wymagana siekiera"
+    description: "Ścinanie działa tylko z siekierą w głównej ręce."
+  worlds:
+    label: "Światy"
+    description: "Światy, w których działa ścinanie; puste = każdy świat."
+  player-choice:
+    label: "Wybierają gracze"
+    description: "Gracze mogą wyłączyć ścinanie dla siebie i wybrać w /vsettings przewrócenie drzewa lub opadanie prosto w dół."
+  tree-types:
+    small:
+      label: "Małe drzewa"
+      description: "Pojedyncze drzewa i 2x2, krzewy i żywopłoty: server-mode, fall, drop lub disabled."
+    giant:
+      label: "Olbrzymy 3x3"
+      description: "Drzewa-olbrzymy z sadzonek 3x3: server-mode, fall, drop lub disabled."
+    colossal:
+      label: "Kolosy 5x5"
+      description: "Drzewa-kolosy z sadzonek 5x5: server-mode, fall, drop lub disabled."
+    world:
+      label: "Drzewa świata"
+      description: "Drzewa świata 10x10 i inne ogromne drzewa: server-mode, fall, drop lub disabled."
+  tool:
+    durability-per-log:
+      label: "Zużycie na pień"
+      description: "Punkty wytrzymałości, które siekiera traci na każdy ścięty pień (działa Niezniszczalność)."
+    spare-tool:
+      label: "Oszczędzaj siekierę"
+      description: "Nie ścina drzewa, gdy siekiera by się zepsuła; wtedy pęka tylko zrąbany pień."
+  drops:
+    leaves:
+      label: "Dropy z liści"
+      description: "vanilla = liście dają sadzonki, patyki i jabłka jak w vanilla (Szczęście pomaga, Jedwabny dotyk zachowuje liście); none = nic."
+    into-inventory:
+      label: "Do ekwipunku"
+      description: "Ścięte przedmioty trafiają prosto do ekwipunku; to, co się nie mieści, ląduje na ziemi."
+  replant:
+    label: "Ponowne sadzenie"
+    description: "Po ścięciu małego drzewa w miejscu jego pnia sadzona jest pasująca sadzonka (cztery dla 2x2) – z dropów drzewa, a jeśli ich brak, z ekwipunku."
+  detection:
+    max-blocks:
+      label: "Maks. bloków na drzewo"
+      description: "Drzewa z większą liczbą pni i liści nie są ścinane."
+    max-radius:
+      label: "Maks. promień"
+      description: "Jak daleko drzewo może sięgać na boki od zrąbanego pnia."
+    max-height:
+      label: "Maks. wysokość"
+      description: "Jak wysoko drzewo może sięgać ponad miejsce cięcia."
+    min-leaves:
+      label: "Min. liści"
+      description: "Drzewo potrzebuje co najmniej tylu naturalnych liści (lub kapeluszy dla grzybów)."
+    natural-ground:
+      label: "Naturalny grunt"
+      description: "Pień musi stać na naturalnym gruncie, takim jak ziemia, trawa, piasek, kamień czy nylium."
+    coreprotect-check:
+      label: "Sprawdzanie CoreProtect"
+      description: "Z CoreProtect: nigdy nie ścina pni postawionych przez gracza."
+    only-generated-trees:
+      label: "Tylko wygenerowane drzewa"
+      description: "Ścina tylko drzewa wyhodowane lub wygenerowane przez CustomTrees (lub, z CoreProtect, drzewa niepostawione przez gracza)."
+  fall:
+    max-displays:
+      label: "Maks. displayów na drzewo"
+      description: "Encje display padającego drzewa. Ukryte wewnętrzne bloki ich nie dostają; powyżej tej liczby pełne sześciany 2x2x2 stają się jednym większym blokiem, potem pnącza i część liści są pomijane w animacji."
+    fall-ticks:
+      label: "Czas opadania (ticki)"
+      description: "Czas pełnego opadania w tickach (20 = 1 sekunda)."
+    duration-ticks:
+      label: "Czas opadania (ticki)"
+      description: "Czas pełnego opadania drzewa o wysokości 12 bloków, w tickach (20 = 1 sekunda). Wyższe drzewa opadają wolniej, niższe nieco szybciej (0,8x do 1,4x)."
+    max-tree-blocks:
+      label: "Maks. bloków do opadania"
+      description: "Drzewa z większą liczbą bloków opadają prosto w dół zamiast się przewracać; 0 = bez limitu."
+    view-distance:
+      label: "Zasięg widoczności opadania"
+      description: "Padające drzewo widzą tylko gracze w tej odległości w blokach od pniaka; 0 = zasięg śledzenia serwera."
+  performance:
+    blocks-per-tick:
+      label: "Bloków na tick"
+      description: "Bloki usuwane na tick, wspólne dla wszystkich padających drzew."
+    checks-per-tick:
+      label: "Sprawdzeń na tick"
+      description: "Sprawdzenia ochrony (zdarzenia niszczenia) na tick, wspólne dla wszystkich padających drzew."
+    displays-per-tick:
+      label: "Displayów na tick"
+      description: "Encje display tworzone na tick, wspólne dla wszystkich padających drzew; duże drzewo pojawia się w ciągu kilku ticków."
+    max-ms-per-tick:
+      label: "Maks. ms na tick"
+      description: "Czas wątku serwera, który ścinanie może zużyć na tick; reszta czeka na następny tick."
+    falls-per-world:
+      label: "Opadnięć na świat"
+      description: "Drzewa padające jednocześnie w jednym świecie."
+    falls-per-player:
+      label: "Opadnięć na gracza"
+      description: "Drzewa, które jeden gracz może mieć padające jednocześnie."
+    max-falling-trees-per-player:
+      label: "Animowane opadnięcia na gracza"
+      description: "Animowane opadnięcia, które jeden gracz może mieć jednocześnie, w jednostkach drzew (zwykłe drzewo 1, duże drzewo 1 na 100 displayów). Jego następne drzewo nie jest odrzucane: opada prosto w dół bez animacji."
+    max-falling-trees-total:
+      label: "Animowane opadnięcia łącznie"
+      description: "Bezpiecznik dla całego serwera przed lagami, w jednostkach drzew: animowane opadnięcia wszystkich graczy razem. Zwykle decyduje limit na gracza; więcej drzew opada prosto w dół."
+  other-timber-plugins:
+    label: "Inne pluginy do ścinania"
+    description: "pause = wyłącz wbudowane ścinanie, gdy zainstalowany jest SmoothTimber lub inny plugin do ścinania; run-both = zostaw oba."
+  percent-memory-seconds:
+    label: "Pamięć cięć (sekundy)"
+    description: "Wyzwalacz procentowy: jak długo do połowy zrąbany pień pamięta swoje cięcia."
+  protected-region-kinds:
+    label: "Rodzaje chronionych regionów"
+    description: "Rodzaje regionów Vystorm Core, w których ścinanie niczego nie usuwa; flaga regionu timber ma pierwszeństwo."
+
+# /customtrees przez Vystorm Core: opis, pomoc i podpowiedzi Tab dla każdego gracza. "aliases" w
+# commands.customtrees to dodatkowe komendy główne (dla całego serwera, admin wybiera języki: konfiguracja Core
+# commands.localized-aliases); "name" i "aliases" podkomendy są akceptowane w każdym języku, angielski zawsze działa.
+commands:
+  customtrees:
+    description: "Własne drzewa: przewodnik po drzewach, oznaczone sadzonki, przycinanie, pomocnik sadzenia i zielnik"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Skrzyżuj dwie sadzonki z profilem wzrostu trzymane w rękach"
+      guide:
+        name: guide
+        aliases: []
+        description: "Otwórz przewodnik po drzewach (strona WWW lub poradnik w grze); także /customtrees web"
+        args:
+          page: "przewodnik|gatunki|admin"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Zamień pojedynczą sadzonkę w ręce w sadzonkę z kształtem korony i rozmiarem"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "Przytnij koronę drzewa ogrodowego, na które patrzysz"
+      plant:
+        name: plant
+        aliases: []
+        description: "Pomocnik sadzenia: kwadraty i rzędy żywopłotu (menu, size, hedgeN lub off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Twój zielnik, zielnik innego gracza lub lista najlepszych"
+        args:
+          player: "GRACZ|ranking"
+      next:
+        name: next
+        aliases: []
+        description: "Zaproponuj brakującą formę zielnika z instrukcją sadzenia"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Twoje własne ścinanie: włączone, wyłączone, przewrócenie drzewa, prosto w dół lub domyślne serwera"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Pokaż aktywne ustawienia i status funkcji"
+      reload:
+        name: reload
+        aliases: []
+        description: "Przeładuj konfigurację i pliki językowe"
+      repair:
+        name: repair
+        aliases: []
+        description: "Znajdź i usuń unoszący się śnieg, śnieg w pniach i pozostałe displaye opadania (załadowane chunki)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Drzewa mistrzowskie: menu, usuń drzewo, przy którym stoisz, lub pokaż wszystkie"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: usuń
+      list: lista
+      confirm: potwierdź
+      status: status
+      guide: przewodnik
+      species: gatunki
+      admin: admin
+      top: ranking
+      loaded: załadowane
+      apply: zastosuj
+
+# Darmowa funkcja: krzyżowanie
+breeding:
+  unavailable: "Krzyżowanie jest niedostępne albo nie masz uprawnień."
+  survival: "Krzyżuj sadzonki w trybie przetrwania lub przygody."
+  cooldown: "Twoje następne krzyżowanie będzie gotowe za {seconds} s."
+  parents: "Trzymaj w każdej ręce po jednej sadzonce z profilem wzrostu tego samego gatunku. /customtrees sapling tworzy rodziców; krzyżowanie zużywa oboje."
+  generation: "Pokolenie {generation}"
+  cancelled: "Krzyżowanie anulowane; żaden rodzic nie został zużyty."
+  success: "Utworzono pokolenie {generation}! Korona i rozmiar są dziedziczone, z małą szansą na mutację. Posadź ją normalnie."
+regrowth:
+  cancelled: "Odrastanie przy tym pniaku anulowane."
+  cancel: "Zostaw ten pniak w spokoju"
+  queued: "<green>🌱 Ten las odrośnie."
+fruit:
+  conflict: "Te sadzonki niosą różne owoce. Hoduj je osobno."
+  capacity: "Sad jest pełny. Zatrzymaj swoje owoce."
+  already: "<gray>Ta sadzonka już niesie ten owoc."
+  marked: "<green>🍎 Sadzonka owocowa oznaczona. Zrywaj owoce przy jej pniu pustą ręką."
+  unripe: "Następny owoc za {seconds} s."
+  harvested: "<green>🍎 Zerwano owoców: {amount}."
+feature-off: "<red>Ta funkcja jest wyłączona na tym serwerze."
+feature-needs: "<red>To wymaga „{name}” ({switch}), co jest wyłączone na tym serwerze."
+switch-names:
+  forest-mix: "Mieszanka lasu (drzewa vanilla zachowane)"
+  ground-cover: "Pokrycie gruntu (krzewy)"
+  ground-hedges: "Pokrycie gruntu: żywopłoty"
+  trees: "CustomTrees"
+  custom-growth: "Własne drzewa z sadzonek"
+  shrubs-hedges: "Krzewy i żywopłoty"
+  mixed-hedges: "Mieszane żywopłoty"
+  generated: "Drzewa w nowych chunkach"
+  giant: "Drzewa-olbrzymy (3x3)"
+  giant-natural: "Olbrzymy rosną same"
+  giant-bonemeal: "Mączka kostna dla olbrzymów"
+  colossal: "Drzewa-kolosy (5x5)"
+  colossal-natural: "Kolosy rosną same"
+  colossal-bonemeal: "Mączka kostna dla kolosów"
+  glowstone: "Świecące drzewa"
+  coal: "Drzewa z węgla"
+  spruce-ground: "Podłoże świerkowego lasu"
+  spruce-snow: "Śnieg pod świerkami"
+  pale-oak-hearts: "Trzeszczące serca w bladych dębach"
+  jungle-cocoa: "Kakao na drzewach tropikalnych"
+  fire-trunks: "Ognioodporne pnie"
+  fire-crowns: "Ognioodporne korony"
+  big-tree-fire: "Duże drzewa bezpieczne przed ogniem"
+  biome-profiles: "Profile biomów"
+  world-trees: "Drzewa świata i duże grzyby"
+  master-trees: "Drzewa mistrzowskie"
+  shaking: "Potrząsanie drzewami"
+  golden-apples: "Złote jabłka z potrząsania"
+  herbarium: "Zielnik"
+  planting: "Pomocnik sadzenia"
+  timber: "Ścinanie"
+  timber-replant: "Ponowne sadzenie po ścięciu"
+  timber-player-choice: "Tryb ścinania dla gracza"
+  regrowth: "Odrastanie lasu"
+  forest-spread: "Rozprzestrzenianie się lasu"
+  fruit: "Drzewa owocowe"
+  breeding: "Krzyżowanie sadzonek"
+  crown-choice: "Wybór korony"
+  garden: "Drzewa ogrodowe"
+  preview: "Podgląd wzrostu"
+  guide: "Przewodnik po drzewach"
+  rankings: "Rankingi"
+  tutorial: "Poradnik"
+switches:
+  forest-mix: "Nowe chunki zachowują część własnych drzew generatora świata dla każdego biomu; zastąpione drzewa są rozrzedzane"
+  ground-cover: "Krzewy, kępy liści, żywopłoty, jagody i martwe krzewy na gruncie nowych chunków, dla każdego biomu"
+  ground-hedges: "Niskie nieregularne żywopłoty z liści w pokryciu gruntu"
+  trees: "Cały plugin: własny wzrost, ścinanie, potrząsanie, owoce i zielnik"
+  custom-growth: "Własne drzewa z pojedynczych sadzonek i 2x2"
+  shrubs-hedges: "Krzewy i żywopłoty z połączonych sadzonek"
+  mixed-hedges: "Żywopłoty mogą mieszać gatunki drzew"
+  generated: "Własne drzewa w nowo wygenerowanych chunkach"
+  giant: "Drzewa-olbrzymy z sadzonek 3x3"
+  giant-natural: "Olbrzymy rosną same"
+  giant-bonemeal: "Mączka kostna natychmiast wyrasta olbrzymy"
+  colossal: "Drzewa-kolosy z sadzonek 5x5"
+  colossal-natural: "Kolosy rosną same"
+  colossal-bonemeal: "Mączka kostna natychmiast wyrasta kolosy"
+  glowstone: "Świecące drzewa hodowane jasnopyłem"
+  coal: "Natychmiastowe drzewa hodowane węglem"
+  spruce-ground: "Bielica i twarda ziemia wokół dużych świerków"
+  spruce-snow: "Warstwa śniegu wokół dużych świerków"
+  pale-oak-hearts: "Pnie bladego dębu mogą mieć trzeszczące serce"
+  jungle-cocoa: "Ziarna kakaowca na pniach drzew tropikalnych"
+  fire-trunks: "Nowe pnie ignorują ogień"
+  fire-crowns: "Nowe korony ignorują ogień"
+  big-tree-fire: "Ogień nie przenosi się na drzewa 5x5, 10x10 i mistrzowskie"
+  biome-profiles: "Profile biomów z sekcji biome-profiles"
+  world-trees: "Drzewa świata i duże grzyby z kwadratów 10x10"
+  master-trees: "Drzewa mistrzowskie z kwadratów 25x25 (tylko admini)"
+  shaking: "Potrząsaj drzewami po patyki, sadzonki i owoce"
+  golden-apples: "Potrząśnięte dęby mogą zrzucić złote jabłko"
+  herbarium: "Zielnik z rangami i zadaniami sadzenia"
+  planting: "Pomocnik sadzenia całych kwadratów i rzędów żywopłotu"
+  timber: "Ścinanie: jeden zrąbany pień ścina całe drzewo"
+  timber-replant: "Ścinanie sadzi małe drzewa ponownie"
+  timber-player-choice: "Gracze wybierają tryb ścinania w swoich ustawieniach"
+  regrowth: "Ścięte dzikie drzewa odrastają"
+  forest-spread: "Opadłe sadzonki od czasu do czasu się zakorzeniają"
+  fruit: "Drzewa owocowe z owocami do zerwania"
+  breeding: "Krzyżowanie sadzonek"
+  crown-choice: "Kształt i wielkość korony dla trzymanej sadzonki"
+  garden: "Drzewa ogrodowe: przycinaj liście, które odrastają"
+  preview: "Podgląd wzrostu z cząsteczkami"
+  guide: "Komenda i strona WWW przewodnika po drzewach"
+  rankings: "Rankingi trees:herbarium i trees:giants dla tablic i placeholderów (wymaga Vystorm Core 0.67.0)"
+  tutorial: "Poradnik w menu głównym"
+placeholder:
+  herbarium_found: "Formy, które gracz znalazł w zielniku"
+  herbarium_total: "Wszystkie formy zielnika"
+  herbarium_rank: "Nazwa rangi gracza w zielniku"
+  herbarium_rank_id: "Identyfikator rangi gracza w zielniku"
+  herbarium_next_needed: "Formy jeszcze potrzebne do następnej rangi"
+  herbarium_top: "Nazwa lub liczba na miejscu listy najlepszych zielnika"
+  herbarium_keepers: "Gracze, którzy znaleźli każdą formę"
+  breed_cooldown: "Sekundy do ponownego krzyżowania przez gracza"
+  trees_grown: "Własne drzewa wyhodowane od początku"
+  giant_grown: "Drzewa-olbrzymy wyhodowane od początku"
+  colossal_grown: "Drzewa-kolosy wyhodowane od początku"
+  shrubs_grown: "Krzewy wyhodowane od początku"
+  hedges_grown: "Żywopłoty wyhodowane od początku"
+config-error: "config.yml ma błąd YAML przy {problem}; plik pozostawiono bez zmian"
+rankings:
+  herbarium:
+    label: "Kolekcjonerzy zielnika"
+    description: "Formy drzew i grzybów, które gracz ma w zielniku"
+  giants:
+    label: "Wyhodowane drzewa-olbrzymy"
+    description: "Olbrzymy (3x3), kolosy (5x5) i drzewa świata (10x10) wyhodowane przez gracza"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Użycie: /customtrees repair [radius|loaded] [apply] – bez apply tylko liczy. Promień od 1 do 1024 wokół Ciebie (domyślnie 64); loaded = każdy załadowany chunk (konsola)."
+  console: "<gray>Z konsoli użyj: /customtrees repair loaded [apply]"
+  folia: "<gray>Naprawa nie jest dostępna na Folii: czyta wiele chunków w jednym ticku."
+  busy: "<red>Naprawa już trwa; poczekaj na wynik."
+  started: "<gray>Sprawdzanie {chunks} załadowanych chunków..."
+  result: "<gold>Znaleziono: {floating} warstw śniegu unoszących się w powietrzu, {gaps} warstw śniegu wewnątrz pni, {displays} pozostałych displayów opadania (sprawdzono {chunks} chunków)."
+  dry: "<gray>Nic nie zmieniono. Uruchom tę samą komendę z apply na końcu, aby to naprawić."
+  done: "<green>Naprawiono: usunięto {floating} unoszących się warstw śniegu, uzupełniono drewnem {gaps} luk w pniach, usunięto {displays} displayów opadania. Utraconych liści nie da się wyhodować z powrotem."
+
+forest-mix:
+  enabled:
+    label: "Mieszanka lasu"
+    description: "Zachowuje część własnych drzew generatora świata w nowych chunkach, osobno dla grup biomów."
+  natural-forms:
+    label: "Dzikie formy z forms.yml"
+    description: "Zastępowane drzewa wszystkich dziewięciu gatunków są budowane z dzikich form z forms.yml (2 do 3 wariantów na gatunek). Wył.: formy z sadzonek."
+  vanilla-percent:
+    label: "Inne biomy: zachowane drzewa vanilla (%)"
+    description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+  min-spacing:
+    label: "Inne biomy: odstęp zastąpionych drzew"
+    description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Dżungla: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Dżungla: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Las bambusowy: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Las bambusowy: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    taiga:
+      vanilla-percent:
+        label: "Tajga: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Tajga: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Pierwotna tajga: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Pierwotna tajga: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    forest:
+      vanilla-percent:
+        label: "Las: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Las: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    birch-forest:
+      vanilla-percent:
+        label: "Las brzozowy: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Las brzozowy: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+    dark-forest:
+      vanilla-percent:
+        label: "Gęsty las: zachowane drzewa vanilla (%)"
+        description: "Odsetek drzew generatora świata, które tu zostają vanilla. 0 = wszystkie zastąpione, 100 = żadne."
+      min-spacing:
+        label: "Gęsty las: odstęp zastąpionych drzew"
+        description: "Żadne dwa zastąpione drzewa nie są bliżej niż tyle bloków (0 = wył.); drzewo pomiędzy zostaje vanilla."
+ground-cover:
+  enabled:
+    label: "Pokrycie gruntu"
+    description: "Krzewy, kępy, żywopłoty, jagody i martwe krzewy na gruncie nowych chunków."
+  hedges:
+    label: "Pokrycie gruntu: żywopłoty"
+    description: "Krótkie nieregularne pasy liści, gęstsze na skrajach lasu i polanach."
+  density-percent:
+    label: "Pokrycie gruntu: gęstość (%)"
+    description: "Wszystkie gęstości pokrycia gruntu w procentach: 0 = brak, 100 = jak podano dla grupy biomów, do 400."
+
+# Drzewa mistrzowskie (1.53.0)
+master:
+  restore-journal: "<red>Drzewo mistrzowskie {id} jest wstrzymane. Przywróć masters/{id}.orig z kopii zapasowej przed ponowną próbą."
+  invalid-setting: "<red>master-trees.{setting} musi być liczbą całkowitą od {min} do {max}."
+  square-found: "<green>Znaleziono kwadrat drzewa mistrzowskiego: {species} na {x} {y} {z}. Wybierz runy w menu, a potem je wyhoduj."
+  preview: "{species} - runy: {runes} - pierścienie: {rings} - żyły: {veins} - pierwsza runa jest zwrócona na {face} - ok. {blocks} bloków, ok. {seconds} s"
+  no-square-short: "brak kwadratu"
+  state-on: "wł."
+  state-off: "wył."
+  ring-style:
+    rough: "szorstki wypalony pas"
+    plain: "gładki pas"
+    zigzag: "pas zygzakowy"
+  face:
+    east: "wschód"
+    south: "południe"
+    west: "zachód"
+    north: "północ"
+  no-square: "<red>Brak tu kompletnego kwadratu 25x25 z jednej rośliny mistrzowskiej. Posadź ją (pomocnik sadzenia 25x25) i stań na niej lub kliknij ją prawym przyciskiem z mączką kostną."
+  busy: "<red>Drzewo mistrzowskie już rośnie lub jest usuwane. Spróbuj ponownie, gdy skończy."
+  refused-soil: "<red>Każda roślina kwadratu potrzebuje pod sobą odpowiedniego podłoża (ziemia, trawa, mech, błoto, grzybnia; nylium dla grzybów)."
+  planning: "<gray>Planowanie: {species}..."
+  refused-low: "<red>Za mało miejsca: {height} bloków do wysokości budowania, drzewo mistrzowskie potrzebuje co najmniej {needed}."
+  refused-wide: "<red>Korona sięgnęłaby {radius} bloków, więcej niż master-trees.max-crown-radius ({max})."
+  refused-rule: "<red>Korona ({crown} bloków) nie może tu sięgać o trzecią część dalej niż korzenie ({roots} bloków); drzewo nie rośnie."
+  refused-blocks: "<red>Drzewo miałoby {blocks} bloków, więcej niż master-trees.max-blocks ({max})."
+  refused-error: "<red>Nie udało się zaplanować drzewa mistrzowskiego: {error}"
+  refused-border: "<red>Drzewo sięgnęłoby poza granicę świata."
+  refused-region: "<red>Drzewo urosłoby w chroniony region {region}. Nic nie postawiono."
+  refused-event: "<red>Inny plugin nie zezwala na drzewo na tym kwadracie."
+  growing: "<green>{species} rośnie: {blocks} bloków, ok. {seconds} s. Runy i dekoracje są teraz ustalone."
+  remove-none: "<red>Brak tu drzewa mistrzowskiego. Stań przy drzewie, które chcesz usunąć, lub pod nim."
+  remove-confirm: "<yellow>Usunąć: {species} na {x} {z} ({blocks} bloków) i przywrócić to, co zastąpiło? Tego nie można cofnąć."
+  remove-button: "[Usuń]"
+  remove-button-hint: "Kliknij, aby usunąć drzewo mistrzowskie"
+  world-missing: "<red>Świat {world} nie jest załadowany."
+  removing: "<gray>Usuwanie: {species}..."
+  removed: "<green>Usunięto: {species}: {blocks} bloków usuniętych; {kept} bloków zmienionych od czasu wzrostu pozostawiono bez zmian."
+  grown: "<green>{species} urosło: {blocks} bloków w {seconds} s ({skipped} pominięto, bo coś stało na drodze)."
+  list-empty: "<gray>Na tym serwerze nie ma drzew mistrzowskich."
+  list-line: "<gray>{id}: {species} w {world} na {x} {y} {z}, {status}, {blocks} bloków"
+  status:
+    growing: "rośnie"
+    grown: "wyrosło"
+    removing: "jest usuwane"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Drzewo mistrzowskie"
+  menu-description: "Kwadrat 25x25 wyrasta w drzewo do wysokości budowania, z runami wybranymi teraz"
+  tab: "Drzewo mistrzowskie"
+  menu-no-square: "Nie wybrano kwadratu. Posadź kwadrat 25x25 z jednej rośliny, a potem kliknij go prawym przyciskiem z mączką kostną albo naciśnij \"Znajdź kwadrat\", stojąc na nim."
+  menu-square: "Kwadrat: {species} na {where}"
+  menu-find: "Znajdź kwadrat"
+  menu-find-hint: "Szuka kompletnego kwadratu 25x25 pod Tobą lub tam, gdzie patrzysz"
+  menu-arm: "Posadź 25x25"
+  menu-arm-hint: "Następna postawiona roślina wypełnia kwadrat 25x25 (625 roślin)"
+  menu-runes: "Runy"
+  menu-runes-chosen: "Wybrane (po jednej na ścianę pnia, pierwsza jest zwrócona do Ciebie): {runes}"
+  menu-default-rune: "Runa gatunku ({rune})"
+  menu-look: "Wygląd"
+  menu-rings: "Pierścienie"
+  menu-rings-hint: "Wypalone pasy nad i pod runami (włączają się same przy dwóch lub więcej runach)"
+  menu-ring-style: "Styl pierścieni"
+  menu-veins: "Żyły"
+  menu-veins-hint: "Żarzące się szwy od korzeni w górę do runy"
+  menu-facing: "Pierwsza runa zwrócona na"
+  facing:
+    player: "do mnie"
+    north: "północ"
+    east: "wschód"
+    south: "południe"
+    west: "zachód"
+  menu-grow: "Wyhoduj"
+  menu-busy: "Drzewo mistrzowskie jest zajęte"
+  grow-confirm-title: "Wyhodować drzewo mistrzowskie?"
+  grow-confirm: "Runy i dekoracje są ustalone, gdy drzewo urośnie."
+  chest-rune-chosen: "Wybrana, miejsce {n}. Kliknij, aby usunąć."
+  chest-rune-pick: "Kliknij, aby dodać (do czterech)."
+  chest-grow-twice: "Kliknij dwa razy, aby wyhodować."
+  chest-grow-again: "Kliknij ponownie, aby wyhodować teraz."
+  herbarium-entry: "<green>Drzewo mistrzowskie w Twoim zielniku: {species}"
+  herbarium-line: "Wyhodowane drzewa mistrzowskie: {species}"
+  species:
+    oak: "Król Dąb (dąb)"
+    spruce: "Sekwoja Kandelabr (świerk)"
+    birch: "Biały Gaj (brzoza)"
+    jungle: "Wieża Dusiciela (drzewo tropikalne)"
+    acacia: "Niebiański Stół (akacja)"
+    dark_oak: "Forteca (ciemny dąb)"
+    mangrove: "Wędrujący Olbrzym (namorzyn)"
+    cherry: "Płaczący Welon (wiśnia)"
+    pale_oak: "Pusty Strażnik (blady dąb)"
+    poplar: "Kiść Pochodni (topola)"
+    azalea: "Bujny Olbrzym (azalia)"
+    red_mushroom: "Cętkowana Pagoda (muchomor)"
+    brown_mushroom: "Półka Grzybowa (borowik)"
+    crimson_fungus: "Płonący Olbrzym (szkarłatny grzyb)"
+    warped_fungus: "Spiralne Schody (spaczony grzyb)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "bydło, bogactwo"
+    uruz:
+      name: "Uruz"
+      meaning: "tur, siła"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "olbrzym, cierń"
+    ansuz:
+      name: "Ansuz"
+      meaning: "bóg, słowo"
+    raidho:
+      name: "Raidho"
+      meaning: "jazda, podróż"
+    kaunan:
+      name: "Kaunan"
+      meaning: "pochodnia"
+    gebo:
+      name: "Gebo"
+      meaning: "dar"
+    wunjo:
+      name: "Wunjo"
+      meaning: "radość"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "grad"
+    naudiz:
+      name: "Naudiz"
+      meaning: "potrzeba"
+    isaz:
+      name: "Isaz"
+      meaning: "lód"
+    jera:
+      name: "Jera"
+      meaning: "rok, żniwa"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "cis"
+    perthro:
+      name: "Perthro"
+      meaning: "kubek losów, przeznaczenie"
+    algiz:
+      name: "Algiz"
+      meaning: "łoś, ochrona"
+    sowilo:
+      name: "Sowilo"
+      meaning: "słońce"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "bóg Tyr"
+    berkano:
+      name: "Berkano"
+      meaning: "brzoza"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "koń"
+    mannaz:
+      name: "Mannaz"
+      meaning: "ludzkość"
+    laguz:
+      name: "Laguz"
+      meaning: "jezioro, woda"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, ziarno"
+    dagaz:
+      name: "Dagaz"
+      meaning: "dzień"
+    othala:
+      name: "Othala"
+      meaning: "dziedzictwo, dom"
+
+qol:
+  dismiss: "Ukryj podpowiedzi"
+  "hub": "Centrum drzew"
+  "back": "Wstecz"
+  "previous": "Poprzednia strona"
+  "next": "Następna strona"
+  "search": "Znajdź kolekcjonera"
+  "filter": "Nazwa gracza (puste = wszyscy)"
+  "registry": "Rejestr drzew mistrzowskich"
+  "world": "Świat: {world}"
+  "plant": "Posadź sadzonek: {count}"
+  "limit": "Ograniczone przez {setting}."
+  "parents": "Główna ręka: {main}. Druga ręka: {off}. Zużyć obu rodziców na jedno potomstwo?"
+  "changed": "Twoi rodzice się zmienili. Sprawdź ich ponownie."
+  "main": "Trzymaj jedną sadzonkę z profilem w głównej ręce."
+  "off": "Trzymaj jedną sadzonkę z profilem tego samego gatunku w drugiej ręce."
+  "world-scan": "{world}: {floating} unoszącego się śniegu, {gaps} luk w pniach, {displays} pozostałych displayów."
+  "repair": "Zastosować naprawy w załadowanym świecie?"
+  "rescan": "Uruchom nowe skanowanie naprawy."
+  apply-scan: "Aby zastosować to skanowanie w ciągu dwóch minut, uruchom /customtrees repair loaded apply."

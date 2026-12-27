@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Menanam pohon kustom'
+    text: |
+      CustomTrees mengganti pertumbuhan bibit di dunia normal dengan bentuk pohonnya sendiri. Secara default setiap dunia NORMAL diaktifkan.
+
+      1. Tanam bibit sejenis dengan ruang kosong di atasnya.
+      2. Satu bibit menjadi pohon kustom saat tumbuh normal atau dengan tepung tulang.
+      3. Persegi 2×2 lengkap dari bibit yang sama menjadi pohon sedang hingga besar.
+      4. Tepung tulang langsung memicu ukuran yang diatur dan memakai tepat satu item di luar mode kreatif.
+
+      Menumbuhkan butuh customtrees.grow.
+  - title: 'Semak dan pagar tanaman'
+    text: |
+      Bibit yang tersambung bisa tumbuh menjadi bentuk lanskap kecil.
+
+      1. Sambungkan dua atau tiga bibit sejenis pada ketinggian yang sama, juga secara diagonal, mengitari sudut, atau bercabang.
+      2. Tunggu tick pertumbuhan normal atau pakai tepung tulang pada salah satu bibit itu.
+      3. Kelompok itu menjadi semak.
+      4. Sambungkan empat bibit sejenis atau lebih untuk mendapatkan pagar tanaman yang menyambung.
+
+      Persegi 2×2, 3×3 dan 5×5 yang lengkap tetap menjadi ukuran pohon dan tidak dianggap pagar tanaman.
+  - title: 'Pohon raksasa dari 3×3'
+    text: |
+      Petak 3×3 lengkap dari bibit yang sama membuat pohon ekstra besar.
+
+      1. Tanam sembilan bibit sejenis sebagai persegi tanpa celah pada satu ketinggian.
+      2. Sisakan ruang kosong yang cukup di atas seluruh area.
+      3. Tunggu pertumbuhan alami atau pakai tepung tulang pada salah satu dari sembilan bibit.
+      4. Ukuran default: tinggi 36 sampai 48 blok dengan radius tajuk 11.
+
+      Pertumbuhan alami dan dengan tepung tulang untuk 3×3 masing-masing bisa diatur di server.
+  - title: 'Kolosus dari 5×5'
+    text: |
+      Petak 5×5 lengkap dari bibit yang sama membuat pohon kolosal dengan batang bulat dan tajuk lebar.
+
+      1. Tanam 25 bibit sejenis sebagai persegi tanpa celah pada satu ketinggian.
+      2. Biarkan ruang di atas seluruh dasar tetap kosong.
+      3. Tunggu pertumbuhan alami atau pakai tepung tulang pada satu bibit di petak itu.
+      4. Ukuran default: tinggi 52 sampai 68 blok dengan radius tajuk 17.
+
+      Kedua pemicu dan dimensinya bisa diubah di konfigurasi server.
+  - title: 'Pohon bercahaya'
+    text: |
+      Klik kanan bibit dengan serbuk batu sinar menumbuhkan varian bercahaya yang dilindungi. Batu sinar diletakkan terutama di dedaunan dalam yang gelap.
+
+      1. Pegang serbuk batu sinar dan klik kanan bibit yang valid.
+      2. Pastikan bentuk pohon punya ruang kosong yang cukup.
+      3. Di mode survival dipakai satu serbuk batu sinar dan 100 poin XP asli.
+      4. Dengan CoreProtect terpasang, batangnya dicatat sebagai penempatan CustomTrees yang dilindungi. Biaya dan jumlah cahaya bisa diatur.
+  - title: 'Pohon batu bara'
+    text: |
+      Dengan batu bara tumbuh bentuk pohon kustom yang sama, tetapi sengaja tanpa perlindungan CoreProtect pada batangnya.
+
+      1. Pegang batu bara dan klik kanan bibit yang valid.
+      2. Pastikan ada cukup ruang dan pohon langsung tumbuh.
+      3. Di mode survival dipakai satu batu bara.
+      4. Pakai varian ini bila batang tidak perlu dicatat sebagai penempatan CustomTrees yang dilindungi.
+  - title: 'Pembuatan dunia alami'
+    text: |
+      Selain pohon yang ditumbuhkan pemain, CustomTrees bisa mengganti pohon buatan. Secara default peluang penggantian 100 %.
+
+      1. Jelajahi area baru di dunia normal yang diaktifkan.
+      2. Pohon buatan bisa diganti dengan bentuk pohon kustom.
+      3. Setelah chunk dibuat, satu putaran singkat dijalankan, sehingga pohon yang muncul terlambat (misalnya objek Iris) juga diganti.
+      4. Chunk yang sudah ada tidak pernah ditulis ulang hanya karena dimuat lagi.
+  - title: 'Admin: pengaturan'
+    permission: customtrees.admin
+    text: |
+      Pengelolaan untuk administrator.
+
+      1. /customtrees status menampilkan dunia aktif, sakelar, dan penghitung untuk pohon, raksasa, kolosus, semak, pagar tanaman, serta pohon batu sinar dan batu bara.
+      2. Ubah sakelar dan angka di menu Vystorm pada Pengaturan → Server → CustomTrees (juga /vsettings atau /vadmin); langsung berlaku.
+      3. Kombinasi tidak valid, misalnya tinggi minimum di atas tinggi maksimum, ditolak dan dikembalikan ke nilai sebelumnya.
+      4. Pilihan dunia (enabled-worlds) hanya ada di config.yml; jalankan /customtrees reload setelahnya. Jika konfigurasi tidak valid, pengaturan yang aktif sebelumnya tetap berlaku.
+  - title: 'Pohon dunia 10x10'
+    text: |
+      Tanam 100 bibit biasa yang identik, jamur merah/cokelat atau jamur crimson/warped dalam persegi 10x10 lengkap pada satu ketinggian.
+      Klik kanan anggota mana pun dengan tepung tulang. Pohon direncanakan lebih dulu dan tumbuh bertahap setelah plugin perlindungan menyetujuinya. Ia memakai satu tepung tulang, tanpa XP; batu bara, batu sinar, dan bibit profil tidak didukung untuk ukuran ini.
+      Tinggi default: pohon 160 (radius tajuk 44, akar hingga ~30 blok ke samping, sekitar 110x110 blok area dimuat), jamur 80, jamur Nether 48 blok. Rintangan tidak pernah menghentikan pertumbuhan: tanaman, salju, daun, dan tanah lunak (tanah, rumput, pasir, kerikil, tanah liat, lumpur) diganti, akar menggali ke dalam tanah dan menembus air, bangunan serta blok lain dilewati begitu saja. Chunk yang hilang dimuat otomatis; pohon yang terlalu tinggi untuk tempatnya diperkecil. Jamur Nether butuh nylium yang cocok di bawah semua 100 tanaman.
+      Menunduk lalu klik kanan dengan tangan utama kosong untuk melihat dimensi yang muat pada ketinggian ini. Persegi 10x10 lengkap tidak tumbuh secara alami atau turun kembali ke 5x5. Server yang dihentikan bisa meninggalkan pohon yang tumbuh sebagian.
+      Admin: pengaturan world-trees di config.yml atau /vadmin config CustomTrees. Perubahan berlaku untuk tugas pertumbuhan baru.
+  - title: 'Jamur'
+    text: |
+      Jamur merah/cokelat dan jamur crimson/warped mendukung persegi 1x1, 2x2, 3x3, 5x5, dan 10x10 dari tanaman identik. Klik kanan dengan tepung tulang. Formasi lengkap terbesar menang.
+      Tinggi jamur: 8, 16, 28, 44, dan 80 blok. Tinggi jamur Nether: 8, 14, 24, 36, dan 48. Semua dimensi bisa diatur di world-trees.fungi; 10x10 memakai nilai pohon dunia yang ada.
+      Rintangan ditumbuhi di sekelilingnya dan bangunan dipertahankan; event perlindungan berjalan sebelum pemakaian. Pohon biasa yang lebih kecil tetap berperilaku seperti sebelumnya.
+  - title: 'Bantuan menanam'
+    text: |
+      Buka bantuan menanam di /vmenu (Membangun) atau dengan /customtrees plant dan pilih 2x2, 3x3, 5x5, atau 10x10.
+      Lalu pasang satu bibit, propagul, jamur, atau fungus. Ia menjadi sudut terdekat denganmu; persegi tumbuh ke depan dan ke kananmu dan diisi dari inventarismu.
+      Jika satu tempat terhalang atau tidak punya tanah yang cocok, tidak ada lagi yang ditanam dan tempat itu ditandai merah. Area terlindungi dihormati.
+      Bantuan mati setelah satu persegi (atau setelah 5 menit tidak dipakai). /customtrees plant off mematikannya seketika.
+  - title: 'Herbarium'
+    text: |
+      Setiap bentuk pohon dan jamur yang kamu tumbuhkan sendiri dicatat: sembilan jenis sebagai pohon tunggal, 2x2, 3x3, 5x5, pagar tanaman, pohon bercahaya, dan pohon dunia 10x10, ditambah empat jamur dalam lima ukuran.
+      Buka herbariummu di /vmenu (Karakter) atau dengan /customtrees herbarium. Makin banyak bentuk, makin tinggi peringkatnya, dari Tunas sampai Penjaga Yggdrasil.
+      Menunduk lalu klik kanan pemain lain untuk melihat herbariumnya. /customtrees herbarium top menampilkan rimbawan terbaik.
+      /customtrees next menyarankan bentuk yang belum ada beserta petunjuk menanam, dimulai dari formasi kecil. Tambahkan ID tanaman seperti cherry untuk menyaring, atau klik satu jenis di herbarium untuk tugas berikutnya milikmu. Pengaturan pertumbuhan server tetap berlaku.
+  - title: 'Tebang'
+    text: |
+      Tebang satu batang dengan kapak (tanpa menunduk) dan seluruh pohon tumbang. Ini berlaku untuk pohon alami dan setiap pohon CustomTrees.
+      Pohon tumbang: pohon roboh menjauhimu di sekitar tunggulnya dan pecah menjadi item di tempat jatuhnya. Turun lurus: ia pecah dari bawah ke atas.
+      Tergantung server, pohon tumbang pada batang pertama, atau baru setelah sebagian penampang batang ditebang. Action bar lalu menampilkan, misalnya, "Batang 3/8".
+      Di /vsettings kamu bisa mematikan penebangan untuk dirimu sendiri atau memilih cara pohon turun. Menunduklah untuk menebang batang tunggal. Bangunan pemain dan area terlindungi tidak pernah ditebang.
+      Pohon kecil ditanam ulang sendiri: bibit yang cocok dari jatuhan pohon (atau inventarismu) ditaruh di tempat batang berdiri.

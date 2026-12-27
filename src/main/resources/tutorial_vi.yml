@@ -1,0 +1,107 @@
+title: 'CustomTrees'
+permission: customtrees.grow
+pages:
+  - title: 'Trồng cây tùy chỉnh'
+    text: |
+      CustomTrees thay việc mọc của cây con ở thế giới thường bằng các dạng cây riêng. Theo mặc định, mọi thế giới THƯỜNG đều được bật.
+
+      1. Trồng cây con cùng loại ở nơi có khoảng trống phía trên.
+      2. Một cây con đơn trở thành cây tùy chỉnh khi mọc bình thường hoặc dùng bột xương.
+      3. Một hình vuông 2×2 hoàn chỉnh của cùng loại cây con trở thành cây cỡ vừa đến lớn.
+      4. Bột xương làm cây mọc ngay theo kích thước đã đặt và dùng đúng một vật phẩm khi không ở chế độ sáng tạo.
+
+      Làm cây mọc cần customtrees.grow.
+  - title: 'Bụi cây và hàng rào'
+    text: |
+      Các cây con nối nhau có thể mọc thành những hình dạng cảnh quan nhỏ.
+
+      1. Nối hai hoặc ba cây con cùng loại ở cùng độ cao, cả theo đường chéo, vòng góc hoặc rẽ nhánh.
+      2. Chờ một tick mọc bình thường hoặc dùng bột xương lên một trong các cây con đó.
+      3. Nhóm đó trở thành bụi cây.
+      4. Nối bốn cây con cùng loại trở lên để có hàng rào liền mạch.
+
+      Hình vuông 2×2, 3×3 và 5×5 hoàn chỉnh vẫn là kích thước cây và không bị coi là hàng rào.
+  - title: 'Cây khổng lồ từ 3×3'
+    text: |
+      Một vùng 3×3 hoàn chỉnh của cùng loại cây con tạo ra một cây cực lớn.
+
+      1. Trồng chín cây con cùng loại thành hình vuông liền khít ở cùng độ cao.
+      2. Chừa đủ khoảng trống phía trên toàn bộ khu vực.
+      3. Chờ mọc tự nhiên hoặc dùng bột xương lên một trong chín cây con.
+      4. Kích thước mặc định: cao 36 đến 48 khối với bán kính tán 11.
+
+      Mọc tự nhiên và mọc bằng bột xương của 3×3 có thể bật tắt riêng trên máy chủ.
+  - title: 'Siêu khổng lồ từ 5×5'
+    text: |
+      Một vùng 5×5 hoàn chỉnh của cùng loại cây con tạo ra một cây siêu khổng lồ với thân tròn và tán rộng.
+
+      1. Trồng 25 cây con cùng loại thành hình vuông liền khít ở cùng độ cao.
+      2. Giữ trống khoảng không phía trên toàn bộ phần đế.
+      3. Chờ mọc tự nhiên hoặc dùng bột xương lên một cây con trong vùng.
+      4. Kích thước mặc định: cao 52 đến 68 khối với bán kính tán 17.
+
+      Cả hai cách kích hoạt và các kích thước đều có thể đổi trong cấu hình máy chủ.
+  - title: 'Cây phát sáng'
+    text: |
+      Nhấp chuột phải vào cây con bằng bột đá phát sáng sẽ mọc một biến thể phát sáng được bảo vệ. Đá phát sáng được ưu tiên đặt trong tán lá tối bên trong.
+
+      1. Cầm bột đá phát sáng và nhấp chuột phải vào một cây con hợp lệ.
+      2. Đảm bảo dạng cây có đủ khoảng trống.
+      3. Ở chế độ sinh tồn, dùng một bột đá phát sáng và 100 điểm XP thật.
+      4. Khi có CoreProtect, thân cây được ghi là lần đặt CustomTrees được bảo vệ. Chi phí và lượng ánh sáng có thể cấu hình.
+  - title: 'Cây than đá'
+    text: |
+      Với than đá, cùng dạng cây tùy chỉnh sẽ mọc, nhưng cố ý không có bảo vệ CoreProtect cho thân cây.
+
+      1. Cầm than đá và nhấp chuột phải vào một cây con hợp lệ.
+      2. Đảm bảo đủ chỗ; cây mọc ngay lập tức.
+      3. Ở chế độ sinh tồn, dùng một cục than đá.
+      4. Dùng biến thể này khi không muốn ghi thân cây là lần đặt CustomTrees được bảo vệ.
+  - title: 'Tạo thế giới tự nhiên'
+    text: |
+      Ngoài cây do người chơi làm mọc, CustomTrees có thể thay cây được tạo ra. Theo mặc định, tỉ lệ thay thế là 100 %.
+
+      1. Khám phá khu vực mới trong thế giới thường đã bật.
+      2. Cây được tạo ra có thể bị thay bằng các dạng cây tùy chỉnh.
+      3. Sau khi một chunk được tạo, một lượt ngắn chạy một lần, nên cây xuất hiện muộn (ví dụ vật thể Iris) cũng được thay.
+      4. Chunk đã có không bao giờ bị ghi lại chỉ vì được tải lại.
+  - title: 'Quản trị: cài đặt'
+    permission: customtrees.admin
+    text: |
+      Phần quản lý dành cho quản trị viên.
+
+      1. /customtrees status cho biết thế giới đang bật, công tắc và bộ đếm cho cây, cây khổng lồ, siêu khổng lồ, bụi cây, hàng rào cũng như cây đá phát sáng và than đá.
+      2. Đổi công tắc và con số trong menu Vystorm tại Cài đặt → Máy chủ → CustomTrees (cũng có /vsettings hoặc /vadmin); có hiệu lực ngay.
+      3. Các tổ hợp không hợp lệ, như chiều cao tối thiểu lớn hơn tối đa, bị từ chối và đặt lại về giá trị trước.
+      4. Phần chọn thế giới (enabled-worlds) chỉ có trong config.yml; sau đó chạy /customtrees reload. Nếu cấu hình không hợp lệ, cài đặt đang dùng trước đó vẫn được giữ.
+  - title: 'Cây thế giới 10x10'
+    text: |
+      Trồng 100 cây con thường giống hệt nhau, nấm đỏ/nâu hoặc nấm đỏ thẫm/xoắn trong một hình vuông 10x10 hoàn chỉnh ở cùng độ cao.
+      Nhấp chuột phải vào bất kỳ cây nào bằng bột xương. Cây được lên kế hoạch trước và mọc theo giai đoạn sau khi các plugin bảo vệ chấp thuận. Nó dùng một bột xương, không tốn XP; than đá, đá phát sáng và cây con hồ sơ không được hỗ trợ ở kích thước này.
+      Chiều cao mặc định: cây 160 (bán kính tán 44, rễ vươn ra tới ~30 khối, khoảng 110x110 khối vùng được tải), nấm 80, nấm Nether 48 khối. Chướng ngại không bao giờ dừng việc mọc: cây cỏ, tuyết, lá và đất mềm (đất, cỏ, cát, sỏi, đất sét, bùn) bị thay, rễ đào xuống đất và xuyên qua nước, công trình và các khối khác đơn giản bị bỏ qua. Chunk thiếu được tải tự động; cây quá cao so với chỗ đó bị thu nhỏ cho vừa. Nấm Nether cần nylium phù hợp dưới cả 100 cây.
+      Ngồi xuống và nhấp chuột phải khi tay chính trống để xem kích thước vừa với độ cao này. Hình vuông 10x10 hoàn chỉnh không mọc tự nhiên hoặc lùi về 5x5. Máy chủ dừng có thể để lại một cây mới mọc một phần.
+      Quản trị viên: cài đặt world-trees trong config.yml hoặc /vadmin config CustomTrees. Thay đổi có hiệu lực với các tác vụ mọc mới.
+  - title: 'Nấm'
+    text: |
+      Nấm đỏ/nâu và nấm đỏ thẫm/xoắn hỗ trợ hình vuông 1x1, 2x2, 3x3, 5x5 và 10x10 của các cây giống hệt nhau. Nhấp chuột phải bằng bột xương. Bố cục hoàn chỉnh lớn nhất thắng.
+      Chiều cao nấm: 8, 16, 28, 44 và 80 khối. Chiều cao nấm Nether: 8, 14, 24, 36 và 48. Mọi kích thước có thể cấu hình trong world-trees.fungi; 10x10 dùng giá trị cây thế giới hiện có.
+      Chướng ngại được mọc vòng quanh và công trình được giữ nguyên; sự kiện bảo vệ chạy trước khi tiêu hao. Cây thường nhỏ hơn giữ nguyên hành vi hiện có.
+  - title: 'Công cụ trồng cây'
+    text: |
+      Mở công cụ trồng cây trong /vmenu (Xây dựng) hoặc bằng /customtrees plant và chọn 2x2, 3x3, 5x5 hoặc 10x10.
+      Sau đó đặt một cây con, mầm đước, nấm hoặc fungus. Nó thành góc gần bạn nhất; hình vuông mọc về phía trước và bên phải bạn và được lấp đầy từ túi đồ của bạn.
+      Nếu một chỗ bị chặn hoặc không có đất phù hợp, không trồng thêm gì và các chỗ đó được đánh dấu đỏ. Khu vực được bảo vệ được tôn trọng.
+      Công cụ tắt sau một hình vuông (hoặc sau 5 phút không dùng). /customtrees plant off tắt nó ngay.
+  - title: 'Sách thực vật'
+    text: |
+      Mọi dạng cây và nấm bạn tự làm mọc đều được ghi lại: chín loài ở dạng cây đơn, 2x2, 3x3, 5x5, hàng rào, cây phát sáng và cây thế giới 10x10, cộng bốn loại nấm ở năm kích thước.
+      Mở sách thực vật của bạn trong /vmenu (Nhân vật) hoặc bằng /customtrees herbarium. Nhiều dạng hơn cho hạng cao hơn, từ Mầm non đến Người giữ Yggdrasil.
+      Ngồi xuống và nhấp chuột phải vào người chơi khác để xem sách thực vật của họ. /customtrees herbarium top hiện những kiểm lâm hàng đầu.
+      /customtrees next gợi ý một dạng còn thiếu kèm hướng dẫn trồng, bắt đầu từ các bố cục nhỏ. Thêm ID cây như cherry để lọc, hoặc bấm một loài trong sách thực vật để nhận nhiệm vụ tiếp theo của bạn. Cài đặt mọc của máy chủ vẫn áp dụng.
+  - title: 'Chặt cây'
+    text: |
+      Chặt một khúc gỗ bằng rìu (không ngồi xuống) và cả cây đổ xuống. Điều này áp dụng cho cây tự nhiên và mọi cây của CustomTrees.
+      Cây đổ: cây ngả ra xa bạn quanh gốc của nó và vỡ thành vật phẩm nơi nó rơi. Rơi thẳng xuống: nó vỡ từ dưới lên.
+      Tùy máy chủ, cây đổ ở khúc gỗ đầu tiên, hoặc chỉ khi đã chặt một phần mặt cắt thân. Khi đó thanh hành động hiện, ví dụ, "Thân 3/8".
+      Trong /vsettings bạn có thể tắt chặt cây cho riêng mình hoặc chọn cách cây đổ xuống. Ngồi xuống để chặt từng khúc. Công trình của người chơi và khu vực được bảo vệ không bao giờ bị chặt.
+      Cây nhỏ được tự trồng lại: một cây con phù hợp từ vật rơi của cây (hoặc túi đồ của bạn) được đặt vào chỗ thân cây từng đứng.

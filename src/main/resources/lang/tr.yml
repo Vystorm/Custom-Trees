@@ -1,0 +1,1434 @@
+# CustomTrees – Türkçe metinler.
+# MiniMessage biçimlendirmesi (<red>, <gold>, …); eski &c kodları da çalışır. {name} yer tutuculardır.
+# Dil eklemek için bu dosyayı aynı klasöre <code>.yml (örn. fr.yml) olarak kopyalayın, ardından /customtrees reload kullanın.
+
+area-flag:
+  timber: "Ağacın tamamını kesme"
+  timber-desc: "Reddedilirse bir kütüğü kesmek yalnızca o kütüğü kırar."
+  tree-growth: "Özel ağaç büyümesi"
+  tree-growth-desc: "Reddedilirse ağaçlar vanilla kurallarına göre büyür."
+  giant-trees: "Dev ağaçlar"
+  giant-trees-desc: "Reddedilirse 3x3 ve 5x5 fidan kareleri dev ağaca dönüşemez."
+  tree-generation: "Ağaç üretimi"
+  tree-generation-desc: "Reddedilirse yeni chunk'lar üretici ağaçlarını korur ve CustomTrees zemin örtüsü almaz."
+  tree-regrowth: "Orman yenilenmesi"
+  tree-regrowth-desc: "Reddedilirse kesilen ağaçlar kendiliğinden yeniden büyümez."
+  tree-shaking: "Ağaç sallama"
+  tree-shaking-desc: "Reddedilirse oyuncular ağaçlardan eşya sallayamaz."
+  fruit-trees: "Meyve ağaçları"
+  fruit-trees-desc: "Reddedilirse oyuncular meyve fidanlarını işaretleyemez veya yapraklardan meyve toplayamaz."
+  tree-garden: "Ağaç bakımı"
+  tree-garden-desc: "Reddedilirse oyuncular ağaç budayamaz, dikme yardımcısını kullanamaz veya fidanları önizleyemez."
+
+compat:
+  missing-pale-oak: "Soluk meşe ve süslemeleri bu sunucuda yok; herbaryum yalnızca mevcut türleri kullanır."
+  missing-poplar: "Bu sunucuda kavak (Minecraft 26.3) var ama Vystorm Core 0.74.0'dan eski: Core güncellenene kadar kavak sunulmaz."
+
+growth:
+  crown-scale-unavailable: "Bu Core sürümü tepe tacını büyütemez. Kemik bloğu ağaçları olağan taç boyutunda büyür."
+  denied-refund: "Büyüme reddedildi. {amount} katalizör ve {xp} XP iade edildi."
+  limit-day: "{catalyst}: günlük hak bitti. {seconds} sn sonra sıfırlanır (UTC)."
+  limit-wait: "{catalyst}: bekleme süresi, {seconds} sn kaldı."
+  footprint: "{side}×{side}, ayrıca {fillers} uygun düz fidan"
+  glow-quote: "Bedel: 1 ışık taşı tozu ve {xp} XP. Bu fiyatı kabul etmek için tekrar tıkla."
+  not-allowed: "<red>CustomTrees: Bu ağaç burada büyüyemez."
+  no-room: "<red>CustomTrees: Gövdenin hemen üstünde yeterli yer yok."
+  refunded: "<yellow>CustomTrees: Büyüme iptal edildi, bedeller iade edildi."
+  glowstone-missing-xp: "<red>Işıklı ağaç: {xp} XP puanı gerekli."
+  glowstone-xp-used: "<gold>Işıklı ağaç: {xp} XP puanı harcandı."
+  catalyst-limited: "<red>CustomTrees: Bu katalizörün oyuncu sınırına ulaşıldı."
+  coal-class:
+    normal: "normal ağaç"
+    medium: "orta ağaç"
+    giant: "dev ağaç"
+    colossal: "devasa ağaç"
+    hedge: "çit"
+  coal-cost-preview: "<gray>Bu {formation} büyümesi <white>{coal} kömür<gray> tutar. Onaylamak için 10 saniye içinde kömürle aynı dizilime tekrar tıkla."
+  coal-cost-confirm: "<gold>Onaylandı: bu büyüme başarılı olursa {coal} kömür harcar."
+  coal-missing: "<red>Bu büyümeyi tetikleyen elinde {coal} kömür olmalı."
+  preview-disabled: "<red>CustomTrees: Bu dünyada ağaç büyümesi kapalı."
+  preview-no-pattern: "<yellow>CustomTrees: Burada etkin bir fidan deseni yok."
+  preview-pattern-unverified: "<yellow>CustomTrees: Komşu chunk'lar yüklü değil, bu yüzden fidan dizilimi henüz belirlenemiyor."
+  preview: "<gold>CustomTrees önizlemesi ({certainty}): {formation} {species}; zemin {ground}; boşluk {space}; Core korumalı bölge {protection}."
+  preview-note: "<gray>Dış çizgi temkinli bir boşluk tahminidir, son ağaç biçimi değildir. Biyom profilleri yüksekliği ve tacı değiştirebilir; gerçek büyümede diğer koruma eklentileri karar verir."
+  preview-confidence-detected: "algılandı"
+  preview-confidence-unverified: "eksik olabilir"
+  preview-ground-ok: "CustomTrees toprağı destekliyor"
+  preview-ground-bad: "bilinen bir CustomTrees toprağında değil"
+  preview-space-ok: "boş"
+  preview-space-bad: "engelli"
+  preview-space-unloaded: "denetlenmedi (chunk yüklü değil)"
+  preview-protected: "çakışıyor"
+  preview-unprotected: "algılanmadı"
+  preview-pattern:
+    single: "tek fidan"
+    square: "2×2 fidan"
+    shrub: "çalı grubu"
+    hedge: "çit"
+    giant: "3×3 dev"
+    colossal: "5×5 devasa"
+growth-sapling:
+  name: "<green>{species} fidanı"
+  form: "<gray>Taç biçimi: <white>{form}"
+  size: "<gray>Büyüme boyutu: <white>{growthClass}"
+  species:
+    oak: "Meşe"
+    birch: "Huş"
+    spruce: "Ladin"
+    jungle: "Tropik"
+    acacia: "Akasya"
+    dark_oak: "Koyu meşe"
+    mangrove: "Mangrov"
+    cherry: "Kiraz"
+    pale_oak: "Soluk meşe"
+    poplar: "Kavak"
+  crown:
+    random: "Rastgele"
+    open_grown: "Açıkta büyümüş"
+    forest: "Orman"
+    windswept: "Rüzgârlı"
+    ancient: "Kadim"
+  class:
+    normal: "Normal"
+    medium: "Orta"
+    giant: "Dev"
+    colossal: "Devasa"
+
+tutorial-hint: "<gray>[CustomTrees] Fidanlar nasıl ağaca dönüşür: "
+
+action:
+  settings: "Ayarlar"
+  tutorial: "Eğitim"
+  web-guide: "<aqua><u>[Ağaç rehberi]</u>"
+
+command:
+  storage-paused: "Depolama duraklatıldı. Geri yükle: {files}."
+  health: "CustomTrees {version} · Dünyalar: {worlds} · ayrıntı için /customtrees status"
+  reloaded: "CustomTrees yapılandırması yeniden yüklendi."
+  reload-failed: "<red>CustomTrees yeniden yüklenemedi; önceki ayarlar geçerli: {error}"
+  all-worlds: "tüm normal dünyalar"
+  no-permission: "<red>Bunun için iznin yok."
+  usage: "<gray>Kullanım: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – yöneticiler ayrıca: status, reload"
+  players-only: "Ağaç rehberini yalnızca oyuncular açabilir."
+  guide-unavailable: "<red>Ağaç rehberi şu an kullanılamıyor."
+
+validation:
+  crown-scale: "Taç ölçeği {min} ile {max} arasında olmalı."
+  replacement-chance: "replacement-chance {min} ile {max} arasında olmalı."
+  giant-heights: "Dev ağaç yükseklikleri {min} <= min <= max <= {max} koşulunu sağlamalı."
+  giant-canopy-radius: "giant-canopy-radius {min} ile {max} arasında olmalı."
+  colossal-heights: "Devasa ağaç yükseklikleri {min} <= min <= max <= {max} koşulunu sağlamalı."
+  colossal-canopy-radius: "colossal-canopy-radius {min} ile {max} arasında olmalı."
+  world-form-percent: "{setting} {min} ile {max} arasında olmalı."
+  world-form-species: "{setting}: bilinmeyen tür veya boyut. Türler: {species}. Boyutlar: {sizes}."
+  glowstone-xp-cost: "glowstone-xp-cost {min} ile {max} arasında olmalı."
+  generated-tree-scan-depth: "generated-tree-scan-depth {min} ile {max} arasında olmalı."
+  glowstone-leaves-per-block: "glowstone-leaves-per-block {min} ile {max} arasında olmalı."
+  glowstone-max-blocks: "glowstone-max-blocks {min} ile {max} arasında olmalı."
+  glowstone-dark-light-level: "glowstone-dark-light-level {min} ile {max} arasında olmalı."
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticks {min} ile {max} arasında olmalı."
+  catalyst-cooldown: "{catalyst}-growth-cooldown-seconds {min} ile {max} arasında olmalı."
+  catalyst-daily-limit: "{catalyst}-growth-daily-limit {min} ile {max} arasında olmalı."
+  coal-costs-section: "settings.coal-costs bir YAML bölümü olmalı."
+  coal-growth-cost: "coal-costs.{growthClass} {min} ile {max} arasında bir tam sayı olmalı."
+  biome-profiles-root: "biome-profiles bir YAML bölümü olmalı."
+  biome-profiles-limit: "En fazla {max} biyom profili grubuna izin verilir."
+  biome-profiles-biome-limit: "En fazla {max} biyom atamasına izin verilir."
+  biome-profile-id: "Geçersiz biyom profili kimliği: {id}."
+  biome-profile-group: "{id} biyom profili bir YAML bölümü olmalı."
+  biome-profile-biomes: "{id} biyom profili en az bir biyom listelemeli."
+  biome-profile-number: "{id} biyom profilinde {field} için geçersiz sayısal değer var."
+  biome-profile-scale: "{id} biyom profili: {field} {min} ile {max} arasında olmalı."
+  biome-profile-form: "{id} biyom profilinde bilinmeyen taç biçimi var: {form}."
+  biome-profile-chance: "{id} biyom profili: replacement-chance {min} ile {max} arasında olmalı."
+  biome-profile-biome-key: "{id} biyom profilinde geçersiz biyom anahtarı var: {biome}."
+  biome-profile-unknown-biome: "{id} biyom profili bilinmeyen bir biyoma başvuruyor: {biome}."
+  biome-profile-duplicate-biome: "{biome} biyomu birden fazla profile atanmış."
+  biome-profiles-core: "Boş olmayan biome-profiles için TREE_GROWTH_PROFILES içeren Vystorm Core 0.26.5 veya üstü gerekir."
+
+settings:
+  share-growth-worlds:
+    label: "Büyüme dünyalarını paylaş"
+    description: "Özelliğin kendi dünya listesi yoksa kesme, yenilenme, meyve ve sallama için büyüme dünyası listesini kullan."
+  spruce-ground:
+    label: "Ladin orman tabanı"
+    description: "Dikilen ve yeni üretilen büyük ladinlerin çevresinde podzol ve iri taneli toprak."
+  spruce-snow:
+    label: "Ladinlerin çevresinde kar"
+    description: "Mevcut karı veya bitkileri değiştirmeden boş zemine kar katmanı koyar."
+  spruce-snow-cold-only:
+    label: "Ladin karı yalnızca soğuk yerlerde"
+    description: "Kapatılırsa ladinlerin çevresindeki süs karı sıcak biyomlarda da görünür."
+  pale-oak-hearts:
+    label: "Soluk meşe: gıcırtı kalpleri"
+    description: "Soluk meşe gövdeleri gıcırtı kalbi taşıyabilir. Kalp, geceleri ağacın yanında bir gıcırdayanın belirmesini sağlar."
+  pale-oak-hearts-in-planted-trees:
+    label: "Soluk meşe: dikilen ağaçlarda kalp"
+    description: "Kapalı: yalnızca yeni üretilen chunk'lardaki soluk meşeler kalp alır."
+  pale-oak-heart-planted-percent:
+    label: "Soluk meşe: kalp şansı, dikilen (%)"
+    description: "Fidandan büyüyen ağaçlarda olası her kalp için şans (gövde genişliğinin blok başına en fazla bir)."
+  pale-oak-heart-generated-percent:
+    label: "Soluk meşe: kalp şansı, üretilen (%)"
+    description: "Yeni üretilen chunk'lardaki ağaçlarda olası her kalp için şans."
+  jungle-cocoa:
+    label: "Tropik: kakao kabukları"
+    description: "Her boyuttaki tropik ağaçlar alt gövdede kakao kabuğu taşıyabilir."
+  jungle-cocoa-percent:
+    label: "Tropik: kakao şansı (%)"
+    description: "Bir tropik ağacın kakao taşıma şansı (vanilla: 20)."
+  jungle-cocoa-max-per-width:
+    label: "Tropik: gövde genişliği başına kakao"
+    description: "Gövde genişliğinin blok başına tek ağaçtaki en fazla kabuk (1 ile 16)."
+  applied: "<green>CustomTrees ayarları uygulandı."
+  rejected: "<red>Geçersiz birleşim: {error} – önceki değerler geri yüklendi."
+  section-description: "Ağaç büyümesi, dünya üretimi, katalizör bedelleri, ateş işaretleri ve bahçe yenilenmesi. Dünya seçimi (enabled-worlds) yalnızca config.yml'de."
+  crown-scale:
+    label: "Kemik bloğu taç boyutu"
+    description: "Kemik bloğu bir fidan ağacını büyütürken taç yarıçapını ve yüksekliğini ölçekler (1 = normal boyut)."
+  custom-player-grown-trees:
+    label: "Fidandan özel ağaçlar"
+    description: "1×1 ve 2×2 fidanların büyümesini özel ağaç biçimleriyle değiştirir"
+  connected-shrubs-and-hedges:
+    label: "Çalılar ve çitler"
+    description: "2–3 bağlı fidan çalı, 4 veya fazlası çit olur"
+  replace-generated-trees:
+    label: "Üretilen ağaçları değiştir"
+    description: "Dünya üretiminden gelen ağaçları değiştirir (yalnızca yeni chunk'lar)"
+  replacement-chance:
+    label: "Değiştirme şansı"
+    description: "Orman karışımının vanilla bırakmadığı ağaçlardan değiştirilenlerin oranı (1 = hepsi)"
+  generated-tree-scan-depth:
+    label: "Tarama derinliği"
+    description: "Üretilen ağaçların yüzeyin kaç blok altına kadar aranacağı"
+  new-chunk-post-processing:
+    label: "Yeni chunk son işlemi"
+    description: "Yeni üretilen chunk'ların ağaçlarını değiştiren tek seferlik geçiş (geç gelen Iris nesnelerini de yakalar)"
+  new-chunk-post-process-delay-ticks:
+    label: "Son işlem gecikmesi"
+    description: "Yeni chunk'ın son işleme girmesine kadar tick"
+  giant-3x3-saplings:
+    label: "3×3'ten dev ağaçlar"
+    description: "3×3 fidanlar çok büyük ağaçlar oluşturur"
+  natural-3x3-growth:
+    label: "3×3 doğal büyüme"
+    description: "Dev ağaçlar normal büyüme tick'lerinden de büyür"
+  bonemeal-3x3-growth:
+    label: "3×3 kemik tozuyla"
+    description: "Kemik tozu dev ağaçları hemen büyütür"
+  giant-min-height:
+    label: "Dev: en az yükseklik"
+    description: "En çok yükseklikten küçük veya eşit olmalı"
+  giant-max-height:
+    label: "Dev: en çok yükseklik"
+    description: "En az yükseklikten büyük veya eşit olmalı"
+  giant-canopy-radius:
+    label: "Dev: taç yarıçapı"
+    description: "Tacın blok cinsinden yarıçapı"
+  giant-world-form-percent:
+    label: "Dev: dünya biçimi payı"
+    description: "3x3 devlerin küçük bir dünya ağacı olarak büyüyen yüzdesi (0 ile 100)"
+  colossal-5x5-saplings:
+    label: "5×5'ten devasa ağaçlar"
+    description: "5×5 fidanlar devasa ağaçlar oluşturur"
+  natural-5x5-growth:
+    label: "5×5 doğal büyüme"
+    description: "Devasa ağaçlar normal büyüme tick'lerinden de büyür"
+  bonemeal-5x5-growth:
+    label: "5×5 kemik tozuyla"
+    description: "Kemik tozu devasa ağaçları hemen büyütür"
+  colossal-min-height:
+    label: "Devasa: en az yükseklik"
+    description: "En çok yükseklikten küçük veya eşit olmalı"
+  colossal-max-height:
+    label: "Devasa: en çok yükseklik"
+    description: "En az yükseklikten büyük veya eşit olmalı"
+  colossal-canopy-radius:
+    label: "Devasa: taç yarıçapı"
+    description: "Tacın blok cinsinden yarıçapı"
+  colossal-world-form-percent:
+    label: "Devasa: dünya biçimi payı"
+    description: "5x5 devasa ağaçların küçük bir dünya ağacı olarak büyüyen yüzdesi (0 ile 100)"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "Kiraz devi: dünya biçimi payı"
+        description: "3x3 kiraz devlerinin küçük bir dünya ağacı olarak büyüyen yüzdesi (0 ile 100). Diğer türler dev payını izler."
+  glowstone-growth:
+    label: "Işıklı ağaçlar (ışık taşı tozu)"
+    description: "Işık taşı tozuyla sağ tıklamak korumalı bir ışıklı ağaç büyütür"
+  glowstone-xp-cost:
+    label: "Işıklı ağaç: XP bedeli"
+    description: "Hayatta kalma modunda ışıklı ağaç başına XP puanı"
+  glowstone-leaves-per-block:
+    label: "Işıklı ağaç: ışık taşı başına yaprak"
+    description: "Bu kadar yaprak bloğu başına bir ışık taşı"
+  glowstone-max-blocks:
+    label: "Işıklı ağaç: en çok ışık taşı"
+    description: "Ağaç başına en çok ışık taşı bloğu sayısı"
+  glowstone-dark-light-level:
+    label: "Işıklı ağaç: karanlık ışık seviyesi"
+    description: "Bu ışık seviyesine kadar olan yapraklar karanlık sayılır"
+  glowstone-growth-cooldown-seconds:
+    label: "Işık taşı büyüme beklemesi (saniye)"
+    description: "Oyuncu başına başarılı ışık taşı ağaçları arasındaki en kısa süre; 0 kapatır"
+  glowstone-growth-daily-limit:
+    label: "UTC günü başına ışık taşı ağaçları"
+    description: "Oyuncu başına UTC günü içinde en çok başarılı ışık taşı ağacı; 0 kapatır"
+  coal-growth:
+    label: "Kömür ağaçları"
+    description: "Kömürle sağ tıklamak korumasız bir ağaç büyütür"
+  coal-growth-cooldown-seconds:
+    label: "Kömür büyüme beklemesi (saniye)"
+    description: "Oyuncu başına başarılı kömür ağaçları arasındaki en kısa süre; 0 kapatır"
+  coal-growth-daily-limit:
+    label: "UTC günü başına kömür ağaçları"
+    description: "Oyuncu başına UTC günü içinde en çok başarılı kömür ağacı; 0 kapatır"
+  coal-costs:
+    normal:
+      label: "Kömür bedeli: normal"
+      description: "Tek fidan veya çalı büyümesi için gereken kömür (1–64)"
+    medium:
+      label: "Kömür bedeli: orta"
+      description: "2×2 ağaç için gereken kömür (1–64)"
+    giant:
+      label: "Kömür bedeli: dev"
+      description: "3×3 ağaç için gereken kömür (1–64)"
+    colossal:
+      label: "Kömür bedeli: devasa"
+      description: "5×5 ağaç için gereken kömür (1–64)"
+    hedge:
+      label: "Kömür bedeli: çit"
+      description: "Bağlı bir çit için gereken kömür (1–64)"
+  fire-protect-trunks:
+    label: "Özel gövdeleri ateşten koru"
+    description: "İzlenen gövde bloklarını doğrudan yanma olaylarından korur; orman yangınlarını durdurmaz"
+  fire-protect-crowns:
+    label: "Özel tacları ateşten koru"
+    description: "İzlenen yaprak bloklarını doğrudan yanma olaylarından korur; orman yangınlarını durdurmaz"
+  garden-regrowth-seconds:
+    label: "Bahçe yaprağı yenilenmesi (saniye)"
+    description: "Başarıyla budanan kayıtlı yaprakların yeniden büyümesinden önceki gecikme (10–86400 saniye)"
+  garden-max-trees:
+    label: "Bahçe ağaçları (tüm sunucu)"
+    description: "Sunucunun budama için tuttuğu profil ağacı sayısı; üstündeki yeni ağaçlar kaydedilmez (16–1024)"
+
+# "trees" web sayfası (isteğe bağlı, Vystorm Core 0.24.0+). web.ui.* sayfanın Vystorm web arayüzündeki metinleridir.
+web:
+  module:
+    title: "Ağaç rehberi"
+    description: "Fidanlar özel ağaçlara nasıl dönüşür: dizilimler, türler, katalizörler ve bedeller"
+  error:
+    reload-failed: "Yeniden yükleme başarısız; önceki ayarlar geçerli: {error}"
+    no-permission: "Bunun için iznin yok."
+    not-ready: "CustomTrees henüz hazır değil."
+  ui:
+    tab:
+      guide: "Nasıl büyütülür"
+      species: "Türler"
+      admin: "Yönetici"
+    loading: "Ağaç rehberi yükleniyor…"
+    error: "Ağaç rehberi yüklenemedi: {error}"
+    intro: "Aynı türden fidanları aynı yüksekliğe dik. Grubun biçimi hangi ağacın büyüyeceğini belirler – en büyük tam dizilim kazanır."
+    worlds:
+      all: "Tüm normal (overworld) dünyalarda çalışır."
+      some: "Şu dünyalarda çalışır: {worlds}"
+    permission: "Büyütmek için {permission} izni gerekir (oyuncularda varsayılan olarak vardır)."
+    priority: "Kontrol sırası: 5×5 → 3×3 → 2×2 → çit/çalı → tek fidan."
+    formations: "Fidan dizilimleri"
+    formation:
+      single:
+        title: "Tek fidan"
+        text: "Türünün özel ağacına, dört mimari varyanttan birinde dönüşür."
+      square:
+        title: "2×2 kare"
+        text: "Kare biçiminde dört aynı fidan, kalın gövdeli orta-büyük bir ağaç büyütür."
+      shrub:
+        title: "Çalılar"
+        text: "{min}–{max} bağlı fidan (çaprazlar dahil) bir çalı grubu olur."
+      hedge:
+        title: "Çit"
+        text: "{min} veya daha fazla bağlı fidan – düz, çapraz, köşeleri dönen veya dallanan, en çok {max} – kesintisiz bir çit olur."
+      giant:
+        title: "Dev ağaç (3×3)"
+        text: "Boşluksuz kare biçiminde dokuz aynı fidan, 3×3 gövdeli çok büyük bir ağaç büyütür."
+      colossal:
+        title: "Devasa ağaç (5×5)"
+        text: "Boşluksuz kare biçiminde 25 aynı fidan, yuvarlak gövdeli ve geniş taçlı devasa bir ağaç büyütür."
+    size:
+      height: "{min}–{max} blok yüksekliğinde"
+      radius: "taç yarıçapı {radius}"
+    disabled: "Bu sunucuda kapalı"
+    legend:
+      sapling: "Fidan"
+      target: "Buraya sağ tıkla veya kemik tozu kullan (dizilimdeki herhangi bir fidan olur)"
+    diagram: "Dizilimin üstten görünümü: {count} fidan"
+    trigger:
+      natural: "Doğal büyüme"
+      bonemeal: "Kemik tozu"
+      glowstone: "Işık taşı tozu"
+      coal: "Kömür"
+      "off": "{trigger}: kapalı"
+    protected: "Korumalı gövde"
+    fellable: "Kesilebilir"
+    catalysts: "Katalizörler ve bedeller"
+    catalyst:
+      bonemeal:
+        title: "Kemik tozu"
+        text: "Dizilimdeki bir fidana sağ tıkla: hemen büyür."
+        cost: "1 kemik tozu harcar"
+      glowstone:
+        title: "Işıklı ağaç"
+        text: "Işık taşı tozuyla sağ tıkla: karanlık iç yapraklarında ışık taşı olan korumalı bir ağaç hemen büyür."
+        cost: "1 ışık taşı tozu + {xp} XP puanı harcar"
+        light: "{leaves} yaprak başına bir ışık taşı, ağaç başına en çok {max}; {light} ışık seviyesindeki veya daha karanlık yapraklar karanlık sayılır."
+        nodrop: "Bu ışık taşı süstür: kazmak veya patlamalar bir şey düşürmez, pistonlar da onu hareket ettiremez."
+      coal:
+        title: "Kömür ağacı"
+        text: "Kömürle sağ tıkla: aynı özel ağaç hemen büyür, gövde koruması bilerek yoktur, bu yüzden ağaç kesme eklentileri onu kesebilir."
+        cost: "1 kömür harcar"
+      creative: "Yaratıcı modda katalizörler ve XP ücretsizdir."
+      refund: "Ağaç büyüyemezse (yer yok, korumalı alan) katalizör ve XP iade edilir."
+    tips: "Bilmekte fayda var"
+    room: "Dizilimin tamamının üstündeki boşluğu açık tut. Ağaçlar yalnızca havayı, çimi, eğrelti otlarını, sarmaşıkları, doğal yaprakları ve kendi fidanlarını değiştirir – başka blokları asla."
+    protection: "CoreProtect ile 3×3, 5×5 ve ışıklı ağaçların gövdeleri yerleştirilmiş blok olarak kaydedilir, bu yüzden SmoothTimber onları kesmez. 1×1, 2×2, çalılar, çitler ve kömür ağaçları kesilebilir kalır."
+    generation:
+      "on": "Dünya üretimi: yeni chunk'larda üretilen ağaçların {chance} kadarı aynı özel biçimlerle değiştirilir."
+      "off": "Dünya üretimi: bu sunucuda üretilen ağaçlar değiştirilmez."
+    compare:
+      title: "Boyut karşılaştırması"
+      single: "1×1 ağaç"
+      giant: "3×3 dev"
+      colossal: "5×5 devasa"
+      player: "Oyuncu"
+      caption: "Blok cinsinden en büyük yükseklikler; bir oyuncu 2 blok boyundadır."
+      blocks: "{height} blok"
+    species:
+      intro: "Her türün kendi temel biçimi vardır ve dört mimari varyantta büyür."
+      height: "Tek ağaç: {min}–{max} blok"
+      "off": "Tek fidanlardan özel ağaçlar bu sunucuda kapalı; 3×3 ve 5×5 dizilimleri yine de çalışabilir."
+      oak: "Meşe"
+      birch: "Huş"
+      spruce: "Ladin"
+      jungle: "Tropik"
+      acacia: "Akasya"
+      dark_oak: "Koyu meşe"
+      mangrove: "Mangrov"
+      cherry: "Kiraz"
+      pale_oak: "Soluk meşe"
+      poplar: "Kavak"
+    variants: "Varyantlar"
+    variant:
+      open-grown: "tek başına"
+      forest: "orman"
+      windswept: "rüzgârdan eğilmiş"
+      ancient: "yaşlı ağaç"
+    shape:
+      round: "Yuvarlak taç"
+      conifer: "Kozalaklı"
+      umbrella: "Şemsiye taç"
+      mangrove: "Köklü mangrov"
+    admin:
+      species-grown: "Türe göre büyüyen ağaçlar"
+      since-restart: "Son sunucu yeniden başlatmasından beri sayımlar."
+      intro: "/customtrees status ile aynı değerler. Sayaçlar son sunucu başlangıcından beri çalışır."
+      version: "CustomTrees {version}"
+      loading: "Durum yükleniyor…"
+      counters: "Sayaçlar"
+      switches: "Anahtarlar"
+      chance: "Değiştirme şansı"
+      worlds: "Dünyalar"
+      worlds-all: "tüm normal dünyalar"
+      integrations: "Entegrasyonlar"
+      integrations-none: "yok (Iris, CoreProtect, SmoothTimber kurulu değil)"
+      reload: "Yapılandırmayı yeniden yükle"
+      reloading: "Yeniden yükleniyor…"
+      reloaded: "Yapılandırma yeniden yüklendi."
+      reload-hint: "config.yml ve dil dosyalarını /customtrees reload gibi yeniden okur. Geçersiz yapılandırma önceki ayarları korur."
+      settings: "Ayarları değiştir"
+      settings-hint: "Anahtarlar ve sayılar Sunucu → CustomTrees altındaki ayar sayfasındadır. Dünya seçimi (enabled-worlds) yalnızca config.yml'de."
+    counter:
+      grown: "Büyüyen ağaçlar (1×1, 2×2)"
+      giant-grown: "Dev ağaçlar (3×3)"
+      colossal-grown: "Devasa ağaçlar (5×5)"
+      shrubs: "Çalı grupları"
+      hedges: "Çitler"
+      glowstone-grown: "Işıklı ağaçlar"
+      coal-grown: "Kömür ağaçları"
+      glowstone-blocks: "Yerleştirilen ışık taşı"
+      coreprotect-logs: "CoreProtect gövde kayıtları"
+      inspected-chunks: "İncelenen yeni chunk'lar"
+      replaced: "Değiştirilen üretilmiş ağaçlar"
+      queued: "Kuyrukta bekleyen"
+      species-grown: "Türe göre büyüme (yeniden başlatmadan beri)"
+    switch:
+      player-grown: "Fidandan özel ağaçlar"
+      shrubs-hedges: "Çalılar ve çitler"
+      replace-generated: "Üretilen ağaçları değiştir"
+      new-chunk-pass: "Yeni chunk son işlemi"
+      giant-3x3: "3×3'ten dev ağaçlar"
+      colossal-5x5: "5×5'ten devasa ağaçlar"
+      glowstone: "Işıklı ağaçlar"
+      coal: "Kömür ağaçları"
+    state:
+      "on": "açık"
+      "off": "kapalı"
+
+garden:
+  inventory-full: "Envanterinde profil fidanı için yer aç."
+  registry-full: "Bahçe kaydı dolu. Fidanın dikili kalacak."
+  chunk-full: "Bu chunk zaten 256 profil fidanı barındırıyor. Başka bir chunk'a dik."
+  unavailable: 'Bu bahçe eylemi kullanılamıyor; izinleri, Core sürümünü veya depolama durumunu denetle.'
+  no-tree: 'Altı blok içinde diktiğin profil ağacının yapraklarına bak.'
+  denied: 'Mevcut inşa izinlerinle uygun taç yaprakları budanamadı.'
+  pruned: '{count} taç yaprağı budandı. Yeniden büyüme en erken {seconds} saniye sonra, sen çevrimiçiyken ve alan boş kaldıkça başlar.'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>. Core 0.26.5 ve customtrees.grow gerekir.'
+  single-sapling: "Ana elinde düz fidan tut."
+  sapling-ready: 'Büyüme profili kaydedildi. Fidanı uygun boyut desenine dik; normal bedeller ve koruma kuralları geçerli.'
+  pattern-mismatch: 'Kayıtlı profil uygun boyut desenini gerektirir. Bir desendeki işaretli fidanlar aynı profili ve sahibi paylaşmalı.'
+
+world-tree:
+  queued: "Büyüme sıraya alındı. Ana elinde kemik tozuyla yakında kal."
+  obstructed: "Planın %{percent} kadarı engelli. Bu kısmi ağacı büyütmek için iki dakika içinde tekrar kemik tozu kullan."
+  keep-meal: "Büyüme başlayana kadar kemik tozunu ana elinde tut."
+  invalid-setting: 'Dünya ağacı ayarı {setting}, {min} ile {max} arasında bir tam sayı olmalı.'
+  preview: '{size}x{size} dizilim: yükseklik {height}, taç yarıçapı {radius}. Kemik tozuyla sağ tıkla. Engellerin çevresi büyütülür; yapılar korunur.'
+  bonemeal: 'Bu dizilim için kemik tozu kullan. Kömür, ışık taşı ve işaretli profil bitkileri bu boyutta desteklenmez.'
+  busy: 'Bir büyüme işi zaten hazırlanıyor veya büyüyor. Lütfen bekle.'
+  planning: 'Dünya ağacın hazırlanıyor (alan yükleniyor, planlanıyor, boşluk denetleniyor). Büyüme onaylanana kadar kemik tozu harcanmaz.'
+  no-room: 'Dünya ağacı büyümesi yerleştirmeden önce durdu. Bitkileri, toprağı, korumalı alanları, iznini ve kemik tozunu denetle.'
+  shrunk: 'İnşa yüksekliği yetersiz: bu ağaç yalnızca {height} blok yüksekliğe büyür (taç yarıçapı {radius}).'
+  too-high: 'Burada bir dünya ağacı için yeterli inşa yüksekliği yok. Dizilimi daha alçağa dik.'
+  too-large: 'Bu dizilim çok fazla chunk gerektiriyor. Yapılandırmada yüksekliği veya yarıçapı azalt.'
+  load-failed: 'Dünya ağacının çevresindeki alan yüklenemedi. Hiçbir şey harcanmadı; kısa süre sonra tekrar dene.'
+  growing: 'Dünya ağacın aşama aşama büyüyor ({blocks} blok).'
+  complete: 'Dünya ağacın büyümeyi tamamladı.'
+  partial: 'Dünya ağacı büyümesi bazı blokları atlayarak veya yarım bırakarak bitti. Mevcut yapılar korundu.'
+world-trees:
+  enabled:
+    label: 'Dünya ağaçları ve mantarlar'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  tree-height:
+    label: 'Ağaç yüksekliği'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  mushroom-height:
+    label: 'Mantar yüksekliği'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  nether-height:
+    label: 'Nether yüksekliği'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  tree-radius:
+    label: 'Ağaç tacı yarıçapı'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  mushroom-radius:
+    label: 'Mantar şapkası yarıçapı'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  nether-radius:
+    label: 'Nether tacı yarıçapı'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  blocks-per-tick:
+    label: 'Tick başına blok'
+    description: 'Açık 10x10 büyümeyi ayarla. Boyutlar tacı içerir; engellerin çevresi büyütülür ve sığmayan ağaçlar küçültülür.'
+  replace-stone:
+    label: 'Doğal taşı değiştir'
+    description: 'Dünya ağaçları taş, derin kayrak, andezit, diyorit, granit, tüf, kalsit, kum taşı ve terakotayı da değiştirir. Cevherleri asla.'
+  max-skipped-percent:
+    label: 'En çok atlanan blok (%)'
+    description: 'Planlanan blokların bu orandan fazlası atlanacaksa büyümeyi reddet. 100 = asla reddetme.'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: '1x1 mantar yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      mushroom-radius:
+        label: '1x1 mantar yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-height:
+        label: '1x1 Nether yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-radius:
+        label: '1x1 Nether yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+    2x2:
+      mushroom-height:
+        label: '2x2 mantar yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      mushroom-radius:
+        label: '2x2 mantar yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-height:
+        label: '2x2 Nether yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-radius:
+        label: '2x2 Nether yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+    3x3:
+      mushroom-height:
+        label: '3x3 mantar yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      mushroom-radius:
+        label: '3x3 mantar yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-height:
+        label: '3x3 Nether yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-radius:
+        label: '3x3 Nether yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+    5x5:
+      mushroom-height:
+        label: '5x5 mantar yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      mushroom-radius:
+        label: '5x5 mantar yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-height:
+        label: '5x5 Nether yüksekliği'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+      nether-radius:
+        label: '5x5 Nether yarıçapı'
+        description: 'Bu mantar dizilimi için boyut. Yükseklik şapkayı içerir; yarıçap merkezden ölçülür.'
+shaking:
+  rest-seconds: "{seconds} sn sonra tekrar dene."
+  resting: "<gray>Bu ağaç az önce sallandı. {minutes} dk sonra tekrar dene."
+  no-crown: "<gray>Bu gövdenin sallanacak tacı yok."
+  nothing: "<gray>Yalnızca birkaç yaprak düşer."
+  enabled:
+    label: 'Ağaç sallama'
+    description: 'Boş elle bir gövdeye sağ tıklayarak taçtan meyve, çubuk ve fidan salla.'
+  cooldown-seconds:
+    label: 'Dinlenme süresi (saniye)'
+    description: 'Sallanan bir ağacın yeniden sallanabilmeden önce ne kadar dinleneceği. 0 = dinlenme yok.'
+  max-rolls:
+    label: 'Sallama başına en çok düşen'
+    description: 'Ganimet çekilişlerinin üst sınırı; bir taç her 40 yaprak için bir çekiliş alır.'
+  min-leaves:
+    label: 'En az yaprak'
+    description: 'Bir gövdenin sallanabilmesi için çevresinde kendi türünden en az bu kadar yaprak olmalı.'
+  golden-apples:
+    label: 'Altın elmalar'
+    description: 'Meşe ve koyu meşe tacları çok nadiren altın elma düşürebilir. Ekonomiye girmesin istiyorsan kapat.'
+panel:
+  trees: "Ağaçlar"
+  fungi: "Mantarlar"
+  next-task: "Sıradaki dikim görevim"
+  squares: "Kareler"
+  hedges: "Çit sıraları"
+  active: "Etkin"
+  selected: "Seçili: {pattern}"
+herbarium:
+  next-unavailable: "Bu seçimde kalan biçimlerin etkin bir dikim tarifi yok."
+  server-notices: "Diğer koleksiyoncuların rütbe duyuruları"
+  personal-notices: "Keşiflerim ve rütbelerim"
+  storage-paused: "Koleksiyon ilerlemesi duraklatıldı. Bir yönetici herbarium.yml dosyasını geri yükleyip CustomTrees'i yeniden yükleyebilir."
+  next-unknown: "<red>Bilinmeyen bitki: {plant}. Bitki kimlikleri için Tab tamamlamayı kullan."
+  next-complete: "<green>Bu seçimdeki her biçimi topladın!"
+  next-form: "<gold>Sıradaki herbaryum biçimin: {plant} — {stage}"
+  next-click: "<yellow>Kendi sıradaki dikim görevin için tıkla."
+  next-rules: "<gray>Uygun toprakta aynı, işaretsiz bitkileri kullan. Toplamak için kendin büyüt; sunucunun büyüme ayarları, bedelleri ve izinleri geçerli."
+  recipe:
+    sapling: "<gray>{count} fidanı {width}x{width} kare biçiminde dik ve birine kemik tozu kullan."
+    explicit: "<gray>{count} bitkiyi aynı yükseklikte {width}x{width} kare biçiminde dik, sonra ana elinde kemik tozuyla birine sağ tıkla."
+    hedge: "<gray>Dört uyumlu fidanı düz bir çizgi üzerine (kare değil) dik, sonra birine kemik tozu kullan."
+    luminous: "<gray>Bir fidan dik ve ışık taşı tozuyla ona sağ tıkla. Sunucu XP isteyebilir."
+    azalea: "<gray>Bir açelya veya çiçekli açelya çalısı koy ve ona kemik tozu kullan (çiçekli çalı daha çok çiçek açar)."
+  menu-title: "Herbaryum"
+  menu-description: "Büyüttüğün her ağaç ve mantar biçimi, ormancı rütbenle birlikte"
+  title: "{player} herbaryumu"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{total} biçimden {count} tanesi bulundu"
+  summary-next: "<gray>Sonraki rütbe: <white>{rank}</white>, {needed} biçimde"
+  summary-max: "<green>Her biçim bulundu!"
+  plant-progress: "<gray>{count}/{total} biçim"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>En iyi ormancılar"
+  top-header: "<gold>En iyi ormancılar ({total} biçimden):"
+  top-line: "<gray>{place}. <white>{player}</white> – {count} ({rank})"
+  top-empty: "<gray>Henüz kimse ağaç büyütmedi."
+  planting-button: "<green>Dikim yardımcısı"
+  new-entry: "<green>Herbaryum: yeni biçim <white>{plant} – {stage}</white> ({count}/{total})."
+  open: "<aqua><u>[Herbaryum]</u>"
+  rank-up: "<gold>Herbaryum: artık <yellow>{rank}</yellow> oldun!"
+  rank-broadcast: "<gold>{player} herbaryumda artık <yellow>{rank}</yellow>."
+  disabled: "<red>Herbaryum bu sunucuda kapalı."
+  unknown-player: "<red>{player} için herbaryum bulunamadı."
+  usage: "<gray>Kullanım: /customtrees herbarium [player|top]"
+  player-menu: "<green>{player} herbaryumu"
+  player-menu-lore: "<gray>{count}/{total} biçim – {rank}"
+  rank:
+    sprout: "Filiz"
+    gardener: "Bahçıvan"
+    forester: "Ormancı"
+    arborist: "Ağaç uzmanı"
+    warden: "Ağaç bekçisi"
+    elder: "Orman bilgesi"
+    keeper: "Yggdrasil'in koruyucusu"
+  plant:
+    oak: "Meşe"
+    birch: "Huş"
+    spruce: "Ladin"
+    jungle: "Tropik"
+    acacia: "Akasya"
+    dark_oak: "Koyu meşe"
+    mangrove: "Mangrov"
+    cherry: "Kiraz"
+    pale_oak: "Soluk meşe"
+    azalea: "Açelya ağacı"
+    poplar: "Kavak"
+    red_mushroom: "Kırmızı mantar"
+    brown_mushroom: "Kahverengi mantar"
+    crimson_fungus: "Kızıl mantar"
+    warped_fungus: "Çarpık mantar"
+  stage:
+    single: "Tek ağaç veya çalı"
+    medium: "2×2 ağaç"
+    giant: "3×3 dev"
+    colossal: "5×5 devasa"
+    hedge: "Çit"
+    luminous: "Işıklı ağaç"
+    world: "10×10 dünya ağacı"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "10×10 dev"
+  enabled:
+    label: "Herbaryum"
+    description: "Bir oyuncunun büyüttüğü her ağaç ve mantar biçimini toplar; ormancı rütbeleri, /customtrees herbarium ve oyuncu menüsü girişi içerir."
+  announce-ranks:
+    label: "Rütbeleri duyur"
+    description: "Bir oyuncu yeni bir herbaryum rütbesine ulaştığında çevrimiçi herkese bildirir."
+planting:
+  repeat-choice: "Tekrarı aç/kapat"
+  retry: "Bu köşeyi yeniden dene"
+  status-none: "Dikim deseni seçilmedi."
+  status-selection: "Seçili: {pattern}; toplam {count} bitki; {seconds} saniye kaldı; {mode}."
+  status-repeat: "kullanımdan sonra etkin kalır"
+  status-once: "tek kullanım"
+  hedge-size: "<green>Çit sırası: {size} fidan"
+  hedge-how: "<gray>Bir fidan koy: sıra aynı seviyede ileriye uzanır. Yalnızca fidanlar."
+  hedge-length: "Uzunluk"
+  hedge-armed: "<green>Çit yardımcısı ({size}): işaretsiz bir fidan koy; sıra ileriye uzanır."
+  hedge-blocked: "<red>Çit yardımcısı: {size} bitkilik sıradaki {count} yer engelli veya desteksiz (kırmızı). Başka bir şey dikilmedi."
+  hedge-missing: "<red>Çit yardımcısı: {size} bitkilik sıra için {missing} fidan daha gerek."
+  hedge-done: "<green>Çit sırası ({size}) dikildi ({count} yerleştirildi). Büyütmek için kemik tozu kullan."
+  menu-title: "Dikim yardımcısı"
+  menu-description: "Tek fidanla bir kare veya çit sırası dik"
+  title: "Dikim yardımcısı"
+  size: "<green>{size}×{size} kare"
+  size-count: "<gray>Aynı türden {count} bitki kullanır"
+  size-grows: "<gray>Büyür: <white>{result}"
+  size-active: "<yellow>Etkin – bir fidan veya mantar koy"
+  result:
+    2x2: "orta ağaç"
+    3x3: "3×3 dev"
+    5x5: "5×5 devasa"
+    10x10: "10×10 dünya ağacı veya dev mantar"
+  "off": "<red>Kapat"
+  how: "<gray>Bir bitki koy: sana en yakın köşe olur, kare ileriye ve sağına doğru büyür."
+  off-button: "<gray>[Kapalı]"
+  armed: "<green>Dikim yardımcısı {size}×{size}: bir fidan veya mantar koy. Sana en yakın köşe olur; kare ileriye ve sağına doğru büyür."
+  disarmed: "<gray>Dikim yardımcısı kapatıldı."
+  blocked: "<red>Dikim yardımcısı: {size}×{size} karenin {count} noktası engelli veya uygun zemini yok (kırmızı işaretli). Başka bir şey dikilmedi."
+  missing: "<red>Dikim yardımcısı: {size}×{size} kare için bu bitkiden {missing} tane daha gerek."
+  not-allowed: "<red>Dikim yardımcısı: burada dikim yapamazsın. Başka bir şey dikilmedi."
+  tagged: "<yellow>Dikim yardımcısı: işaretli fidanlar tek tek dikilir."
+  done: "<green>Dikim yardımcısı: {size}×{size} kare dikildi ({count} yerleştirildi). Herhangi birine kemik tozu kullan."
+  disabled: "<red>Dikim yardımcısı bu sunucuda kapalı."
+  usage: "<gray>Kullanım: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "Fidan"
+  sapling-title: "Fidan profili"
+  sapling-how: "Ana elinde bir düz fidan tut, taç biçimini ve büyüme boyutunu seç, sonra Fidan yap'a bas. Uygun kareye dik."
+  sapling-form: "Taç biçimi"
+  sapling-size: "Büyüme boyutu"
+  sapling-make: "Fidan yap"
+  breed: "Çaprazla"
+  breed-how: "Her elinde aynı türden bir profil fidanı tut. İkisi de bir yeni fidan için harcanır."
+  choice-hint: "<gray>Tıkla: sonraki, sağ tık: geri"
+planting-helper:
+  max-hedge-length:
+    label: "En uzun çit uzunluğu"
+    description: "En uzun sıra uzunluğu, 4 ile 32. 4'ün altındaki değerler çit dikmeyi kapatır."
+  enabled:
+    label: "Dikim yardımcısı"
+    description: "Oyuncular bir kare boyutu seçer ve tek fidanla tüm kareyi diker (/customtrees plant, /vmenu)."
+  max-size:
+    label: "En büyük kare"
+    description: "Yardımcının sunduğu en büyük kare: 2, 3, 5 veya 10."
+  keep-active:
+    label: "Etkin kalsın"
+    description: "Bir kare dikildikten sonra yardımcıyı açık tut."
+  timeout-seconds:
+    label: "Kapanma süresi (saniye)"
+    description: "Kullanılmayan yardımcı bu süre sonunda kendini kapatır."
+timber:
+  single-log: "Tek kütük kesmek için eğil."
+  first-use: "Baltayla tüm ağacı kesmek için /customtrees timber on kullan."
+  soil: "Bu gövde uygun toprağa köklenmemiş."
+  built: "Yakındaki yapı blokları tüm ağacın kesilmesini engelledi."
+  inventory-saplings-help: "Ağaç düşenleri yeniden dikmeye yetmezse envanterindeki uygun düz fidanları kullan."
+  inventory-saplings: "Envanter fidanlarını kullan"
+  progress: "<gray>Gövde <white>{chopped}/{required}</white> kesildi"
+  busy: "<gray>Şu an çok ağaç düşüyor, bu yüzden bu ağaç dümdüz iner."
+  busy-player: "<gray>Birkaç ağacın hâlâ düşüyor, bu yüzden bu ağaç dümdüz iner."
+  too-big-to-fall: "<gray>Bu ağaç çok büyük, bu yüzden dümdüz iner."
+  too-large: "<gray>Bu ağaç çok büyük veya yüklenmemiş araziye uzanıyor; yalnızca kütük kırıldı."
+  protected: "<red>Bu ağacın bir kısmı korumalı; ayakta kalır."
+  tool-spared: "<gold>Baltan kırılacaktı; yalnızca bu kütük kesildi."
+  player:
+    title: "Ağaç kesme"
+    description: "Baltayla tüm ağaçları kes"
+    locked: "Bunu sunucu herkes için belirler."
+    locked-chat: "<gray>Ağaç kesmeyi sunucu herkes için belirler."
+    now: "<gray>Senin için ağaç kesme: <white>{state}</white>. /customtrees timber on|off|fall|drop|server ile veya /vsettings içinde değiştir."
+    state-off: "kapalı (yalnızca kesilen kütük kırılır)"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "Sunucu varsayılanı"
+    mode-drop: "Dümdüz iner"
+    mode-fall: "Ağaç devrilir"
+    use:
+      label: "Ağaç kesme"
+      description: "Baltayla bir kütük kesmek tüm ağacı keser."
+    mode:
+      label: "Ağaçların inme biçimi"
+      description: "Dümdüz iner: ağaç alttan üste doğru kırılır. Devrilir: senden uzağa devrilir ve eşyalara dönüşür."
+  choice:
+    fall: "Ağaç devrilir"
+    drop: "Dümdüz iner"
+    first-log: "İlk kütük"
+    percent: "Gövdenin yüzdesi"
+    standing: "Yalnızca ayaktayken"
+    sneaking: "Yalnızca eğilirken"
+    any: "Her zaman"
+    server-mode: "Sunucu modu"
+    disabled: "Asla"
+    vanilla: "Vanilla gibi"
+    none: "Hiçbir şey"
+    pause: "Yerleşik kesmeyi duraklat"
+    run-both: "İkisini de çalıştır"
+  enabled:
+    label: "Ağaç kesme"
+    description: "Bir ağacın kütüğünü baltayla kesmek tüm ağacı keser. Oyuncu yapıları asla kesilmez."
+  mode:
+    label: "Ağaçların inme biçimi"
+    description: "fall = ağaç kütüğü çevresinde oyuncudan uzağa devrilir ve eşyalara dönüşür; drop = alttan üste doğru dümdüz kırılır."
+  trigger:
+    label: "Ağaç ne zaman düşer"
+    description: "first-log = ilk kesilen kütükte; percent = gövde kesitinin ayarlanan payı kesildiğinde."
+  trunk-percent:
+    label: "Kesilecek gövde payı (%)"
+    description: "Yüzde tetikleyicisi: ağaç düşmeden önce kesilmesi gereken gövde kesiti payı."
+  sneaking:
+    label: "Eğilme"
+    description: "standing = ağaç kesme yalnızca eğilmezken (tek kütük kesmek için eğil); sneaking = yalnızca eğilirken; any = her zaman."
+  require-axe:
+    label: "Balta gerekli"
+    description: "Ağaç kesme yalnızca ana elde balta varken çalışır."
+  worlds:
+    label: "Dünyalar"
+    description: "Ağaç kesmenin çalıştığı dünyalar; boş = her dünya."
+  player-choice:
+    label: "Oyuncular seçer"
+    description: "Oyuncular ağaç kesmeyi kendileri için kapatabilir ve /vsettings içinde ağaç devrilmesi veya dümdüz inmeyi seçebilir."
+  tree-types:
+    small:
+      label: "Küçük ağaçlar"
+      description: "Tek ve 2x2 ağaçlar, çalılar ve çitler: server-mode, fall, drop veya disabled."
+    giant:
+      label: "3x3 devler"
+      description: "3x3 fidanlardan dev ağaçlar: server-mode, fall, drop veya disabled."
+    colossal:
+      label: "5x5 devasalar"
+      description: "5x5 fidanlardan devasa ağaçlar: server-mode, fall, drop veya disabled."
+    world:
+      label: "Dünya ağaçları"
+      description: "10x10 dünya ağaçları ve diğer çok büyük ağaçlar: server-mode, fall, drop veya disabled."
+  tool:
+    durability-per-log:
+      label: "Kütük başına aşınma"
+      description: "Baltanın kesilen her kütük için kaybettiği dayanıklılık puanı (Kırılmazlık geçerli)."
+    spare-tool:
+      label: "Baltayı koru"
+      description: "Balta kırılacaksa ağacı kesme; o zaman yalnızca kesilen kütük kırılır."
+  drops:
+    leaves:
+      label: "Yaprak düşenleri"
+      description: "vanilla = yapraklar fidan, çubuk ve elmayı vanilla gibi düşürür (Şans yardım eder, İpeksi Dokunuş yaprakları korur); none = hiçbir şey."
+    into-inventory:
+      label: "Envantere"
+      description: "Kesilen eşyalar doğrudan envantere gider; sığmayanlar yere düşer."
+  replant:
+    label: "Yeniden dik"
+    description: "Küçük bir ağaç devrildikten sonra gövdesinin durduğu yere uygun bir fidan dikilir (2x2 için dört) – ağacın düşenlerinden, yoksa envanterden."
+  detection:
+    max-blocks:
+      label: "Ağaç başına en çok blok"
+      description: "Daha fazla kütük ve yaprağı olan ağaçlar kesilmez."
+    max-radius:
+      label: "En büyük yarıçap"
+      description: "Bir ağacın kesilen kütükten yana ne kadar uzanabileceği."
+    max-height:
+      label: "En büyük yükseklik"
+      description: "Bir ağacın kesimin üstünde ne kadar yükselebileceği."
+    min-leaves:
+      label: "En az yaprak"
+      description: "Bir ağacın en az bu kadar doğal yaprağı (mantarlar için şapkası) olmalı."
+    natural-ground:
+      label: "Doğal zemin"
+      description: "Gövde toprak, çimen, kum, taş veya nilyum gibi doğal zeminde durmalı."
+    coreprotect-check:
+      label: "CoreProtect denetimi"
+      description: "CoreProtect ile: oyuncunun yerleştirdiği kütükleri asla kesme."
+    only-generated-trees:
+      label: "Yalnızca üretilmiş ağaçlar"
+      description: "Yalnızca CustomTrees'in büyüttüğü veya ürettiği ağaçları keser (CoreProtect ile, oyuncunun yerleştirmediği ağaçlar)."
+  fall:
+    max-displays:
+      label: "Ağaç başına en çok display"
+      description: "Düşen ağacın display varlıkları. Gizli iç bloklar almaz; bu sayının üstünde tam 2x2x2 küpler tek büyük blok olur, sonra sarmaşıklar ve bazı yapraklar animasyondan çıkarılır."
+    fall-ticks:
+      label: "Düşme süresi (tick)"
+      description: "Tam bir düşmenin tick cinsinden süresi (20 = 1 saniye)."
+    duration-ticks:
+      label: "Düşme süresi (tick)"
+      description: "12 blok boyundaki bir ağacın tam düşme süresi, tick cinsinden (20 = 1 saniye). Daha uzun ağaçlar yavaş, küçükler biraz hızlı düşer (0,8x ile 1,4x)."
+    max-tree-blocks:
+      label: "Düşme için en çok blok"
+      description: "Bundan fazla bloğu olan ağaçlar devrilmek yerine dümdüz iner; 0 = sınır yok."
+    view-distance:
+      label: "Düşme görüş mesafesi"
+      description: "Düşen ağaç yalnızca kütüğe bu kadar blok içindeki oyunculara gönderilir; 0 = sunucu izleme menzili."
+  performance:
+    blocks-per-tick:
+      label: "Tick başına blok"
+      description: "Tick başına kaldırılan blok, tüm düşen ağaçlar arasında paylaşılır."
+    checks-per-tick:
+      label: "Tick başına denetim"
+      description: "Tick başına koruma denetimi (kırma olayları), tüm düşen ağaçlar arasında paylaşılır."
+    displays-per-tick:
+      label: "Tick başına display"
+      description: "Tick başına oluşturulan display varlıkları, tüm düşen ağaçlar arasında paylaşılır; büyük ağaç birkaç tick içinde belirir."
+    max-ms-per-tick:
+      label: "Tick başına en çok ms"
+      description: "Ağaç kesmenin tick başına kullanabileceği sunucu iş parçacığı süresi; kalanı sonraki tick'i bekler."
+    falls-per-world:
+      label: "Dünya başına düşme"
+      description: "Bir dünyada aynı anda düşen ağaçlar."
+    falls-per-player:
+      label: "Oyuncu başına düşme"
+      description: "Bir oyuncunun aynı anda düşürebileceği ağaçlar."
+    max-falling-trees-per-player:
+      label: "Oyuncu başına animasyonlu düşme"
+      description: "Bir oyuncunun aynı anda sahip olabileceği animasyonlu düşmeler, ağaç birimiyle (sıradan ağaç 1, büyük ağaç 100 display başına 1). Sıradaki ağaç reddedilmez: animasyonsuz dümdüz iner."
+    max-falling-trees-total:
+      label: "Toplam animasyonlu düşme"
+      description: "Lag'a karşı tüm sunucu için güvenlik ağı, ağaç birimiyle: tüm oyuncuların animasyonlu düşmeleri toplamı. Normalde oyuncu başına sınır karar verir; fazla ağaçlar dümdüz iner."
+  other-timber-plugins:
+    label: "Diğer ağaç kesme eklentileri"
+    description: "pause = SmoothTimber veya başka bir ağaç kesme eklentisi kuruluyken yerleşik kesmeyi kapat; run-both = ikisini de tut."
+  percent-memory-seconds:
+    label: "Kesik belleği (saniye)"
+    description: "Yüzde tetikleyicisi: yarı kesilmiş bir gövdenin kesiklerini ne kadar süre hatırladığı."
+  protected-region-kinds:
+    label: "Korumalı bölge türleri"
+    description: "Ağaç kesmenin hiçbir şey kaldırmadığı Vystorm Core bölge türleri; timber bölge bayrağı bunu geçersiz kılar."
+
+# Vystorm Core üzerinden /customtrees: oyuncu başına açıklama, yardım ve Tab tamamlama. commands.customtrees altındaki "aliases"
+# ek kök komutlardır (sunucu genelinde, dilleri yönetici seçer: Core yapılandırması
+# commands.localized-aliases); alt komutun "name" ve "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+commands:
+  customtrees:
+    description: "Özel ağaçlar: ağaç rehberi, işaretli fidanlar, budama, dikim yardımcısı ve herbaryum"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "Ellerinde tuttuğun iki büyüme profili fidanını çaprazla"
+      guide:
+        name: guide
+        aliases: []
+        description: "Ağaç rehberini aç (web sayfası veya oyun içi eğitim); ayrıca /customtrees web"
+        args:
+          page: "rehber|türler|yönetici"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "Elindeki tek fidanı taç biçimi ve boyutu olan bir fidana çevir"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "Baktığın bahçe ağacının tacını buda"
+      plant:
+        name: plant
+        aliases: []
+        description: "Dikim yardımcısı: kareler ve çit sıraları (menu, size, hedgeN veya off)"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "Senin herbaryumun, başka bir oyuncunun herbaryumu veya en iyiler listesi"
+        args:
+          player: "OYUNCU|sıralama"
+      next:
+        name: next
+        aliases: []
+        description: "Eksik bir herbaryum biçimini dikim talimatlarıyla öner"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "Kendi ağaç kesmen: açık, kapalı, ağaç devrilir, dümdüz iner veya sunucu varsayılanı"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "Etkin ayarları ve özellik durumunu göster"
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırmayı ve dil dosyalarını yeniden yükle"
+      repair:
+        name: repair
+        aliases: []
+        description: "Havada duran karı, gövdelerin içindeki karı ve kalan düşme displaylerini bul ve kaldır (yüklü chunk'lar)"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "Usta ağaçlar: menü, bulunduğun ağacı kaldır veya hepsini listele"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: kaldır
+      list: liste
+      confirm: onayla
+      status: durum
+      guide: rehber
+      species: türler
+      admin: yönetici
+      top: sıralama
+      loaded: yüklü
+      apply: uygula
+
+# Ücretsiz özellik sürümü: çaprazlama
+breeding:
+  unavailable: "Çaprazlama kullanılamıyor veya iznin yok."
+  survival: "Fidanları Hayatta Kalma veya Macera modunda çaprazla."
+  cooldown: "Sonraki çaprazlaman {seconds} sn sonra hazır."
+  parents: "Her elinde aynı türden bir büyüme profili fidanı tut. /customtrees sapling ebeveynleri oluşturur; çaprazlama ikisini de harcar."
+  generation: "{generation}. nesil"
+  cancelled: "Çaprazlama iptal edildi; hiçbir ebeveyn harcanmadı."
+  success: "{generation}. nesil oluşturuldu! Tacı ve boyutu miras kalır, küçük bir mutasyon şansıyla. Normal şekilde dik."
+regrowth:
+  cancelled: "Bu kütükteki yeniden büyüme iptal edildi."
+  cancel: "Bu kütüğü boş tut"
+  queued: "<green>🌱 Bu orman yeniden büyüyecek."
+fruit:
+  conflict: "Bu fidanlar farklı meyveler taşıyor. Onları ayrı büyüt."
+  capacity: "Meyve bahçesi dolu. Meyveni sakla."
+  already: "<gray>Bu fidan zaten o meyveyi taşıyor."
+  marked: "<green>🍎 Meyve fidanı işaretlendi. Meyveyi gövdesinden boş elle topla."
+  unripe: "Sonraki meyve {seconds} sn sonra."
+  harvested: "<green>🍎 {amount} meyve topladın."
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+feature-needs: "<red>Bunun için bu sunucuda kapalı olan “{name}” ({switch}) gerekli."
+switch-names:
+  forest-mix: "Orman karışımı (vanilla ağaçlar korunur)"
+  ground-cover: "Zemin örtüsü (çalılar)"
+  ground-hedges: "Zemin örtüsü: çitler"
+  trees: "CustomTrees"
+  custom-growth: "Fidandan özel ağaçlar"
+  shrubs-hedges: "Çalılar ve çitler"
+  mixed-hedges: "Karışık çitler"
+  generated: "Yeni chunk'lardaki ağaçlar"
+  giant: "Dev ağaçlar (3x3)"
+  giant-natural: "Dev ağaçlar kendiliğinden büyür"
+  giant-bonemeal: "Dev ağaçlar için kemik tozu"
+  colossal: "Devasa ağaçlar (5x5)"
+  colossal-natural: "Devasa ağaçlar kendiliğinden büyür"
+  colossal-bonemeal: "Devasa ağaçlar için kemik tozu"
+  glowstone: "Işıklı ağaçlar"
+  coal: "Kömür ağaçları"
+  spruce-ground: "Ladin orman tabanı"
+  spruce-snow: "Ladinlerin altında kar"
+  pale-oak-hearts: "Soluk meşelerde gıcırtı kalpleri"
+  jungle-cocoa: "Tropik ağaçlarda kakao"
+  fire-trunks: "Yanmaz gövdeler"
+  fire-crowns: "Yanmaz taçlar"
+  big-tree-fire: "Yangına dayanıklı büyük ağaçlar"
+  biome-profiles: "Biyom profilleri"
+  world-trees: "Dünya ağaçları ve büyük mantarlar"
+  master-trees: "Usta ağaçlar"
+  shaking: "Ağaç sallama"
+  golden-apples: "Sallamadan altın elma"
+  herbarium: "Herbaryum"
+  planting: "Dikim yardımcısı"
+  timber: "Ağaç kesme"
+  timber-replant: "Kesmeden sonra yeniden dikme"
+  timber-player-choice: "Oyuncu başına ağaç kesme modu"
+  regrowth: "Orman yenilenmesi"
+  forest-spread: "Ormanın yayılması"
+  fruit: "Meyve ağaçları"
+  breeding: "Fidan çaprazlama"
+  crown-choice: "Taç seçimi"
+  garden: "Bahçe ağaçları"
+  preview: "Büyüme önizlemesi"
+  guide: "Ağaç rehberi"
+  rankings: "Sıralamalar"
+  tutorial: "Eğitim"
+switches:
+  forest-mix: "Yeni chunk'lar biyom başına dünya üreticisinin kendi ağaçlarının bir kısmını korur; değiştirilen ağaçlar seyreltilir"
+  ground-cover: "Yeni chunk'ların zemininde biyom başına çalılar, yaprak öbekleri, çitler, böğürtlenler ve ölü çalılar"
+  ground-hedges: "Zemin örtüsünde kısa düzensiz yaprak çitleri"
+  trees: "Tüm eklenti: özel büyüme, ağaç kesme, sallama, meyve ve herbaryum"
+  custom-growth: "Tek ve 2x2 fidanlardan özel ağaçlar"
+  shrubs-hedges: "Bağlı fidanlardan çalılar ve çitler"
+  mixed-hedges: "Çitler ağaç türlerini karıştırabilir"
+  generated: "Yeni üretilen chunk'larda özel ağaçlar"
+  giant: "3x3 fidanlardan dev ağaçlar"
+  giant-natural: "Dev ağaçlar kendiliğinden büyür"
+  giant-bonemeal: "Kemik tozu dev ağaçları hemen büyütür"
+  colossal: "5x5 fidanlardan devasa ağaçlar"
+  colossal-natural: "Devasa ağaçlar kendiliğinden büyür"
+  colossal-bonemeal: "Kemik tozu devasa ağaçları hemen büyütür"
+  glowstone: "Işık taşı tozuyla büyütülen ışıklı ağaçlar"
+  coal: "Kömürle büyütülen anlık ağaçlar"
+  spruce-ground: "Büyük ladinlerin çevresinde podzol ve iri taneli toprak"
+  spruce-snow: "Büyük ladinlerin çevresinde kar katmanı"
+  pale-oak-hearts: "Soluk meşe gövdeleri gıcırtı kalbi taşıyabilir"
+  jungle-cocoa: "Tropik ağaçların gövdelerinde kakao kabukları"
+  fire-trunks: "Yeni gövdeler ateşi yok sayar"
+  fire-crowns: "Yeni taçlar ateşi yok sayar"
+  big-tree-fire: "Ateş 5x5, 10x10 ve usta ağaçlara yayılmaz"
+  biome-profiles: "biome-profiles bölümündeki biyom profilleri"
+  world-trees: "10x10 karelerden dünya ağaçları ve büyük mantarlar"
+  master-trees: "25x25 karelerden usta ağaçlar (yalnızca yöneticiler)"
+  shaking: "Çubuk, fidan ve meyve için ağaçları salla"
+  golden-apples: "Sallanan meşeler altın elma düşürebilir"
+  herbarium: "Rütbeler ve dikim görevleriyle herbaryum"
+  planting: "Tüm kareler ve çit sıraları için dikim yardımcısı"
+  timber: "Ağaç kesme: kesilen tek kütük tüm ağacı keser"
+  timber-replant: "Ağaç kesme küçük ağaçları yeniden diker"
+  timber-player-choice: "Oyuncular ağaç kesme modunu ayarlarında seçer"
+  regrowth: "Kesilen yabani ağaçlar geri büyür"
+  forest-spread: "Düşen fidanlar ara sıra kök salar"
+  fruit: "Toplanacak meyveli meyve ağaçları"
+  breeding: "Fidan çaprazlama"
+  crown-choice: "Tutulan fidan için taç biçimi ve boyutu"
+  garden: "Bahçe ağaçları: geri büyüyen yaprakları buda"
+  preview: "Parçacıklarla büyüme önizlemesi"
+  guide: "Ağaç rehberi komutu ve web sayfası"
+  rankings: "Panolar ve placeholder'lar için trees:herbarium ve trees:giants sıralamaları (Vystorm Core 0.67.0 gerekir)"
+  tutorial: "Ana menüde eğitim"
+placeholder:
+  herbarium_found: "Oyuncunun herbaryumda bulduğu biçimler"
+  herbarium_total: "Tüm herbaryum biçimleri"
+  herbarium_rank: "Oyuncunun herbaryum rütbesi adı"
+  herbarium_rank_id: "Oyuncunun herbaryum rütbesi kimliği"
+  herbarium_next_needed: "Sonraki rütbe için hâlâ gereken biçimler"
+  herbarium_top: "Herbaryum en iyiler listesindeki bir sıranın adı veya sayısı"
+  herbarium_keepers: "Her biçimi bulan oyuncular"
+  breed_cooldown: "Oyuncunun yeniden çaprazlayabilmesine kalan saniye"
+  trees_grown: "Başlangıçtan beri büyüyen özel ağaçlar"
+  giant_grown: "Başlangıçtan beri büyüyen dev ağaçlar"
+  colossal_grown: "Başlangıçtan beri büyüyen devasa ağaçlar"
+  shrubs_grown: "Başlangıçtan beri büyüyen çalılar"
+  hedges_grown: "Başlangıçtan beri büyüyen çitler"
+config-error: "config.yml dosyasında {problem} konumunda YAML hatası var; dosya değiştirilmedi"
+rankings:
+  herbarium:
+    label: "Herbaryum koleksiyoncuları"
+    description: "Bir oyuncunun herbaryumda sahip olduğu ağaç ve mantar biçimleri"
+  giants:
+    label: "Büyütülen dev ağaçlar"
+    description: "Bir oyuncunun büyüttüğü dev (3x3), devasa (5x5) ve dünya ağaçları (10x10)"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>Kullanım: /customtrees repair [radius|loaded] [apply] – apply olmadan yalnızca sayar. Çevrende 1 ile 1024 arası yarıçap (varsayılan 64); loaded = yüklü her chunk (konsol)."
+  console: "<gray>Konsoldan şunu kullan: /customtrees repair loaded [apply]"
+  folia: "<gray>Onarım Folia'da kullanılamaz: tek tick içinde çok sayıda chunk okur."
+  busy: "<red>Bir onarım zaten çalışıyor; sonucunu bekle."
+  started: "<gray>{chunks} yüklü chunk denetleniyor..."
+  result: "<gold>Bulundu: havada duran {floating} kar katmanı, ağaç gövdelerinin içinde {gaps} kar katmanı, kalan {displays} düşme displayi ({chunks} chunk denetlendi)."
+  dry: "<gray>Hiçbir şey değiştirilmedi. Bunu onarmak için aynı komutu sonuna apply ekleyerek çalıştır."
+  done: "<green>Onarıldı: {floating} havadaki kar katmanı kaldırıldı, {gaps} gövde boşluğu odunla dolduruldu, {displays} düşme displayi kaldırıldı. Kaybolan yapraklar geri büyütülemez."
+
+forest-mix:
+  enabled:
+    label: "Orman karışımı"
+    description: "Yeni chunk'larda dünya üreticisinin kendi ağaçlarının bir kısmını biyom grubu başına korur."
+  natural-forms:
+    label: "forms.yml'deki yabani biçimler"
+    description: "Dokuz türün değiştirilen ağaçları forms.yml'deki yabani biçimlerle kurulur (tür başına 2 ila 3 varyant). Kapalı: fidan biçimleri."
+  vanilla-percent:
+    label: "Diğer biyomlar: korunan vanilla ağaçlar (%)"
+    description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+  min-spacing:
+    label: "Diğer biyomlar: değiştirilen ağaçların aralığı"
+    description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "Tropik orman: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Tropik orman: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    bamboo-jungle:
+      vanilla-percent:
+        label: "Bambu ormanı: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Bambu ormanı: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    taiga:
+      vanilla-percent:
+        label: "Tayga: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Tayga: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    old-growth-taiga:
+      vanilla-percent:
+        label: "Kadim tayga: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Kadim tayga: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    forest:
+      vanilla-percent:
+        label: "Orman: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Orman: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    birch-forest:
+      vanilla-percent:
+        label: "Huş ormanı: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Huş ormanı: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+    dark-forest:
+      vanilla-percent:
+        label: "Kara orman: korunan vanilla ağaçlar (%)"
+        description: "Dünya üreticisinin ağaçlarından burada vanilla kalan pay. 0 = hepsi değiştirilir, 100 = hiçbiri değiştirilmez."
+      min-spacing:
+        label: "Kara orman: değiştirilen ağaçların aralığı"
+        description: "Değiştirilen hiçbir iki ağaç bu kadar bloktan yakın olmaz (0 = kapalı); arada kalan ağaç vanilla kalır."
+ground-cover:
+  enabled:
+    label: "Zemin örtüsü"
+    description: "Yeni chunk'ların zemininde çalılar, öbekler, çitler, böğürtlenler ve ölü çalılar."
+  hedges:
+    label: "Zemin örtüsü: çitler"
+    description: "Orman kenarlarında ve açıklıklarda daha kalın, kısa düzensiz yaprak sıraları."
+  density-percent:
+    label: "Zemin örtüsü: yoğunluk (%)"
+    description: "Tüm zemin örtüsü yoğunlukları yüzde olarak: 0 = hiç, 100 = biyom grubu başına belirtildiği gibi, en çok 400."
+
+# Usta ağaçlar (1.53.0)
+master:
+  restore-journal: "<red>{id} usta ağacı duraklatıldı. Yeniden denemeden önce masters/{id}.orig dosyasını yedekten geri yükle."
+  invalid-setting: "<red>master-trees.{setting}, {min} ile {max} arasında bir tam sayı olmalı."
+  square-found: "<green>Usta ağaç karesi bulundu: {species}, {x} {y} {z} konumunda. Menüden runeleri seç, sonra büyüt."
+  preview: "{species} - runeler: {runes} - halkalar: {rings} - damarlar: {veins} - ilk rune {face} yönüne bakıyor - yaklaşık {blocks} blok, yaklaşık {seconds} sn"
+  no-square-short: "henüz kare yok"
+  state-on: "açık"
+  state-off: "kapalı"
+  ring-style:
+    rough: "pürüzlü yanık bant"
+    plain: "düz bant"
+    zigzag: "zikzak bant"
+  face:
+    east: "doğu"
+    south: "güney"
+    west: "batı"
+    north: "kuzey"
+  no-square: "<red>Burada tek bir usta bitkiden tam bir 25x25 kare yok. Bir tane dik (dikim yardımcısı 25x25) ve üstünde dur veya kemik tozuyla sağ tıkla."
+  busy: "<red>Bir usta ağaç zaten büyüyor veya kaldırılıyor. Bittiğinde tekrar dene."
+  refused-soil: "<red>Karenin her bitkisinin altında uygun zemin olmalı (toprak, çimen, yosun, çamur, miselyum; mantarlar için nilyum)."
+  planning: "<gray>{species} planlanıyor..."
+  refused-low: "<red>Yeterli yer yok: inşa yüksekliğine {height} blok var, bir usta ağaç en az {needed} gerektirir."
+  refused-wide: "<red>Taç {radius} bloğa ulaşırdı, bu master-trees.max-crown-radius ({max}) değerinden fazla."
+  refused-rule: "<red>Taç ({crown} blok) burada köklerden ({roots} blok) üçte bir daha uzağa ulaşamaz; ağaç büyümez."
+  refused-blocks: "<red>Ağaç {blocks} blok olurdu, bu master-trees.max-blocks ({max}) değerinden fazla."
+  refused-error: "<red>Usta ağaç planlanamadı: {error}"
+  refused-border: "<red>Ağaç dünya sınırının ötesine ulaşırdı."
+  refused-region: "<red>Ağaç korumalı {region} bölgesine büyürdü. Hiçbir şey yerleştirilmedi."
+  refused-event: "<red>Başka bir eklenti bu karede ağaca izin vermiyor."
+  growing: "<green>{species} büyüyor: {blocks} blok, yaklaşık {seconds} sn. Runeler ve süsleme artık sabit."
+  remove-none: "<red>Burada usta ağaç yok. Kaldırmak istediğin ağacın yanında veya altında dur."
+  remove-confirm: "<yellow>{x} {z} konumundaki {species} ({blocks} blok) kaldırılsın ve yerini aldığı şeyler geri konsun mu? Bu geri alınamaz."
+  remove-button: "[Kaldır]"
+  remove-button-hint: "Usta ağacı kaldırmak için tıkla"
+  world-missing: "<red>{world} dünyası yüklü değil."
+  removing: "<gray>{species} kaldırılıyor..."
+  removed: "<green>{species} kaldırıldı: {blocks} blok kaldırıldı; büyüdüğünden beri değişen {kept} blok olduğu gibi bırakıldı."
+  grown: "<green>{species} büyüdü: {seconds} sn içinde {blocks} blok (yolda bir şey olduğu için {skipped} atlandı)."
+  list-empty: "<gray>Bu sunucuda usta ağaç yok."
+  list-line: "<gray>{id}: {world} dünyasında {x} {y} {z} konumunda {species}, {status}, {blocks} blok"
+  status:
+    growing: "büyüyor"
+    grown: "büyüdü"
+    removing: "kaldırılıyor"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "Usta ağaç"
+  menu-description: "25x25 kare, şimdi seçtiğin runelerle inşa yüksekliğine kadar bir ağaç büyütür"
+  tab: "Usta ağaç"
+  menu-no-square: "Kare seçilmedi. Tek bir bitkiden 25x25 kare dik, sonra kemik tozuyla sağ tıkla veya üstündeyken \"Kareyi bul\"a bas."
+  menu-square: "Kare: {species}, {where}"
+  menu-find: "Kareyi bul"
+  menu-find-hint: "Altında veya baktığın yerde tam bir 25x25 kare arar"
+  menu-arm: "25x25 dik"
+  menu-arm-hint: "Koyacağın sonraki bitki 25x25 kareyi doldurur (625 bitki)"
+  menu-runes: "Runeler"
+  menu-runes-chosen: "Seçilen (gövde yüzü başına bir, ilki sana bakar): {runes}"
+  menu-default-rune: "Tür runesi ({rune})"
+  menu-look: "Görünüm"
+  menu-rings: "Halkalar"
+  menu-rings-hint: "Runelerin altında ve üstünde yanık bantlar (iki veya daha fazla runede kendiliğinden açılır)"
+  menu-ring-style: "Halka stili"
+  menu-veins: "Damarlar"
+  menu-veins-hint: "Köklerden runeye doğru parlayan dikişler"
+  menu-facing: "İlk rune bakış yönü"
+  facing:
+    player: "bana doğru"
+    north: "kuzey"
+    east: "doğu"
+    south: "güney"
+    west: "batı"
+  menu-grow: "Büyüt"
+  menu-busy: "Bir usta ağaç meşgul"
+  grow-confirm-title: "Usta ağaç büyütülsün mü?"
+  grow-confirm: "Ağaç büyüdükten sonra runeler ve süsleme sabitlenir."
+  chest-rune-chosen: "Seçildi, yer {n}. Kaldırmak için tıkla."
+  chest-rune-pick: "Eklemek için tıkla (en çok dört)."
+  chest-grow-twice: "Büyütmek için iki kez tıkla."
+  chest-grow-again: "Şimdi büyütmek için tekrar tıkla."
+  herbarium-entry: "<green>Herbaryumunda usta ağaç: {species}"
+  herbarium-line: "Büyütülen usta ağaçlar: {species}"
+  species:
+    oak: "Kral Meşe (meşe)"
+    spruce: "Şamdan Sekoya (ladin)"
+    birch: "Beyaz Koru (huş)"
+    jungle: "Boğucu Kule (tropik)"
+    acacia: "Gök Masası (akasya)"
+    dark_oak: "Kale (koyu meşe)"
+    mangrove: "Yürüyen Dev (mangrov)"
+    cherry: "Ağlayan Peçe (kiraz)"
+    pale_oak: "Oyuk Gözcü (soluk meşe)"
+    poplar: "Meşale Demeti (kavak)"
+    azalea: "Gür Dev (açelya)"
+    red_mushroom: "Benekli Pagoda (kırmızı mantar)"
+    brown_mushroom: "Raf Ormanı (kahverengi mantar)"
+    crimson_fungus: "Yanan Dev (kızıl mantar)"
+    warped_fungus: "Sarmal Merdiven (çarpık mantar)"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "sığır, zenginlik"
+    uruz:
+      name: "Uruz"
+      meaning: "yaban öküzü, güç"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "dev, diken"
+    ansuz:
+      name: "Ansuz"
+      meaning: "tanrı, söz"
+    raidho:
+      name: "Raidho"
+      meaning: "binmek, yolculuk"
+    kaunan:
+      name: "Kaunan"
+      meaning: "meşale"
+    gebo:
+      name: "Gebo"
+      meaning: "armağan"
+    wunjo:
+      name: "Wunjo"
+      meaning: "sevinç"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "dolu"
+    naudiz:
+      name: "Naudiz"
+      meaning: "ihtiyaç"
+    isaz:
+      name: "Isaz"
+      meaning: "buz"
+    jera:
+      name: "Jera"
+      meaning: "yıl, hasat"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "porsuk ağacı"
+    perthro:
+      name: "Perthro"
+      meaning: "kura kupası, kader"
+    algiz:
+      name: "Algiz"
+      meaning: "geyik, koruma"
+    sowilo:
+      name: "Sowilo"
+      meaning: "güneş"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "Tyr tanrısı"
+    berkano:
+      name: "Berkano"
+      meaning: "huş"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "at"
+    mannaz:
+      name: "Mannaz"
+      meaning: "insanlık"
+    laguz:
+      name: "Laguz"
+      meaning: "göl, su"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "Ing, tohum"
+    dagaz:
+      name: "Dagaz"
+      meaning: "gün"
+    othala:
+      name: "Othala"
+      meaning: "miras, yuva"
+
+qol:
+  dismiss: "İpuçlarını kapat"
+  "hub": "Ağaç merkezi"
+  "back": "Geri"
+  "previous": "Önceki sayfa"
+  "next": "Sonraki sayfa"
+  "search": "Koleksiyoncu bul"
+  "filter": "Oyuncu adı (hepsi için boş bırak)"
+  "registry": "Usta ağaç kaydı"
+  "world": "Dünya: {world}"
+  "plant": "{count} fidan dik"
+  "limit": "{setting} ile sınırlı."
+  "parents": "Ana el: {main}. Diğer el: {off}. Bir yavru için iki ebeveyn de harcansın mı?"
+  "changed": "Ebeveynlerin değişti. Onları tekrar gözden geçir."
+  "main": "Ana elinde profilli bir fidan tut."
+  "off": "Diğer elinde aynı türden profilli bir fidan tut."
+  "world-scan": "{world}: {floating} havada kar, {gaps} gövde boşluğu, {displays} kalan display."
+  "repair": "Yüklü dünya onarımları uygulansın mı?"
+  "rescan": "Yeni bir onarım taraması çalıştır."
+  apply-scan: "Bu taramayı iki dakika içinde uygulamak için /customtrees repair loaded apply çalıştır."

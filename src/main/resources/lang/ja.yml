@@ -1,0 +1,1434 @@
+# CustomTrees – 日本語テキスト。
+# MiniMessage書式（<red>、<gold>、…）。旧式の&cコードも使えます。{name}はプレースホルダーです。
+# 言語を追加するには、このファイルを同じフォルダに<code>.yml（例: fr.yml）としてコピーし、/customtrees reloadを実行します。
+
+area-flag:
+  timber: "木の一括伐採"
+  timber-desc: "拒否すると、原木を切っても壊れるのはその1つだけです。"
+  tree-growth: "カスタム樹木の成長"
+  tree-growth-desc: "拒否すると、木は通常のルールで成長します。"
+  giant-trees: "巨木"
+  giant-trees-desc: "拒否すると、3x3や5x5の苗木は巨木に成長しません。"
+  tree-generation: "樹木の生成"
+  tree-generation-desc: "拒否すると、新しいチャンクは元の木のままで、CustomTreesの地面装飾も付きません。"
+  tree-regrowth: "森の再生"
+  tree-regrowth-desc: "拒否すると、伐採した木は自動で再生しません。"
+  tree-shaking: "木を揺らす"
+  tree-shaking-desc: "拒否すると、木を揺らしてアイテムを落とせません。"
+  fruit-trees: "果樹"
+  fruit-trees-desc: "拒否すると、果樹の苗木の印付けや葉からの収穫ができません。"
+  tree-garden: "樹木の手入れ"
+  tree-garden-desc: "拒否すると、剪定、植樹ヘルパー、苗木のプレビューが使えません。"
+
+compat:
+  missing-pale-oak: "このサーバーではペールオークとその装飾が使えません。植物図鑑は利用可能な樹種のみを使います。"
+  missing-poplar: "このサーバーはポプラ（Minecraft 26.3）に対応していますが、Vystorm Coreが0.74.0より古いため、Core更新までポプラは使えません。"
+
+growth:
+  crown-scale-unavailable: "このCoreでは樹冠を大きくできません。骨ブロックの木は通常の樹冠サイズで育ちます。"
+  denied-refund: "成長が拒否されました。触媒{amount}個と{xp}XPを返却しました。"
+  limit-day: "{catalyst}: 1日の上限に達しました。{seconds}秒後にリセット（UTC）。"
+  limit-wait: "{catalyst}: クールダウン中、残り{seconds}秒。"
+  footprint: "{side}×{side}＋同種の苗木{fillers}本"
+  glow-quote: "費用: グロウストーンダスト1個と{xp}XP。もう一度クリックで承諾します。"
+  not-allowed: "<red>CustomTrees: この木はここでは育てられません。"
+  no-room: "<red>CustomTrees: 幹の真上に十分な空間がありません。"
+  refunded: "<yellow>CustomTrees: 成長を中止し、費用を返却しました。"
+  glowstone-missing-xp: "<red>グロウストーンの木: XPが{xp}ポイント必要です。"
+  glowstone-xp-used: "<gold>グロウストーンの木: XPを{xp}ポイント使いました。"
+  catalyst-limited: "<red>CustomTrees: この触媒のプレイヤー上限に達しました。"
+  coal-class:
+    normal: "通常の木"
+    medium: "中型の木"
+    giant: "巨木"
+    colossal: "超巨木"
+    hedge: "生け垣"
+  coal-cost-preview: "<gray>{formation}の成長には<white>石炭{coal}個<gray>が必要です。10秒以内に石炭で同じ配置をもう一度クリックすると確定します。"
+  coal-cost-confirm: "<gold>確定: 成功すると石炭{coal}個を消費します。"
+  coal-missing: "<red>成長を起こす手に石炭が{coal}個必要です。"
+  preview-disabled: "<red>CustomTrees: このワールドでは樹木の成長が無効です。"
+  preview-no-pattern: "<yellow>CustomTrees: ここで有効な苗木パターンがありません。"
+  preview-pattern-unverified: "<yellow>CustomTrees: 隣のチャンクが未読み込みのため、苗木の配置をまだ判定できません。"
+  preview: "<gold>CustomTreesプレビュー（{certainty}）: {formation} {species}、地面 {ground}、空間 {space}、Core保護領域 {protection}。"
+  preview-note: "<gray>輪郭は余裕を見た空間の目安で、最終的な木の形ではありません。バイオームの設定で高さや樹冠が変わることがあり、実際の成長時は他の保護プラグインが判断します。"
+  preview-confidence-detected: "検出済み"
+  preview-confidence-unverified: "不完全の可能性あり"
+  preview-ground-ok: "CustomTreesの土壌で成長可"
+  preview-ground-bad: "既知のCustomTrees土壌ではありません"
+  preview-space-ok: "空き"
+  preview-space-bad: "ふさがっている"
+  preview-space-unloaded: "未確認（チャンク未読み込み）"
+  preview-protected: "重なる"
+  preview-unprotected: "なし"
+  preview-pattern:
+    single: "苗木1本"
+    square: "2×2の苗木"
+    shrub: "低木の群れ"
+    hedge: "生け垣"
+    giant: "3×3の巨木"
+    colossal: "5×5の超巨木"
+growth-sapling:
+  name: "<green>{species}の苗木"
+  form: "<gray>樹冠の形: <white>{form}"
+  size: "<gray>成長サイズ: <white>{growthClass}"
+  species:
+    oak: "オーク"
+    birch: "シラカバ"
+    spruce: "トウヒ"
+    jungle: "ジャングル"
+    acacia: "アカシア"
+    dark_oak: "ダークオーク"
+    mangrove: "マングローブ"
+    cherry: "サクラ"
+    pale_oak: "ペールオーク"
+    poplar: "ポプラ"
+  crown:
+    random: "ランダム"
+    open_grown: "開放地"
+    forest: "森林"
+    windswept: "風衝"
+    ancient: "古木"
+  class:
+    normal: "通常"
+    medium: "中型"
+    giant: "巨木"
+    colossal: "超巨木"
+
+tutorial-hint: "<gray>[CustomTrees] 苗木が木に育つしくみ: "
+
+action:
+  settings: "設定"
+  tutorial: "チュートリアル"
+  web-guide: "<aqua><u>[樹木ガイド]</u>"
+
+command:
+  storage-paused: "保存を一時停止中。復元: {files}。"
+  health: "CustomTrees {version} · ワールド: {worlds} · 詳細は /customtrees status"
+  reloaded: "CustomTreesの設定を再読み込みしました。"
+  reload-failed: "<red>CustomTreesの再読み込みに失敗しました。以前の設定を維持します: {error}"
+  all-worlds: "すべての通常ワールド"
+  no-permission: "<red>この操作の権限がありません。"
+  usage: "<gray>使い方: /customtrees [guide [species|admin]], plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status], herbarium [player|top] – 管理者は status, reload も可"
+  players-only: "樹木ガイドを開けるのはプレイヤーだけです。"
+  guide-unavailable: "<red>樹木ガイドは現在利用できません。"
+
+validation:
+  crown-scale: "樹冠スケールは{min}～{max}にしてください。"
+  replacement-chance: "replacement-chanceは{min}～{max}にしてください。"
+  giant-heights: "巨木の高さは {min} <= min <= max <= {max} を満たす必要があります。"
+  giant-canopy-radius: "giant-canopy-radiusは{min}～{max}にしてください。"
+  colossal-heights: "超巨木の高さは {min} <= min <= max <= {max} を満たす必要があります。"
+  colossal-canopy-radius: "colossal-canopy-radiusは{min}～{max}にしてください。"
+  world-form-percent: "{setting}は{min}～{max}にしてください。"
+  world-form-species: "{setting}: 樹種またはサイズが不明です。樹種: {species}。サイズ: {sizes}。"
+  glowstone-xp-cost: "glowstone-xp-costは{min}～{max}にしてください。"
+  generated-tree-scan-depth: "generated-tree-scan-depthは{min}～{max}にしてください。"
+  glowstone-leaves-per-block: "glowstone-leaves-per-blockは{min}～{max}にしてください。"
+  glowstone-max-blocks: "glowstone-max-blocksは{min}～{max}にしてください。"
+  glowstone-dark-light-level: "glowstone-dark-light-levelは{min}～{max}にしてください。"
+  new-chunk-post-process-delay-ticks: "new-chunk-post-process-delay-ticksは{min}～{max}にしてください。"
+  catalyst-cooldown: "{catalyst}-growth-cooldown-secondsは{min}～{max}にしてください。"
+  catalyst-daily-limit: "{catalyst}-growth-daily-limitは{min}～{max}にしてください。"
+  coal-costs-section: "settings.coal-costsはYAMLセクションにしてください。"
+  coal-growth-cost: "coal-costs.{growthClass}は{min}～{max}の整数にしてください。"
+  biome-profiles-root: "biome-profilesはYAMLセクションにしてください。"
+  biome-profiles-limit: "バイオームプロファイルのグループは最大{max}個までです。"
+  biome-profiles-biome-limit: "バイオームの割り当ては最大{max}件までです。"
+  biome-profile-id: "バイオームプロファイルIDが不正です: {id}。"
+  biome-profile-group: "バイオームプロファイル{id}はYAMLセクションにしてください。"
+  biome-profile-biomes: "バイオームプロファイル{id}には少なくとも1つのバイオームが必要です。"
+  biome-profile-number: "バイオームプロファイル{id}の{field}が不正な数値です。"
+  biome-profile-scale: "バイオームプロファイル{id}: {field}は{min}～{max}にしてください。"
+  biome-profile-form: "バイオームプロファイル{id}に不明な樹冠の形があります: {form}。"
+  biome-profile-chance: "バイオームプロファイル{id}: replacement-chanceは{min}～{max}にしてください。"
+  biome-profile-biome-key: "バイオームプロファイル{id}のバイオームキーが不正です: {biome}。"
+  biome-profile-unknown-biome: "バイオームプロファイル{id}が不明なバイオームを参照しています: {biome}。"
+  biome-profile-duplicate-biome: "バイオーム{biome}が複数のプロファイルに割り当てられています。"
+  biome-profiles-core: "biome-profilesを使うにはVystorm Core 0.26.5以降のTREE_GROWTH_PROFILESが必要です。"
+
+settings:
+  share-growth-worlds:
+    label: "成長ワールドを共有"
+    description: "機能に専用のワールド一覧がない限り、伐採・再生・果実・揺らしに成長ワールド一覧を使います。"
+  spruce-ground:
+    label: "トウヒ林の地面"
+    description: "植えた大きなトウヒや新規生成のトウヒの周りにポドゾルと粗い土を置きます。"
+  spruce-snow:
+    label: "トウヒの周りの雪"
+    description: "既存の雪や植物を置き換えず、空いた地面に雪を置きます。"
+  spruce-snow-cold-only:
+    label: "寒い場所だけトウヒに雪"
+    description: "無効にすると、温暖なバイオームでもトウヒの周りに飾りの雪が付きます。"
+  pale-oak-hearts:
+    label: "ペールオーク: クリーキングの心臓"
+    description: "ペールオークの幹にクリーキングの心臓が付くことがあります。ハートがあると夜に木の近くにクリーキングが現れます。"
+  pale-oak-hearts-in-planted-trees:
+    label: "ペールオーク: 植樹にもハート"
+    description: "オフ: 新規生成チャンクのペールオークだけにハートが付きます。"
+  pale-oak-heart-planted-percent:
+    label: "ペールオーク: ハート確率・植樹(%)"
+    description: "苗木から育てた木で、ハートが付き得る箇所ごとの確率（幹の幅1ブロックにつき最大1個）。"
+  pale-oak-heart-generated-percent:
+    label: "ペールオーク: ハート確率・生成(%)"
+    description: "新規生成チャンクの木で、ハートが付き得る箇所ごとの確率。"
+  jungle-cocoa:
+    label: "ジャングル: カカオ豆"
+    description: "あらゆる大きさのジャングルの木の下部の幹にカカオ豆が付くことがあります。"
+  jungle-cocoa-percent:
+    label: "ジャングル: カカオ確率(%)"
+    description: "ジャングルの木にカカオが付く確率（バニラ: 20）。"
+  jungle-cocoa-max-per-width:
+    label: "ジャングル: 幹幅あたりのカカオ数"
+    description: "幹の幅1ブロックあたり1本の木に付く豆の最大数（1～16）。"
+  applied: "<green>CustomTreesの設定を適用しました。"
+  rejected: "<red>無効な組み合わせ: {error} – 以前の値に戻しました。"
+  section-description: "樹木の成長、ワールド生成、触媒の費用、火の印、庭の再生。ワールド選択（enabled-worlds）はconfig.ymlのみ。"
+  crown-scale:
+    label: "骨ブロックの樹冠サイズ"
+    description: "骨ブロックで苗木を育てるときの樹冠の半径と高さの倍率（1＝通常）。"
+  custom-player-grown-trees:
+    label: "苗木からカスタム樹木"
+    description: "1×1と2×2の苗木の成長をカスタム樹形に置き換える"
+  connected-shrubs-and-hedges:
+    label: "低木と生け垣"
+    description: "つながった苗木2～3本は低木、4本以上は生け垣になる"
+  replace-generated-trees:
+    label: "生成された木を置換"
+    description: "ワールド生成の木を置き換える（新規チャンクのみ）"
+  replacement-chance:
+    label: "置換確率"
+    description: "森のミックスでバニラのまま残さない木のうち置き換える割合（1＝すべて）"
+  generated-tree-scan-depth:
+    label: "探索の深さ"
+    description: "生成された木を地表から何ブロック下まで探すか"
+  new-chunk-post-processing:
+    label: "新規チャンクの後処理"
+    description: "新規生成チャンクの木を置き換える1回限りの処理（遅れて現れるIrisオブジェクトも対象）"
+  new-chunk-post-process-delay-ticks:
+    label: "後処理の遅延"
+    description: "新規チャンクを後処理するまでのティック数"
+  giant-3x3-saplings:
+    label: "3×3から巨木"
+    description: "3×3の苗木で特大の木ができる"
+  natural-3x3-growth:
+    label: "3×3の自然成長"
+    description: "通常の成長ティックでも巨木が育つ"
+  bonemeal-3x3-growth:
+    label: "3×3に骨粉"
+    description: "骨粉で巨木がすぐ育つ"
+  giant-min-height:
+    label: "巨木: 最小の高さ"
+    description: "最大の高さ以下にすること"
+  giant-max-height:
+    label: "巨木: 最大の高さ"
+    description: "最小の高さ以上にすること"
+  giant-canopy-radius:
+    label: "巨木: 樹冠の半径"
+    description: "樹冠の半径（ブロック）"
+  giant-world-form-percent:
+    label: "巨木: ワールド樹形の割合"
+    description: "3x3の巨木のうち小さなワールドツリーとして育つ割合（0～100）"
+  colossal-5x5-saplings:
+    label: "5×5から超巨木"
+    description: "5×5の苗木で超巨大な木ができる"
+  natural-5x5-growth:
+    label: "5×5の自然成長"
+    description: "通常の成長ティックでも超巨木が育つ"
+  bonemeal-5x5-growth:
+    label: "5×5に骨粉"
+    description: "骨粉で超巨木がすぐ育つ"
+  colossal-min-height:
+    label: "超巨木: 最小の高さ"
+    description: "最大の高さ以下にすること"
+  colossal-max-height:
+    label: "超巨木: 最大の高さ"
+    description: "最小の高さ以上にすること"
+  colossal-canopy-radius:
+    label: "超巨木: 樹冠の半径"
+    description: "樹冠の半径（ブロック）"
+  colossal-world-form-percent:
+    label: "超巨木: ワールド樹形の割合"
+    description: "5x5の超巨木のうち小さなワールドツリーとして育つ割合（0～100）"
+  world-form-percent-by-species:
+    cherry:
+      giant:
+        label: "サクラの巨木: ワールド樹形の割合"
+        description: "3x3のサクラの巨木のうち小さなワールドツリーとして育つ割合（0～100）。他の樹種は巨木の割合に従います。"
+  glowstone-growth:
+    label: "グロウストーンの木（グロウストーンダスト）"
+    description: "グロウストーンダストで右クリックすると、保護されたグロウストーンの木が育つ"
+  glowstone-xp-cost:
+    label: "グロウストーンの木: XPコスト"
+    description: "サバイバルでのグロウストーンの木1本あたりのXPポイント"
+  glowstone-leaves-per-block:
+    label: "グロウストーンの木: グロウストーン1個あたりの葉"
+    description: "葉ブロックこの数ごとにグロウストーン1個"
+  glowstone-max-blocks:
+    label: "グロウストーンの木: グロウストーン最大数"
+    description: "1本あたりのグロウストーンブロックの最大数"
+  glowstone-dark-light-level:
+    label: "グロウストーンの木: 暗いとみなす明るさ"
+    description: "この明るさ以下の葉を暗いとみなす"
+  glowstone-growth-cooldown-seconds:
+    label: "グロウストーン成長のクールダウン（秒）"
+    description: "プレイヤーごとの成功したグロウストーンの木の最小間隔。0で無効"
+  glowstone-growth-daily-limit:
+    label: "UTC日あたりのグロウストーンの木"
+    description: "プレイヤーごと・UTC日ごとの成功したグロウストーンの木の上限。0で無効"
+  coal-growth:
+    label: "石炭の木"
+    description: "石炭で右クリックすると、保護のない木が育つ"
+  coal-growth-cooldown-seconds:
+    label: "石炭成長のクールダウン（秒）"
+    description: "プレイヤーごとの成功した石炭の木の最小間隔。0で無効"
+  coal-growth-daily-limit:
+    label: "UTC日あたりの石炭の木"
+    description: "プレイヤーごと・UTC日ごとの成功した石炭の木の上限。0で無効"
+  coal-costs:
+    normal:
+      label: "石炭コスト: 通常"
+      description: "苗木1本または低木の成長に必要な石炭（1～64）"
+    medium:
+      label: "石炭コスト: 中型"
+      description: "2×2の木に必要な石炭（1～64）"
+    giant:
+      label: "石炭コスト: 巨木"
+      description: "3×3の木に必要な石炭（1～64）"
+    colossal:
+      label: "石炭コスト: 超巨木"
+      description: "5×5の木に必要な石炭（1～64）"
+    hedge:
+      label: "石炭コスト: 生け垣"
+      description: "つながった生け垣に必要な石炭（1～64）"
+  fire-protect-trunks:
+    label: "カスタム幹を火から守る"
+    description: "記録された幹ブロックを直接の燃焼イベントから守ります。山火事は防げません"
+  fire-protect-crowns:
+    label: "カスタム樹冠を火から守る"
+    description: "記録された葉ブロックを直接の燃焼イベントから守ります。山火事は防げません"
+  garden-regrowth-seconds:
+    label: "庭の葉の再生（秒）"
+    description: "剪定に成功した登録済みの葉が再生するまでの時間（10～86400秒）"
+  garden-max-trees:
+    label: "庭の木（サーバー全体）"
+    description: "剪定用にサーバーが保持するプロファイル樹木の数。超えた新しい木は登録されません（16～1024）"
+
+# Webページ"trees"（任意、Vystorm Core 0.24.0以降）。web.ui.*はVystorm Web UI上のページのテキストです。
+web:
+  module:
+    title: "樹木ガイド"
+    description: "苗木がカスタム樹木に育つしくみ: 配置、樹種、触媒、費用"
+  error:
+    reload-failed: "再読み込みに失敗しました。以前の設定を維持します: {error}"
+    no-permission: "この操作の権限がありません。"
+    not-ready: "CustomTreesはまだ準備できていません。"
+  ui:
+    tab:
+      guide: "育て方"
+      species: "樹種"
+      admin: "管理"
+    loading: "樹木ガイドを読み込み中…"
+    error: "樹木ガイドを読み込めませんでした: {error}"
+    intro: "同じ種類の苗木を同じ高さに植えます。グループの形で育つ木が決まり、最大の完全な配置が優先されます。"
+    worlds:
+      all: "すべての通常ワールド（オーバーワールド）で動作します。"
+      some: "次のワールドで動作します: {worlds}"
+    permission: "成長には権限{permission}が必要です（プレイヤーは標準で持っています）。"
+    priority: "判定順: 5×5 → 3×3 → 2×2 → 生け垣/低木 → 苗木1本。"
+    formations: "苗木の配置"
+    formation:
+      single:
+        title: "苗木1本"
+        text: "その樹種のカスタム樹木に、4つの樹形のどれかで育ちます。"
+      square:
+        title: "2×2の正方形"
+        text: "同じ苗木4本を正方形に置くと、太い幹の中大の木が育ちます。"
+      shrub:
+        title: "低木"
+        text: "つながった苗木{min}～{max}本（斜めも可）は低木の群れになります。"
+      hedge:
+        title: "生け垣"
+        text: "つながった苗木{min}本以上（直線・斜め・角・分岐、最大{max}本）は連続した生け垣になります。"
+      giant:
+        title: "巨木（3×3）"
+        text: "同じ苗木9本を隙間なく正方形に置くと、3×3の幹の特大の木が育ちます。"
+      colossal:
+        title: "超巨木（5×5）"
+        text: "同じ苗木25本を隙間なく正方形に置くと、丸い幹と広い樹冠の超巨大な木が育ちます。"
+    size:
+      height: "高さ{min}～{max}ブロック"
+      radius: "樹冠の半径{radius}"
+    disabled: "このサーバーでは無効"
+    legend:
+      sapling: "苗木"
+      target: "ここを右クリックか骨粉（配置内のどの苗木でも可）"
+    diagram: "配置の上面図: 苗木{count}本"
+    trigger:
+      natural: "自然成長"
+      bonemeal: "骨粉"
+      glowstone: "グロウストーンダスト"
+      coal: "石炭"
+      "off": "{trigger}: オフ"
+    protected: "保護された幹"
+    fellable: "伐採可能"
+    catalysts: "触媒と費用"
+    catalyst:
+      bonemeal:
+        title: "骨粉"
+        text: "配置内の苗木を右クリック: すぐ育ちます。"
+        cost: "骨粉1個を消費"
+      glowstone:
+        title: "グロウストーンの木"
+        text: "グロウストーンダストで右クリック: 暗い内側の葉にグロウストーンが付いた保護樹がすぐ育ちます。"
+        cost: "グロウストーンダスト1個＋XP{xp}ポイントを消費"
+        light: "葉{leaves}枚につきグロウストーン1個、1本あたり最大{max}個。明るさ{light}以下の葉を暗いとみなします。"
+        nodrop: "このグロウストーンは飾りです。採掘や爆発でドロップせず、ピストンでも動きません。"
+      coal:
+        title: "石炭の木"
+        text: "石炭で右クリック: 同じカスタム樹木がすぐ育ちます。幹は意図的に保護されず、伐採プラグインで切れます。"
+        cost: "石炭1個を消費"
+      creative: "クリエイティブでは触媒とXPは無料です。"
+      refund: "木が育てられない場合（空間不足、保護区域）は、触媒とXPを返却します。"
+    tips: "ヒント"
+    room: "配置全体の上の空間を空けておきます。木が置き換えるのは空気、草、シダ、ツタ、自然の葉、自身の苗木だけで、他のブロックは壊しません。"
+    protection: "CoreProtectがあると、3×3・5×5・グロウストーンの木の幹は設置ブロックとして記録され、SmoothTimberで伐採されません。1×1、2×2、低木、生け垣、石炭の木は伐採できます。"
+    generation:
+      "on": "ワールド生成: 新規チャンクでは生成された木の{chance}が同じカスタム樹形に置き換わります。"
+      "off": "ワールド生成: このサーバーでは生成された木を置き換えません。"
+    compare:
+      title: "サイズ比較"
+      single: "1×1の木"
+      giant: "3×3の巨木"
+      colossal: "5×5の超巨木"
+      player: "プレイヤー"
+      caption: "最大の高さ（ブロック）。プレイヤーの身長は2ブロックです。"
+      blocks: "{height}ブロック"
+    species:
+      intro: "各樹種に基本の形があり、4つの樹形で育ちます。"
+      height: "単木: {min}～{max}ブロック"
+      "off": "単独の苗木からのカスタム樹木はこのサーバーで無効です。3×3と5×5の配置は動く場合があります。"
+      oak: "オーク"
+      birch: "シラカバ"
+      spruce: "トウヒ"
+      jungle: "ジャングル"
+      acacia: "アカシア"
+      dark_oak: "ダークオーク"
+      mangrove: "マングローブ"
+      cherry: "サクラ"
+      pale_oak: "ペールオーク"
+      poplar: "ポプラ"
+    variants: "樹形"
+    variant:
+      open-grown: "開放地"
+      forest: "森林"
+      windswept: "風に曲がった木"
+      ancient: "古木"
+    shape:
+      round: "丸い樹冠"
+      conifer: "針葉樹"
+      umbrella: "傘形の樹冠"
+      mangrove: "根のあるマングローブ"
+    admin:
+      species-grown: "樹種別の成長数"
+      since-restart: "前回のサーバー再起動からの集計です。"
+      intro: "/customtrees statusと同じ値です。カウンターは前回のサーバー起動からの値です。"
+      version: "CustomTrees {version}"
+      loading: "状態を読み込み中…"
+      counters: "カウンター"
+      switches: "スイッチ"
+      chance: "置換確率"
+      worlds: "ワールド"
+      worlds-all: "すべての通常ワールド"
+      integrations: "連携"
+      integrations-none: "なし（Iris、CoreProtect、SmoothTimber未導入）"
+      reload: "設定を再読み込み"
+      reloading: "再読み込み中…"
+      reloaded: "設定を再読み込みしました。"
+      reload-hint: "/customtrees reloadと同様にconfig.ymlと言語ファイルを読み直します。無効な設定の場合は以前の設定を維持します。"
+      settings: "設定を変更"
+      settings-hint: "スイッチと数値はサーバー → CustomTreesの設定ページにあります。ワールド選択（enabled-worlds）はconfig.ymlのみです。"
+    counter:
+      grown: "成長した木（1×1、2×2）"
+      giant-grown: "巨木（3×3）"
+      colossal-grown: "超巨木（5×5）"
+      shrubs: "低木の群れ"
+      hedges: "生け垣"
+      glowstone-grown: "グロウストーンの木"
+      coal-grown: "石炭の木"
+      glowstone-blocks: "設置したグロウストーン"
+      coreprotect-logs: "CoreProtectの幹の記録"
+      inspected-chunks: "確認した新規チャンク"
+      replaced: "置換した生成樹木"
+      queued: "待機中"
+      species-grown: "樹種別の成長（再起動後）"
+    switch:
+      player-grown: "苗木からカスタム樹木"
+      shrubs-hedges: "低木と生け垣"
+      replace-generated: "生成された木を置換"
+      new-chunk-pass: "新規チャンクの後処理"
+      giant-3x3: "3×3から巨木"
+      colossal-5x5: "5×5から超巨木"
+      glowstone: "グロウストーンの木"
+      coal: "石炭の木"
+    state:
+      "on": "オン"
+      "off": "オフ"
+
+garden:
+  inventory-full: "プロファイル苗木を入れる空きをインベントリに作ってください。"
+  registry-full: "庭の登録がいっぱいです。苗木は植えたままになります。"
+  chunk-full: "このチャンクには既にプロファイル苗木が256本あります。別のチャンクに植えてください。"
+  unavailable: 'この庭の操作は使えません。権限、Coreのバージョン、保存の状態を確認してください。'
+  no-tree: '6ブロック以内で、植えたプロファイル樹木の葉を見てください。'
+  denied: '現在の建築権限では、該当する樹冠の葉を剪定できませんでした。'
+  pruned: '樹冠の葉を{count}枚剪定しました。再生は早くても{seconds}秒後で、オンラインかつ空間が空いている間に始まります。'
+  sapling-usage: '/customtrees sapling <random|open_grown|forest|windswept|ancient> <normal|medium|giant|colossal>。Core 0.26.5とcustomtrees.growが必要です。'
+  single-sapling: "メインハンドに普通の苗木を持ってください。"
+  sapling-ready: '成長プロファイルを保存しました。合うサイズのパターンに苗木を植えてください。通常の費用と保護ルールは変わりません。'
+  pattern-mismatch: '保存したプロファイルには合うサイズのパターンが必要です。同じパターンの印付き苗木は、プロファイルと所有者が同じでなければなりません。'
+
+world-tree:
+  queued: "成長を待機中。骨粉をメインハンドに持って近くにいてください。"
+  obstructed: "計画の{percent}%が妨げられています。2分以内にもう一度骨粉を使うと、この部分的な木が育ちます。"
+  keep-meal: "成長が始まるまで骨粉をメインハンドに持っていてください。"
+  invalid-setting: 'ワールドツリー設定{setting}は{min}～{max}の整数にしてください。'
+  preview: '{size}x{size}の配置: 高さ{height}、樹冠の半径{radius}。骨粉で右クリック。障害物は避けて育ち、建物は保たれます。'
+  bonemeal: 'この配置には骨粉を使ってください。このサイズでは石炭、グロウストーン、印付きのプロファイル植物は使えません。'
+  busy: '成長の処理がすでに準備中または成長中です。お待ちください。'
+  planning: 'ワールドツリーを準備中です（範囲の読み込み、計画、空間の確認）。成長が承認されるまで骨粉は消費されません。'
+  no-room: '配置の前にワールドツリーの成長が止まりました。植物、土壌、保護区域、権限、骨粉を確認してください。'
+  shrunk: '建築可能な高さが足りません。この木は高さ{height}ブロックまでしか育ちません（樹冠の半径{radius}）。'
+  too-high: 'ここにはワールドツリーに必要な建築高さがありません。もっと低い位置に植えてください。'
+  too-large: 'この配置は必要なチャンクが多すぎます。設定で高さか半径を減らしてください。'
+  load-failed: 'ワールドツリー周辺を読み込めませんでした。何も消費していません。少し待ってからもう一度お試しください。'
+  growing: 'ワールドツリーを段階的に育てています（{blocks}ブロック）。'
+  complete: 'ワールドツリーの成長が完了しました。'
+  partial: 'ワールドツリーの成長は一部のブロックが省かれたか未完成のまま終わりました。既存の建物は保たれています。'
+world-trees:
+  enabled:
+    label: 'ワールドツリーと菌類'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  tree-height:
+    label: '木の高さ'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  mushroom-height:
+    label: 'キノコの高さ'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  nether-height:
+    label: 'ネザーの高さ'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  tree-radius:
+    label: '木の樹冠の半径'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  mushroom-radius:
+    label: 'キノコの傘の半径'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  nether-radius:
+    label: 'ネザーの樹冠の半径'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  blocks-per-tick:
+    label: '1ティックあたりのブロック数'
+    description: '10x10の明示的な成長を設定します。寸法は樹冠を含み、障害物は避けて育ち、収まらない木は縮小されます。'
+  replace-stone:
+    label: '天然の石を置換'
+    description: 'ワールドツリーは石、深層岩、安山岩、閃緑岩、花崗岩、凝灰岩、方解石、砂岩、テラコッタも置き換えます。鉱石は対象外です。'
+  max-skipped-percent:
+    label: '省略ブロックの上限(%)'
+    description: '計画ブロックのこの割合を超えて省かれる場合は成長を拒否します。100＝拒否しない。'
+
+  fungi:
+    1x1:
+      mushroom-height:
+        label: '1x1キノコの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      mushroom-radius:
+        label: '1x1キノコの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-height:
+        label: '1x1ネザーの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-radius:
+        label: '1x1ネザーの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+    2x2:
+      mushroom-height:
+        label: '2x2キノコの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      mushroom-radius:
+        label: '2x2キノコの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-height:
+        label: '2x2ネザーの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-radius:
+        label: '2x2ネザーの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+    3x3:
+      mushroom-height:
+        label: '3x3キノコの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      mushroom-radius:
+        label: '3x3キノコの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-height:
+        label: '3x3ネザーの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-radius:
+        label: '3x3ネザーの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+    5x5:
+      mushroom-height:
+        label: '5x5キノコの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      mushroom-radius:
+        label: '5x5キノコの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-height:
+        label: '5x5ネザーの高さ'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+      nether-radius:
+        label: '5x5ネザーの半径'
+        description: 'この菌類の配置のサイズ。高さは傘を含み、半径は中心から測ります。'
+shaking:
+  rest-seconds: "{seconds}秒後にもう一度お試しください。"
+  resting: "<gray>この木はさっき揺らされました。{minutes}分後にもう一度お試しください。"
+  no-crown: "<gray>この幹には揺らせる樹冠がありません。"
+  nothing: "<gray>葉が数枚落ちただけでした。"
+  enabled:
+    label: '木を揺らす'
+    description: '素手で幹を右クリックすると、樹冠から果実、棒、苗木が落ちます。'
+  cooldown-seconds:
+    label: '休止時間（秒）'
+    description: '揺らした木が再び揺らせるまでの休止時間。0＝休止なし。'
+  max-rolls:
+    label: '1回あたりの最大ドロップ'
+    description: '戦利品抽選の上限。樹冠は葉40枚ごとに1回抽選されます。'
+  min-leaves:
+    label: '葉の最小数'
+    description: '揺らすには、幹の周りに同じ樹種の葉がこの数以上必要です。'
+  golden-apples:
+    label: '金のリンゴ'
+    description: 'オークとダークオークの樹冠からごくまれに金のリンゴが落ちます。経済に出したくない場合はオフにします。'
+panel:
+  trees: "木"
+  fungi: "キノコと菌類"
+  next-task: "次の植樹タスク"
+  squares: "正方形"
+  hedges: "生け垣の列"
+  active: "有効"
+  selected: "選択中: {pattern}"
+herbarium:
+  next-unavailable: "この選択の残りの形には、有効な植樹レシピがありません。"
+  server-notices: "他の収集家のランク告知"
+  personal-notices: "自分の発見とランク"
+  storage-paused: "収集の進行を一時停止中です。管理者はherbarium.ymlを復元してCustomTreesを再読み込みできます。"
+  next-unknown: "<red>不明な植物: {plant}。植物IDはTab補完を使ってください。"
+  next-complete: "<green>この選択のすべての形を集めました！"
+  next-form: "<gold>次の植物図鑑の形: {plant} — {stage}"
+  next-click: "<yellow>クリックで自分の次の植樹タスクを表示。"
+  next-rules: "<gray>同じ印なしの植物を適した土壌に使います。集めるには自分で育てます。サーバーの成長設定、費用、権限は引き続き適用されます。"
+  recipe:
+    sapling: "<gray>苗木{count}本を{width}x{width}の正方形に植え、1本に骨粉を使います。"
+    explicit: "<gray>植物{count}本を同じ高さで{width}x{width}の正方形に植え、メインハンドに骨粉を持って1本を右クリックします。"
+    hedge: "<gray>同じ苗木4本を一直線（正方形ではなく）に植え、1本に骨粉を使います。"
+    luminous: "<gray>苗木を1本植え、グロウストーンダストで右クリックします。サーバーによってXPがかかります。"
+    azalea: "<gray>ツツジか開花したツツジの茂みを置き、骨粉を使います（開花した茂みは花が増えます）。"
+  menu-title: "植物図鑑"
+  menu-description: "育てた木と菌類のすべての形と、森林官ランク"
+  title: "{player}の植物図鑑"
+  summary: "<gold>{player}: <yellow>{rank}"
+  summary-progress: "<gray>{total}種中{count}種を発見"
+  summary-next: "<gray>次のランク: <white>{rank}</white>（{needed}種で到達）"
+  summary-max: "<green>すべての形を発見！"
+  plant-progress: "<gray>{count}/{total}種"
+  found: "<green>✔ {stage}"
+  missing: "<dark_gray>✘ {stage}"
+  top-button: "<yellow>森林官ランキング"
+  top-header: "<gold>森林官ランキング（全{total}種）:"
+  top-line: "<gray>{place}位 <white>{player}</white> – {count}種（{rank}）"
+  top-empty: "<gray>まだ誰も木を育てていません。"
+  planting-button: "<green>植樹ヘルパー"
+  new-entry: "<green>植物図鑑: 新しい形 <white>{plant} – {stage}</white>（{count}/{total}）"
+  open: "<aqua><u>[植物図鑑]</u>"
+  rank-up: "<gold>植物図鑑: <yellow>{rank}</yellow>になりました！"
+  rank-broadcast: "<gold>{player}が植物図鑑で<yellow>{rank}</yellow>になりました。"
+  disabled: "<red>このサーバーでは植物図鑑がオフです。"
+  unknown-player: "<red>{player}の植物図鑑が見つかりません。"
+  usage: "<gray>使い方: /customtrees herbarium [player|top]"
+  player-menu: "<green>{player}の植物図鑑"
+  player-menu-lore: "<gray>{count}/{total}種 – {rank}"
+  rank:
+    sprout: "新芽"
+    gardener: "庭師"
+    forester: "森林官"
+    arborist: "樹木医"
+    warden: "樹木の番人"
+    elder: "森の長老"
+    keeper: "ユグドラシルの守り手"
+  plant:
+    oak: "オーク"
+    birch: "シラカバ"
+    spruce: "トウヒ"
+    jungle: "ジャングル"
+    acacia: "アカシア"
+    dark_oak: "ダークオーク"
+    mangrove: "マングローブ"
+    cherry: "サクラ"
+    pale_oak: "ペールオーク"
+    azalea: "ツツジの木"
+    poplar: "ポプラ"
+    red_mushroom: "赤色のキノコ"
+    brown_mushroom: "茶色のキノコ"
+    crimson_fungus: "真紅のキノコ"
+    warped_fungus: "歪んだキノコ"
+  stage:
+    single: "単木または低木"
+    medium: "2×2の木"
+    giant: "3×3の巨木"
+    colossal: "5×5の超巨木"
+    hedge: "生け垣"
+    luminous: "発光樹"
+    world: "10×10のワールドツリー"
+    1x1: "1×1"
+    2x2: "2×2"
+    3x3: "3×3"
+    5x5: "5×5"
+    10x10: "10×10の巨木"
+  enabled:
+    label: "植物図鑑"
+    description: "プレイヤーが育てた木と菌類のすべての形を集め、森林官ランク、/customtrees herbarium、プレイヤーメニューの項目を使えます。"
+  announce-ranks:
+    label: "ランクを告知"
+    description: "プレイヤーが植物図鑑の新しいランクに達したら、オンライン全員に知らせます。"
+planting:
+  repeat-choice: "繰り返しの切り替え"
+  retry: "この角をやり直す"
+  status-none: "植樹パターンが未選択です。"
+  status-selection: "選択中: {pattern}、合計{count}本、残り{seconds}秒、{mode}。"
+  status-repeat: "使用後も有効のまま"
+  status-once: "1回のみ"
+  hedge-size: "<green>生け垣の列: 苗木{size}本"
+  hedge-how: "<gray>苗木を置くと、同じ高さで前方に列が伸びます。苗木のみ。"
+  hedge-length: "長さ"
+  hedge-armed: "<green>生け垣ヘルパー（{size}）: 印なしの苗木を置くと、列が前方に伸びます。"
+  hedge-blocked: "<red>生け垣ヘルパー: {size}本の列のうち{count}か所がふさがれているか支えがありません（赤）。他は何も植えていません。"
+  hedge-missing: "<red>生け垣ヘルパー: {size}本の列にはあと苗木が{missing}本必要です。"
+  hedge-done: "<green>生け垣の列（{size}）を植えました（{count}本設置）。骨粉で育てます。"
+  menu-title: "植樹ヘルパー"
+  menu-description: "苗木1本で正方形や生け垣の列を植える"
+  title: "植樹ヘルパー"
+  size: "<green>{size}×{size}の正方形"
+  size-count: "<gray>同じ種類の植物{count}本を使用"
+  size-grows: "<gray>育つもの: <white>{result}"
+  size-active: "<yellow>有効 – 苗木か菌類を置いてください"
+  result:
+    2x2: "中型の木"
+    3x3: "3×3の巨木"
+    5x5: "5×5の超巨木"
+    10x10: "10×10のワールドツリーか巨大菌類"
+  "off": "<red>オフにする"
+  how: "<gray>植物を1本置くと、それが自分に最も近い角になり、正方形は前方と右に広がります。"
+  off-button: "<gray>[オフ]"
+  armed: "<green>植樹ヘルパー{size}×{size}: 苗木か菌類を置いてください。それが自分に最も近い角になり、正方形は前方と右に広がります。"
+  disarmed: "<gray>植樹ヘルパーをオフにしました。"
+  blocked: "<red>植樹ヘルパー: {size}×{size}の正方形のうち{count}か所がふさがれているか、合う地面がありません（赤で表示）。他は何も植えていません。"
+  missing: "<red>植樹ヘルパー: {size}×{size}の正方形にはこの植物があと{missing}本必要です。"
+  not-allowed: "<red>植樹ヘルパー: ここには植えられません。他は何も植えていません。"
+  tagged: "<yellow>植樹ヘルパー: 印付きの苗木は1本ずつ植えます。"
+  done: "<green>植樹ヘルパー: {size}×{size}の正方形を植えました（{count}本設置）。どれかに骨粉を使ってください。"
+  disabled: "<red>このサーバーでは植樹ヘルパーがオフです。"
+  usage: "<gray>使い方: /customtrees plant [2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status]"
+  sapling-tab: "苗木"
+  sapling-title: "苗木プロファイル"
+  sapling-how: "普通の苗木を1本メインハンドに持ち、樹冠の形と成長サイズを選んで「苗木を作る」を押します。合う正方形に植えてください。"
+  sapling-form: "樹冠の形"
+  sapling-size: "成長サイズ"
+  sapling-make: "苗木を作る"
+  breed: "苗木を交配"
+  breed-how: "同じ樹種のプロファイル苗木を左右の手に1本ずつ持ちます。両方を使い切って新しい苗木1本になります。"
+  choice-hint: "<gray>クリック: 次へ、右クリック: 戻る"
+planting-helper:
+  max-hedge-length:
+    label: "生け垣の最大長"
+    description: "列の最大長（4～32）。4未満にすると生け垣の植樹が無効になります。"
+  enabled:
+    label: "植樹ヘルパー"
+    description: "正方形のサイズを選び、苗木1本で正方形全体を植えます（/customtrees plant、/vmenu）。"
+  max-size:
+    label: "最大の正方形"
+    description: "ヘルパーが提供する最大の正方形: 2、3、5、10。"
+  keep-active:
+    label: "有効のまま"
+    description: "正方形を植えた後もヘルパーをオンのままにします。"
+  timeout-seconds:
+    label: "自動オフの時間（秒）"
+    description: "使われないヘルパーはこの時間でオフになります。"
+timber:
+  single-log: "スニークで原木1本だけ切ります。"
+  first-use: "/customtrees timber on で斧を使った木の一括伐採ができます。"
+  soil: "この幹は適した土壌に根付いていません。"
+  built: "近くの建築ブロックのため、木の一括伐採ができませんでした。"
+  inventory-saplings-help: "木のドロップだけで植え直せないとき、インベントリの合う普通の苗木を使います。"
+  inventory-saplings: "インベントリの苗木を使う"
+  progress: "<gray>幹 <white>{chopped}/{required}</white> 伐採"
+  busy: "<gray>今は多くの木が倒れているため、この木はそのまま真下に崩れます。"
+  busy-player: "<gray>あなたの木がまだ倒れているため、この木はそのまま真下に崩れます。"
+  too-big-to-fall: "<gray>この木はとても大きいため、そのまま真下に崩れます。"
+  too-large: "<gray>この木は大きすぎるか未読み込みの土地に届くため、原木だけ壊れました。"
+  protected: "<red>この木の一部は保護されているため、立ったままです。"
+  tool-spared: "<gold>斧が壊れてしまうため、この原木だけ切りました。"
+  player:
+    title: "伐採"
+    description: "斧で木を一括伐採する"
+    locked: "サーバーが全員分を決めています。"
+    locked-chat: "<gray>伐採はサーバーが全員分を決めています。"
+    now: "<gray>あなたの伐採: <white>{state}</white>。/customtrees timber on|off|fall|drop|server か /vsettings で変更できます。"
+    state-off: "オフ（切った原木だけ壊れる）"
+    usage: "<gray>/customtrees timber [on|off|fall|drop|server]"
+    mode-server: "サーバー標準"
+    mode-drop: "真下に崩れる"
+    mode-fall: "倒木"
+    use:
+      label: "伐採"
+      description: "斧で原木を切ると木全体を伐採します。"
+    mode:
+      label: "木の倒れ方"
+      description: "真下に崩れる: 木が下から順に壊れます。倒木: 自分から離れる向きに倒れてアイテムになります。"
+  choice:
+    fall: "倒木"
+    drop: "真下に崩れる"
+    first-log: "最初の原木"
+    percent: "幹の割合"
+    standing: "立っているときのみ"
+    sneaking: "スニーク中のみ"
+    any: "常に"
+    server-mode: "サーバー設定"
+    disabled: "しない"
+    vanilla: "バニラ通り"
+    none: "なし"
+    pause: "内蔵の伐採を停止"
+    run-both: "両方動かす"
+  enabled:
+    label: "伐採"
+    description: "木の原木を斧で切ると木全体を伐採します。プレイヤーの建築物は伐採しません。"
+  mode:
+    label: "木の倒れ方"
+    description: "fall＝木が切り株を支点にプレイヤーから離れて倒れ、アイテムになる。drop＝下から順に真下に崩れる。"
+  trigger:
+    label: "木が倒れるタイミング"
+    description: "first-log＝最初に切った原木で。percent＝幹の断面の設定した割合を切り終えたとき。"
+  trunk-percent:
+    label: "切る幹の割合（%）"
+    description: "割合トリガー: 木が倒れるまでに切る必要がある幹の断面の割合。"
+  sneaking:
+    label: "スニーク"
+    description: "standing＝スニークしていない時だけ伐採（スニークで1本だけ切る）。sneaking＝スニーク中のみ。any＝常に。"
+  require-axe:
+    label: "斧が必要"
+    description: "伐採はメインハンドに斧を持っているときだけ動作します。"
+  worlds:
+    label: "ワールド"
+    description: "伐採が動作するワールド。空＝すべてのワールド。"
+  player-choice:
+    label: "プレイヤーが選択"
+    description: "プレイヤーは自分の伐採をオフにでき、/vsettingsで倒木か真下に崩れるかを選べます。"
+  tree-types:
+    small:
+      label: "小さな木"
+      description: "単木と2x2の木、低木、生け垣: server-mode、fall、drop、disabled。"
+    giant:
+      label: "3x3の巨木"
+      description: "3x3の苗木から育つ巨木: server-mode、fall、drop、disabled。"
+    colossal:
+      label: "5x5の超巨木"
+      description: "5x5の苗木から育つ超巨木: server-mode、fall、drop、disabled。"
+    world:
+      label: "ワールドツリー"
+      description: "10x10のワールドツリーなど巨大な木: server-mode、fall、drop、disabled。"
+  tool:
+    durability-per-log:
+      label: "原木ごとの消耗"
+      description: "伐採した原木1本ごとに斧が失う耐久値（耐久力が有効）。"
+    spare-tool:
+      label: "斧を温存"
+      description: "斧が壊れそうなときは木を伐採せず、切った原木だけ壊します。"
+  drops:
+    leaves:
+      label: "葉のドロップ"
+      description: "vanilla＝葉が苗木・棒・リンゴをバニラ通りに落とす（幸運が有効、シルクタッチで葉を回収）。none＝何も落とさない。"
+    into-inventory:
+      label: "インベントリへ"
+      description: "伐採したアイテムは直接インベントリに入り、入りきらない分は地面に落ちます。"
+  replant:
+    label: "植え直し"
+    description: "小さな木が倒れた後、幹があった場所に合う苗木を植えます（2x2は4本）。木のドロップから、なければインベントリから使います。"
+  detection:
+    max-blocks:
+      label: "木あたりの最大ブロック数"
+      description: "原木と葉がこれより多い木は伐採しません。"
+    max-radius:
+      label: "最大半径"
+      description: "切った原木から木が横に広がってよい距離。"
+    max-height:
+      label: "最大の高さ"
+      description: "切った位置から木が上に伸びてよい高さ。"
+    min-leaves:
+      label: "葉の最小数"
+      description: "木にはこの数以上の自然の葉（キノコや菌類は傘）が必要です。"
+    natural-ground:
+      label: "自然の地面"
+      description: "幹は土、草、砂、石、ナイリウムなどの自然の地面に立っている必要があります。"
+    coreprotect-check:
+      label: "CoreProtect確認"
+      description: "CoreProtect使用時: プレイヤーが設置した原木は伐採しません。"
+    only-generated-trees:
+      label: "生成された木のみ"
+      description: "CustomTreesが育てた、または生成した木だけ伐採します（CoreProtect使用時はプレイヤーが設置していない木）。"
+  fall:
+    max-displays:
+      label: "木あたりの最大ディスプレイ数"
+      description: "倒れる木のディスプレイエンティティ。隠れた内部ブロックには付きません。この数を超えると2x2x2の立方体が1つの大きなブロックになり、さらにツタと一部の葉がアニメーションから外れます。"
+    fall-ticks:
+      label: "倒れる時間（ティック）"
+      description: "完全に倒れるまでのティック数（20＝1秒）。"
+    duration-ticks:
+      label: "倒れる時間（ティック）"
+      description: "高さ12ブロックの木が完全に倒れるまでのティック数（20＝1秒）。高い木はゆっくり、小さい木は少し速く倒れます（0.8倍～1.4倍）。"
+    max-tree-blocks:
+      label: "倒木の最大ブロック数"
+      description: "これより多いブロックの木は倒れずに真下に崩れます。0＝無制限。"
+    view-distance:
+      label: "倒木の表示距離"
+      description: "切り株からこのブロック数以内のプレイヤーにだけ倒れる木が送られます。0＝サーバーの追跡範囲。"
+  performance:
+    blocks-per-tick:
+      label: "ティックあたりのブロック数"
+      description: "1ティックに除去するブロック数。倒れるすべての木で共有します。"
+    checks-per-tick:
+      label: "ティックあたりの確認数"
+      description: "1ティックの保護確認（破壊イベント）数。倒れるすべての木で共有します。"
+    displays-per-tick:
+      label: "ティックあたりのディスプレイ数"
+      description: "1ティックに生成するディスプレイエンティティ数。倒れるすべての木で共有し、大きな木は数ティックかけて現れます。"
+    max-ms-per-tick:
+      label: "ティックあたりの最大ms"
+      description: "伐採が1ティックに使えるサーバースレッド時間。残りは次のティックに回します。"
+    falls-per-world:
+      label: "ワールドあたりの倒木数"
+      description: "1つのワールドで同時に倒れる木の数。"
+    falls-per-player:
+      label: "プレイヤーあたりの倒木数"
+      description: "1人のプレイヤーが同時に倒せる木の数。"
+    max-falling-trees-per-player:
+      label: "プレイヤーあたりのアニメ倒木数"
+      description: "1人のプレイヤーが同時に持てるアニメ付きの倒木数（木の単位。普通の木は1、大きな木はディスプレイ100個で1）。次の木は拒否されず、アニメなしで真下に崩れます。"
+    max-falling-trees-total:
+      label: "アニメ倒木の合計"
+      description: "ラグに対するサーバー全体の安全装置（木の単位）。全プレイヤー合計のアニメ倒木数です。通常はプレイヤーごとの上限が働き、超えた木は真下に崩れます。"
+  other-timber-plugins:
+    label: "他の伐採プラグイン"
+    description: "pause＝SmoothTimberなど他の伐採プラグインがある間は内蔵の伐採をオフにする。run-both＝両方動かす。"
+  percent-memory-seconds:
+    label: "切り込みの記憶（秒）"
+    description: "割合トリガー: 半分切った幹が切り込みを覚えている時間。"
+  protected-region-kinds:
+    label: "保護領域の種類"
+    description: "伐採で何も除去しないVystorm Coreの領域の種類。領域フラグtimberが優先されます。"
+
+# Vystorm Core経由の/customtrees: プレイヤーごとの説明、ヘルプ、Tab補完。commands.customtreesの"aliases"は
+# 追加のルートコマンドです（サーバー全体で、言語は管理者がCore設定commands.localized-aliasesで選びます）。
+# サブコマンドの"name"と"aliases"はどの言語でも受け付けられ、英語は常に使えます。
+commands:
+  customtrees:
+    description: "カスタム樹木: 樹木ガイド、印付き苗木、剪定、植樹ヘルパー、植物図鑑"
+    aliases: []
+    sub:
+      breed:
+        name: "breed"
+        aliases: []
+        description: "両手に持った成長プロファイルの苗木2本を交配する"
+      guide:
+        name: guide
+        aliases: []
+        description: "樹木ガイドを開く（Webページまたはゲーム内チュートリアル）。/customtrees webでも可"
+        args:
+          page: "ガイド|樹種|管理"
+      sapling:
+        name: sapling
+        aliases: []
+        description: "手に持った1本の苗木を、樹冠の形とサイズ付きの苗木にする"
+        usage: "FORM SIZE"
+        args:
+          form: FORM
+          size: SIZE
+      prune:
+        name: prune
+        aliases: []
+        description: "見ている庭木の樹冠を剪定する"
+      plant:
+        name: plant
+        aliases: []
+        description: "植樹ヘルパー: 正方形と生け垣の列（menu、size、hedgeN、off）"
+        args:
+          size: "2x2|3x3|5x5|10x10|25x25|hedge4..hedge32|off|status"
+      herbarium:
+        name: herbarium
+        aliases: []
+        description: "自分の植物図鑑、他のプレイヤーの植物図鑑、またはランキング"
+        args:
+          player: "プレイヤー|ランキング"
+      next:
+        name: next
+        aliases: []
+        description: "足りない植物図鑑の形を植え方つきで提案する"
+        args:
+          plant: PLANT
+      timber:
+        name: timber
+        aliases: []
+        description: "自分の伐採設定: オン、オフ、倒木、真下に崩れる、サーバー標準"
+        args:
+          choice: "on|off|fall|drop|server"
+      status:
+        name: status
+        aliases: []
+        description: "有効な設定と機能の状態を表示する"
+      reload:
+        name: reload
+        aliases: []
+        description: "設定と言語ファイルを再読み込みする"
+      repair:
+        name: repair
+        aliases: []
+        description: "浮いた雪、幹の中の雪、残った倒木ディスプレイを探して除去する（読み込み済みチャンク）"
+        args:
+          scope: "radius|loaded"
+          apply: apply
+      master:
+        name: master
+        aliases: []
+        description: "マスターツリー: メニュー、立っている場所の木の削除、または一覧表示"
+        args:
+          action: "remove|list"
+          confirm: "confirm"
+    values:
+      remove: 削除
+      list: 一覧
+      confirm: 確認
+      status: 状態
+      guide: ガイド
+      species: 樹種
+      admin: 管理
+      top: ランキング
+      loaded: 読込済み
+      apply: 適用
+
+# 無料機能リリース: 交配
+breeding:
+  unavailable: "交配は利用できないか、権限がありません。"
+  survival: "苗木の交配はサバイバルかアドベンチャーで行ってください。"
+  cooldown: "次の交配まであと{seconds}秒です。"
+  parents: "同じ樹種の成長プロファイル苗木を左右の手に1本ずつ持ってください。/customtrees saplingで親を作り、交配で両方を消費します。"
+  generation: "第{generation}世代"
+  cancelled: "交配を中止しました。親は消費されていません。"
+  success: "第{generation}世代ができました！樹冠とサイズは引き継がれ、わずかに突然変異することもあります。普通に植えてください。"
+regrowth:
+  cancelled: "この切り株での再生を中止しました。"
+  cancel: "この切り株を空けておく"
+  queued: "<green>🌱 この森は再生します。"
+fruit:
+  conflict: "これらの苗木は別の果実をつけます。別々に育ててください。"
+  capacity: "果樹園がいっぱいです。果実は持っておいてください。"
+  already: "<gray>この苗木はすでにその果実をつけています。"
+  marked: "<green>🍎 果樹の苗木に印を付けました。素手で幹から果実を収穫できます。"
+  unripe: "次の果実まで{seconds}秒。"
+  harvested: "<green>🍎 果実を{amount}個収穫しました。"
+feature-off: "<red>この機能はこのサーバーでオフです。"
+feature-needs: "<red>これには「{name}」（{switch}）が必要ですが、このサーバーでオフです。"
+switch-names:
+  forest-mix: "森のミックス（バニラの木を残す）"
+  ground-cover: "地面の装飾（茂み）"
+  ground-hedges: "地面の装飾: 生け垣"
+  trees: "CustomTrees"
+  custom-growth: "苗木からカスタム樹木"
+  shrubs-hedges: "低木と生け垣"
+  mixed-hedges: "混合の生け垣"
+  generated: "新規チャンクの木"
+  giant: "巨木（3x3）"
+  giant-natural: "巨木が自然に育つ"
+  giant-bonemeal: "巨木に骨粉"
+  colossal: "超巨木（5x5）"
+  colossal-natural: "超巨木が自然に育つ"
+  colossal-bonemeal: "超巨木に骨粉"
+  glowstone: "グロウストーンの木"
+  coal: "石炭の木"
+  spruce-ground: "トウヒ林の地面"
+  spruce-snow: "トウヒの下の雪"
+  pale-oak-hearts: "ペールオークのクリーキングの心臓"
+  jungle-cocoa: "ジャングルの木のカカオ"
+  fire-trunks: "耐火の幹"
+  fire-crowns: "耐火の樹冠"
+  big-tree-fire: "火に強い大木"
+  biome-profiles: "バイオームプロファイル"
+  world-trees: "ワールドツリーと大型菌類"
+  master-trees: "マスターツリー"
+  shaking: "木を揺らす"
+  golden-apples: "揺らして金のリンゴ"
+  herbarium: "植物図鑑"
+  planting: "植樹ヘルパー"
+  timber: "伐採"
+  timber-replant: "伐採後の植え直し"
+  timber-player-choice: "プレイヤー別の伐採モード"
+  regrowth: "森の再生"
+  forest-spread: "森の拡大"
+  fruit: "果樹"
+  breeding: "苗木の交配"
+  crown-choice: "樹冠の選択"
+  garden: "庭木"
+  preview: "成長プレビュー"
+  guide: "樹木ガイド"
+  rankings: "ランキング"
+  tutorial: "チュートリアル"
+switches:
+  forest-mix: "新規チャンクはバイオームごとにワールドジェネレーター本来の木の一部を残し、置き換えた木は間引かれる"
+  ground-cover: "新規チャンクの地面にバイオームごとの茂み、葉の塊、生け垣、ベリー、枯れ木を置く"
+  ground-hedges: "地面の装飾に低く不規則な葉の生け垣を含める"
+  trees: "プラグイン全体: カスタム成長、伐採、揺らし、果実、植物図鑑"
+  custom-growth: "1本と2x2の苗木からカスタム樹木"
+  shrubs-hedges: "つながった苗木から低木と生け垣"
+  mixed-hedges: "生け垣に複数の樹種を混ぜてよい"
+  generated: "新規生成チャンクにカスタム樹木"
+  giant: "3x3の苗木から育つ巨木"
+  giant-natural: "巨木が自然に育つ"
+  giant-bonemeal: "骨粉で巨木がすぐ育つ"
+  colossal: "5x5の苗木から育つ超巨木"
+  colossal-natural: "超巨木が自然に育つ"
+  colossal-bonemeal: "骨粉で超巨木がすぐ育つ"
+  glowstone: "グロウストーンダストで育てるグロウストーンの木"
+  coal: "石炭で育てる即成長の木"
+  spruce-ground: "大きなトウヒの周りのポドゾルと粗い土"
+  spruce-snow: "大きなトウヒの周りの雪の層"
+  pale-oak-hearts: "ペールオークの幹にクリーキングの心臓が付くことがある"
+  jungle-cocoa: "ジャングルの木の幹のカカオ豆"
+  fire-trunks: "新しい幹は火の影響を受けない"
+  fire-crowns: "新しい樹冠は火の影響を受けない"
+  big-tree-fire: "火は5x5、10x10、マスターツリーに燃え広がらない"
+  biome-profiles: "biome-profilesセクションのバイオームプロファイル"
+  world-trees: "10x10の正方形から育つワールドツリーと大型菌類"
+  master-trees: "25x25の正方形から育つマスターツリー（管理者のみ）"
+  shaking: "木を揺らして棒・苗木・果実を得る"
+  golden-apples: "揺らしたオークから金のリンゴが落ちることがある"
+  herbarium: "ランクと植樹タスクのある植物図鑑"
+  planting: "正方形全体と生け垣の列を植える植樹ヘルパー"
+  timber: "伐採: 原木1本で木全体を伐採"
+  timber-replant: "伐採後に小さな木を植え直す"
+  timber-player-choice: "プレイヤーが設定で伐採モードを選ぶ"
+  regrowth: "伐採した野生の木が再生する"
+  forest-spread: "落ちた苗木がときどき根付く"
+  fruit: "果実を収穫できる果樹"
+  breeding: "苗木の交配"
+  crown-choice: "手に持った苗木の樹冠の形とサイズ"
+  garden: "庭木: 再生する葉を剪定"
+  preview: "パーティクルで見る成長プレビュー"
+  guide: "樹木ガイドのコマンドとWebページ"
+  rankings: "掲示板とプレースホルダー用のランキング trees:herbarium と trees:giants（Vystorm Core 0.67.0が必要）"
+  tutorial: "メインメニューのチュートリアル"
+placeholder:
+  herbarium_found: "プレイヤーが植物図鑑で見つけた形の数"
+  herbarium_total: "植物図鑑の全形の数"
+  herbarium_rank: "プレイヤーの植物図鑑ランク名"
+  herbarium_rank_id: "プレイヤーの植物図鑑ランクID"
+  herbarium_next_needed: "次のランクまでに必要な形の数"
+  herbarium_top: "植物図鑑ランキングの順位の名前または数"
+  herbarium_keepers: "すべての形を見つけたプレイヤー数"
+  breed_cooldown: "プレイヤーが再び交配できるまでの秒数"
+  trees_grown: "開始からのカスタム樹木の成長数"
+  giant_grown: "開始からの巨木の成長数"
+  colossal_grown: "開始からの超巨木の成長数"
+  shrubs_grown: "開始からの低木の成長数"
+  hedges_grown: "開始からの生け垣の成長数"
+config-error: "config.ymlの{problem}にYAMLエラーがあります。ファイルは変更していません"
+rankings:
+  herbarium:
+    label: "植物図鑑コレクター"
+    description: "プレイヤーが植物図鑑に持つ木と菌類の形"
+  giants:
+    label: "育てた巨木"
+    description: "プレイヤーが育てた巨木（3x3）、超巨木（5x5）、ワールドツリー（10x10）"
+
+# /customtrees repair (1.50.0)
+repair:
+  usage: "<gray>使い方: /customtrees repair [radius|loaded] [apply] – applyなしでは数えるだけ。半径は周囲1～1024（標準64）、loaded＝読み込み済みの全チャンク（コンソール）。"
+  console: "<gray>コンソールでは次を使います: /customtrees repair loaded [apply]"
+  folia: "<gray>FoliaではRepairを使えません。1ティックで多くのチャンクを読むためです。"
+  busy: "<red>修復がすでに実行中です。結果をお待ちください。"
+  started: "<gray>読み込み済みの{chunks}チャンクを確認中..."
+  result: "<gold>検出: 空中に浮いた雪{floating}層、幹の中の雪{gaps}層、残った倒木ディスプレイ{displays}個（{chunks}チャンク確認）。"
+  dry: "<gray>何も変更していません。修復するには同じコマンドの末尾にapplyを付けて実行してください。"
+  done: "<green>修復完了: 浮いた雪{floating}層を除去、幹の隙間{gaps}か所を木で補修、倒木ディスプレイ{displays}個を除去しました。失われた葉は元に戻せません。"
+
+forest-mix:
+  enabled:
+    label: "森のミックス"
+    description: "新規チャンクで、ワールドジェネレーター本来の木の一部をバイオーム群ごとに残します。"
+  natural-forms:
+    label: "forms.ymlの野生の樹形"
+    description: "置き換える9樹種すべての木を、forms.ymlの野生の樹形（樹種ごとに2～3種）で作ります。オフ: 苗木の樹形。"
+  vanilla-percent:
+    label: "その他のバイオーム: バニラの木を残す割合(%)"
+    description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+  min-spacing:
+    label: "その他のバイオーム: 置換した木の間隔"
+    description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+  groups:
+    jungle:
+      vanilla-percent:
+        label: "ジャングル: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "ジャングル: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    bamboo-jungle:
+      vanilla-percent:
+        label: "竹林: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "竹林: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    taiga:
+      vanilla-percent:
+        label: "タイガ: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "タイガ: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    old-growth-taiga:
+      vanilla-percent:
+        label: "原生タイガ: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "原生タイガ: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    forest:
+      vanilla-percent:
+        label: "森: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "森: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    birch-forest:
+      vanilla-percent:
+        label: "シラカバの森: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "シラカバの森: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+    dark-forest:
+      vanilla-percent:
+        label: "暗い森: バニラの木を残す割合(%)"
+        description: "ここでバニラのまま残るワールドジェネレーターの木の割合。0＝すべて置換、100＝置換なし。"
+      min-spacing:
+        label: "暗い森: 置換した木の間隔"
+        description: "置換した木同士をこのブロック数より近づけません（0＝オフ）。間にある木はバニラのままです。"
+ground-cover:
+  enabled:
+    label: "地面の装飾"
+    description: "新規チャンクの地面に茂み、葉の塊、生け垣、ベリー、枯れ木を置きます。"
+  hedges:
+    label: "地面の装飾: 生け垣"
+    description: "森の縁や空き地で濃くなる、短く不規則な葉の連なり。"
+  density-percent:
+    label: "地面の装飾: 密度(%)"
+    description: "地面の装飾の全密度（パーセント）: 0＝なし、100＝バイオーム群ごとの設定どおり、最大400。"
+
+# マスターツリー (1.53.0)
+master:
+  restore-journal: "<red>マスターツリー{id}は一時停止中です。再試行する前にバックアップからmasters/{id}.origを復元してください。"
+  invalid-setting: "<red>master-trees.{setting}は{min}～{max}の整数にしてください。"
+  square-found: "<green>マスターツリーの正方形を検出: {species}（{x} {y} {z}）。メニューでルーンを選んでから育ててください。"
+  preview: "{species} - ルーン: {runes} - 輪: {rings} - 脈: {veins} - 最初のルーンは{face}向き - 約{blocks}ブロック、約{seconds}秒"
+  no-square-short: "正方形なし"
+  state-on: "オン"
+  state-off: "オフ"
+  ring-style:
+    rough: "ざらついた焦げ帯"
+    plain: "無地の帯"
+    zigzag: "ジグザグの帯"
+  face:
+    east: "東"
+    south: "南"
+    west: "西"
+    north: "北"
+  no-square: "<red>ここにマスター植物の25x25の正方形が揃っていません。植樹ヘルパー25x25で植え、その上に立つか骨粉で右クリックしてください。"
+  busy: "<red>マスターツリーがすでに成長中か削除中です。終わってからもう一度お試しください。"
+  refused-soil: "<red>正方形のすべての植物の下に適した地面が必要です（土、草、苔、泥、菌糸。菌類はナイリウム）。"
+  planning: "<gray>{species}を計画中..."
+  refused-low: "<red>空間が足りません: 建築高さまで{height}ブロック、マスターツリーには最低{needed}ブロック必要です。"
+  refused-wide: "<red>樹冠が{radius}ブロックに達し、master-trees.max-crown-radius（{max}）を超えます。"
+  refused-rule: "<red>ここでは樹冠（{crown}ブロック）が根（{roots}ブロック）より3分の1以上遠くへ届かないため、木は育ちません。"
+  refused-blocks: "<red>木が{blocks}ブロックになり、master-trees.max-blocks（{max}）を超えます。"
+  refused-error: "<red>マスターツリーを計画できませんでした: {error}"
+  refused-border: "<red>木がワールドボーダーの外に届いてしまいます。"
+  refused-region: "<red>木が保護領域{region}に成長してしまいます。何も設置していません。"
+  refused-event: "<red>別のプラグインがこの正方形に木を置くことを許可していません。"
+  growing: "<green>{species}が成長中: {blocks}ブロック、約{seconds}秒。ルーンと装飾は確定しました。"
+  remove-none: "<red>ここにはマスターツリーがありません。削除したい木のそばか下に立ってください。"
+  remove-confirm: "<yellow>{x} {z}の{species}（{blocks}ブロック）を削除し、置き換えていたものを元に戻しますか？ 元に戻せません。"
+  remove-button: "[削除]"
+  remove-button-hint: "クリックでマスターツリーを削除"
+  world-missing: "<red>ワールド{world}は読み込まれていません。"
+  removing: "<gray>{species}を削除中..."
+  removed: "<green>{species}を削除しました: {blocks}ブロックを除去、成長後に変更された{kept}ブロックはそのままにしました。"
+  grown: "<green>{species}が成長しました: {seconds}秒で{blocks}ブロック（障害物のため{skipped}ブロックを省略）。"
+  list-empty: "<gray>このサーバーにマスターツリーはありません。"
+  list-line: "<gray>{id}: {world}の{x} {y} {z}に{species}、{status}、{blocks}ブロック"
+  status:
+    growing: "成長中"
+    grown: "成長済み"
+    removing: "削除中"
+  usage: "<red>/customtrees master [remove [confirm] | list]"
+  menu-title: "マスターツリー"
+  menu-description: "25x25の正方形から建築高さまで届く木が育ちます。ルーンは今選びます"
+  tab: "マスターツリー"
+  menu-no-square: "正方形が未選択です。1種類の植物で25x25の正方形を植え、骨粉で右クリックするか、その上に立って「正方形を探す」を押してください。"
+  menu-square: "正方形: {species}（{where}）"
+  menu-find: "正方形を探す"
+  menu-find-hint: "足元か視線の先にある25x25の完全な正方形を探します"
+  menu-arm: "25x25を植える"
+  menu-arm-hint: "次に置く植物で25x25の正方形（625本）が埋まります"
+  menu-runes: "ルーン"
+  menu-runes-chosen: "選択中（幹の面ごとに1つ、最初の面が自分向き）: {runes}"
+  menu-default-rune: "樹種のルーン（{rune}）"
+  menu-look: "見た目"
+  menu-rings: "輪"
+  menu-rings-hint: "ルーンの上下の焦げた帯（ルーンが2つ以上なら自動でオン）"
+  menu-ring-style: "輪のスタイル"
+  menu-veins: "脈"
+  menu-veins-hint: "根からルーンまで伸びる光る筋"
+  menu-facing: "最初のルーンの向き"
+  facing:
+    player: "自分向き"
+    north: "北"
+    east: "東"
+    south: "南"
+    west: "西"
+  menu-grow: "育てる"
+  menu-busy: "マスターツリーは処理中です"
+  grow-confirm-title: "マスターツリーを育てますか？"
+  grow-confirm: "木が育つとルーンと装飾は確定します。"
+  chest-rune-chosen: "選択中、{n}番目。クリックで外します。"
+  chest-rune-pick: "クリックで追加（最大4つ）。"
+  chest-grow-twice: "2回クリックで育てます。"
+  chest-grow-again: "もう一度クリックで今すぐ育てます。"
+  herbarium-entry: "<green>植物図鑑にマスターツリーを登録: {species}"
+  herbarium-line: "育てたマスターツリー: {species}"
+  species:
+    oak: "王者のオーク（オーク）"
+    spruce: "燭台のセコイア（トウヒ）"
+    birch: "白き森（シラカバ）"
+    jungle: "絞め殺しの塔（ジャングル）"
+    acacia: "天空の卓（アカシア）"
+    dark_oak: "要塞（ダークオーク）"
+    mangrove: "歩く巨人（マングローブ）"
+    cherry: "しだれのヴェール（サクラ）"
+    pale_oak: "うつろな見張り（ペールオーク）"
+    poplar: "松明の群れ（ポプラ）"
+    azalea: "茂る巨人（ツツジ）"
+    red_mushroom: "斑点の塔（赤色のキノコ）"
+    brown_mushroom: "棚の林（茶色のキノコ）"
+    crimson_fungus: "燃える巨人（真紅のキノコ）"
+    warped_fungus: "らせん階段（歪んだキノコ）"
+  rune:
+    fehu:
+      name: "Fehu"
+      meaning: "家畜、富"
+    uruz:
+      name: "Uruz"
+      meaning: "野牛、力"
+    thurisaz:
+      name: "Thurisaz"
+      meaning: "巨人、棘"
+    ansuz:
+      name: "Ansuz"
+      meaning: "神、言葉"
+    raidho:
+      name: "Raidho"
+      meaning: "騎行、旅"
+    kaunan:
+      name: "Kaunan"
+      meaning: "松明"
+    gebo:
+      name: "Gebo"
+      meaning: "贈り物"
+    wunjo:
+      name: "Wunjo"
+      meaning: "喜び"
+    hagalaz:
+      name: "Hagalaz"
+      meaning: "雹"
+    naudiz:
+      name: "Naudiz"
+      meaning: "必要"
+    isaz:
+      name: "Isaz"
+      meaning: "氷"
+    jera:
+      name: "Jera"
+      meaning: "年、収穫"
+    eihwaz:
+      name: "Eihwaz"
+      meaning: "イチイ"
+    perthro:
+      name: "Perthro"
+      meaning: "くじの杯、運命"
+    algiz:
+      name: "Algiz"
+      meaning: "ヘラジカ、守護"
+    sowilo:
+      name: "Sowilo"
+      meaning: "太陽"
+    tiwaz:
+      name: "Tiwaz"
+      meaning: "戦神テュール"
+    berkano:
+      name: "Berkano"
+      meaning: "カバ"
+    ehwaz:
+      name: "Ehwaz"
+      meaning: "馬"
+    mannaz:
+      name: "Mannaz"
+      meaning: "人間"
+    laguz:
+      name: "Laguz"
+      meaning: "湖、水"
+    ingwaz:
+      name: "Ingwaz"
+      meaning: "イング、種"
+    dagaz:
+      name: "Dagaz"
+      meaning: "日"
+    othala:
+      name: "Othala"
+      meaning: "遺産、故郷"
+
+qol:
+  dismiss: "ヒントを閉じる"
+  "hub": "樹木ハブ"
+  "back": "戻る"
+  "previous": "前のページ"
+  "next": "次のページ"
+  "search": "コレクターを探す"
+  "filter": "プレイヤー名（空欄で全員）"
+  "registry": "マスターツリー登録簿"
+  "world": "ワールド: {world}"
+  "plant": "苗木{count}本を植える"
+  "limit": "{setting}による制限。"
+  "parents": "メインハンド: {main}、オフハンド: {off}。両方の親を消費して子を1つ作りますか？"
+  "changed": "親が変わりました。もう一度確認してください。"
+  "main": "プロファイル付きの苗木を1本メインハンドに持ってください。"
+  "off": "同じ樹種のプロファイル付き苗木を1本オフハンドに持ってください。"
+  "world-scan": "{world}: 浮いた雪{floating}、幹の隙間{gaps}、残ったディスプレイ{displays}。"
+  "repair": "読み込み済みワールドの修復を適用しますか？"
+  "rescan": "新しい修復スキャンを実行します。"
+  apply-scan: "このスキャンを2分以内に適用するには、/customtrees repair loaded apply を実行してください。"
